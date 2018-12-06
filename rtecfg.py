@@ -1,7 +1,5 @@
 from AutoMAT import *
 import enum
-autosar.AR_PACKAGEs.__dir__()
-#autosar.COTM_pkg.pyxb().SHORT_NAME._setValue('asd')
 try:
 	# remove content from previous run
 	autosar.test.edit().remove()

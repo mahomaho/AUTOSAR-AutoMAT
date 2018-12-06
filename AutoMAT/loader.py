@@ -13,7 +13,6 @@ def _readFile((name, validate)):
 		from AUTOSAR import CreateFromDocument
 		root = CreateFromDocument(open(name).read(),location_base=name)
 		_ModelLoader._setRoot(name, root, None, defaultdict(list))
-		print 'parsing ' + name + ' done'
 		return root
 	except pyxb.SimpleFacetValueError as e:
 		print 'Failed to parse ' + name + ', error: ' + e.details()
@@ -172,8 +171,14 @@ class _ModelLoader(object):
 
 
 if __name__ == '__main__':
+	# freeze support must be called first in script when using thread pool
 	from multiprocessing import freeze_support
+	freeze_support()
+	
 	import argparse
+	import time
+	start_time = time.time()
+
 	freeze_support()
 			
 	parser = argparse.ArgumentParser(description='AutoMat arxml script tool')
@@ -183,7 +188,9 @@ if __name__ == '__main__':
 						help='update file content with changes')
 	parser.add_argument('-d', '--debug', action='store_true',
 						help='debug mode, rerun scrips forever')
-	parser.add_argument('-v', '--disable_validation', action='store_true',
+	parser.add_argument('-v', '--verbose', action='store_true',
+						help='enable debug printouts')
+	parser.add_argument('-n', '--no_validation', action='store_true',
 						help='disable arxml content schema validation')
 	parser.add_argument('-o', '--outputFile', nargs='?', default="",
 						help='file to save merged model to')
@@ -200,7 +207,7 @@ if __name__ == '__main__':
 
 	
 	loader = _ModelLoader()
-	loader.load(args.input[:], processes=args.processes,disablevalidation=not args.disable_validation)
+	loader.load(args.input[:], processes=args.processes,disablevalidation=args.no_validation)
 	import imp
 	import traceback
 	if args.scripts != '':
@@ -215,3 +222,6 @@ if __name__ == '__main__':
 	
 	if args.update:
 		loader.saveChanges()
+		
+	print("all scripts run, total execution time was %s seconds" % (time.time() - start_time))
+
