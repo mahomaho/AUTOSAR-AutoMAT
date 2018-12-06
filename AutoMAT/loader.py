@@ -208,7 +208,7 @@ if __name__ == '__main__':
 		while(args.debug):
 			for script in scripts:
 				try:
-					imp.load_source('script', 'C:\\tEngineering\\AQ_Build\\AQ_BSW\\schema\\rtegen.py')
+					imp.load_source('script', script)
 	
 				except:
 					print traceback.format_exc()

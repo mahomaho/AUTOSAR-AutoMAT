@@ -158,12 +158,26 @@ class _modelbase(object):
 				self._xml = xml
 				self._ElementMaps = elementmaps
 			def save(self, filename):
+				source = self._xml
+				res = source
+				depth = 0
+				while source._parent is not None:
+					mod = source._parent.Factory()
+					oc=next(x for x in source._parent.orderedContent() if x.value == source)
+					eb = next(x for x in mod._ElementMap.values() if x.id() == oc.elementDeclaration.id())
+					eb.setOrAppend(mod,res)
+					try:
+						eb = next(x for x in mod._ElementMap.values() if x.id() == 'SHORT_NAME')
+						eb.setOrAppend(mod,source._parent.SHORT_NAME.value())
+					except: pass
+					res = mod
+					source = source._parent				
 				bds=pyxb.utils.domutils.BindingDOMSupport()
 				from pyxb.namespace.builtin import XMLSchema_instance as xsi
 				from pyxb.namespace import XMLNamespaces as xmlns
 				bds.declareNamespace(xsi)
 				
-				dom= self._xml.toDOM(bds,None,'AUTOSAR')
+				dom= res.toDOM(bds,None,'AUTOSAR')
 				bds.addAttribute(dom.documentElement, xsi.createExpandedName('schemaLocation'), "http://autosar.org/schema/r4.0 AUTOSAR_4-2-2.xsd")
 				dom.documentElement.setAttributeNS(xmlns.uri(), 'xmlns:xsi', xsi.uri())
 				xml=dom.toprettyxml('  ', '\n', None)
