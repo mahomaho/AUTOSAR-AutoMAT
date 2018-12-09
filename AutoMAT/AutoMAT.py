@@ -3,6 +3,7 @@ from collections import defaultdict
 
 autosar=None
 typedictionary=None
+argv=None
 
 def _str2bool(v):
 	v = v.lower()
@@ -138,9 +139,12 @@ class _modelbase(object):
 		return '/'+'/'.join(reversed(names))
 	def _cleanup(self):
 		if self._xml._ExpandedName is not None or self._xml._ContentTypeTag == self._xml._CT_SIMPLE:
-			self.parent()._xml._subs[self.name()].remove(self._xml)
-			if len(self.parent()._xml._subs[self.name()]) == 0:
-				del self.parent()._xml._subs[self.name()]
+			del self.parent()._xml._subs[self.name()]
+			# todo this may be an unnamed array element???
+		else:
+			for e in self._xml._ElementMap.values():
+				if e.isPlural():
+					del self.parent()._xml._subs[e.id()+'s']
 		for r in self._xml._refs:
 			r._dest = None
 		del self._xml._refs
@@ -180,7 +184,7 @@ class _modelbase(object):
 				dom= res.toDOM(bds,None,'AUTOSAR')
 				bds.addAttribute(dom.documentElement, xsi.createExpandedName('schemaLocation'), "http://autosar.org/schema/r4.0 AUTOSAR_4-2-2.xsd")
 				dom.documentElement.setAttributeNS(xmlns.uri(), 'xmlns:xsi', xsi.uri())
-				xml=dom.toprettyxml('  ', '\n', None)
+				xml=dom.toprettyxml('  ', '\n', encoding="utf-8")
 				import re
 				xml = re.sub('\<([a-zA-Z0-9]+)\s*/\>','<\g<1>></\g<1>>',xml)
 				with open(filename,"w+") as f:
@@ -230,14 +234,14 @@ class _modelbase(object):
 					if DEST is not None:
 						xml.DEST = DEST
 					else:
-						raise AssertionError('Creating reference object without DEST, required attribute')
+						raise AssertionError('Creating reference object without DEST, required attribute, value:' + val)
 				else:
 					xml = m.Factory(value)
 				xml._file = []
 				xml._refs = []
 				xml._parent = None
 				if xml._ExpandedName is not None or xml._ContentTypeTag == xml._CT_SIMPLE:
-					xml._subs = defaultdict(list)
+					xml._subs = {}
 				return _model(xml)
 			
 			def copy(self):
@@ -294,12 +298,10 @@ class _modelbase(object):
 						return self
 					if _xml2name(self._xml) == 'SHORT_NAME':
 						# changing name, update _subs container
-						self._xml._parent._parent._parent._subs[self._xml.value()].remove(self._xml._parent)
-						if len(self._xml._parent._parent._parent._subs[self._xml.value()]) == 0:
-							# remove sub type since no more exists with this name
-							del self._xml._parent._parent._parent._subs[self._xml.value()]
+						del self._xml._parent._parent._parent._subs[self._xml.value()]
 						self._xml._setValue(value)
-						self._xml._parent._parent._parent._subs[value].append(self._xml._parent)
+						#todo add check
+						self._xml._parent._parent._parent._subs[value] = self._xml._parent
 						return self
 					if not issubclass(type(value), _modelbase):
 						if self._xml._ContentTypeTag == self._xml._CT_MIXED:
@@ -339,11 +341,22 @@ class _modelbase(object):
 						eb = next(eb for eb in x._ElementMap.values() if eb.id() == 'SHORT_NAME')
 						_edit(x, [eb]).set(shortName)
 						# append SHORT_NAME to x subs
-						x._subs['SHORT_NAME'].append(x.SHORT_NAME)
+						if shortName in x._subs:
+							print('Model error: SHORT_NAME is not unique:' + shortName)
+						x._subs['SHORT_NAME'] = x.SHORT_NAME
 					parent = _model(x).parent()._xml
 					# set subs in parent if parent exists
 					if parent is not None:
-						parent._subs[_xml2name(x)].append(x)
+						name = _xml2name(x) # todo: this may be an array??
+						if name in parent._subs:
+							print('Model error: SHORT_NAME is not unique:' + name)
+						parent._subs[_xml2name(x)] = x
+				else:
+					for e in x._ElementMap.values():
+						if e.isPlural():
+							x._parent._subs[e.id()+'s']=getattr(x,e.id())
+						elif getattr(x, e.id()) is not None:
+							subs[e.id()] = getattr(x, e.id())
 				self._xml = x
 				self._ElementMaps = []
 				return self
@@ -391,9 +404,7 @@ class _model_simple(_modelbase):
 	def value(self):
 		return self.pyxb().value()
 	def _cleanup(self):
-		self.parent()._xml._subs[self.name()].remove(self._xml)
-		if len(self.parent()._xml._subs[self.name()]) == 0:
-			del self.parent()._xml._subs[self.name()]
+		del self.parent()._xml._subs[self.name()]
 		for r in self._xml._refs:
 			r._dest = None
 		del self._xml._refs
@@ -405,9 +416,7 @@ class _model_ref(_model_simple):
 	def dest(self):
 		return _model(self.pyxb()._dest)
 	def _cleanup(self):
-		self.parent()._xml._subs[self.name()].remove(self._xml)
-		if len(self.parent()._xml._subs[self.name()]) == 0:
-			del self.parent()._xml._subs[self.name()]
+		del self.parent()._xml._subs[self.name()]
 		self._xml._dest._refs.remove(self._xml)
 		del self._xml._dest
 		for r in self._xml._refs:
@@ -418,15 +427,7 @@ class _model_ref(_model_simple):
 class _model_container(_modelbase):
 	def __dir__(self):
 		ret=list(x for x in type(self).__dict__.keys() + _modelbase.__dict__.keys() if not x.startswith('_') and x not in ['value','conf'])
-		for oc in self._xml.orderedContent():
-			if oc.value._ContentTypeTag == oc.value._CT_ELEMENT_ONLY and oc.value._ExpandedName is None:
-				for ocp in oc.value.orderedContent():
-					if hasattr(ocp.value, 'SHORT_NAME'):
-						ret.append(ocp.value.SHORT_NAME.value())
-					ret.append(ocp.elementDeclaration.id()+'s')
-			else:
-				ret.append(oc.elementDeclaration.id())
-		ret = list(set(ret))
+		ret.extend(self._xml._subs.keys())
 		if self._xml._ContentTypeTag == self._xml._CT_MIXED:
 			ret.append('value')
 		elif hasattr(self._xml, 'DEFINITION_REF'):
@@ -437,25 +438,19 @@ class _model_container(_modelbase):
 	def conf(self):
 		return _model_conf(self.pyxb(), self.DEFINITION_REF.pyxb()._dest)
 	def __getattr__(self,name):
-		for oc in self._xml.orderedContent():
-			if oc.value._ContentTypeTag == oc.value._CT_ELEMENT_ONLY and oc.value._ExpandedName is None:
-				for ocp in oc.value.orderedContent():
-					if hasattr(ocp.value, 'SHORT_NAME') and ocp.value.SHORT_NAME.value() == name:
-						return _model(ocp.value)
+		if name in self._xml._subs.keys():
+			if type(self._xml._subs[name]) is pyxb.binding.content._PluralBinding:
+				return ModelList(_model(x) for x in self._xml._subs[name])
 			else:
-				if oc.elementDeclaration.id() == name:
-					return _model(oc.value)
+				return _model(self._xml._subs[name])
 		for e in self._xml._ElementMap.values():
-			if e.elementBinding().typeDefinition()._ExpandedName is None and e.elementBinding().typeDefinition()._ContentTypeTag == e.elementBinding().typeDefinition()._CT_ELEMENT_ONLY:
-				cont = getattr(self._xml, e.id())
-				if cont is not None:
-					for em in cont._ElementMap.values():
-						if em.id()+'s' == name:
-							return ModelList(_model(x) for x in getattr(cont, em.id()))
-				else:
-					for em in e.elementBinding().typeDefinition()._ElementMap.values():
+			if e.elementBinding().typeDefinition()._ExpandedName is None and e.elementBinding().typeDefinition()._ContentTypeTag is e.elementBinding().typeDefinition()._CT_ELEMENT_ONLY:
+				for em in e.elementBinding().typeDefinition()._ElementMap.values():
+					if em.isPlural():
 						if em.id()+'s' == name:
 							return ModelList()
+					elif em.id() == name:
+						return ModelList()
 					
 			elif e.id() == name:
 				return ModelList()
@@ -481,14 +476,14 @@ class _editable_conf(object):
 			ret=['set','remove','factory','copy']
 		else:
 			ret=['set','factory']
-		for name,d in ((x,val[0]) for x, val in self._def._subs.items() if type(val[0]).__name__ in _modelbase_conf._supported_parap_types):
+		for name,d in ((x,val) for x, val in self._def._subs.items() if type(val).__name__ in _modelbase_conf._supported_parap_types):
 			if  d.UPPER_MULTIPLICITY is not None and _model(d.UPPER_MULTIPLICITY).value() == '1':
 				ret.append(name)
 			else:
 				ret.append(name+'s')
 		return ret
 	def __getattr__(self, name):
-		for key,d in ((x,val[0]) for x, val in self._def._subs.items() if type(val[0]).__name__ in _modelbase_conf._supported_parap_types):
+		for key,d in ((x,val) for x, val in self._def._subs.items() if type(val).__name__ in _modelbase_conf._supported_parap_types):
 			if  d.UPPER_MULTIPLICITY is not None and _model(d.UPPER_MULTIPLICITY).value() == '1'and key == name: 
 				if self._depth == 0:
 					try:
@@ -569,7 +564,7 @@ class _modelbase_conf(object):
 		
 	def __dir__(self):
 		ret=['definition','config','edit']
-		for name,d in ((x,val[0]) for x, val in self._def._subs.items() if type(val[0]).__name__ in _modelbase_conf._supported_parap_types and len([conf for conf in val[0]._refs if conf._parent._parent._parent == self._conf]) != 0):
+		for name,d in ((x,val) for x, val in self._def._subs.items() if type(val).__name__ in _modelbase_conf._supported_parap_types and len([conf for conf in val[0]._refs if conf._parent._parent._parent == self._conf]) != 0):
 			if  d.UPPER_MULTIPLICITY is not None and _model(d.UPPER_MULTIPLICITY).value() == '1':
 				ret.append(name)
 			else:
@@ -577,16 +572,16 @@ class _modelbase_conf(object):
 		return ret
 
 	def __getattr__(self, name):
-		if name in self._def._subs and self._def._subs[name][0].UPPER_MULTIPLICITY is not None and _model(self._def._subs[name][0].UPPER_MULTIPLICITY).value() == '1':
-			p = self._def._subs[name][0]
+		if name in self._def._subs and self._def._subs[name].UPPER_MULTIPLICITY is not None and _model(self._def._subs[name].UPPER_MULTIPLICITY).value() == '1':
+			p = self._def._subs[name]
 			# found
 			try:
 				conf = next(x._parent for x in p._refs if x._parent._parent._parent == self._conf)
 				return _model_conf(conf,p)
 			except:
 				return ModelList()
-		elif name[-1] == 's' and name[:-1] in self._def._subs and (self._def._subs[name[:-1]][0].UPPER_MULTIPLICITY is None or _model(self._def._subs[name[:-1]][0].UPPER_MULTIPLICITY).value() > '1'):
-			p = self._def._subs[name[:-1]][0]
+		elif name[-1] == 's' and name[:-1] in self._def._subs and (self._def._subs[name[:-1]].UPPER_MULTIPLICITY is None or _model(self._def._subs[name[:-1]].UPPER_MULTIPLICITY).value() > '1'):
+			p = self._def._subs[name[:-1]]
 			# found
 			conf = ModelList(_model_conf(x._parent,p) for x in p._refs if x._parent._parent._parent == self._conf)
 			return conf

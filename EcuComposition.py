@@ -1,0 +1,72 @@
+from AutoMAT import *
+import enum
+import argparse
+
+parser = argparse.ArgumentParser(description='ECU Composition creator')
+parser.add_argument('-c', '--codeditems', help='codeditems list')
+parser.add_argument('-m', '--mappings', nargs='*', help='mapping csv files')
+parser.add_argument('-o', '--outputfile', help='output file name')
+args = parser.parse_args(argv)
+
+try:
+	# remove content from previous run
+	autosar.ecu.edit().remove()
+except:pass
+# create the root element of the config
+root = autosar.edit().AR_PACKAGES.AR_PACKAGE.set(shortName='ecu').ELEMENTS.COMPOSITION_SW_COMPONENT_TYPE.set(shortName='RootComposition')
+
+import csv
+
+with open(args.codeditems) as codedItemsFile:
+	codedItems = csv.reader(codedItemsFile, delimiter=';')
+	for swc in codedItems:
+		instance = swc[0].lower()
+		path = autosar.getRef('/'+swc[0]+'_pkg/'+swc[0]+'_swc/'+swc[0])
+		if path is None:
+			# try service interface path
+			path = autosar.getRef('/BSW_pkg/Services/'+swc[0]+'/'+swc[0])
+			if path is None:		
+				print 'cannot find: ' +  swc[0]
+				continue
+		root.COMPONENTS.SW_COMPONENT_PROTOTYPE.set(shortName=instance).TYPE_TREF.set(path)
+	
+addedMappings = {}
+for file in args.mappings:
+	with open(file) as mappingsFile:
+		mappings = csv.reader(mappingsFile, delimiter=';')
+	
+		for mapping in mappings:
+			if mapping[1].strip() == '' or mapping[0].strip() == '':
+				# empty mapping, ignore
+				continue
+			source,sourceport=mapping[1].split('.')
+			sourceport = sourceport.strip('()')
+			dest,destport=mapping[0].split('.')
+			destport = destport.strip('()')
+			if dest == 'IoHwAb' and destport.startswith('Pwm'):
+				destport=destport+'DutyAndFreq'
+				sourceport=sourceport+'DutyAndFreq'
+							
+			mappingName = '_'.join([source,sourceport,'to',dest,destport])
+			if mappingName in addedMappings:
+				print 'error: mapping with name ' + mappingName + ' already added'
+				continue
+			try:
+				mo=root.CONNECTORS.ASSEMBLY_SW_CONNECTOR.set(shortName=mappingName)
+				so = getattr(autosar.ecu.RootComposition,source.lower())
+				mo.REQUESTER_IREF.CONTEXT_COMPONENT_REF.set(so)
+				mo.REQUESTER_IREF.TARGET_R_PORT_REF.set(so.TYPE_TREF.dest().abspath()+'/'+sourceport)
+				do = getattr(autosar.ecu.RootComposition,dest.lower())
+				mo.PROVIDER_IREF.CONTEXT_COMPONENT_REF.set(do)
+				mo.PROVIDER_IREF.TARGET_P_PORT_REF.set(do.TYPE_TREF.dest().abspath()+'/'+destport)
+				addedMappings[mappingName] = None
+			except:
+				print 'error: cannot create mapping ' + mappingName
+	
+
+			
+print 'save to file'
+
+autosar.ecu.edit().save('test2.xml')
+
+print 'done'
