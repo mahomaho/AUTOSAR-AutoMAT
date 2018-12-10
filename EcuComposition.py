@@ -13,10 +13,11 @@ try:
 	autosar.ecu.edit().remove()
 except:pass
 # create the root element of the config
-root = autosar.edit().AR_PACKAGES.AR_PACKAGE.set(shortName='ecu').ELEMENTS.COMPOSITION_SW_COMPONENT_TYPE.set(shortName='RootComposition')
+root = autosar.edit().AR_PACKAGEs.set(shortName='ecu').COMPOSITION_SW_COMPONENT_TYPEs.set(shortName='RootComposition')
 
 import csv
 
+# create the root composition and add refs to all SWCs
 with open(args.codeditems) as codedItemsFile:
 	codedItems = csv.reader(codedItemsFile, delimiter=';')
 	for swc in codedItems:
@@ -28,8 +29,9 @@ with open(args.codeditems) as codedItemsFile:
 			if path is None:		
 				print 'cannot find: ' +  swc[0]
 				continue
-		root.COMPONENTS.SW_COMPONENT_PROTOTYPE.set(shortName=instance).TYPE_TREF.set(path)
+		root.SW_COMPONENT_PROTOTYPEs.set(shortName=instance).TYPE_TREF.set(path)
 	
+# add port connection mappings from list
 addedMappings = {}
 for file in args.mappings:
 	with open(file) as mappingsFile:
@@ -49,10 +51,10 @@ for file in args.mappings:
 							
 			mappingName = '_'.join([source,sourceport,'to',dest,destport])
 			if mappingName in addedMappings:
-				print 'error: mapping with name ' + mappingName + ' already added'
+				print 'warning: mapping with name ' + mappingName + ' already added'
 				continue
 			try:
-				mo=root.CONNECTORS.ASSEMBLY_SW_CONNECTOR.set(shortName=mappingName)
+				mo=root.ASSEMBLY_SW_CONNECTORs.set(shortName=mappingName)
 				so = getattr(autosar.ecu.RootComposition,source.lower())
 				mo.REQUESTER_IREF.CONTEXT_COMPONENT_REF.set(so)
 				mo.REQUESTER_IREF.TARGET_R_PORT_REF.set(so.TYPE_TREF.dest().abspath()+'/'+sourceport)

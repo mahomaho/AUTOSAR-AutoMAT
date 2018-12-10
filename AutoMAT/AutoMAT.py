@@ -1,3 +1,19 @@
+# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# Copyright (c) 2019 Mattias Holmqvist.
+# 
+# AutoMAT is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+# 
+# AutoMAT is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU General Public License
+# along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
+
 import pyxb
 from collections import defaultdict
 
@@ -138,21 +154,19 @@ class _modelbase(object):
 			next = next.parent()
 		return '/'+'/'.join(reversed(names))
 	def _cleanup(self):
-		if self._xml._ExpandedName is not None or self._xml._ContentTypeTag == self._xml._CT_SIMPLE:
+		if hasattr(self._xml, '_subs'):
 			del self.parent()._xml._subs[self.name()]
-			# todo this may be an unnamed array element???
-		else:
-			for e in self._xml._ElementMap.values():
-				if e.isPlural():
-					del self.parent()._xml._subs[e.id()+'s']
-		for r in self._xml._refs:
-			r._dest = None
-		del self._xml._refs
-		#del self._xml._parent
-		del self._xml._file
+		for e in self._xml._ElementMap.values():
+			if e.isPlural():
+				del self.parent()._xml._subs[e.id()+'s']
 		for oc in self._xml.orderedContent():
 			if type(oc) != pyxb.binding.basis.NonElementContent:
 				_model(oc.value)._cleanup()
+		for r in self._xml._refs:
+			r._dest = None
+		del self._xml._refs
+		del self._xml._file
+		del self._xml._parent
 			
 	def edit(self):
 		class _edit(object):
@@ -300,7 +314,8 @@ class _modelbase(object):
 						# changing name, update _subs container
 						del self._xml._parent._parent._parent._subs[self._xml.value()]
 						self._xml._setValue(value)
-						#todo add check
+						if value in self._xml._parent._parent._parent._subs:
+							print 'error: SHORT_NAME is not unique: ' + value
 						self._xml._parent._parent._parent._subs[value] = self._xml._parent
 						return self
 					if not issubclass(type(value), _modelbase):
@@ -321,9 +336,9 @@ class _modelbase(object):
 					self._ElementMaps.pop(0)
 					self._xml = edit._xml
 				# one level remains, fix that
-				if self._ElementMaps[0].id() == 'SHORT_NAME' and self._xml.SHORT_NAME is not None:
-					# shortname is autocreated, set it and call set again
-					self._xml = self._xml.SHORT_NAME
+				if not self._ElementMaps[0].isPlural() and getattr(self._xml, self._ElementMaps[0].id()) is not None:
+					# value exists, update elementmaps and call set again
+					self._xml = getattr(self._xml, self._ElementMaps[0].id())
 					self._ElementMaps = []
 					return self.set(value)
 				if value is not None and issubclass(type(value), _modelbase) and 'DEST' not in self._ElementMaps[0].elementBinding().typeDefinition()._AttributeMap.keys():
@@ -333,30 +348,32 @@ class _modelbase(object):
 					
 				self._ElementMaps[0].setOrAppend(self._xml, x)
 				x._parent = self._xml
-				if x._ExpandedName is not None or x._ContentTypeTag == x._CT_SIMPLE:
-					if hasattr(x, 'SHORT_NAME') and x.SHORT_NAME is None:
-						# add SHORT_NAME to x
-						if shortName is None:
-							shortName = self._ElementMaps[0].id()
-						eb = next(eb for eb in x._ElementMap.values() if eb.id() == 'SHORT_NAME')
-						_edit(x, [eb]).set(shortName)
-						# append SHORT_NAME to x subs
-						if shortName in x._subs:
-							print('Model error: SHORT_NAME is not unique:' + shortName)
-						x._subs['SHORT_NAME'] = x.SHORT_NAME
-					parent = _model(x).parent()._xml
-					# set subs in parent if parent exists
-					if parent is not None:
-						name = _xml2name(x) # todo: this may be an array??
+				parent = _model(x).parent()._xml
+				if parent is not None:
+					subs = parent._subs
+				else:
+					# dummy subs to make the code compile
+					subs = {}
+				if x._ContentTypeTag is not x._CT_ELEMENT_ONLY or x._ExpandedName is not None:
+					if hasattr(x, 'SHORT_NAME'):
+						if x.SHORT_NAME is None:
+							# add SHORT_NAME to x
+							if shortName is None:
+								shortName = self._ElementMaps[0].id()
+							_edit(x).SHORT_NAME.set(shortName)
+						name = x.SHORT_NAME.value()
 						if name in parent._subs:
 							print('Model error: SHORT_NAME is not unique:' + name)
-						parent._subs[_xml2name(x)] = x
-				else:
-					for e in x._ElementMap.values():
-						if e.isPlural():
-							x._parent._subs[e.id()+'s']=getattr(x,e.id())
-						elif getattr(x, e.id()) is not None:
-							subs[e.id()] = getattr(x, e.id())
+						subs[name] = x
+						subs = x._subs
+					else:
+						if not self._ElementMaps[0].isPlural():
+							# set subs in parent if parent exists
+							subs[self._ElementMaps[0].id()] = x
+						subs = x._subs
+				for e in x._ElementMap.values():
+					if e.isPlural():
+						subs[e.id()+'s']=getattr(x,e.id())
 				self._xml = x
 				self._ElementMaps = []
 				return self
@@ -366,34 +383,42 @@ class _modelbase(object):
 					ret = ['remove','set','copy','save','factory']
 					if len(self._xml._AttributeMap) > 0:
 						ret.append('set_attribute')
-				elif self._ElementMaps[-1].elementBinding().typeDefinition()._ExpandedName is not None:
-					ret = ['set','factory']
-				elif 'DEST' in self._ElementMaps[-1].elementBinding().typeDefinition()._AttributeMap.keys():
-					ret = ['set']
+					em = self._xml._ElementMap.values()
 				else:
-					ret = []
+					ret = ['set','factory']
+					em = self._ElementMaps[-1].elementBinding().typeDefinition()._ElementMap.values()
+				for e in em:
+					if e.elementBinding().typeDefinition()._ExpandedName is None and e.elementBinding().typeDefinition()._ContentTypeTag is e.elementBinding().typeDefinition()._CT_ELEMENT_ONLY:
+						for ee in e.elementBinding().typeDefinition()._ElementMap.values():
+							ret.append(ee.id()+'s')
+					else:
+						if e.isPlural():
+							ret.append(e.id()+'s')
+						else:
+							ret.append(e.id())
+				return ret
+			def __getattr__(self, nam):
 				if len(self._ElementMaps) == 0:
 					em = self._xml._ElementMap.values()
 				else:
 					em = self._ElementMaps[-1].elementBinding().typeDefinition()._ElementMap.values()
-				ret.extend(x.id() for x in em)
-				return ret
-			def __getattr__(self, nam):
-				if len(self._ElementMaps) == 0:
-					if self._xml._ContentTypeTag == self._xml._CT_SIMPLE:
-						raise AttributeError
-					xml = getattr(self._xml,nam)
-					if xml is not None and type(xml) != pyxb.binding.content._PluralBinding:
-						return _edit(xml)
-					elementmap = self._xml._ElementMap.values()
-				else:
-					elementmap = self._ElementMaps[-1].elementBinding().typeDefinition()._ElementMap.values()
-				for e in elementmap:
-					if nam == e.id():
-						em=[]
-						em.extend(self._ElementMaps)
-						em.append(e)
-						return _edit(self._xml, em)
+				for e in em:
+					if e.elementBinding().typeDefinition()._ExpandedName is None and e.elementBinding().typeDefinition()._ContentTypeTag is e.elementBinding().typeDefinition()._CT_ELEMENT_ONLY:
+						for ee in e.elementBinding().typeDefinition()._ElementMap.values():
+							if nam == ee.id()+'s':
+								if len(self._ElementMaps) == 0 and getattr(self._xml, e.id()) is not None:
+									return _edit(getattr(self._xml, e.id()),[ee])
+								else:
+									return _edit(self._xml,self._ElementMaps+[e,ee])
+					else:
+						if e.isPlural():
+							if e.id()+'s' == nam:
+								return _edit(self._xml,self._ElementMaps+[e])
+						elif e.id() == nam:
+							if len(self._ElementMaps) == 0 and getattr(self._xml, e.id()) is not None:
+								return _edit(getattr(self._xml, e.id()))
+							else:
+								return _edit(self._xml,self._ElementMaps+[e])
 				raise AttributeError
 		
 		return _edit(self.pyxb())
@@ -528,7 +553,6 @@ class _editable_conf(object):
 class _modelbase_conf(object):
 	_supported_parap_types = ['ECUC_BOOLEAN_PARAM_DEF','ECUC_INTEGER_PARAM_DEF','ECUC_FLOAT_PARAM_DEF','ECUC_ENUMERATION_PARAM_DEF','ECUC_PARAM_CONF_CONTAINER_DEF','ECUC_MODULE_DEF','ECUC_REFERENCE_DEF','ECUC_FOREIGN_REFERENCE_DEF','ECUC_STRING_PARAM_DEF']
 	_confcontainer=None
-	_confparentcontainer=None
 	_def = None
 	_conf = None
 	def __init__(self,model,_def):
@@ -552,8 +576,7 @@ class _modelbase_conf(object):
 			raise AssertionError('basetype cannot set a value')
 		return self
 	def _create(self,shortName=None):
-		parent=getattr(_model(self._conf).edit(), self._confparentcontainer)
-		value = getattr(parent, self._confcontainer).set(shortName=shortName)
+		value = getattr(_model(self._conf).edit(), self._confcontainer).set(shortName=shortName)
 		self._conf = value._xml
 		# set default value
 		try:
@@ -592,31 +615,13 @@ class _modelbase_conf(object):
 		return _editable_conf(self._conf, self._def)
 
 class _model_conf_ECUC_MODULE_DEF(_modelbase_conf):
-	_confcontainer='ECUC_MODULE_CONFIGURATION_VALUES'
-	_confparentcontainer='ELEMENTS'
+	_confcontainer='ECUC_MODULE_CONFIGURATION_VALUESs'
 
 class _model_conf_ECUC_PARAM_CONF_CONTAINER_DEF(_modelbase_conf):
-	_confcontainer='ECUC_CONTAINER_VALUE'
-	#_confparentcontainer='CONTAINERS' #SUB_CONTAINERS
-	def _create(self,shortName=None):
-		edit = _model(self._conf).edit()
-		if hasattr(edit, 'SUB_CONTAINERS'):
-			parent=getattr(edit, 'SUB_CONTAINERS')
-		elif hasattr(edit, 'CONTAINERS'):
-			parent=getattr(edit, 'CONTAINERS')
-		else:
-			raise AssertionError('invalid parent to ECUC_PARAM_CONF_CONTAINER_DEF')
-		value = getattr(parent, self._confcontainer).set(shortName=shortName)
-		self._conf = value._xml
-		# set default value
-		#if hasattr(self._def, 'DEFAULT_VALUE') and self._def.DEFAULT_VALUE is not None:
-		#	value.set(self._def.DEFAULT_VALUE.value())
-		value.DEFINITION_REF.set(_model(self._def))
-		return self
+	_confcontainer='ECUC_CONTAINER_VALUEs'
 
 class _model_conf_ECUC_BOOLEAN_PARAM_DEF(_modelbase_conf):
-	_confcontainer='ECUC_NUMERICAL_PARAM_VALUE'
-	_confparentcontainer='PARAMETER_VALUES'
+	_confcontainer='ECUC_NUMERICAL_PARAM_VALUEs'
 	def __dir__(self):
 		ret=list(x for x in type(self).__dict__.keys()+_modelbase_conf.__dict__.keys() if x[0] != '_')
 		return ret
@@ -640,8 +645,7 @@ class _model_conf_ECUC_BOOLEAN_PARAM_DEF(_modelbase_conf):
 		raise AttributeError
 
 class _model_conf_ECUC_INTEGER_PARAM_DEF(_modelbase_conf):
-	_confcontainer='ECUC_NUMERICAL_PARAM_VALUE'
-	_confparentcontainer='PARAMETER_VALUES'
+	_confcontainer='ECUC_NUMERICAL_PARAM_VALUEs'
 	def __dir__(self):
 		ret=list(x for x in type(self).__dict__.keys()+_modelbase_conf.__dict__.keys() if x[0] != '_')
 		return ret
@@ -653,8 +657,7 @@ class _model_conf_ECUC_INTEGER_PARAM_DEF(_modelbase_conf):
 		raise AttributeError
 
 class _model_conf_ECUC_ENUMERATION_PARAM_DEF(_modelbase_conf):
-	_confcontainer='ECUC_TEXTUAL_PARAM_VALUE'
-	_confparentcontainer='PARAMETER_VALUES'
+	_confcontainer='ECUC_TEXTUAL_PARAM_VALUEs'
 	def __dir__(self):
 		ret=list(x for x in type(self).__dict__.keys()+_modelbase_conf.__dict__.keys() if x[0] != '_')
 		ret.extend('is' + x for x in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEFs.SHORT_NAME.value())
@@ -674,8 +677,7 @@ class _model_conf_ECUC_ENUMERATION_PARAM_DEF(_modelbase_conf):
 		raise AttributeError
 
 class _model_conf_ECUC_STRING_PARAM_DEF(_modelbase_conf):
-	_confcontainer='ECUC_TEXTUAL_PARAM_VALUE'
-	_confparentcontainer='PARAMETER_VALUES'
+	_confcontainer='ECUC_TEXTUAL_PARAM_VALUEs'
 	def __dir__(self):
 		ret=list(x for x in type(self).__dict__.keys()+_modelbase_conf.__dict__.keys() if x[0] != '_')
 		return ret
@@ -687,8 +689,7 @@ class _model_conf_ECUC_STRING_PARAM_DEF(_modelbase_conf):
 		raise AttributeError
 
 class _model_conf_ECUC_FLOAT_PARAM_DEF(_modelbase_conf):
-	_confcontainer='ECUC_NUMERICAL_PARAM_VALUE'
-	_confparentcontainer='PARAMETER_VALUES'
+	_confcontainer='ECUC_NUMERICAL_PARAM_VALUEs'
 	def __dir__(self):
 		ret=list(x for x in type(self).__dict__.keys()+_modelbase_conf.__dict__.keys() if x[0] != '_')
 		return ret
@@ -700,8 +701,7 @@ class _model_conf_ECUC_FLOAT_PARAM_DEF(_modelbase_conf):
 		raise AttributeError
 
 class _model_conf_ECUC_REFERENCE_DEF(_modelbase_conf):
-	_confcontainer='ECUC_REFERENCE_VALUE'
-	_confparentcontainer='REFERENCE_VALUES'
+	_confcontainer='ECUC_REFERENCE_VALUEs'
 	def __dir__(self):
 		ret=list(x for x in type(self).__dict__.keys()+_modelbase_conf.__dict__.keys() if x[0] != '_')
 		return ret
