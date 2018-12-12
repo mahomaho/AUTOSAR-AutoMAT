@@ -21,64 +21,124 @@ from AutoMAT import _model
 try:
     import tkinter as tk #python3
     from tkinter import ttk
+    from tkinter import messagebox
 except ImportError:
     import Tkinter as tk #python2
+    import tkMessageBox as messagebox
     import ttk
 
 
-top = tk.Tk()
-#top.minsize(width=300, height=400)
-#top.resizable(width=0, height=0)
-top.title('GoMAT: An AUTOSAR model viewer from AutoMAT')
-
-
-style = ttk.Style()
-style.configure("mystyle.Treeview", highlightthickness=0, bd=0, font=('Calibri', 11)) # Modify the font of the body
-style.configure("mystyle.Treeview.Heading", font=('Calibri', 13,'bold')) # Modify the font of the headings
-style.layout("mystyle.Treeview", [('mystyle.Treeview.treearea', {'sticky': 'nswe'})]) # Remove the borders
-
-tree=ttk.Treeview(top,style="mystyle.Treeview")
-
-tree["columns"]=("one","two","three")
-tree.column("#0", width=500, minwidth=250)
-tree.column("one", width=300, minwidth=50)
-tree.column("two", width=250, minwidth=10)
-tree.column("three", width=800, minwidth=10)
-
-tree.heading("#0",text="Element",anchor=tk.W)
-tree.heading("one", text="value",anchor=tk.W)
-tree.heading("two", text="Type",anchor=tk.W)
-tree.heading("three", text="file",anchor=tk.W)
-
-# Level 1
-#n1=tree.insert("", 0, text="AUTOSAR", values=("","",""))
-
-def nodeadder(tree,parent,asr):
-	for name,node in asr._subs.items():
-		if type(node) is pyxb.binding.content._PluralBinding or name=='SHORT_NAME':
-			continue
-		if node._ContentTypeTag is asr._CT_ELEMENT_ONLY:
-			ny = tree.insert(parent, "end", text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('container',))
+class AutosarTree(ttk.Treeview):
+	scroll_y = None
+	popup_menu = None
+	
+	def on_click_heading(self, col, reverse):
+		self.heading(col,command=lambda: self.on_click_heading(col, not reverse))
+		self.sort_column(col, reverse)
+		
+	def sort_column(self, col, reverse, parent=''):
+		if col == '#0':
+			l = [(self.item(k)['text'], k) for k in self.get_children(parent)]
 		else:
-			try:
-				ny = tree.insert(parent, "end", text=name, values=(_model(node).value(), node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
-			except:
-				ny = tree.insert(parent, "end", text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
-		nodeadder(tree,ny,node)
+			l = [(self.set(k, col), k) for k in self.get_children(parent)]
+		if len(l) > 1:
+			l.sort(key=lambda t: t[0], reverse=reverse)
+		    #      ^^^^^^^^^^^^^^^^^^^^^^^
+		
+			for index, (val, k) in enumerate(l):
+				self.move(k, parent, index)
+				self.sort_column(col, reverse, k)
+		elif len(l) == 1:
+			self.sort_column(col, reverse, k)
 
+	
+	def nodeadder(self,parent,asr):
+		for name,node in asr._subs.items():
+			if type(node) is pyxb.binding.content._PluralBinding or name=='SHORT_NAME':
+				continue
+			if node._ContentTypeTag is asr._CT_ELEMENT_ONLY:
+				ny = self.insert(parent, "end", text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('container',))
+			else:
+				try:
+					ny = self.insert(parent, "end", text=name, values=(_model(node).value(), node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
+				except:
+					ny = self.insert(parent, "end", text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
+			self.nodeadder(ny,node)
 
+	def popup(self, event):
+	    """action in event of button 3 on tree view"""
+	    # select row under mouse
+	    iid = self.identify_row(event.y)
+	    if iid:
+	        # mouse pointer over item
+	        #self.selection_set(iid)
+	        self.popup_menu.tk_popup(event.x_root, event.y_root, 0)
+	    else:
+	        # mouse pointer not over item
+	        # occurs when items do not fill frame
+	        # no action required
+	        pass
 
-nodeadder(tree,"",autosar.pyxb())
+	def delete_selected(self):
+		pass
+		#for i in self.curselection()[::-1]:
+			#self.delete(i)
 
-tree.tag_configure('container', background='#F0F0F0')
-tree.tag_configure('parameter', background='#DFDFDF', font=('Calibri', 10,'bold'))
+	def select_all(self):
+		messagebox.showinfo("Window", "Hello World!")
+		pass
+		#self.selection_set(0, 'end')
+		       
+	def __init__(self, parent, *args, **kwargs):
+		
+		
+		style = ttk.Style()
+		style.configure("mystyle.Treeview", highlightthickness=0, bd=0, font=('Calibri', 11)) # Modify the font of the body
+		style.configure("mystyle.Treeview.Heading", font=('Calibri', 13,'bold')) # Modify the font of the headings
+		style.layout("mystyle.Treeview", [('mystyle.Treeview.treearea', {'sticky': 'nswe'})]) # Remove the borders
+		
+		ttk.Treeview.__init__(self, parent, *args, style="mystyle.Treeview", **kwargs)
+		self.bind("<Button-3>", self.popup)
+		self.popup_menu = tk.Menu(self, tearoff=0)
+		self.popup_menu.add_command(label="Delete",
+									command=self.delete_selected)
+		self.popup_menu.add_command(label="Select All",
+									command=self.select_all)
+		
+		self["columns"]=("one","two","three")
+		self.column("#0", width=500, minwidth=250)
+		self.column("one", width=300, minwidth=50)
+		self.column("two", width=250, minwidth=10)
+		self.column("three", width=800, minwidth=10)
+		
+		self.heading("#0",text="Element",anchor=tk.W, command=lambda c="#0": self.on_click_heading(c, False))
+		self.heading("one", text="value",anchor=tk.W, command=lambda c="one": self.on_click_heading(c, False))
+		self.heading("two", text="Type",anchor=tk.W, command=lambda c="two": self.on_click_heading(c, False))
+		self.heading("three", text="file",anchor=tk.W, command=lambda c="three": self.on_click_heading(c, False))
+				
+		self.nodeadder("",autosar.pyxb())
+		
+		self.tag_configure('container', background='#F0F0F0')
+		self.tag_configure('parameter', background='#DFDFDF', font=('Calibri', 10,'bold'))
+		
+		self.scroll_y = tk.Scrollbar(parent, orient="vertical", command=self.yview)
+		
+		self.configure(yscrollcommand=self.scroll_y.set)
+	
+	def pack(self, *args, **kwargs):
+		ttk.Treeview.pack(self, *args, side=tk.LEFT,fill=tk.BOTH, **kwargs)
+		self.scroll_y.pack(side='right', fill='y')
+		
+		
+		
 
-scroll_y = tk.Scrollbar(top, orient="vertical", command=tree.yview)
-scroll_y.pack(side='right', fill='y')
+window = tk.Tk()
+#self.window.minsize(width=300, height=400)
+#self.window.resizable(width=0, height=0)
+window.title('GoMAT: An AUTOSAR model viewer from AutoMAT')
 
-tree.configure(yscrollcommand=scroll_y.set)
-tree.pack(side=tk.LEFT,fill=tk.BOTH)
-
-
+tree = AutosarTree(window)
+tree.pack()
+		
 # Code to add widgets will go here...
-top.mainloop()
+window.mainloop()
