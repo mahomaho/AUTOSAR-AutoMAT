@@ -27,21 +27,19 @@ except ImportError:
     import Tkinter as tk #python2
     import ttk
 
-class hover_window (tk.Toplevel):
+class PopupWindow (tk.Toplevel):
 
-    def __init__ (self, coords, text):
+    def __init__ (self, coords):
         tk.Toplevel.__init__ (self)
         self.geometry ("+%d+%d" % (coords [0], coords [1]))
         self.config (bg = "white")
-        tk.Label (self, text = text, bg = "white", relief = "ridge", borderwidth = 3, wraplength = 600, justify = "left").grid ()
         self.overrideredirect (True)
         self.update ()
-        self.bind ("<Enter>", lambda event: self.destroy ())
+        self.bind ("<Leave>", lambda event: self.destroy ())
 
 
-class AutosarTree(ttk.Treeview):
+class AutosarTree(ttk.Treeview, object):
 	scroll_y = None
-	popup_menu = None
 	
 	def on_click_heading(self, col, reverse):
 		self.heading(col,command=lambda: self.on_click_heading(col, not reverse))
@@ -76,77 +74,9 @@ class AutosarTree(ttk.Treeview):
 					ny = self.insert(parent, "end", text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
 			self.nodeadder(ny,node)
 
-	def popup(self, event):
-	    """action in event of button 3 on tree view"""
-	    # select row under mouse
-	    iid = self.identify_row(event.y)
-	    if iid:
-	        # mouse pointer over item
-	        #self.selection_set(iid)
-	        self.popup_menu.entryconfig(0, command=lambda : self.show_help(event.x_root, event.y_root, iid))
-	        self.popup_menu.tk_popup(event.x_root, event.y_root, 0)
-	    else:
-	        # mouse pointer not over item
-	        # occurs when items do not fill frame
-	        # no action required
-	        pass
-
-	def on_show_info(self):
-		pass
-		#for i in self.curselection()[::-1]:
-			#self.delete(i)
-
-	def select_all(self):
-		pass
-		#self.selection_set(0, 'end')
+	def __init__(self, parent, model, *args, **kwargs):
 		
-	def show_help (self, x, y, iid):
-		#self.wind = hover_window ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
-		abspath = []
-		parent = iid
-		while(parent != ''):
-			abspath.append(self.item(parent)['text'])
-			parent = self.parent(parent)
-		path = '/' + '/'.join(reversed(abspath))
-		obj = autosar.getRef(path)
-		showtext = 'Element name: ' + self.item(iid)['text']
-		showtext += '\n\nFull Path: ' + path
-		showtext += '\n\nSource file(s):\n\t' + '\n\t'.join(obj.pyxb()._file)
-		showtext += '\n\nObject type: ' + obj.pyxb()._diagnosticName()
-		if obj.pyxb().__doc__ is not None:
-			showtext += '\n\nObject type info:\n' + obj.pyxb().__doc__
-		
-		self.wind = hover_window ((x, y), showtext)
-		
-	def start_help (self,event):
-		# Create a new help timer
-		#self.start_help_timer = self.after(1000, self.show_help)
-		pass
-
-	def end_help (self,event):
-		# If therre is one, end the help timer
-		#self.after_cancel(self.start_help_timer)
-		pass
-
-		
-			       
-	def __init__(self, parent, *args, **kwargs):
-		
-		
-		style = ttk.Style()
-		style.configure("mystyle.Treeview", highlightthickness=0, bd=0, font=('Calibri', 11)) # Modify the font of the body
-		style.configure("mystyle.Treeview.Heading", font=('Calibri', 13,'bold')) # Modify the font of the headings
-		style.layout("mystyle.Treeview", [('mystyle.Treeview.treearea', {'sticky': 'nswe'})]) # Remove the borders
-		
-		ttk.Treeview.__init__(self, parent, *args, style="mystyle.Treeview", **kwargs)
-		self.bind("<Button-3>", self.popup)
-		self.bind ("<Enter>", self.start_help)
-		self.bind ("<Leave>", self.end_help)
-		self.popup_menu = tk.Menu(self, tearoff=0)
-		self.popup_menu.add_command(label="Info",
-									command=self.on_show_info)
-		self.popup_menu.add_command(label="Select All",
-									command=self.select_all)
+		ttk.Treeview.__init__(self, parent, *args, **kwargs)
 		
 		self["columns"]=("value","Type","file")
 		self.column("#0", width=500, minwidth=200)
@@ -159,8 +89,9 @@ class AutosarTree(ttk.Treeview):
 		self.heading("value", text="value",anchor=tk.W, command=lambda c="value": self.on_click_heading(c, False))
 		self.heading("Type", text="Type",anchor=tk.W, command=lambda c="Type": self.on_click_heading(c, False))
 		self.heading("file", text="file",anchor=tk.W, command=lambda c="file": self.on_click_heading(c, False))
-				
-		self.nodeadder("",autosar.pyxb())
+		
+		ny = self.insert("", "end", text=model.name(), open=True, values=("", model.pyxb()._diagnosticName().rsplit('}',1)[-1], model.pyxb()._file), tags=('container',))
+		self.nodeadder(ny,model.pyxb())
 		
 		self.tag_configure('container', background='#F0F0F0')
 		self.tag_configure('parameter', background='#DFDFDF', font=('Calibri', 10,'bold'))
@@ -174,20 +105,109 @@ class AutosarTree(ttk.Treeview):
 		ttk.Treeview.pack(self, *args, side=tk.LEFT,fill=tk.BOTH, expand=True, **kwargs)
 		
 		
+class MainWindowTree(AutosarTree):
+	popup_menu = None
+
+	def __init__(self, parent, *args, **kwargs):
+
+		style = ttk.Style()
+		style.configure("mystyle.Treeview", highlightthickness=0, bd=0, font=('Calibri', 11)) # Modify the font of the body
+		style.configure("mystyle.Treeview.Heading", font=('Calibri', 13,'bold')) # Modify the font of the headings
+		style.layout("mystyle.Treeview", [('mystyle.Treeview.treearea', {'sticky': 'nswe'})]) # Remove the borders
 		
+		AutosarTree.__init__(self, parent, autosar, *args, style="mystyle.Treeview", **kwargs)
+
+		super(AutosarTree, self).bind("<Button-3>", self.popup)
+		#self.bind ("<Enter>", self.start_help)
+		#self.bind ("<Leave>", self.end_help)
+
+	def popup(self, event):
+		"""action in event of button 3 on tree view"""
+		# select row under mouse
+		iid = self.identify_row(event.y)
+		if iid:
+			# mouse pointer over item
+			popup_menu = tk.Menu(tearoff=0)
+			popup_menu.add_command(label="Info", command=lambda : self.show_help(event.x_root, event.y_root, iid))
+			popup_menu.add_command(label="Select All", command=self.select_all)
+
+			parent = iid
+			abspath = []
+			while(parent != ''):
+				abspath.append(self.item(parent)['text'])
+				parent = self.parent(parent)
+			path = '/' + '/'.join(reversed(abspath[:-1]))
+			obj = autosar.getRef(path)
+			if hasattr(obj, 'dest') and obj.dest()._xml is not None:
+				popup_menu.add_command(label="Show reference", command=lambda : self.on_show_ref(event.x_root, event.y_root, obj))
+				
+			#self.selection_set(iid)
+			#popup_menu.entryconfig(0, command=lambda : self.show_help(event.x_root, event.y_root, iid))
+			popup_menu.tk_popup(event.x_root+60, event.y_root+20, 0)
+		else:
+			# mouse pointer not over item
+			# occurs when items do not fill frame
+			# no action required
+			pass
+
+#	def on_show_info(self):
+#		pass
+		#for i in self.curselection()[::-1]:
+			#self.delete(i)
+	def on_show_ref(self, x, y, obj):
+		wind = PopupWindow ((x, y))
+		ref = AutosarTree(wind, obj.dest())
+		ref.pack()
+
+	def select_all(self):
+		pass
+		#self.selection_set(0, 'end')
+		
+	def show_help (self, x, y, iid):
+		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
+		abspath = []
+		parent = iid
+		while(parent != ''):
+			abspath.append(self.item(parent)['text'])
+			parent = self.parent(parent)
+		path = '/' + '/'.join(reversed(abspath[:-1]))
+		obj = autosar.getRef(path)
+		showtext = 'Element name: ' + self.item(iid)['text']
+		showtext += '\n\nFull Path: ' + path
+		showtext += '\n\nSource file(s):\n\t' + '\n\t'.join(obj.pyxb()._file)
+		showtext += '\n\nObject type: ' + obj.pyxb()._diagnosticName()
+		if obj.pyxb().__doc__ is not None:
+			showtext += '\n\nObject type info:\n' + obj.pyxb().__doc__
+		
+		wind = PopupWindow ((x, y))
+		tk.Label (wind, text = showtext, bg = "light yellow", relief = "ridge", borderwidth = 3, wraplength = 600, justify = "left").grid ()
+		
+	def start_help (self,event):
+		# Create a new help timer
+		#self.start_help_timer = self.after(1000, self.show_help)
+		pass
+
+	def end_help (self,event):
+		# If therre is one, end the help timer
+		#self.after_cancel(self.start_help_timer)
+		pass
+
+		
+			       
+			
 
 window = tk.Tk()
 #self.window.minsize(width=300, height=400)
 #self.window.resizable(width=0, height=0)
 #window.geometry('800x800')
 
-tree = AutosarTree(window)
+tree = MainWindowTree(window)
 
 window.title('GoMAT: An AUTOSAR model viewer from AutoMAT')
 import base64
 imgicon = tk.PhotoImage(data=base64.b64decode(loggo))
-window.tk.call('wm', 'iconphoto', window._w, imgicon)
 tree.pack()
+window.tk.call('wm', 'iconphoto', window._w, imgicon)
 		
 # Code to add widgets will go here...
 window.mainloop()
