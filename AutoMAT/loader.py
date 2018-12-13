@@ -243,6 +243,8 @@ if __name__ == '__main__':
 	import AutoMAT
 	while(True):
 		for script in args.scripts:
+			import gc
+			gc.collect()
 			print 'execute :' + script
 			script = script.split()
 			AutoMAT.argv = script[1:]
