@@ -19,11 +19,15 @@ from collections import defaultdict, OrderedDict
 from multiprocessing import Pool as _ThreadPool
 import sys
 import xml
+from pyxb.exceptions_ import ValidationError
 
 #must be top level function to make it picklable
-def _readFile((name, validate)):
+def _readFile(arg):
+	(name, validate) = arg
 	try:
-		print 'parsing file ' + name
+		import gc
+		gc.collect()
+		print('parsing file ' + name)
 		sys.setrecursionlimit(10000)
 		#disable validation when reading
 		pyxb.RequireValidWhenParsing(validate)
@@ -36,17 +40,32 @@ def _readFile((name, validate)):
 		for oc in root.orderedContent():
 			_ModelLoader._setRoot(name, oc, root, root._subs)
 		return root
-	except pyxb.SimpleFacetValueError as e:
-		print 'Failed to parse ' + name + ', error: ' + e.details()
-		print '\tlocation: '+ e.location
+	except pyxb.ValidationError as e:
+		print('Failed to parse ' + name + ', error: ' + repr(e))
 		return name
-	except pyxb.exceptions_.SimpleContentAbsentError as e:
-		print 'Failed to parse ' + name + ', error: ' + e.details()
-		print '\tlocation: '+ e.location
+	except pyxb.PyXBException as e:
+		print('Failed to parse ' + name + ', error: ' + repr(e))
 		return name
+		
+#	except pyxb.SimpleFacetValueError as e:
+#		print('Failed to parse ' + name + ', error: ' + e.details())
+#		print('\tlocation: '+ e.location)
+#		return name
+#	except pyxb.exceptions_.SimpleContentAbsentError as e:
+#		print('Failed to parse ' + name + ', error: ' + e.details())
+#		print('\tlocation: '+ e.location)
+#		return name
+#	except pyxb.exceptions_.NamespaceError as e:
+#		print('Failed to parse ' + name + ', error: '# + e.details())
+##		print('\tlocation: '+ e.location)
+#		return name
+	except Exception as e:
+		print('Failed to parse ' + name + ', error: ' + repr(e))# + e.details()
+		return name
+		
 
 def _saveFile(content):
-	print 'Saving changes in ' + content._file[0]
+	print('Saving changes in ' + content._file[0])
 	from AUTOSAR import Namespace as autosarnamespace
 	pyxb.utils.domutils.BindingDOMSupport.SetDefaultNamespace(autosarnamespace)
 	sys.setrecursionlimit(10000)
@@ -75,13 +94,17 @@ class _ModelLoader(object):
 		pool.close()
 		pool.join()
   
-		print 'merge model\n'
+		print('merge model\n')
+		y=[]
 		for x in self.files:
 			if type(x) == str:
-				print 'Failed to convert file:' + x + '\n'
+				print('Failed to convert file:' + x + '\n')
 				self.files.remove(x)
+			else:
+				y.append(x)
+		self.files = y
 		self.model = self._mergeModel(self.files, defaultdict(list), None)
-		print 'create type dictionary\n'
+		print('create type dictionary\n')
 		self.typedictionary = defaultdict(list)
 		self._createTypeDictionary(self.model)
 		#from AutoMAT import typedictionary,autosar
@@ -89,14 +112,14 @@ class _ModelLoader(object):
 		import AutoMAT
 		#global typedictionary
 		AutoMAT.typedictionary = self.typedictionary
-		print 'merge done\n'
+		print('merge done\n')
 		from AutoMAT import _model
 		AutoMAT.autosar = _model(self.model)
 		def _getRef(self,path):
 			path = path.split('/')[1:]
 			current = self._xml
 			for name in path:
-				if not current._subs.has_key(name):
+				if name not in current._subs.keys():
 					return None
 				current = current._subs[name]
 			return AutoMAT._model(current)
@@ -106,7 +129,7 @@ class _ModelLoader(object):
 		path = path.split('/')[1:]
 		current = self.model
 		for name in path:
-			if not current._subs.has_key(name):
+			if name not in current._subs.keys():
 				return None
 			current = current._subs[name]
 		return current
@@ -118,7 +141,7 @@ class _ModelLoader(object):
 			for oc in xml.orderedContent():
 				self._createTypeDictionary(oc.value)
 		else:
-			if xml._AttributeMap.has_key('DEST'):
+			if 'DEST' in xml._AttributeMap.keys():
 				dest = self.getRef(xml.value())
 				xml._dest = dest
 				if dest is not None: dest._refs.append(xml)
@@ -133,20 +156,27 @@ class _ModelLoader(object):
 			return xml[0]
 		elif xml[0]._ContentTypeTag == xml[0]._CT_SIMPLE:
 			if len([x for x in xml if x.value() != xml[0].value()]) > 0:
-				raise "Merging simple content with different content"
-			ret = xml[0].Factory(xml[0].value())
+				import AutoMAT
+				print('error: cannot merge container ' + AutoMAT._model(xml[0]).abspath() + ' since data is different: ')
+				print('\tvalues: ' + str([x.value() for x in xml]))
+				print('\tfrom files:' + str([x._file[0] for x in xml]))
+				print('\tWill use ' + xml[0].value())
+				ret = xml[0].Factory(xml[0].value())
 		else:
 			ret = xml[0].Factory()
 			if xml[0]._ContentTypeTag == xml[0]._CT_MIXED:
-				merged = None
+				data = []
 				for x in xml:
-					value = [oc for oc in x.orderedContent() if type(oc) == pyxb.binding.basis.NonElementContent]
-					if len(value) > 0:
-						if merged is not None and merged != value[0]:
-							raise "Merging mixed content with different content"
-						merged = value[0]
-				if merged is not None:
-					ret.orderedContent().append(pyxb.binding.basis.NonElementContent(value))
+					content = list(oc.value for oc in x.orderedContent() if type(oc) is pyxb.binding.basis.NonElementContent)
+					if len(content) > 0:
+						data.append((content[0],xml))
+				if len(data) > 0:
+					if len([x for x in data[1:] if x[0] != data[0][0]]) > 1:
+						print('error: cannot merge container ' + AutoMAT._model(xml[0]).abspath() + ' since data is different: ')
+						print('\tvalues: ' + str([x[0] for x in data[1:] if x[0] != data[0][0]]))
+						print('\tfrom files:' + str([x[1]._file[0] for x in data[1:] if x[0] != data[0][0]]))
+						print('\tWill use ' + data[0][0])
+					ret.orderedContent().append(pyxb.binding.basis.NonElementContent(data[0][0]))
 		ret._file = list(f._file for f in xml)
 		ret._refs = []
 		ret._parent = parent
@@ -261,14 +291,14 @@ if __name__ == '__main__':
 		for script in args.scripts:
 			import gc
 			gc.collect()
-			print 'execute :' + script
+			print('execute :' + script)
 			script = script.split()
 			AutoMAT.argv = script[1:]
 			try:
 				imp.load_source('script', script[0])
 
 			except:
-				print traceback.format_exc()
+				print(traceback.format_exc())
 		if not args.debug:break
 	if args.update:
 		loader.saveChanges()

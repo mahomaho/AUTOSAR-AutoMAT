@@ -84,7 +84,7 @@ class ModelList (list):
 							else:
 								ret.append(res)
 						except: pass
-	 				return ret
+					return ret
 				return on_all
 		except:pass
 		ret = type(self)()
@@ -97,10 +97,10 @@ class ModelList (list):
 			except: pass
 		return ret
 
- 	def __dir__(self):
+	def __dir__(self):
 		ret = ModelList.__dict__.keys() + dir(list)
 		for x in self:
-	 		ret.extend(dir(x))
+			ret.extend(dir(x))
 		return list(set(ret))
 
 # add an operator default to pyxb.binding.basis.simpleTypeDefinition returning the object unmodified for fault handling
@@ -315,7 +315,7 @@ class _modelbase(object):
 						del self._xml._parent._parent._parent._subs[self._xml.value()]
 						self._xml._setValue(value)
 						if value in self._xml._parent._parent._parent._subs:
-							print 'error: SHORT_NAME is not unique: ' + value
+							print('error: SHORT_NAME is not unique: ' + value)
 						self._xml._parent._parent._parent._subs[value] = self._xml._parent
 						return self
 					if not issubclass(type(value), _modelbase):
@@ -439,6 +439,8 @@ class _model_ref(_model_simple):
 	def __dir__(self):
 		return [x for x in type(self).__dict__.keys() + _model_simple.__dict__.keys() + _modelbase.__dict__.keys() if not x.startswith('_')]
 	def dest(self):
+		if self.pyxb()._dest is None:
+			return None
 		return _model(self.pyxb()._dest)
 	def _cleanup(self):
 		del self.parent()._xml._subs[self.name()]

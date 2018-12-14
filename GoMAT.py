@@ -161,7 +161,7 @@ class MainWindowTree(AutosarTree):
 				parent = self.parent(parent)
 			path = '/' + '/'.join(reversed(abspath[:-1]))
 			obj = autosar.getRef(path)
-			if hasattr(obj, 'dest') and obj.dest()._xml is not None:
+			if hasattr(obj, 'dest') and obj.dest() is not None:
 				popup_menu.add_command(label="Show reference", command=lambda : self.on_show_ref(event.x_root, event.y_root, obj))
 				
 			#self.selection_set(iid)
