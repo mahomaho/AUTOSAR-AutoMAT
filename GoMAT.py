@@ -60,23 +60,43 @@ class AutosarTree(ttk.Treeview, object):
 		elif len(l) == 1:
 			self.sort_column(col, reverse, k)
 
-	
-	def nodeadder(self,parent,asr):
+	def exand_row(self, item, expand=True):
+		self.item(item, open=expand)
+		for child in self.get_children(item):
+			self.exand_row(child, expand)
+		
+	def on_expand_subtree(self, event):
+		"""action in event of shift and double click"""
+		# select row under mouse
+		iid = self.identify_row(event.y)
+		if iid:
+			open = self.item(iid)['open']
+			self.exand_row(iid, not open)
+			# mouse pointer over item
+		else:
+#			# mouse pointer not over item
+#			# occurs when items do not fill frame
+#			# no action required
+			pass
+		
+	def nodeadder(self,parent,asr,openExpanded):
+		numRows=0
 		for name,node in asr._subs.items():
 			if type(node) is pyxb.binding.content._PluralBinding or name=='SHORT_NAME':
 				continue
 			if node._ContentTypeTag is asr._CT_ELEMENT_ONLY:
-				ny = self.insert(parent, "end", text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('container',))
+				ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('container',))
 			else:
 				try:
-					ny = self.insert(parent, "end", text=name, values=(_model(node).value(), node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
+					ny = self.insert(parent, "end", open=openExpanded, text=name, values=(_model(node).value(), node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
 				except:
-					ny = self.insert(parent, "end", text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
-			self.nodeadder(ny,node)
+					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
+			numRows += 1 + self.nodeadder(ny,node,openExpanded)
+		return numRows
 
-	def __init__(self, parent, model, *args, **kwargs):
+	def __init__(self, parent, model, openExpanded=False, **kwargs):
 		
-		ttk.Treeview.__init__(self, parent, *args, **kwargs)
+		ttk.Treeview.__init__(self, parent, **kwargs)
 		
 		self["columns"]=("value","Type","file")
 		self.column("#0", width=500, minwidth=200)
@@ -91,19 +111,15 @@ class AutosarTree(ttk.Treeview, object):
 		self.heading("file", text="file",anchor=tk.W, command=lambda c="file": self.on_click_heading(c, False))
 		
 		ny = self.insert("", "end", text=model.name(), open=True, values=("", model.pyxb()._diagnosticName().rsplit('}',1)[-1], model.pyxb()._file), tags=('container',))
-		self.nodeadder(ny,model.pyxb())
+		numRows = self.nodeadder(ny,model.pyxb(), openExpanded)
+		if(openExpanded):
+			self['height']=numRows+1
+
 		
 		self.tag_configure('container', background='#F0F0F0')
 		self.tag_configure('parameter', background='#DFDFDF', font=('Calibri', 10,'bold'))
 		
-		self.scroll_y = tk.Scrollbar(parent, orient="vertical", command=self.yview)
-		
-		self.configure(yscrollcommand=self.scroll_y.set)
-	
-	def pack(self, *args, **kwargs):
-		self.scroll_y.pack(side='right', fill='y')
-		ttk.Treeview.pack(self, *args, side=tk.LEFT,fill=tk.BOTH, expand=True, **kwargs)
-		
+		self.bind('<Double-Button-3>', self.on_expand_subtree)		
 		
 class MainWindowTree(AutosarTree):
 	popup_menu = None
@@ -115,9 +131,16 @@ class MainWindowTree(AutosarTree):
 		style.configure("mystyle.Treeview.Heading", font=('Calibri', 13,'bold')) # Modify the font of the headings
 		style.layout("mystyle.Treeview", [('mystyle.Treeview.treearea', {'sticky': 'nswe'})]) # Remove the borders
 		
-		AutosarTree.__init__(self, parent, autosar, *args, style="mystyle.Treeview", **kwargs)
+		AutosarTree.__init__(self, parent, autosar, *args, style="mystyle.Treeview", height=30, **kwargs)
 
-		super(AutosarTree, self).bind("<Button-3>", self.popup)
+		self.bind("<Button-3>", self.popup)
+		scroll_y = tk.Scrollbar(parent, orient="vertical", command=self.yview)
+		self.configure(yscrollcommand=scroll_y.set)
+		scroll_y.pack(side='right', fill='y')
+		
+	def pack(self, *args, **kwargs):
+		ttk.Treeview.pack(self, *args, side=tk.LEFT,fill=tk.BOTH, expand=True, **kwargs)
+
 		#self.bind ("<Enter>", self.start_help)
 		#self.bind ("<Leave>", self.end_help)
 
@@ -129,7 +152,7 @@ class MainWindowTree(AutosarTree):
 			# mouse pointer over item
 			popup_menu = tk.Menu(tearoff=0)
 			popup_menu.add_command(label="Info", command=lambda : self.show_help(event.x_root, event.y_root, iid))
-			popup_menu.add_command(label="Select All", command=self.select_all)
+			#popup_menu.add_command(label="Select All", command=self.select_all)
 
 			parent = iid
 			abspath = []
@@ -156,11 +179,12 @@ class MainWindowTree(AutosarTree):
 			#self.delete(i)
 	def on_show_ref(self, x, y, obj):
 		wind = PopupWindow ((x, y))
-		ref = AutosarTree(wind, obj.dest())
+		ref = AutosarTree(wind, obj.dest(), openExpanded=True)
+		ref.column("#0", width=300)
 		ref.pack()
 
-	def select_all(self):
-		pass
+	#def select_all(self):
+		#pass
 		#self.selection_set(0, 'end')
 		
 	def show_help (self, x, y, iid):
@@ -197,18 +221,19 @@ class MainWindowTree(AutosarTree):
 			
 
 window = tk.Tk()
-#self.window.minsize(width=300, height=400)
-#self.window.resizable(width=0, height=0)
-#window.geometry('800x800')
+try:
 
-tree = MainWindowTree(window)
-
-window.title('GoMAT: An AUTOSAR model viewer from AutoMAT')
-import base64
-imgicon = tk.PhotoImage(data=base64.b64decode(loggo))
-tree.pack()
-window.tk.call('wm', 'iconphoto', window._w, imgicon)
-		
-# Code to add widgets will go here...
-window.mainloop()
-
+	tree = MainWindowTree(window)
+	
+	window.title('GoMAT: An AUTOSAR model viewer from AutoMAT')
+	try:
+		import base64
+		imgicon = tk.PhotoImage(data=base64.b64decode(loggo))
+		tree.pack()
+		window.tk.call('wm', 'iconphoto', window._w, imgicon)
+	except:pass		
+	# Code to add widgets will go here...
+	window.mainloop()
+except Exception as e:
+	window.quit()
+	raise e
