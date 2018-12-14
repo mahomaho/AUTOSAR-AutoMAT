@@ -161,7 +161,7 @@ class _ModelLoader(object):
 				print('\tvalues: ' + str([x.value() for x in xml]))
 				print('\tfrom files:' + str([x._file[0] for x in xml]))
 				print('\tWill use ' + xml[0].value())
-				ret = xml[0].Factory(xml[0].value())
+			ret = xml[0].Factory(xml[0].value())
 		else:
 			ret = xml[0].Factory()
 			if xml[0]._ContentTypeTag == xml[0]._CT_MIXED:
@@ -191,13 +191,18 @@ class _ModelLoader(object):
 					subs[e.id()+'s'] = getattr(ret,e.id())			
 		for e in ret._ElementMap.values():
 			if e.isPlural():
-				splitted = defaultdict(list)
-				for x in xml:
-					for n in getattr(x,e.id()):
-						splitted[_ModelLoader._xml2name(n)].append(n)
-				for x in sorted(splitted.keys()):
-					merged = _ModelLoader._mergeModel(splitted[x], subs, ret)
-					e.append(ret, merged)
+				if hasattr(e.elementBinding().typeDefinition(),'SHORT_NAME'):
+					splitted = defaultdict(list)
+					for x in xml:
+						for n in getattr(x,e.id()):
+							splitted[_ModelLoader._xml2name(n)].append(n)
+					for x in sorted(splitted.keys()):
+						merged = _ModelLoader._mergeModel(splitted[x], subs, ret)
+						e.append(ret, merged)
+				else:
+					for x in xml:
+						for n in getattr(x,e.id()):
+							e.append(ret, n)
 			else:
 				tbm = list(x for x in (getattr(f, e.id()) for f in xml) if x is not None)
 				if len(tbm) > 0:
