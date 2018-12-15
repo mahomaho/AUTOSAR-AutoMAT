@@ -17,6 +17,7 @@
 
 from AutoMAT import *
 from AutoMAT import _model
+from _collections import defaultdict
 
 loggo='R0lGODdhMQApANUAAP/////VZv+qZsyqZv+qmczVZszVmf/Vmcyqmf+qM8yAZsyqM8yAM5mAM8zVzMyAAJmAAP/VzJlVAJlVM2YrAGZVAMxVAJmqZv//zJmqM/+AM8wAAJkrAJkAAJmAZswrM8wrAJkrM8xVM8wAM5kAM/8rAP8rM2ZVM/8AAP8AM8xVZv9VM////////////////////////////////////////////////////////////////////////////////ywAAAAAMQApAAAG/0CAcEgsGo/IpHLJbDqf0KgyIBAMCAGBVDoUFAoFw2EQKAQOA4IUWggECgZEQRAoBAICQkAgbRqAgkIgcAgIEIPEYCAQBA4BAhAgHA4RCiKRSBQGBIHDoSAYDASJwWIgSCQGAgKBKBwMBoxho0EkEgcIQWEgGCwEi8FAQCQCFgugAwAADAYDBgAAQDAGQIBwSBQIBoiFIDEYJBILIpFIHAwQC8VwwGAQicJBYbEQLASDxWLBeBCJxCFiMBBAhJHB4EEkCoGCxWIxWAwEi8UgIQEChENiETAQDAYTiWAweBiHg0ZjIRgIEovBYJFYSIzGIWIwGAwQiMJAYkwsBAoFQ/8gGAgEgsFgAFwMKBUgQDgkEgeDwaAwGBAKg2JgsGg0LAzGQ7AYDASDhYLRmEiKxWFhMBggDIPLoAgILBgMCARCXAwWwAFjwVAoKpIFECAcEgeDgWAwUBCJGMYi05hMiEQGo8FQMBgVyWCxGAwWguFAgBAMBkSiUMNYNCREokCwYTQYDSBDwZFwNpxOpzMQDAaDAWIwAAKEQyJg4WEwigBB4gMCgUAMhcLjqUg2G06ns+kMBoIBwrAYJBKDgaAIYDCKA80HtAF9Qp8OgwFkMBqNCojT6WwEg4FgMBhwNptNZ7BIJD5AgHAoXIg2IE5n8/mEPptOx9NoKAYSCqSzGQz/BojBoNPhdDqdxWAB6hABjoRoRAJtQB3Q5rP5dIAcDojBYDA8HAikMRgIDINBp7PpcBIJEGgUAgKEwlJpMUgMEqHRZ7MBgTgczobjaTQ4lAoE0hAMEIMOZ8MRDAYg0GfzGQpBIFOpBBIMBILBAAT8gDqcDqfD4EgkFY6IIRoMEBxORzAAbTgf0OYDBAiFoBLoUwKVSqVPabEQCBILTqcjkUgknJNEMoFANpyFILH5gEabzeYzFIJKJZDpYyqZSiVTCVgqgQSLgUCQAEqEQ4nIslgsRqDNB/TZfDYfIEAoLIFKJlPJBAJ9TJ9SqWT6lEqf0kKQGAwWEwlnMBhsQKAN/wjU4YA+oKHQZAKVSqUSqFQymUrAEupTKplKJdOmVGIIFoPBYMQBgTYb0IYDAm1AQIBQaCqZPiVQyfQplVKgEqhkKpVKJRPIVPqAPqUSCAQCfTigz4YDAoE+w6GpVAKZSp8PqGQCgYAlU6lUKqE+JdOmVCqlSh/Sh7MBfUCbEQc0AgKEQ0DJVDJ9QKZSCQRCgT6fEhAkFJZKoJIJVAKNQJvNR7gRbjhAgHAoLJlKpRIIVCqVUKVSqWQqfUygUqlkKoFMplJo09mAPhzQhgQiEoWl0gf0AZVMINAHhCp9gCVQyVQCgUogEAi0+YBApBFoE9pwgADhkEgElUqlD6hUApiZSp8SqFQybUqmUslUKo2AIOFw8wEChENikQgymUCmT6lUApVKpZKpBBqVSiUQiNMBbUAjo9FY3JQ+JhAIWBIOSyBQ6VMCjUCgDUgFBAiHxKLxCCwJh6aSSQj6lD6gDgcEBAiHxKLxWASBSiWQCVQCgT6j0OaDRCKRxVWpZAKVTKDRB4REIpFIIQgEMoFCSCQSiTSCQshiEAA7'
 
@@ -81,17 +82,50 @@ class AutosarTree(ttk.Treeview, object):
 		
 	def nodeadder(self,parent,asr,openExpanded):
 		numRows=0
-		for name,node in asr._subs.items():
-			if type(node) is pyxb.binding.content._PluralBinding or name=='SHORT_NAME':
-				continue
-			if node._ContentTypeTag is asr._CT_ELEMENT_ONLY:
-				ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('container',))
-			else:
-				try:
-					ny = self.insert(parent, "end", open=openExpanded, text=name, values=(_model(node).value(), node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
-				except:
-					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
-			numRows += 1 + self.nodeadder(ny,node,openExpanded)
+		if hasattr(asr, 'DEFINITION_REF') and asr.DEFINITION_REF._dest is not None:
+			sorted = defaultdict(list)
+			for name,node in asr._subs.items():
+				if type(node) is pyxb.binding.content._PluralBinding or name=='SHORT_NAME':
+					continue
+				elif node._ContentTypeTag is asr._CT_ELEMENT_ONLY and hasattr(node, 'SHORT_NAME'):
+					ref = node.DEFINITION_REF._dest
+					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(ref).abspath(), node._file), tags=('config',))
+					numRows += 1 + self.nodeadder(ny,node,openExpanded)
+				elif hasattr(node, 'DEFINITION_REF') and node.DEFINITION_REF is not None:
+					ref = node.DEFINITION_REF._dest
+					if ref is not None:
+						sorted[ref.SHORT_NAME.value()].append(node)
+					else:
+						ny = self.insert(parent, "end", open=openExpanded, text=name, values=(_model(node).value(), node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('config',))
+						numRows += 1 + self.nodeadder(ny,node,openExpanded)
+			for name, nodes in sorted.items():
+				if ref.UPPER_MULTIPLICITY is not None and _model(ref.UPPER_MULTIPLICITY).value() == '1':
+					try:
+						ny = self.insert(parent, "end", open=openExpanded, text=name, values=(str(_model(nodes[0]).conf().value()), _model(ref).abspath(), nodes[0]._file), tags=('container',))
+						numRows += 1
+					except:
+						pass
+						# ignore parameter if value not set
+				else:
+					for id,node in enumerate(nodes):
+						try:
+							ny = self.insert(parent, "end", open=openExpanded, text=name+'['+str(id)+']', values=(str(_model(node).conf().value()), _model(ref).abspath(), node._file), tags=('config',))
+							numRows += 1
+						except:
+							pass
+							# ignore parameter if value not set
+		else:
+			for name,node in asr._subs.items():
+				if type(node) is pyxb.binding.content._PluralBinding or name=='SHORT_NAME':
+					continue
+				if node._ContentTypeTag is asr._CT_ELEMENT_ONLY:
+					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('container',))
+				else:
+					try:
+						ny = self.insert(parent, "end", open=openExpanded, text=name, values=(_model(node).value(), node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
+					except:
+						ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
+				numRows += 1 + self.nodeadder(ny,node,openExpanded)
 		return numRows
 
 	def __init__(self, parent, model, openExpanded=False, **kwargs):
@@ -118,6 +152,7 @@ class AutosarTree(ttk.Treeview, object):
 		
 		self.tag_configure('container', background='#F0F0F0')
 		self.tag_configure('parameter', background='#DFDFDF', font=('Calibri', 10,'bold'))
+		self.tag_configure('config', background='#e0ffe0', font=('Calibri', 10,'bold'))
 		
 		self.bind('<Double-Button-3>', self.on_expand_subtree)		
 		
@@ -234,6 +269,5 @@ try:
 	except:pass		
 	# Code to add widgets will go here...
 	window.mainloop()
-except Exception as e:
+finally:
 	window.quit()
-	raise e
