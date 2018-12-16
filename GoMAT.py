@@ -59,7 +59,7 @@ class AutosarTree(ttk.Treeview, object):
 				self.move(k, parent, index)
 				self.sort_column(col, reverse, k)
 		elif len(l) == 1:
-			self.sort_column(col, reverse, k)
+			self.sort_column(col, reverse, l[0][1])
 
 	def exand_row(self, item, expand=True):
 		self.item(item, open=expand)
@@ -99,9 +99,10 @@ class AutosarTree(ttk.Treeview, object):
 						ny = self.insert(parent, "end", open=openExpanded, text=name, values=(_model(node).value(), node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('config',))
 						numRows += 1 + self.nodeadder(ny,node,openExpanded)
 			for name, nodes in sorted.items():
-				if ref.UPPER_MULTIPLICITY is not None and _model(ref.UPPER_MULTIPLICITY).value() == '1':
+				ref = nodes[0].DEFINITION_REF._dest
+				if _model(ref).UPPER_MULTIPLICITY.value().default('1') == '1':
 					try:
-						ny = self.insert(parent, "end", open=openExpanded, text=name, values=(str(_model(nodes[0]).conf().value()), _model(ref).abspath(), nodes[0]._file), tags=('container',))
+						ny = self.insert(parent, "end", open=openExpanded, text=name, values=(str(_model(nodes[0]).conf().value()), _model(ref).abspath(), nodes[0]._file), tags=('config',))
 						numRows += 1
 					except:
 						pass

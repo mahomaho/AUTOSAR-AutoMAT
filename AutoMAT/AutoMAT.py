@@ -504,14 +504,14 @@ class _editable_conf(object):
 		else:
 			ret=['set','factory']
 		for name,d in ((x,val) for x, val in self._def._subs.items() if type(val).__name__ in _modelbase_conf._supported_parap_types):
-			if  d.UPPER_MULTIPLICITY is not None and _model(d.UPPER_MULTIPLICITY).value() == '1':
+			if  _upperMultiplicity(d) == 1:
 				ret.append(name)
 			else:
 				ret.append(name+'s')
 		return ret
 	def __getattr__(self, name):
 		for key,d in ((x,val) for x, val in self._def._subs.items() if type(val).__name__ in _modelbase_conf._supported_parap_types):
-			if  d.UPPER_MULTIPLICITY is not None and _model(d.UPPER_MULTIPLICITY).value() == '1'and key == name: 
+			if  _upperMultiplicity(d) == 1 and key == name: 
 				if self._depth == 0:
 					try:
 						conf = next(x._parent for x in d._refs if x._parent._parent._parent == self._conf)
@@ -586,18 +586,23 @@ class _modelbase_conf(object):
 		except:pass
 		value.DEFINITION_REF.set(_model(self._def))
 		return self
-		
+	@staticmethod
+	def _upperMultiplicity(definition):
+		d= _model(definition)
+		if _str2bool(d.UPPER_MULTIPLICITY_INFINITE.value().default('false')):
+			return float("inf")
+		return int(d.UPPER_MULTIPLICITY.value().default('1'))
 	def __dir__(self):
 		ret=['definition','config','edit']
 		for name,d in ((x,val) for x, val in self._def._subs.items() if type(val).__name__ in _modelbase_conf._supported_parap_types and len([conf for conf in val[0]._refs if conf._parent._parent._parent == self._conf]) != 0):
-			if  d.UPPER_MULTIPLICITY is not None and _model(d.UPPER_MULTIPLICITY).value() == '1':
+			if  _upperMultiplicity(_model(d)) == 1:
 				ret.append(name)
 			else:
 				ret.append(name+'s')
 		return ret
 
 	def __getattr__(self, name):
-		if name in self._def._subs and self._def._subs[name].UPPER_MULTIPLICITY is not None and _model(self._def._subs[name].UPPER_MULTIPLICITY).value() == '1':
+		if name in self._def._subs and _upperMultiplicity(self._def._subs[name]) == 1:
 			p = self._def._subs[name]
 			# found
 			try:
@@ -605,7 +610,7 @@ class _modelbase_conf(object):
 				return _model_conf(conf,p)
 			except:
 				return ModelList()
-		elif name[-1] == 's' and name[:-1] in self._def._subs and (self._def._subs[name[:-1]].UPPER_MULTIPLICITY is None or _model(self._def._subs[name[:-1]].UPPER_MULTIPLICITY).value() > '1'):
+		elif name[-1] == 's' and name[:-1] in self._def._subs and _upperMultiplicity(self._def._subs[name[:-1]]) > 1:
 			p = self._def._subs[name[:-1]]
 			# found
 			conf = ModelList(_model_conf(x._parent,p) for x in p._refs if x._parent._parent._parent == self._conf)
