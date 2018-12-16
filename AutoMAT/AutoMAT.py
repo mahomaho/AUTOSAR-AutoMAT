@@ -461,7 +461,7 @@ class _model_container(_modelbase):
 			ret.append('conf')
 		return ret
 	def value(self): # get mixed data
-		return pyxb.binding.datatypes.string(next(x for x in self._xml.orderedContent() if type(x) == pyxb.binding.basis.NonElementContent).value)
+		return pyxb.binding.datatypes.string(next((x.value for x in self._xml.orderedContent() if type(x) == pyxb.binding.basis.NonElementContent), ''))
 	def conf(self):
 		return _model_conf(self.pyxb(), self.DEFINITION_REF.pyxb()._dest)
 	def __getattr__(self,name):

@@ -19,13 +19,13 @@ These products uses Python and some packages.
 
 To be able to run,..
 
-Install Python27 or your computer, preferrably the 64-bit variant since the Autosar model if often big and therefore a lot of RAM is needed
+Install Python or your computer, preferrably the 64-bit variant since the Autosar model if often big and therefore a lot of RAM is needed
 
-Install python package manager, pip
+Install python package manager if not included in your installation, pip
 
 Install pyxb package (python -m pip install Pyxb)
 
-Install python 3 like enumerator library (python -m pip install enum34)
+Install python 3 like enumerator library if using python 2 (python -m pip install enum34)
 
 Done!
 

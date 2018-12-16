@@ -41,6 +41,7 @@ class PopupWindow (tk.Toplevel):
 
 class AutosarTree(ttk.Treeview, object):
 	scroll_y = None
+	xmlref = None
 	
 	def on_click_heading(self, col, reverse):
 		self.heading(col,command=lambda: self.on_click_heading(col, not reverse))
@@ -48,7 +49,7 @@ class AutosarTree(ttk.Treeview, object):
 		
 	def sort_column(self, col, reverse, parent=''):
 		if col == '#0':
-			l = [(self.item(k)['text'], k) for k in self.get_children(parent)]
+			l = [(self.item(k,option='text'), k) for k in self.get_children(parent)]
 		else:
 			l = [(self.set(k, col), k) for k in self.get_children(parent)]
 		if len(l) > 1:
@@ -71,7 +72,7 @@ class AutosarTree(ttk.Treeview, object):
 		# select row under mouse
 		iid = self.identify_row(event.y)
 		if iid:
-			open = self.item(iid)['open']
+			open = self.item(iid,option='open')
 			self.exand_row(iid, not open)
 			# mouse pointer over item
 		else:
@@ -90,6 +91,7 @@ class AutosarTree(ttk.Treeview, object):
 				elif node._ContentTypeTag is asr._CT_ELEMENT_ONLY and hasattr(node, 'SHORT_NAME'):
 					ref = node.DEFINITION_REF._dest
 					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(ref).abspath(), node._file), tags=('config',))
+					self.xmlref[ny] = node
 					numRows += 1 + self.nodeadder(ny,node,openExpanded)
 				elif hasattr(node, 'DEFINITION_REF') and node.DEFINITION_REF is not None:
 					ref = node.DEFINITION_REF._dest
@@ -97,12 +99,14 @@ class AutosarTree(ttk.Treeview, object):
 						sorted[ref.SHORT_NAME.value()].append(node)
 					else:
 						ny = self.insert(parent, "end", open=openExpanded, text=name, values=(_model(node).value(), node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('config',))
+						self.xmlref[ny] = node
 						numRows += 1 + self.nodeadder(ny,node,openExpanded)
 			for name, nodes in sorted.items():
 				ref = nodes[0].DEFINITION_REF._dest
 				if _model(ref).UPPER_MULTIPLICITY.value().default('1') == '1':
 					try:
 						ny = self.insert(parent, "end", open=openExpanded, text=name, values=(str(_model(nodes[0]).conf().value()), _model(ref).abspath(), nodes[0]._file), tags=('config',))
+						self.xmlref[ny] = nodes[0]
 						numRows += 1
 					except:
 						pass
@@ -111,6 +115,7 @@ class AutosarTree(ttk.Treeview, object):
 					for id,node in enumerate(nodes):
 						try:
 							ny = self.insert(parent, "end", open=openExpanded, text=name+'['+str(id)+']', values=(str(_model(node).conf().value()), _model(ref).abspath(), node._file), tags=('config',))
+							self.xmlref[ny] = node
 							numRows += 1
 						except:
 							pass
@@ -121,16 +126,20 @@ class AutosarTree(ttk.Treeview, object):
 					continue
 				if node._ContentTypeTag is asr._CT_ELEMENT_ONLY:
 					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('container',))
+					self.xmlref[ny] = node
 				else:
 					try:
 						ny = self.insert(parent, "end", open=openExpanded, text=name, values=(_model(node).value(), node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
+						self.xmlref[ny] = node
 					except:
 						ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
+						self.xmlref[ny] = node
 				numRows += 1 + self.nodeadder(ny,node,openExpanded)
 		return numRows
 
 	def __init__(self, parent, model, openExpanded=False, **kwargs):
 		
+		self.xmlref = {}
 		ttk.Treeview.__init__(self, parent, **kwargs)
 		
 		self["columns"]=("value","Type","file")
@@ -146,6 +155,7 @@ class AutosarTree(ttk.Treeview, object):
 		self.heading("file", text="file",anchor=tk.W, command=lambda c="file": self.on_click_heading(c, False))
 		
 		ny = self.insert("", "end", text=model.name(), open=True, values=("", model.pyxb()._diagnosticName().rsplit('}',1)[-1], model.pyxb()._file), tags=('container',))
+		self.xmlref[ny] = model.pyxb()
 		numRows = self.nodeadder(ny,model.pyxb(), openExpanded)
 		if(openExpanded):
 			self['height']=numRows+1
@@ -190,13 +200,7 @@ class MainWindowTree(AutosarTree):
 			popup_menu.add_command(label="Info", command=lambda : self.show_help(event.x_root, event.y_root, iid))
 			#popup_menu.add_command(label="Select All", command=self.select_all)
 
-			parent = iid
-			abspath = []
-			while(parent != ''):
-				abspath.append(self.item(parent)['text'])
-				parent = self.parent(parent)
-			path = '/' + '/'.join(reversed(abspath[:-1]))
-			obj = autosar.getRef(path)
+			obj = _model(self.xmlref[iid])
 			if hasattr(obj, 'dest') and obj.dest() is not None:
 				popup_menu.add_command(label="Show reference", command=lambda : self.on_show_ref(event.x_root, event.y_root, obj))
 				
@@ -225,15 +229,9 @@ class MainWindowTree(AutosarTree):
 		
 	def show_help (self, x, y, iid):
 		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
-		abspath = []
-		parent = iid
-		while(parent != ''):
-			abspath.append(self.item(parent)['text'])
-			parent = self.parent(parent)
-		path = '/' + '/'.join(reversed(abspath[:-1]))
-		obj = autosar.getRef(path)
-		showtext = 'Element name: ' + self.item(iid)['text']
-		showtext += '\n\nFull Path: ' + path
+		obj = _model(self.xmlref[iid])
+		showtext = 'Element name: ' + self.item(iid,option='text')
+		showtext += '\n\nFull Path: ' + obj.abspath()
 		showtext += '\n\nSource file(s):\n\t' + '\n\t'.join(obj.pyxb()._file)
 		showtext += '\n\nObject type: ' + obj.pyxb()._diagnosticName()
 		if obj.pyxb().__doc__ is not None:
