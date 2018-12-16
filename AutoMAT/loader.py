@@ -30,7 +30,10 @@ def _readFile(arg):
 		print('parsing file ' + name)
 		sys.setrecursionlimit(10000)
 		#disable validation when reading
+		#from AUTOSAR import Namespace as autosarnamespace
+		#pyxb.utils.domutils.BindingDOMSupport.SetDefaultNamespace(autosarnamespace)
 		pyxb.RequireValidWhenParsing(validate)
+		#pyxb._SetXMLStyle(pyxb.XMLStyle_minidom)
 		from AUTOSAR import CreateFromDocument
 		root = CreateFromDocument(open(name).read(),location_base=name)
 		root._file = [name]

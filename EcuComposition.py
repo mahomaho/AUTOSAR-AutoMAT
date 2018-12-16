@@ -27,7 +27,7 @@ with open(args.codeditems) as codedItemsFile:
 			# try service interface path
 			path = autosar.getRef('/BSW_pkg/Services/'+swc[0]+'/'+swc[0])
 			if path is None:		
-				print 'cannot find: ' +  swc[0]
+				print('cannot find: ' +  swc[0])
 				continue
 		root.SW_COMPONENT_PROTOTYPEs.set(shortName=instance).TYPE_TREF.set(path)
 	
@@ -51,7 +51,7 @@ for file in args.mappings:
 							
 			mappingName = '_'.join([source,sourceport,'to',dest,destport])
 			if mappingName in addedMappings:
-				print 'warning: mapping with name ' + mappingName + ' already added'
+				print('warning: mapping with name ' + mappingName + ' already added')
 				continue
 			try:
 				mo=root.ASSEMBLY_SW_CONNECTORs.set(shortName=mappingName)
@@ -63,12 +63,12 @@ for file in args.mappings:
 				mo.PROVIDER_IREF.TARGET_P_PORT_REF.set(do.TYPE_TREF.dest().abspath()+'/'+destport)
 				addedMappings[mappingName] = None
 			except:
-				print 'error: cannot create mapping ' + mappingName
+				print('error: cannot create mapping ' + mappingName)
 	
 
 			
-print 'save to file'
+print('save to file')
 
 autosar.ecu.edit().save('test2.xml')
 
-print 'done'
+print('done')

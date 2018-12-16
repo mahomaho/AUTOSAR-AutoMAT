@@ -200,8 +200,8 @@ class _modelbase(object):
 				dom.documentElement.setAttributeNS(xmlns.uri(), 'xmlns:xsi', xsi.uri())
 				xml=dom.toprettyxml('  ', '\n', encoding="utf-8")
 				import re
-				xml = re.sub('\<([a-zA-Z0-9]+)\s*/\>','<\g<1>></\g<1>>',xml)
-				with open(filename,"w+") as f:
+				xml = re.sub(b'\<([a-zA-Z0-9]+)\s*/\>',b'<\g<1>></\g<1>>',xml)
+				with open(filename,"wb") as f:
 					f.write(xml)
 			
 			def remove(self):
