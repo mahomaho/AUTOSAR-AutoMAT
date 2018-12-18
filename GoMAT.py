@@ -16,6 +16,7 @@
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
 from AutoMAT import *
+import AutoMAT
 from AutoMAT import _model
 from _collections import defaultdict
 
@@ -81,65 +82,73 @@ class AutosarTree(ttk.Treeview, object):
 #			# no action required
 			pass
 		
-	def nodeadder(self,parent,asr,openExpanded):
+	def nodeadder(self,parent,name,asr,openExpanded):
 		numRows=0
 		if hasattr(asr, 'DEFINITION_REF') and asr.DEFINITION_REF._dest is not None:
-			sorted = defaultdict(list)
+			ref = asr.DEFINITION_REF._dest
+			if asr._ContentTypeTag is asr._CT_ELEMENT_ONLY and hasattr(asr, 'SHORT_NAME'):
+				#symbolic = next((val  for name, val in ref._subs.items() if type(val) is not pyxb.binding.content._PluralBinding and 'SYMBOLIC_NAME_VALUE' in val._subs.keys() and _model(val._subs['SYMBOLIC_NAME_VALUE']).value().lower() in ('true','1')), None)
+				#if symbolic is not None:	
+					# this container has a symbolic name value, print that istead of just the short name
+				#	ny = self.insert(parent, "end", open=openExpanded, text=f"CanConf_{ref.SHORT_NAME.value()}_{name}", values=(getattr(_model(node).conf(), symbolic.SHORT_NAME.value()).value().default(''), _model(ref).abspath(), node._file), tags=('config',))
+				#else:	
+				ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(ref).abspath(), asr._file), tags=('config',))
+				self.xmlref[ny] = asr
+				numRows += 1
+			else:
+			#elif _modelbase_conf._upperMultiplicity(ref) == 1:
+				try:
+					ny = self.insert(parent, "end", open=openExpanded, text=name, values=(str(_model(asr).conf().value()), _model(ref).abspath(), asr._file), tags=('config',))
+					self.xmlref[ny] = asr
+					numRows += 1
+				except:
+					return numRows
+					# ignore parameter if value not set
+#			else:
+#				for id,node in enumerate(nodes):
+#					try:
+#						ny = self.insert(parent, "end", open=openExpanded, text=name+'['+str(id)+']', values=(str(_model(node).conf().value()), _model(ref).abspath(), node._file), tags=('config',))
+#						self.xmlref[ny] = node
+#						numRows += 1
+#					except:
+#						pass
+#							# ignore parameter if value not set
+			sortedsubs = defaultdict(list)
+			sortedproperties = defaultdict(list)
 			for name,node in asr._subs.items():
-				if type(node) is pyxb.binding.content._PluralBinding or name=='SHORT_NAME':
+				if type(node) is pyxb.binding.content._PluralBinding or not hasattr(node, 'DEFINITION_REF'):
 					continue
-				elif node._ContentTypeTag is asr._CT_ELEMENT_ONLY and hasattr(node, 'SHORT_NAME'):
-					ref = node.DEFINITION_REF._dest
-					#symbolic = next((val  for name, val in ref._subs.items() if type(val) is not pyxb.binding.content._PluralBinding and 'SYMBOLIC_NAME_VALUE' in val._subs.keys() and _model(val._subs['SYMBOLIC_NAME_VALUE']).value().lower() in ('true','1')), None)
-					#if symbolic is not None:	
-						# this container has a symbolic name value, print that istead of just the short name
-					#	ny = self.insert(parent, "end", open=openExpanded, text=f"CanConf_{ref.SHORT_NAME.value()}_{name}", values=(getattr(_model(node).conf(), symbolic.SHORT_NAME.value()).value().default(''), _model(ref).abspath(), node._file), tags=('config',))
-					#else:	
-					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(ref).abspath(), node._file), tags=('config',))
-					self.xmlref[ny] = node
-					numRows += 1 + self.nodeadder(ny,node,openExpanded)
-				elif hasattr(node, 'DEFINITION_REF') and node.DEFINITION_REF is not None:
-					ref = node.DEFINITION_REF._dest
-					if ref is not None:
-						sorted[ref.SHORT_NAME.value()].append(node)
-					else:
-						ny = self.insert(parent, "end", open=openExpanded, text=name, values=(_model(node).value(), node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('config',))
-						self.xmlref[ny] = node
-						numRows += 1 + self.nodeadder(ny,node,openExpanded)
-			for name, nodes in sorted.items():
-				ref = nodes[0].DEFINITION_REF._dest
-				if _model(ref).UPPER_MULTIPLICITY.value().default('1') == '1':
-					try:
-						ny = self.insert(parent, "end", open=openExpanded, text=name, values=(str(_model(nodes[0]).conf().value()), _model(ref).abspath(), nodes[0]._file), tags=('config',))
-						self.xmlref[ny] = nodes[0]
-						numRows += 1
-					except:
-						pass
-						# ignore parameter if value not set
+				ref = node.DEFINITION_REF._dest
+				if hasattr(node, 'SHORT_NAME'):
+					sortedsubs[ref].append((name,node))
 				else:
-					for id,node in enumerate(nodes):
-						try:
-							ny = self.insert(parent, "end", open=openExpanded, text=name+'['+str(id)+']', values=(str(_model(node).conf().value()), _model(ref).abspath(), node._file), tags=('config',))
-							self.xmlref[ny] = node
-							numRows += 1
-						except:
-							pass
-							# ignore parameter if value not set
+					sortedproperties[ref].append(node)
+			for nodes in sortedsubs.values():
+				for name,node in nodes:
+					numRows += self.nodeadder(ny, name, node, openExpanded)
+			for ref, nodes in sortedproperties.items():
+				if AutoMAT._modelbase_conf._upperMultiplicity(ref) == 1:
+					numRows += self.nodeadder(ny, ref.SHORT_NAME.value(), nodes[0], openExpanded)
+				else:
+					for idx,node in enumerate(nodes):
+						numRows += self.nodeadder(ny, f"{ref.SHORT_NAME.value()}[{idx}]", node, openExpanded)
 		else:
+			if type(asr) is pyxb.binding.content._PluralBinding or name=='SHORT_NAME':
+				return numRows
+			if asr._ContentTypeTag is asr._CT_ELEMENT_ONLY:
+				ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", asr._diagnosticName().rsplit('}',1)[-1], asr._file), tags=('container',))
+				self.xmlref[ny] = asr
+			else:
+				try:
+					ny = self.insert(parent, "end", open=openExpanded, text=name, values=(_model(asr).value(), asr._diagnosticName().rsplit('}',1)[-1], asr._file), tags=('parameter',))
+					self.xmlref[ny] = asr
+				except:
+					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", asr._diagnosticName().rsplit('}',1)[-1], asr._file), tags=('parameter',))
+					self.xmlref[ny] = asr
+			numRows += 1
 			for name,node in asr._subs.items():
-				if type(node) is pyxb.binding.content._PluralBinding or name=='SHORT_NAME':
-					continue
-				if node._ContentTypeTag is asr._CT_ELEMENT_ONLY:
-					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('container',))
-					self.xmlref[ny] = node
-				else:
-					try:
-						ny = self.insert(parent, "end", open=openExpanded, text=name, values=(_model(node).value(), node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
-						self.xmlref[ny] = node
-					except:
-						ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", node._diagnosticName().rsplit('}',1)[-1], node._file), tags=('parameter',))
-						self.xmlref[ny] = node
-				numRows += 1 + self.nodeadder(ny,node,openExpanded)
+				if type(node) is not pyxb.binding.content._PluralBinding:
+					numRows += self.nodeadder(ny,name,node,openExpanded)
 		return numRows
 
 	def __init__(self, parent, model, openExpanded=False, **kwargs):
@@ -159,11 +168,10 @@ class AutosarTree(ttk.Treeview, object):
 		self.heading("Type", text="Type",anchor=tk.W, command=lambda c="Type": self.on_click_heading(c, False))
 		self.heading("file", text="file",anchor=tk.W, command=lambda c="file": self.on_click_heading(c, False))
 		
-		ny = self.insert("", "end", text=model.name(), open=True, values=("", model.pyxb()._diagnosticName().rsplit('}',1)[-1], model.pyxb()._file), tags=('container',))
-		self.xmlref[ny] = model.pyxb()
-		numRows = self.nodeadder(ny,model.pyxb(), openExpanded)
+		numRows = self.nodeadder('','AUTOSAR',model.pyxb(), openExpanded)
+		self.item(self.identify_row(0), open=True)
 		if(openExpanded):
-			self['height']=numRows+1
+			self['height']=numRows
 
 		
 		self.tag_configure('container', background='#F0F0F0')
@@ -274,4 +282,5 @@ try:
 	# Code to add widgets will go here...
 	window.mainloop()
 finally:
+	window.destroy()
 	window.quit()
