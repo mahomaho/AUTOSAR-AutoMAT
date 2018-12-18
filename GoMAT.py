@@ -209,11 +209,20 @@ class MainWindowTree(AutosarTree):
 		iid = self.identify_row(event.y)
 		if iid:
 			# mouse pointer over item
-			popup_menu = tk.Menu(tearoff=0)
+			obj = _model(self.xmlref[iid])
+
+			popup_menu = tk.Menu(self, tearoff=0)
 			popup_menu.add_command(label="Info", command=lambda : self.show_help(event.x_root, event.y_root, iid))
+			add_menu = tk.Menu(self, tearoff=0)
+			for name, node in obj.pyxb()._subs.items():
+				if type(node) is pyxb.binding.content._PluralBinding:
+					add_menu.add_command(label=name[:-1], command=lambda :print('Currently no support for editing the model'))
+			for e in obj.pyxb()._ElementMap.values():
+				if not e.isPlural() and e.id() not in obj.pyxb()._subs.keys():
+					add_menu.add_command(label=e.id(), command=lambda :print('Currently no support for editing the model'))
+			popup_menu.add_cascade(label="add", menu=add_menu)
 			#popup_menu.add_command(label="Select All", command=self.select_all)
 
-			obj = _model(self.xmlref[iid])
 			if hasattr(obj, 'dest') and obj.dest() is not None:
 				popup_menu.add_command(label="Show reference", command=lambda : self.on_show_ref(event.x_root, event.y_root, obj))
 				
@@ -282,5 +291,4 @@ try:
 	# Code to add widgets will go here...
 	window.mainloop()
 finally:
-	window.destroy()
 	window.quit()
