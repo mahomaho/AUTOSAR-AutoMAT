@@ -35,7 +35,10 @@ def _readFile(arg):
 		pyxb.RequireValidWhenParsing(validate)
 		#pyxb._SetXMLStyle(pyxb.XMLStyle_minidom)
 		from AUTOSAR import CreateFromDocument
-		root = CreateFromDocument(open(name).read(),location_base=name)
+		txt = open(name).read()
+		if txt.startswith('\xef\xbb\xbf'):
+			txt=txt[3:] #remove BOM
+		root = CreateFromDocument(txt,location_base=name)
 		root._file = [name]
 		root._refs = []
 		root._parent = None
@@ -43,33 +46,30 @@ def _readFile(arg):
 		for oc in root.orderedContent():
 			_ModelLoader._setRoot(name, oc, root, root._subs)
 		return root
-	except pyxb.ValidationError as e:
-		print('Failed to parse ' + name + ', error: ' + repr(e))
-		return name
-	except pyxb.PyXBException as e:
-		print('Failed to parse ' + name + ', error: ' + repr(e))
-		return name
-		
-#	except pyxb.SimpleFacetValueError as e:
-#		print('Failed to parse ' + name + ', error: ' + e.details())
-#		print('\tlocation: '+ e.location)
-#		return name
-#	except pyxb.exceptions_.SimpleContentAbsentError as e:
-#		print('Failed to parse ' + name + ', error: ' + e.details())
-#		print('\tlocation: '+ e.location)
-#		return name
-#	except pyxb.exceptions_.NamespaceError as e:
-#		print('Failed to parse ' + name + ', error: '# + e.details())
-##		print('\tlocation: '+ e.location)
-#		return name
+	except (pyxb.SimpleFacetValueError, pyxb.MissingAttributeError, pyxb.MixedContentError, pyxb.SimpleContentAbsentError) as e:
+		if e.location is not None:
+			name = e.location.__str__()
+		print('Failed to parse ' + name + ', error: ' + e.__str__())
+		return name + ', error: ' + e.__str__()
+	except pyxb.NamespaceError as e:
+		print('Failed to parse ' + name + ', error: ' + e.__str__())
+		return name + e.__str__()
+	except xml.sax._exceptions.SAXParseException as e:
+		name += '['+str(e.getLineNumber())+','+str(e.getColumnNumber())+']'
+		print('Failed to parse ' + name + ', error: ' + e.__str__())
+		return name + e.__str__()
+	except UnicodeDecodeError as e:
+		print('Failed to parse ' + name + ', ' + e.__doc__ + ' ' + e.__str__())
+		return name + ', ' + e.__doc__ + ' ' + e.__str__()
 	except Exception as e:
-		print('Failed to parse ' + name + ', error: ' + repr(e))# + e.details()
-		return name
+		print('Failed to parse ' + name + ', error: ' + e.__str__())
+		return name + e.__str__()
 		
 
 def _saveFile(content):
 	print('Saving changes in ' + content._file[0])
 	from AUTOSAR import Namespace as autosarnamespace
+	from AutoMAT import _model
 	pyxb.utils.domutils.BindingDOMSupport.SetDefaultNamespace(autosarnamespace)
 	sys.setrecursionlimit(10000)
 	_model(content).edit().save(content._file[0])
@@ -116,8 +116,7 @@ class _ModelLoader(object):
 		#global typedictionary
 		AutoMAT.typedictionary = self.typedictionary
 		print('merge done\n')
-		from AutoMAT import _model
-		AutoMAT.autosar = _model(self.model)
+		AutoMAT.autosar = AutoMAT._model(self.model)
 		def _getRef(self,path):
 			path = path.split('/')[1:]
 			current = self._xml
@@ -159,8 +158,8 @@ class _ModelLoader(object):
 			return xml[0]
 		elif xml[0]._ContentTypeTag == xml[0]._CT_SIMPLE:
 			if len([x for x in xml if x.value() != xml[0].value()]) > 0:
-				import AutoMAT
-				print('error: cannot merge container ' + AutoMAT._model(xml[0]).abspath() + ' since data is different: ')
+				from AutoMAT import _model
+				print('error: cannot merge container ' + _model(xml[0]).abspath() + ' since data is different: ')
 				print('\tvalues: ' + str([x.value() for x in xml]))
 				print('\tfrom files:' + str([x._file[0] for x in xml]))
 				print('\tWill use ' + xml[0].value())
@@ -175,7 +174,8 @@ class _ModelLoader(object):
 						data.append((content[0],xml))
 				if len(data) > 0:
 					if len([x for x in data[1:] if x[0] != data[0][0]]) > 1:
-						print('error: cannot merge container ' + AutoMAT._model(xml[0]).abspath() + ' since data is different: ')
+						from AutoMAT import _model
+						print('error: cannot merge container ' + _model(xml[0]).abspath() + ' since data is different: ')
 						print('\tvalues: ' + str([x[0] for x in data[1:] if x[0] != data[0][0]]))
 						print('\tfrom files:' + str([x[1]._file[0] for x in data[1:] if x[0] != data[0][0]]))
 						print('\tWill use ' + data[0][0])
@@ -209,7 +209,13 @@ class _ModelLoader(object):
 			else:
 				tbm = list(x for x in (getattr(f, e.id()) for f in xml) if x is not None)
 				if len(tbm) > 0:
-					e.set(ret, _ModelLoader._mergeModel(tbm, subs, ret))
+					try:
+						e.set(ret, _ModelLoader._mergeModel(tbm, subs, ret))
+					except:
+						from AutoMAT import _model
+						print('error: cannot merge container ' + _model(tbm[0]).abspath())
+						print('\tfrom files:' + str([x._file[0] for x in tbm]))
+						print('\tData will be removed')					
 		return ret
 	
 	@staticmethod

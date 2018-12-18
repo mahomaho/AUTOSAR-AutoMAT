@@ -90,6 +90,11 @@ class AutosarTree(ttk.Treeview, object):
 					continue
 				elif node._ContentTypeTag is asr._CT_ELEMENT_ONLY and hasattr(node, 'SHORT_NAME'):
 					ref = node.DEFINITION_REF._dest
+					#symbolic = next((val  for name, val in ref._subs.items() if type(val) is not pyxb.binding.content._PluralBinding and 'SYMBOLIC_NAME_VALUE' in val._subs.keys() and _model(val._subs['SYMBOLIC_NAME_VALUE']).value().lower() in ('true','1')), None)
+					#if symbolic is not None:	
+						# this container has a symbolic name value, print that istead of just the short name
+					#	ny = self.insert(parent, "end", open=openExpanded, text=f"CanConf_{ref.SHORT_NAME.value()}_{name}", values=(getattr(_model(node).conf(), symbolic.SHORT_NAME.value()).value().default(''), _model(ref).abspath(), node._file), tags=('config',))
+					#else:	
 					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(ref).abspath(), node._file), tags=('config',))
 					self.xmlref[ny] = node
 					numRows += 1 + self.nodeadder(ny,node,openExpanded)
