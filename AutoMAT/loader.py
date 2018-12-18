@@ -263,8 +263,6 @@ if __name__ == '__main__':
 	import time
 	start_time = time.time()
 
-	freeze_support()
-			
 	parser = argparse.ArgumentParser(description='AutoMat arxml script tool')
 	parser.add_argument('-s', '--scripts', nargs='*', help='script files to be executed', default=[])
 	parser.add_argument('-u', '--update', action='store_true', help='update file content with changes', default=False)

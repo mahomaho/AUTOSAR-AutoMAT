@@ -17,6 +17,7 @@
 import pyxb
 from collections import defaultdict
 import itertools
+from compiler.symbols import ClassScope
 
 autosar=None
 typedictionary=None
@@ -29,6 +30,17 @@ def _str2bool(v):
 	elif v in ('false', '0'):
 		return False
 	raise ValueError
+
+def _toBool(self):
+	try:
+		return pyxb.binding.datatypes.boolean(_str2bool(self))
+	except:
+		return ModelList()
+pyxb.binding.datatypes.string.toBool = _toBool
+
+#pyxb.binding.basis.enumeration_mixin.__dir__ = xxx
+#pyxb.binding.basis.enumeration_mixin.__getattr__ = xxx
+# can get data element type for simple elements from: xml._element().typeDefinition()
 
 class ModelList (list):
 	def next(self, function, *args, **kwargs):
@@ -99,7 +111,7 @@ class ModelList (list):
 		return ret
 
 	def __dir__(self):
-		ret = ModelList.__dict__.keys() + dir(list)
+		ret = list(x for x in itertools.chain(ModelList.__dict__.keys(), dir(list)) if not x.startswith('_'))
 		for x in self:
 			ret.extend(dir(x))
 		return list(set(ret))
@@ -108,6 +120,8 @@ class ModelList (list):
 def _default(self, val):
 	return self
 pyxb.binding.basis.simpleTypeDefinition.default = _default
+
+
 
 def _xml2name(xml):
 	if hasattr(xml, 'SHORT_NAME') and xml.SHORT_NAME is not None:
@@ -128,6 +142,8 @@ class _modelbase(object):
 	_xml = None
 	def __init__(self,xml):
 		self._xml = xml
+	def __repr__(self):
+		return f'{str(self.value())}[{self.type_name()}@{self.abspath()}]'
 	def pyxb(self):
 		return self._xml
 	def parent(self):
@@ -140,6 +156,8 @@ class _modelbase(object):
 		return _model(parent)
 	def name(self):
 		return _xml2name(self._xml)
+	def type_name(self):
+		return self._xml._diagnosticName().split('}')[1].replace('-', '_')
 	def default(self, value):
 		# for handling of invalid values, if empty array, default will return value
 		return self
@@ -428,7 +446,10 @@ class _model_simple(_modelbase):
 	def __dir__(self):
 		return [x for x in itertools.chain(_model_simple.__dict__.keys(), _modelbase.__dict__.keys()) if not x.startswith('_')]
 	def value(self):
-		return self.pyxb().value()
+		try:
+			return self.pyxb().value()
+		except:
+			return ModelList()
 	def _cleanup(self):
 		del self.parent()._xml._subs[self.name()]
 		for r in self._xml._refs:
@@ -441,7 +462,7 @@ class _model_ref(_model_simple):
 		return [x for x in itertools.chain(type(self).__dict__.keys(), _model_simple.__dict__.keys(), _modelbase.__dict__.keys()) if not x.startswith('_')]
 	def dest(self):
 		if self.pyxb()._dest is None:
-			return None
+			return ModelList()
 		return _model(self.pyxb()._dest)
 	def _cleanup(self):
 		del self.parent()._xml._subs[self.name()]
@@ -561,6 +582,7 @@ class _modelbase_conf(object):
 	def __init__(self,model,_def):
 		self._conf = model
 		self._def = _def
+		
 	def definition(self):
 		if self._def is None:
 			raise AttributeError
@@ -569,10 +591,18 @@ class _modelbase_conf(object):
 		return self
 	def __eq__(self,val):
 		return self._conf == val._conf
+	def _get_module(self):
+		conf = self._conf
+		from AUTOSAR import ECUC_MODULE_CONFIGURATION_VALUES
+		while type(conf) is not ECUC_MODULE_CONFIGURATION_VALUES:
+			conf = conf._parent
+		return _model_conf(conf, conf.DEFINITION_REF._dest)
 	def config(self):
 		if self._conf is None:
 			raise AttributeError
 		return _model(self._conf)
+	def type_name(self):
+		self.definition().SHORT_NAME.value()
 	def _set(self,value=None, DEST=None):
 		# function overridden in subclasses, default function only accept None and does nothing
 		if value is not None:
@@ -608,7 +638,12 @@ class _modelbase_conf(object):
 							ret.append(name+'s')
 						break
 		return ret
-
+	
+	def __repr__(self):
+		if hasattr(self, 'value'):
+			return f'{self.value()}[{self.definition().abspath()}]'
+		else:
+			return f'[{self.definition().abspath()}]'
 	def __getattr__(self, name):
 		if name in self._def._subs and _modelbase_conf._upperMultiplicity(self._def._subs[name]) == 1:
 			p = self._def._subs[name]
@@ -637,10 +672,18 @@ class _model_conf_ECUC_CHOICE_CONTAINER_DEF(_modelbase_conf):
 
 class _model_conf_ECUC_PARAM_CONF_CONTAINER_DEF(_modelbase_conf):
 	_confcontainer='ECUC_CONTAINER_VALUEs'
-#	def SymbolicName(self):
-#		symbolic = next((val  for name, val in self._ref._subs.items() if type(val) is not pyxb.binding.content._PluralBinding and 'SYMBOLIC_NAME_VALUE' in val._subs.keys() and _model(val._subs['SYMBOLIC_NAME_VALUE']).value().lower() in ('true','1')), None)
-#		if symbolic is None:
-#			return ModelList()
+	def SymbolicName(self):
+		mod = self._get_module()
+		if _modelbase_conf._upperMultiplicity(mod.definition().REFINED_MODULE_DEF_REF.dest().pyxb()) > 1:
+			bswimpl = mod.config().MODULE_DESCRIPTION_REF.dest()
+			name = mod.definition().SHORT_NAME.value() + '_' + bswimpl.VENDOR_ID.value().default('') + '_' + bswimpl.VENDOR_API_INFIX.value().default('') + 'Conf_'+ self._def.SHORT_NAME.value() + '_' + self._conf.SHORT_NAME.value()
+		else:
+			name = mod.definition().SHORT_NAME.value() + 'Conf_' + self._def.SHORT_NAME.value() + '_' + self._conf.SHORT_NAME.value()
+		symbolic = next((val  for name, val in self._def._subs.items() if type(val) is not pyxb.binding.content._PluralBinding and 'SYMBOLIC_NAME_VALUE' in val._subs.keys() and _model(val._subs['SYMBOLIC_NAME_VALUE']).value().lower() in ('true','1')), None)
+		if symbolic is None:
+			raise AssertionError('No symbolic value for element')
+		return (name,getattr(self,symbolic.SHORT_NAME.value()).value().default(''))
+		
 		
 
 class _model_conf_ECUC_BOOLEAN_PARAM_DEF(_modelbase_conf):
@@ -693,7 +736,7 @@ class _model_conf_ECUC_ENUMERATION_PARAM_DEF(_modelbase_conf):
 		return ret
 	def value(self):
 		try:
-			return pyxb.binding.datatypes.string(self.config().VALUE.value())
+			return pyxb.binding.datatypes.string(self._conf.VALUE.value())
 		except:
 			return ModelList()
 	def _set(self, value, DEST=None):
@@ -715,7 +758,7 @@ class _model_conf_ECUC_STRING_PARAM_DEF(_modelbase_conf):
 		return ret
 	def value(self):
 		try:
-			return pyxb.binding.datatypes.string(self.config().VALUE.value())
+			return pyxb.binding.datatypes.string(self._conf.VALUE.value())
 		except:
 			return ModelList()
 	def _set(self, value, DEST=None):
@@ -730,7 +773,7 @@ class _model_conf_ECUC_FLOAT_PARAM_DEF(_modelbase_conf):
 		return ret
 	def value(self):
 		try:
-			return pyxb.binding.datatypes.float(float(self.config().VALUE.value()))
+			return pyxb.binding.datatypes.float(float(self._conf.VALUE.value()))
 		except:
 			return ModelList()
 	def _set(self, value, DEST=None):
@@ -745,7 +788,7 @@ class _model_conf_ECUC_REFERENCE_DEF(_modelbase_conf):
 		return ret
 	def value(self):
 		try:
-			return self.config().VALUE_REF.value()
+			return self._conf.VALUE_REF.value()
 		except:
 			return ModelList()
 	def dest(self):

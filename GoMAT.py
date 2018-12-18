@@ -31,8 +31,8 @@ except ImportError:
 
 class PopupWindow (tk.Toplevel):
 
-    def __init__ (self, coords):
-        tk.Toplevel.__init__ (self)
+    def __init__ (self, master, coords):
+        tk.Toplevel.__init__ (self, master)
         self.geometry ("+%d+%d" % (coords [0], coords [1]))
         self.config (bg = "white")
         self.overrideredirect (True)
@@ -74,29 +74,33 @@ class AutosarTree(ttk.Treeview, object):
 		iid = self.identify_row(event.y)
 		if iid:
 			open = self.item(iid,option='open')
-			self.exand_row(iid, not open)
+			self.exand_row(iid, open)
 			# mouse pointer over item
 		else:
 #			# mouse pointer not over item
 #			# occurs when items do not fill frame
 #			# no action required
 			pass
+		return 'break'
 		
 	def nodeadder(self,parent,name,asr,openExpanded):
 		numRows=0
 		if hasattr(asr, 'DEFINITION_REF') and asr.DEFINITION_REF._dest is not None:
 			ref = asr.DEFINITION_REF._dest
+			#if name == 'P0011':
+			#	print('apa')
 			if asr._ContentTypeTag is asr._CT_ELEMENT_ONLY and hasattr(asr, 'SHORT_NAME'):
-				#symbolic = next((val  for name, val in ref._subs.items() if type(val) is not pyxb.binding.content._PluralBinding and 'SYMBOLIC_NAME_VALUE' in val._subs.keys() and _model(val._subs['SYMBOLIC_NAME_VALUE']).value().lower() in ('true','1')), None)
-				#if symbolic is not None:	
-					# this container has a symbolic name value, print that istead of just the short name
-				#	ny = self.insert(parent, "end", open=openExpanded, text=f"CanConf_{ref.SHORT_NAME.value()}_{name}", values=(getattr(_model(node).conf(), symbolic.SHORT_NAME.value()).value().default(''), _model(ref).abspath(), node._file), tags=('config',))
-				#else:	
-				ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(ref).abspath(), asr._file), tags=('config',))
+				try:
+					s = _model(asr).conf().SymbolicName()
+					ny = self.insert(parent, "end", open=openExpanded, text=s[0], values=(s[1], _model(ref).abspath(), asr._file), tags=('config',))
+				except:
+					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(ref).abspath(), asr._file), tags=('config',))
 				self.xmlref[ny] = asr
 				numRows += 1
+			elif hasattr(ref, 'SYMBOLIC_NAME_VALUE') and _model(ref).SYMBOLIC_NAME_VALUE.value().toBool().default(False):
+				# value showed together with symbolic name, hide this
+				return numRows
 			else:
-			#elif _modelbase_conf._upperMultiplicity(ref) == 1:
 				try:
 					ny = self.insert(parent, "end", open=openExpanded, text=name, values=(str(_model(asr).conf().value()), _model(ref).abspath(), asr._file), tags=('config',))
 					self.xmlref[ny] = asr
@@ -104,15 +108,6 @@ class AutosarTree(ttk.Treeview, object):
 				except:
 					return numRows
 					# ignore parameter if value not set
-#			else:
-#				for id,node in enumerate(nodes):
-#					try:
-#						ny = self.insert(parent, "end", open=openExpanded, text=name+'['+str(id)+']', values=(str(_model(node).conf().value()), _model(ref).abspath(), node._file), tags=('config',))
-#						self.xmlref[ny] = node
-#						numRows += 1
-#					except:
-#						pass
-#							# ignore parameter if value not set
 			sortedsubs = defaultdict(list)
 			sortedproperties = defaultdict(list)
 			for name,node in asr._subs.items():
@@ -178,7 +173,7 @@ class AutosarTree(ttk.Treeview, object):
 		self.tag_configure('parameter', background='#DFDFDF', font=('Calibri', 10,'bold'))
 		self.tag_configure('config', background='#e0ffe0', font=('Calibri', 10,'bold'))
 		
-		self.bind('<Double-Button-3>', self.on_expand_subtree)		
+		self.bind('<Triple-Button-1>', self.on_expand_subtree)		
 		
 class MainWindowTree(AutosarTree):
 	popup_menu = None
@@ -209,17 +204,28 @@ class MainWindowTree(AutosarTree):
 		iid = self.identify_row(event.y)
 		if iid:
 			# mouse pointer over item
-			popup_menu = tk.Menu(tearoff=0)
-			popup_menu.add_command(label="Info", command=lambda : self.show_help(event.x_root, event.y_root, iid))
+			obj = _model(self.xmlref[iid])
+
+			popup_menu = tk.Menu(self, tearoff=0)
+			popup_menu.add_command(label="Info", command=lambda : self.show_help(iid))
+			add_cont_menu = tk.Menu(self, tearoff=0)
+			add_property_menu = tk.Menu(self, tearoff=0)
+			for name, node in obj.pyxb()._subs.items():
+				if type(node) is pyxb.binding.content._PluralBinding:
+					add_cont_menu.add_command(label=name[:-1], command=lambda :print('Currently no support for editing the model'))
+			for e in obj.pyxb()._ElementMap.values():
+				if not e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY' and e.id() not in obj.pyxb()._subs.keys():
+					add_property_menu.add_command(label=e.id(), command=lambda :print('Currently no support for editing the model'))
+			popup_menu.add_cascade(label="add container", menu=add_cont_menu)
+			popup_menu.add_cascade(label="add property", menu=add_property_menu)
 			#popup_menu.add_command(label="Select All", command=self.select_all)
 
-			obj = _model(self.xmlref[iid])
 			if hasattr(obj, 'dest') and obj.dest() is not None:
-				popup_menu.add_command(label="Show reference", command=lambda : self.on_show_ref(event.x_root, event.y_root, obj))
+				popup_menu.add_command(label="Show reference", command=lambda : self.on_show_ref(obj))
 				
 			#self.selection_set(iid)
 			#popup_menu.entryconfig(0, command=lambda : self.show_help(event.x_root, event.y_root, iid))
-			popup_menu.tk_popup(event.x_root+60, event.y_root+20, 0)
+			popup_menu.tk_popup(event.x_root, event.y_root, 0)
 		else:
 			# mouse pointer not over item
 			# occurs when items do not fill frame
@@ -230,8 +236,8 @@ class MainWindowTree(AutosarTree):
 #		pass
 		#for i in self.curselection()[::-1]:
 			#self.delete(i)
-	def on_show_ref(self, x, y, obj):
-		wind = PopupWindow ((x, y))
+	def on_show_ref(self, obj):
+		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
 		ref = AutosarTree(wind, obj.dest(), openExpanded=True)
 		ref.column("#0", width=300)
 		ref.pack()
@@ -240,7 +246,7 @@ class MainWindowTree(AutosarTree):
 		#pass
 		#self.selection_set(0, 'end')
 		
-	def show_help (self, x, y, iid):
+	def show_help (self, iid):
 		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
 		obj = _model(self.xmlref[iid])
 		showtext = 'Element name: ' + self.item(iid,option='text')
@@ -250,7 +256,7 @@ class MainWindowTree(AutosarTree):
 		if obj.pyxb().__doc__ is not None:
 			showtext += '\n\nObject type info:\n' + obj.pyxb().__doc__
 		
-		wind = PopupWindow ((x, y))
+		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
 		tk.Label (wind, text = showtext, bg = "light yellow", relief = "ridge", borderwidth = 3, wraplength = 600, justify = "left").grid ()
 		
 	def start_help (self,event):
@@ -263,9 +269,6 @@ class MainWindowTree(AutosarTree):
 		#self.after_cancel(self.start_help_timer)
 		pass
 
-		
-			       
-			
 
 window = tk.Tk()
 try:
@@ -282,5 +285,4 @@ try:
 	# Code to add widgets will go here...
 	window.mainloop()
 finally:
-	window.destroy()
 	window.quit()
