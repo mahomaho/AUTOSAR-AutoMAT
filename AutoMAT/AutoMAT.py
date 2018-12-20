@@ -17,7 +17,6 @@
 import pyxb
 from collections import defaultdict
 import itertools
-from compiler.symbols import ClassScope
 
 autosar=None
 typedictionary=None

@@ -17,6 +17,7 @@
 
 from AutoMAT import *
 import AutoMAT
+import AUTOSAR
 from AutoMAT import _model
 from _collections import defaultdict
 
@@ -191,6 +192,7 @@ class MainWindowTree(AutosarTree):
 		scroll_y = tk.Scrollbar(parent, orient="vertical", command=self.yview)
 		self.configure(yscrollcommand=scroll_y.set)
 		scroll_y.pack(side='right', fill='y')
+		self.bind("<Button-1>", self.on_click)
 		
 	def pack(self, *args, **kwargs):
 		ttk.Treeview.pack(self, *args, side=tk.LEFT,fill=tk.BOTH, expand=True, **kwargs)
@@ -269,6 +271,74 @@ class MainWindowTree(AutosarTree):
 		#self.after_cancel(self.start_help_timer)
 		pass
 
+	def on_click(self,event):
+		iid = self.identify_row(event.y)
+		if iid:
+			column = self.identify_column(event.x)
+			if column == '#1':
+				
+				# can get data element type for simple elements from: xml._element().typeDefinition()
+				obj = self.xmlref[iid]
+				if obj._ContentTypeTag is obj._CT_SIMPLE and issubclass(obj._TypeDefinition, pyxb.binding.basis.enumeration_mixin): 
+					w=ttk.Combobox(self, values=obj._TypeDefinition.values(), state="readonly")
+					w.set(obj.value())
+					w.obj = obj
+					w.iid = iid
+	
+					x,y,width,height=self.bbox(iid, column)
+					w.place(x=x, y=y, width=width, height=height)
+					w.bind('<FocusOut>', self.on_closeedit)
+					w.bind('<<ComboboxSelected>>', self.on_closeedit)
+					w.grab_set()
+					return 'break'
+				elif obj._ContentTypeTag is obj._CT_SIMPLE and issubclass(obj._TypeDefinition, AUTOSAR.BOOLEAN__SIMPLE): 
+					w=ttk.Combobox(self, values=['true','false'], state="readonly")
+					if obj.value().lower() in ['0','false']:
+						w.set('false')
+					else:
+						w.set('true')
+					w.obj = obj
+					w.iid = iid
+	
+					x,y,width,height=self.bbox(iid, column)
+					w.place(x=x, y=y, width=width, height=height)
+					w.bind('<FocusOut>', self.on_closeedit)
+					w.bind('<<ComboboxSelected>>', self.on_closeedit)
+					w.grab_set()
+					return 'break'
+				elif obj._ContentTypeTag is obj._CT_SIMPLE and issubclass(obj._TypeDefinition, AUTOSAR.REF__SIMPLE):
+					values = []
+					for t in obj.DEST.values():
+						for dest in AutoMAT.typedictionary[t]:
+							values.append(_model(dest).abspath())
+					w=ttk.Combobox(self, values=values, state="readonly")
+					w.set(obj.value())
+					w.obj = obj
+					w.iid = iid
+	
+					x,y,width,height=self.bbox(iid, column)
+					w.place(x=x, y=y, width=width, height=height)
+					w.bind('<FocusOut>', self.on_closeedit)
+					w.bind('<<ComboboxSelected>>', self.on_closeedit)
+					w.grab_set()
+					return 'break'
+				else:
+					print(type(obj).__name__)
+					print(obj._TypeDefinition.__name__)
+				
+			#w.configure(bbox=lambda x=iid, y=column : self.bbox(x, y))
+	def on_closeedit(self,event):
+		#print(f'Selected value:{event.widget.get()}')
+		try:
+			_model(event.widget.obj).edit().set(event.widget.get())
+			temp = self.item(event.widget.iid)['values']
+			temp[0] = event.widget.get()
+			self.item(event.widget.iid,values=temp)
+		except:
+			print(f'Selected value not accepted by validation:{event.widget.get()}')
+		finally:
+			event.widget.destroy()
+		
 
 window = tk.Tk()
 try:
