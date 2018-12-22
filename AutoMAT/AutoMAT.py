@@ -190,6 +190,10 @@ class _modelbase(object):
 		class _edit(object):
 			_xml = None
 			_ElementMaps = None
+			def model(self):
+				if len(self._ElementMaps) == 0:
+					return _model(self._xml)
+				raise AssertionError('Edit is not pointing towards an existing value')
 			def __init__(self,xml,elementmaps = []):
 				self._xml = xml
 				self._ElementMaps = elementmaps
@@ -267,6 +271,9 @@ class _modelbase(object):
 						xml.DEST = DEST
 					else:
 						raise AssertionError('Creating reference object without DEST, required attribute, value:' + val)
+				elif m._ContentTypeTag is m._CT_MIXED:
+					xml = m.Factory()
+					xml.orderedContent().append(pyxb.binding.basis.NonElementContent(value))
 				else:
 					xml = m.Factory(value)
 				xml._file = []
@@ -332,7 +339,7 @@ class _modelbase(object):
 						# changing name, update _subs container
 						del self._xml._parent._parent._parent._subs[self._xml.value()]
 						self._xml._setValue(value)
-						if value in self._xml._parent._parent._parent._subs:
+						if value in self._xml._parent._parent._parent._subs.keys():
 							print('error: SHORT_NAME is not unique: ' + value)
 						self._xml._parent._parent._parent._subs[value] = self._xml._parent
 						return self
@@ -349,6 +356,12 @@ class _modelbase(object):
 						else:
 							raise AssertionError('cannot set a non element type object to this element')
 					self.remove()
+				if shortName is not None:
+					#ensure that shortName validates
+					self.SHORT_NAME._ElementMaps[-1].elementBinding().compatibleValue(shortName)
+				if value is not None and self._ElementMaps[-1].elementBinding().typeDefinition()._ContentTypeTag != 'MIXED' :
+					# validate arguments before creating new containers
+					self._ElementMaps[-1].elementBinding().compatibleValue(value)
 				while len(self._ElementMaps) > 1:
 					edit = _edit(self._xml,[self._ElementMaps[0]]).set()
 					self._ElementMaps.pop(0)
@@ -358,7 +371,8 @@ class _modelbase(object):
 					# value exists, update elementmaps and call set again
 					self._xml = getattr(self._xml, self._ElementMaps[0].id())
 					self._ElementMaps = []
-					return self.set(value)
+					self.set(value)
+					return self
 				if value is not None and issubclass(type(value), _modelbase) and 'DEST' not in self._ElementMaps[0].elementBinding().typeDefinition()._AttributeMap.keys():
 					x = value._xml
 				else:

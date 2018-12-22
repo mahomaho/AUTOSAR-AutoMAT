@@ -210,16 +210,24 @@ class MainWindowTree(AutosarTree):
 
 			popup_menu = tk.Menu(self, tearoff=0)
 			popup_menu.add_command(label="Info", command=lambda : self.show_help(iid))
-			add_cont_menu = tk.Menu(self, tearoff=0)
-			add_property_menu = tk.Menu(self, tearoff=0)
-			for name, node in obj.pyxb()._subs.items():
-				if type(node) is pyxb.binding.content._PluralBinding:
-					add_cont_menu.add_command(label=name[:-1], command=lambda :print('Currently no support for editing the model'))
+			add_menu = tk.Menu(self, tearoff=0)
 			for e in obj.pyxb()._ElementMap.values():
-				if not e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY' and e.id() not in obj.pyxb()._subs.keys():
-					add_property_menu.add_command(label=e.id(), command=lambda :print('Currently no support for editing the model'))
-			popup_menu.add_cascade(label="add container", menu=add_cont_menu)
-			popup_menu.add_cascade(label="add property", menu=add_property_menu)
+				if e.id() in obj.pyxb()._subs.keys() and not e.isPlural():
+					# already 
+					continue
+				elif e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY':
+					if e.elementBinding().typeDefinition()._ExpandedName is None:
+						# add subcontainer
+						add_submenu = tk.Menu(self, tearoff=0)
+						for se in e.elementBinding().typeDefinition()._ElementMap.values():
+							if se.isPlural():
+								add_submenu.add_command(label=se.id(), command=lambda id=iid, el=se: self.on_add_container(id, el))
+						add_menu.add_cascade(label=e.id(), menu=add_submenu)
+					else:
+						add_menu.add_command(label=e.id(), command=lambda id=iid, el=e: self.on_add_container(id, el))
+				else:
+					add_menu.add_command(label=e.id(), command=lambda id=iid, el=e: self.on_add_property(id, el))
+			popup_menu.add_cascade(label="add", menu=add_menu)
 			#popup_menu.add_command(label="Select All", command=self.select_all)
 
 			if hasattr(obj, 'dest') and obj.dest() is not None:
@@ -233,7 +241,36 @@ class MainWindowTree(AutosarTree):
 			# occurs when items do not fill frame
 			# no action required
 			pass
+	
+	def on_add_property(self,iid,element):
+		obj = self.xmlref[iid]
+		if element.isPlural():
+			name = element.id()+'s'
+		else:
+			name = element.id()
+		ny = self.insert(iid, "0", text=element.id(), values=('', element.elementBinding().name().localName(), obj._file), tags=('parameter',))
+		self.item(iid, open=True)
+		w = self.edit_property(getattr(_model(obj).edit(),name),ny,'',element.elementBinding().typeDefinition(),'#1')
+		w.add_property = True
 
+	def on_add_container(self,iid,element):
+		obj = self.xmlref[iid]
+		if element.isPlural():
+			name = element.id()+'s'
+		else:
+			name = element.id()
+		edit=getattr(_model(obj).edit(),name)
+		if not hasattr(edit, 'SHORT_NAME'):
+			# do not need to set a short name on container, just add it
+			newobj = edit.set().model()
+			ny = self.insert(iid, "0", text=newobj.name(), values=('', type(newobj.pyxb()).__name__, newobj.pyxb()._file), tags=('container',))
+			self.exand_row(iid, True)
+			self.xmlref[ny] = newobj.pyxb()
+		else:
+			ny = self.insert(iid, "0", text=name, values=('', element.elementBinding().typeDefinition().__name__, obj._file), tags=('container',))
+			self.item(iid, open=True)
+			w = self.edit_property(edit,ny,element.id(),AUTOSAR.IDENTIFIER,'#0')
+			w.add_container = True
 #	def on_show_info(self):
 #		pass
 		#for i in self.curselection()[::-1]:
@@ -270,73 +307,98 @@ class MainWindowTree(AutosarTree):
 		# If therre is one, end the help timer
 		#self.after_cancel(self.start_help_timer)
 		pass
+	
+	def edit_property(self, edit_obj,iid,value,obj_type, column):
+		# can get data element type for simple elements from: xml._element().typeDefinition()
+		if obj_type._ContentTypeTag is obj_type._CT_MIXED:
+			w=tk.Entry(self)
+			w.insert(0, value)
+		elif issubclass(obj_type._TypeDefinition, pyxb.binding.basis.enumeration_mixin): 
+			w=ttk.Combobox(self, values=obj_type._TypeDefinition.values(), state="readonly")
+			w.set(value)
+			w.bind('<<ComboboxSelected>>', self.on_closeedit)
+		elif issubclass(obj_type._TypeDefinition, AUTOSAR.BOOLEAN__SIMPLE): 
+			w=ttk.Combobox(self, values=['true','false'], state="readonly")
+			if value.lower() in ['0','false']:
+				w.set('false')
+			else:
+				w.set('true')
+			w.bind('<<ComboboxSelected>>', self.on_closeedit)
+		elif issubclass(obj_type._TypeDefinition, AUTOSAR.REF__SIMPLE):
+			values = []
+			for t in obj_type._AttributeMap['DEST'].dataType().values():
+				for dest in AutoMAT.typedictionary[t]:
+					values.append(_model(dest).abspath())
+			w=ttk.Combobox(self, values=values, state="readonly")
+			w.set(value)
+			w.bind('<<ComboboxSelected>>', self.on_closeedit)
+		else:
+			w=tk.Entry(self)
+			w.insert(0, value)
+
+		w.bind("<MouseWheel>", lambda e : 'break')
+		w.obj = edit_obj
+		w.iid = iid
+		w.column = column
+		#todoensure that line is visible
+		x,y,width,height=self.bbox(iid, column)
+		w.place(x=x, y=y, width=width, height=height)
+		w.focus_set()
+		w.bind('<Escape>', self.on_closeedit)
+		w.bind('<Return>', self.on_closeedit)
+		w.bind('<FocusOut>', self.on_closeedit)
+		w.grab_set()
+		return w
+		#event.widget.obj._element().compatibleValue('1.2')
 
 	def on_click(self,event):
 		iid = self.identify_row(event.y)
 		if iid:
 			column = self.identify_column(event.x)
-			if column == '#1':
-				
-				# can get data element type for simple elements from: xml._element().typeDefinition()
+			if column == '#0':
 				obj = self.xmlref[iid]
-				if obj._ContentTypeTag is obj._CT_SIMPLE and issubclass(obj._TypeDefinition, pyxb.binding.basis.enumeration_mixin): 
-					w=ttk.Combobox(self, values=obj._TypeDefinition.values(), state="readonly")
-					w.set(obj.value())
-					w.obj = obj
-					w.iid = iid
-	
-					x,y,width,height=self.bbox(iid, column)
-					w.place(x=x, y=y, width=width, height=height)
-					w.bind('<FocusOut>', self.on_closeedit)
-					w.bind('<<ComboboxSelected>>', self.on_closeedit)
-					w.grab_set()
-					return 'break'
-				elif obj._ContentTypeTag is obj._CT_SIMPLE and issubclass(obj._TypeDefinition, AUTOSAR.BOOLEAN__SIMPLE): 
-					w=ttk.Combobox(self, values=['true','false'], state="readonly")
-					if obj.value().lower() in ['0','false']:
-						w.set('false')
-					else:
-						w.set('true')
-					w.obj = obj
-					w.iid = iid
-	
-					x,y,width,height=self.bbox(iid, column)
-					w.place(x=x, y=y, width=width, height=height)
-					w.bind('<FocusOut>', self.on_closeedit)
-					w.bind('<<ComboboxSelected>>', self.on_closeedit)
-					w.grab_set()
-					return 'break'
-				elif obj._ContentTypeTag is obj._CT_SIMPLE and issubclass(obj._TypeDefinition, AUTOSAR.REF__SIMPLE):
-					values = []
-					for t in obj.DEST.values():
-						for dest in AutoMAT.typedictionary[t]:
-							values.append(_model(dest).abspath())
-					w=ttk.Combobox(self, values=values, state="readonly")
-					w.set(obj.value())
-					w.obj = obj
-					w.iid = iid
-	
-					x,y,width,height=self.bbox(iid, column)
-					w.place(x=x, y=y, width=width, height=height)
-					w.bind('<FocusOut>', self.on_closeedit)
-					w.bind('<<ComboboxSelected>>', self.on_closeedit)
-					w.grab_set()
-					return 'break'
-				else:
-					print(type(obj).__name__)
-					print(obj._TypeDefinition.__name__)
+				if not hasattr(obj,'SHORT_NAME'):
+					return
+				self.edit_property(_model(obj).edit(),iid,obj.SHORT_NAME.value(),type(obj.SHORT_NAME),column)
+				return 'break'
+			elif column == '#1':
+				obj = self.xmlref[iid]
+				if obj._ContentTypeTag is obj._CT_ELEMENT_ONLY:
+					return
+				self.edit_property(_model(obj).edit(),iid,_model(obj).value(),type(obj),column)
+				return 'break'
 				
 			#w.configure(bbox=lambda x=iid, y=column : self.bbox(x, y))
 	def on_closeedit(self,event):
 		#print(f'Selected value:{event.widget.get()}')
+		writesucceeded = False
 		try:
-			_model(event.widget.obj).edit().set(event.widget.get())
-			temp = self.item(event.widget.iid)['values']
-			temp[0] = event.widget.get()
-			self.item(event.widget.iid,values=temp)
+			if event.type != tk.EventType.KeyPress or event.keysym != 'Escape':
+				if event.widget.column == '#0':
+					newobj = event.widget.obj.set(shortName=event.widget.get())
+					self.item(event.widget.iid , text=newobj.model().SHORT_NAME.value(), values = self.item(event.widget.iid)['values'])
+				elif event.widget.column == '#1':
+					newobj = event.widget.obj.set(event.widget.get())
+					temp = self.item(event.widget.iid)['values']
+					temp[0] = newobj.model().value()
+					self.item(event.widget.iid,values=temp)
+				# save reference to object if object was created
+				self.xmlref[event.widget.iid] = newobj.model().pyxb()
+				writesucceeded = True
 		except:
 			print(f'Selected value not accepted by validation:{event.widget.get()}')
 		finally:
+			if not writesucceeded:
+				if hasattr(event.widget, 'add_property'):
+					# remove the line
+					self.delete(event.widget.iid)
+				elif hasattr(event.widget, 'add_container'):
+					# remove the line
+					self.delete(event.widget.iid)
+					# ensure that element exists
+					#try:
+						#event.widget.obj.remove()
+					#except:pass
 			event.widget.destroy()
 		
 
