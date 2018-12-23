@@ -231,10 +231,11 @@ class _ModelLoader(object):
 		xml._refs = []
 		xml._parent = parent
 		if xml._ContentTypeTag is xml._CT_SIMPLE:
-			subs[orderedContent.elementDeclaration.id()] = xml
+			if not orderedContent.elementDeclaration.isPlural():
+				subs[orderedContent.elementDeclaration.id()] = xml
 			xml._subs = OrderedDict()
 			return
-		if hasattr(xml, 'SHORT_NAME'):
+		elif hasattr(xml, 'SHORT_NAME'):
 			name = xml.SHORT_NAME.value()
 			if name in subs:
 				print('Model error: SHORT_NAME is not unique:' + name)
@@ -243,7 +244,8 @@ class _ModelLoader(object):
 			subs = xml._subs
 		else:
 			if xml._ExpandedName is not None:
-				subs[orderedContent.elementDeclaration.id()] = xml
+				if not orderedContent.elementDeclaration.isPlural():
+					subs[orderedContent.elementDeclaration.id()] = xml
 				xml._subs = OrderedDict()
 				subs = xml._subs
 			for e in xml._ElementMap.values():

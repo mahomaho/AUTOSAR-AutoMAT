@@ -126,8 +126,31 @@ def _xml2name(xml):
 	if hasattr(xml, 'SHORT_NAME') and xml.SHORT_NAME is not None:
 		return xml.SHORT_NAME.value()
 	#return xml._element().name().localName().replace('-', '_')
-	return xml._diagnosticName().split('}')[1].replace('-', '_')
+	return xml._element().name().localName().replace('-', '_')
 
+def _cleanup(oc):
+	xml = oc.value
+	if not oc.elementDeclaration.isPlural() or hasattr(xml, 'SHORT_NAME'):
+		del _model(xml).parent()._xml._subs[_xml2name(xml)]
+	if xml._ContentTypeTag is not xml._CT_SIMPLE:
+		for oc1 in xml.orderedContent():
+			if type(oc1) != pyxb.binding.basis.NonElementContent:
+				if oc1.value._ExpandedName is None and oc1.value._ContentTypeTag is not oc1.value._CT_SIMPLE:
+					for oc2 in oc1.value.orderedContent():
+						_cleanup(oc2)
+					del oc1.value._parent
+				else:
+					_cleanup(oc1)
+		del xml._subs
+	for r in xml._refs:
+		r._dest = None
+	del xml._refs
+	if hasattr(xml, '_dest'):
+		if xml._dest is not None:
+			xml._dest._refs.remove(xml)
+		del xml._dest
+	del xml._file
+	del xml._parent
 
 def _model(xml):
 	if xml._ContentTypeTag == xml._CT_SIMPLE:
@@ -156,7 +179,7 @@ class _modelbase(object):
 	def name(self):
 		return _xml2name(self._xml)
 	def type_name(self):
-		return self._xml._diagnosticName().split('}')[1].replace('-', '_')
+		return self._xml._element().name().localName().replace('-', '_')
 	def default(self, value):
 		# for handling of invalid values, if empty array, default will return value
 		return self
@@ -171,20 +194,6 @@ class _modelbase(object):
 			names.append(next.name())
 			next = next.parent()
 		return '/'+'/'.join(reversed(names))
-	def _cleanup(self):
-		if hasattr(self._xml, '_subs'):
-			del self.parent()._xml._subs[self.name()]
-		for e in self._xml._ElementMap.values():
-			if e.isPlural():
-				del self.parent()._xml._subs[e.id()+'s']
-		for oc in self._xml.orderedContent():
-			if type(oc) != pyxb.binding.basis.NonElementContent:
-				_model(oc.value)._cleanup()
-		for r in self._xml._refs:
-			r._dest = None
-		del self._xml._refs
-		del self._xml._file
-		del self._xml._parent
 			
 	def edit(self):
 		class _edit(object):
@@ -231,16 +240,17 @@ class _modelbase(object):
 					raise AssertionError('removing nonexisting content')
 				if self._xml._ExpandedName is None:
 					raise AssertionError('cannot remove element')
-				_model(self._xml)._cleanup()
 				# remove object from model
 				oc = next(x for x in self._xml._parent.orderedContent() if x.value == self._xml)
-				self._xml._parent.orderedContent().remove(oc)
+				parent = self._xml._parent
+				_cleanup(oc)
+				parent.orderedContent().remove(oc)
 				if oc.elementDeclaration.isPlural():
-					getattr(self._xml._parent,oc.elementDeclaration.id()).remove(self._xml)
+					getattr(parent,oc.elementDeclaration.id()).remove(self._xml)
 				else:
-					getattr(self._xml._parent,oc.elementDeclaration.id()).reset()
+					getattr(parent,oc.elementDeclaration.id()).reset()
 				self._ElementMaps.append(oc.elementDeclaration)
-				self._xml = self._xml._parent
+				self._xml = parent
 				return self
 			
 			def factory(self, value=None, DEST=None):
@@ -337,6 +347,8 @@ class _modelbase(object):
 						return self
 					if _xml2name(self._xml) == 'SHORT_NAME':
 						# changing name, update _subs container
+						if value in self._xml._parent._parent._parent._subs.keys():
+							raise AssertionError('Shortname not unique')
 						del self._xml._parent._parent._parent._subs[self._xml.value()]
 						self._xml._setValue(value)
 						if value in self._xml._parent._parent._parent._subs.keys():
@@ -463,12 +475,6 @@ class _model_simple(_modelbase):
 			return self.pyxb().value()
 		except:
 			return ModelList()
-	def _cleanup(self):
-		del self.parent()._xml._subs[self.name()]
-		for r in self._xml._refs:
-			r._dest = None
-		del self._xml._refs
-		del self._xml._file
 
 class _model_ref(_model_simple):
 	def __dir__(self):
@@ -477,14 +483,6 @@ class _model_ref(_model_simple):
 		if self.pyxb()._dest is None:
 			return ModelList()
 		return _model(self.pyxb()._dest)
-	def _cleanup(self):
-		del self.parent()._xml._subs[self.name()]
-		self._xml._dest._refs.remove(self._xml)
-		del self._xml._dest
-		for r in self._xml._refs:
-			r._dest = None
-		del self._xml._refs
-		del self._xml._file
 
 class _model_container(_modelbase):
 	def __dir__(self):

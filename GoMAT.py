@@ -192,7 +192,7 @@ class MainWindowTree(AutosarTree):
 		scroll_y = tk.Scrollbar(parent, orient="vertical", command=self.yview)
 		self.configure(yscrollcommand=scroll_y.set)
 		scroll_y.pack(side='right', fill='y')
-		self.bind("<Button-1>", self.on_click)
+		self.bind("<Double-Button-1>", self.on_click)
 		
 	def pack(self, *args, **kwargs):
 		ttk.Treeview.pack(self, *args, side=tk.LEFT,fill=tk.BOTH, expand=True, **kwargs)
@@ -228,10 +228,10 @@ class MainWindowTree(AutosarTree):
 				else:
 					add_menu.add_command(label=e.id(), command=lambda id=iid, el=e: self.on_add_property(id, el))
 			popup_menu.add_cascade(label="add", menu=add_menu)
-			#popup_menu.add_command(label="Select All", command=self.select_all)
+			popup_menu.add_command(label="delete", command=lambda id=iid: self.on_delete(id))
 
 			if hasattr(obj, 'dest') and obj.dest() is not None:
-				popup_menu.add_command(label="Show reference", command=lambda : self.on_show_ref(obj))
+				popup_menu.add_command(label="Show reference", command=lambda o=obj: self.on_show_ref(o))
 				
 			#self.selection_set(iid)
 			#popup_menu.entryconfig(0, command=lambda : self.show_help(event.x_root, event.y_root, iid))
@@ -241,6 +241,11 @@ class MainWindowTree(AutosarTree):
 			# occurs when items do not fill frame
 			# no action required
 			pass
+	def on_delete(self,iid):
+		obj = self.xmlref[iid]
+		_model(obj).edit().remove()
+		self.delete(iid)
+		del self.xmlref[iid]
 	
 	def on_add_property(self,iid,element):
 		obj = self.xmlref[iid]
@@ -346,7 +351,8 @@ class MainWindowTree(AutosarTree):
 		w.focus_set()
 		w.bind('<Escape>', self.on_closeedit)
 		w.bind('<Return>', self.on_closeedit)
-		w.bind('<FocusOut>', self.on_closeedit)
+		#w.bind('<FocusOut>', self.on_closeedit)
+		w.bind('<Double-Button-1>', self.on_closeedit)
 		w.grab_set()
 		return w
 		#event.widget.obj._element().compatibleValue('1.2')
