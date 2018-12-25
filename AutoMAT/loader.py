@@ -137,9 +137,9 @@ class _ModelLoader(object):
 		return current
 	
 	def _createTypeDictionary(self, xml):
-		if xml._ExpandedName is not None:
-			self.typedictionary[xml._ExpandedName.localName()].append(xml)
 		if xml._ContentTypeTag == xml._CT_ELEMENT_ONLY:
+			if hasattr(xml, 'SHORT_NAME'):
+				self.typedictionary[xml._ExpandedName.localName()].append(xml)
 			for oc in xml.orderedContent():
 				self._createTypeDictionary(oc.value)
 		else:
@@ -183,15 +183,11 @@ class _ModelLoader(object):
 		ret._file = list(f._file for f in xml)
 		ret._refs = []
 		ret._parent = parent
+		subs[_ModelLoader._xml2name(xml[0])] = ret
 		if xml[0]._ExpandedName is not None or xml[0]._ContentTypeTag == xml[0]._CT_SIMPLE:
 			# append to subs if has name or has simple content
-			subs[_ModelLoader._xml2name(xml[0])] = ret
 			ret._subs = OrderedDict()
 			subs = ret._subs
-		else:
-			for e in ret._ElementMap.values():
-				if e.isPlural():
-					subs[e.id()+'s'] = getattr(ret,e.id())			
 		for e in ret._ElementMap.values():
 			if e.isPlural():
 				if hasattr(e.elementBinding().typeDefinition(),'SHORT_NAME'):
@@ -243,14 +239,11 @@ class _ModelLoader(object):
 			xml._subs = OrderedDict()
 			subs = xml._subs
 		else:
+			if not orderedContent.elementDeclaration.isPlural():
+				subs[orderedContent.elementDeclaration.id()] = xml
 			if xml._ExpandedName is not None:
-				if not orderedContent.elementDeclaration.isPlural():
-					subs[orderedContent.elementDeclaration.id()] = xml
 				xml._subs = OrderedDict()
 				subs = xml._subs
-			for e in xml._ElementMap.values():
-				if e.isPlural():
-					subs[e.id()+'s'] = getattr(xml,e.id())
 		for oc in xml.orderedContent():
 			if type(oc) != pyxb.binding.basis.NonElementContent:
 				_ModelLoader._setRoot(file, oc, xml, subs)
