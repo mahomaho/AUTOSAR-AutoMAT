@@ -44,7 +44,7 @@ def _readFile(arg):
 		root._parent = None
 		root._subs = OrderedDict()
 		for oc in root.orderedContent():
-			_ModelLoader._setRoot(name, oc, root, root._subs)
+			_ModelLoader._setRoot([name], oc, root)
 		return root
 	except (pyxb.SimpleFacetValueError, pyxb.MissingAttributeError, pyxb.MixedContentError, pyxb.SimpleContentAbsentError) as e:
 		if e.location is not None:
@@ -65,6 +65,11 @@ def _readFile(arg):
 		print('Failed to parse ' + name + ', error: ' + e.__str__())
 		return name + e.__str__()
 		
+def _parent(parent):
+	if parent._ExpandedName is not None:
+		return parent
+	else:
+		return parent._parent
 
 def _saveFile(content):
 	print('Saving changes in ' + content._file[0])
@@ -96,7 +101,7 @@ class _ModelLoader(object):
 		self.files = pool.map(_readFile, zip(files,repeat(not disablevalidation)))
 		pool.close()
 		pool.join()
-  
+		
 		print('merge model\n')
 		y=[]
 		for x in self.files:
@@ -106,7 +111,10 @@ class _ModelLoader(object):
 			else:
 				y.append(x)
 		self.files = y
-		self.model = self._mergeModel(self.files, defaultdict(list), None)
+		dummy = self.files[0].Factory()
+		dummy._subs = OrderedDict()
+		self.model = self._mergeModel(self.files, dummy)
+		self.model._parent = None
 		print('create type dictionary\n')
 		self.typedictionary = defaultdict(list)
 		self._createTypeDictionary(self.model)
@@ -118,13 +126,10 @@ class _ModelLoader(object):
 		print('merge done\n')
 		AutoMAT.autosar = AutoMAT._model(self.model)
 		def _getRef(self,path):
-			path = path.split('/')[1:]
-			current = self._xml
-			for name in path:
-				if name not in current._subs.keys():
-					return None
-				current = current._subs[name]
-			return AutoMAT._model(current)
+			try:
+				return eval('self'+path.replace('/','.'))
+			except:
+				return None
 		AutoMAT.autosar.getRef = _getRef.__get__(AutoMAT.autosar)
 		
 	def getRef(self,path):
@@ -142,19 +147,24 @@ class _ModelLoader(object):
 				self.typedictionary[xml._ExpandedName.localName()].append(xml)
 			for oc in xml.orderedContent():
 				self._createTypeDictionary(oc.value)
-		else:
-			if 'DEST' in xml._AttributeMap.keys():
-				dest = self.getRef(xml.value())
-				xml._dest = dest
-				if dest is not None: dest._refs.append(xml)
-
+		elif 'DEST' in xml._AttributeMap.keys():
+			dest = self.getRef(xml.value())
+			xml._dest = dest
+			if dest is not None: dest._refs.append(xml)
 	
 	@staticmethod
-	def _mergeModel(xml, subs, parent):
-		if len(xml) == 1 and (xml[0]._ExpandedName is not None or xml[0]._ContentTypeTag == xml[0]._CT_SIMPLE):
+	def _mergeModel(xml, parent):
+		if len(xml) == 1:
 			# append to subs if has name or is simple content
 			xml[0]._parent = parent
-			subs[_ModelLoader._xml2name(xml[0])] = xml[0]
+			if hasattr(xml[0], 'SHORT_NAME'):
+				name = xml[0].SHORT_NAME.value()
+				prevref = _parent(parent)
+				if name in prevref._subs:
+					print(f'Error: element with name {name} already exists')
+				prevref._subs[xml[0].SHORT_NAME.value()] = xml[0]
+			else:
+				parent._subs[_ModelLoader._xml2name(xml[0])] = xml[0]
 			return xml[0]
 		elif xml[0]._ContentTypeTag == xml[0]._CT_SIMPLE:
 			if len([x for x in xml if x.value() != xml[0].value()]) > 0:
@@ -181,13 +191,17 @@ class _ModelLoader(object):
 						print('\tWill use ' + data[0][0])
 					ret.orderedContent().append(pyxb.binding.basis.NonElementContent(data[0][0]))
 		ret._file = list(f._file for f in xml)
-		ret._refs = []
 		ret._parent = parent
-		subs[_ModelLoader._xml2name(xml[0])] = ret
-		if xml[0]._ExpandedName is not None or xml[0]._ContentTypeTag == xml[0]._CT_SIMPLE:
-			# append to subs if has name or has simple content
-			ret._subs = OrderedDict()
-			subs = ret._subs
+		ret._subs = OrderedDict()
+		if hasattr(xml[0], 'SHORT_NAME'):
+			name = xml[0].SHORT_NAME.value()
+			prevref = _parent(parent)
+			if name in prevref._subs:
+				print(f'Error: element with name {name} already exists')
+			prevref._subs[name] = xml[0]
+			ret._refs = []
+		else:
+			parent._subs[_ModelLoader._xml2name(xml[0])] = ret
 		for e in ret._ElementMap.values():
 			if e.isPlural():
 				if hasattr(e.elementBinding().typeDefinition(),'SHORT_NAME'):
@@ -196,7 +210,7 @@ class _ModelLoader(object):
 						for n in getattr(x,e.id()):
 							splitted[_ModelLoader._xml2name(n)].append(n)
 					for x in sorted(splitted.keys()):
-						merged = _ModelLoader._mergeModel(splitted[x], subs, ret)
+						merged = _ModelLoader._mergeModel(splitted[x], ret)
 						e.append(ret, merged)
 				else:
 					for x in xml:
@@ -206,7 +220,7 @@ class _ModelLoader(object):
 				tbm = list(x for x in (getattr(f, e.id()) for f in xml) if x is not None)
 				if len(tbm) > 0:
 					try:
-						e.set(ret, _ModelLoader._mergeModel(tbm, subs, ret))
+						e.set(ret, _ModelLoader._mergeModel(tbm, ret))
 					except:
 						from AutoMAT import _model
 						print('error: cannot merge container ' + _model(tbm[0]).abspath())
@@ -221,32 +235,28 @@ class _ModelLoader(object):
 		#return xml._element().name().localName().replace('-', '_')
 		return xml._diagnosticName().split('}')[1].replace('-', '_')
 	@staticmethod
-	def _setRoot(file, orderedContent, parent, subs):
+	def _setRoot(file, orderedContent, parent):
 		xml = orderedContent.value
-		xml._file = [file]
-		xml._refs = []
+		xml._file = file[:]
 		xml._parent = parent
+		xml._subs = OrderedDict()
 		if xml._ContentTypeTag is xml._CT_SIMPLE:
 			if not orderedContent.elementDeclaration.isPlural():
-				subs[orderedContent.elementDeclaration.id()] = xml
-			xml._subs = OrderedDict()
+				parent._subs[orderedContent.elementDeclaration.id()] = xml
 			return
 		elif hasattr(xml, 'SHORT_NAME'):
+			xml._refs = []
 			name = xml.SHORT_NAME.value()
-			if name in subs:
+			prevref = _parent(parent)
+			if name in prevref._subs:
 				print('Model error: SHORT_NAME is not unique:' + name)
-			subs[name] = xml
-			xml._subs = OrderedDict()
-			subs = xml._subs
+			prevref._subs[name] = xml
 		else:
 			if not orderedContent.elementDeclaration.isPlural():
-				subs[orderedContent.elementDeclaration.id()] = xml
-			if xml._ExpandedName is not None:
-				xml._subs = OrderedDict()
-				subs = xml._subs
+				parent._subs[orderedContent.elementDeclaration.id()] = xml
 		for oc in xml.orderedContent():
 			if type(oc) != pyxb.binding.basis.NonElementContent:
-				_ModelLoader._setRoot(file, oc, xml, subs)
+				_ModelLoader._setRoot(file, oc, xml)
 
 
 if __name__ == '__main__':

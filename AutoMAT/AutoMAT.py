@@ -20,6 +20,7 @@ import itertools
 
 autosar=None
 typedictionary=None
+_modified={}
 argv=None
 
 def _str2bool(v):
@@ -123,33 +124,33 @@ pyxb.binding.basis.simpleTypeDefinition.default = _default
 
 
 def _xml2name(xml):
-	if hasattr(xml, 'SHORT_NAME') and xml.SHORT_NAME is not None:
+	if hasattr(xml, 'SHORT_NAME'):
 		return xml.SHORT_NAME.value()
 	#return xml._element().name().localName().replace('-', '_')
 	return xml._element().name().localName().replace('-', '_')
+
+def _parent(parent):
+	if parent._ExpandedName is not None:
+		return parent
+	else:
+		return parent._parent
 
 def _cleanup(oc):
 	xml = oc.value
 	if hasattr(xml, 'SHORT_NAME'):
 		typedictionary[xml._ExpandedName.localName()].remove(xml)
-	if not oc.elementDeclaration.isPlural() or hasattr(xml, 'SHORT_NAME'):
-		del _model(xml).parent()._xml._subs[_xml2name(xml)]
+		del _parent(xml._parent)._subs[xml.SHORT_NAME.value()]
+		for r in xml._refs:
+			r._dest = None
+		del xml._refs
+	elif type(oc) is pyxb.binding.basis.NonElementContent:
+		return
+	elif not oc.elementDeclaration.isPlural():
+		del xml._parent._subs[_xml2name(xml)]
 	if xml._ContentTypeTag is not xml._CT_SIMPLE:
 		for oc1 in xml.orderedContent():
-			if type(oc1) != pyxb.binding.basis.NonElementContent:
-				#if oc1.value._ExpandedName is None and oc1.value._ContentTypeTag is not oc1.value._CT_SIMPLE:
-				#	for oc2 in oc1.value.orderedContent():
-				#		_cleanup(oc2)
-				#	del oc1.value._parent
-				#else:
-				_cleanup(oc1)
-		if xml._ExpandedName is None:
-			del xml._parent
-			return
+			_cleanup(oc1)
 	del xml._subs
-	for r in xml._refs:
-		r._dest = None
-	del xml._refs
 	if hasattr(xml, '_dest'):
 		if xml._dest is not None:
 			xml._dest._refs.remove(xml)
@@ -157,13 +158,43 @@ def _cleanup(oc):
 	del xml._file
 	del xml._parent
 
+def _setMetadata(xml, elementDeclaration, parent):
+	xml._refs = []
+	xml._parent = parent
+	xml._subs = OrderedDict()
+	xml._file = parent._file[:]
+	if xml._ContentTypeTag is xml._CT_SIMPLE:
+		if not elementDeclaration.isPlural():
+			parent._subs[elementDeclaration.id()] = xml
+		if 'DEST' in xml._AttributeMap.keys():
+			dest = autosar.getRef(xml.value())
+			if dest is not None:
+				dest = dest.pyxb()
+				dest._refs.append(xml)
+			xml._dest = dest
+		return
+	elif hasattr(xml, 'SHORT_NAME'):
+		typedictionary[xml._ExpandedName.localName()].append(xml)
+		xml._refs = []
+		name = xml.SHORT_NAME.value()
+		prevref = _parent(parent)
+		if name in prevref._subs.keys():
+			print('Model error: SHORT_NAME is not unique:' + name)
+		prevref._subs[name] = xml
+	else:
+		if not elementDeclaration.isPlural():
+			parent._subs[elementDeclaration.id()] = xml
+	for oc in xml.orderedContent():
+		if type(oc) != pyxb.binding.basis.NonElementContent:
+			_setMetadata(oc.value, oc.elementDeclaration, xml)
+
 def _model(xml):
 	if xml._ContentTypeTag is xml._CT_SIMPLE:
 		if hasattr(xml, 'DEST'):
 			return _model_ref(xml)
 		return _model_simple(xml)
-	elif xml._ExpandedName is None:
-		return _model_plural(xml)
+#	elif xml._ExpandedName is None:
+#		return _model_plural(xml)
 	else:
 		return _model_container(xml)
 
@@ -176,13 +207,9 @@ class _modelbase(object):
 	def pyxb(self):
 		return self._xml
 	def parent(self):
-		if self._xml._parent is None:
+		if(self._xml._parent is None):
 			return None
-		if self._xml._parent._ExpandedName is not None:
-			parent = self._xml._parent
-		else:
-			parent = self._xml._parent._parent
-		return _model(parent)
+		return _model(_parent(self._xml._parent))
 	def name(self):
 		return _xml2name(self._xml)
 	def type_name(self):
@@ -196,10 +223,24 @@ class _modelbase(object):
 		return ModelList(_model(x) for x in self._xml._refs)
 	def abspath(self):
 		names=[]
-		next = self
-		while(next.pyxb()._parent is not None):
-			names.append(next.name())
-			next = next.parent()
+		
+		next = self._xml
+		while next._parent is not None:
+			if next._ExpandedName is not None:
+				if hasattr(next, 'SHORT_NAME'):
+					names.append(next.SHORT_NAME.value())
+					next = _parent(next._parent)
+				else:
+					name = _xml2name(next)
+					node = getattr(next._parent,name)
+					if type(node) is pyxb.binding.content._PluralBinding:
+						names.append(f'{name}[{node._PluralBinding__list.index(next)}]')
+					else:
+						names.append(name)
+					next = next._parent
+			else:
+				names.append(_xml2name(next))
+				next = next._parent
 		return '/'+'/'.join(reversed(names))
 	def save(self, filename):
 		source = self._xml
@@ -234,18 +275,30 @@ class _modelbase(object):
 		# remove object from model
 		oc = next(x for x in self._xml._parent.orderedContent() if x.value == self._xml)
 		parent = self._xml._parent
+		for f in self._xml._file:
+			_modified[f]=True
 		_cleanup(oc)
 		if undo is not None:
-			class Undo:
+			class Undo():
 				_pos = parent.orderedContent().index(oc)
 				_xml = _model(parent).abspath()
 				_name = oc.elementDeclaration.id()
 				_dom = self._xml.toDOM()
+				_redo = []
 				def redo(self):
-					xml = autosar.getRef(self._xml)
-					e = next(x for x in xml.pyxb()._ElementMap.values() if x.id() == self._name)
+					class Redo():
+						_xml = self._xml+'/'+self._name
+						_redo = []
+						def redo(self):
+							xml = autosar.getRef(self._xml)
+							xml.remove(self.redo)
+					self._redo.append(Redo())
+					xml = autosar.getRef(self._xml).pyxb()
+					e = next(x for x in xml._ElementMap.values() if x.id() == self._name)
 					restored = e.elementBinding().typeDefinition().Factory(_dom_node=self._dom, _from_xml=True)
-					e.setOrAppend(xml.pyxb(),restored)
+					e.setOrAppend(xml,restored)
+					_setMetadata(restored, e, xml)
+					return xml
 			undo.append(Undo())
 		parent.orderedContent().remove(oc)
 		if oc.elementDeclaration.isPlural():
@@ -316,6 +369,8 @@ class _modelbase(object):
 	
 	def set_attribute(self,attribute,value):
 		setattr(self._xml,attribute, value)
+		for f in self._xml._file:
+			_modified[f]=True
 		return self
 	
 #	def edit(self):
@@ -586,10 +641,28 @@ class _model_simple(_modelbase):
 			return self.pyxb().value()
 		except:
 			return ModelList()
-	def set(self, value,**kwargs):
+	def set(self, value,undo=None,**kwargs):
 		if not set(kwargs.keys()).issubset(self._xml._AttributeMap.keys()):
 			raise AssertionError('argument not an attribute to node.')
 		self._xml._CompatibleValue(value)
+		if undo is not None:
+			class Undo():
+				_xml = None
+				_dom = None
+				_redo = None
+				def __init__(self, model):
+					self._xml = model.abspath()
+					self._dom = model.pyxb().toDOM()
+					self._redo = []
+				def redo(self):
+					xml = autosar.getRef(self._xml).pyxb()
+					self._redo.append(Undo(_model(xml)))
+					xml.reset()
+					xml.__init__(_dom_node=self._dom)
+					for f in xml._file:
+						_modified[f]=True
+					return xml
+			undo.append(Undo(self))
 		if self._xml._element().name().localName() == 'SHORT-NAME':
 			# changing name, update _subs container
 			if value in self._xml._parent._parent._parent._subs.keys():
@@ -598,6 +671,8 @@ class _model_simple(_modelbase):
 			self._xml._parent._parent._parent._subs[value] = self._xml._parent
 		for attr, val in kwargs.items():
 			self.set_attribute(attr, val)
+		for f in self._xml._file:
+			_modified[f]=True
 		self._xml._setValue(value)
 		return self
 
@@ -614,16 +689,18 @@ class _model_ref(_model_simple):
 			newdest = value._xml
 		else:
 			newval = value
-			newdest = autosar.getRef(value).pyxb().default(None)
+			newdest = autosar.getRef(value)
+			if newdest is not None:
+				newdest = newdest.pyxb()
 		if 'DEST' in kwargs.keys():
-			if newdest is not None and 'DEST' != newdest._ExpandedName.localName():
+			if newdest is not None and kwargs['DEST'] != newdest._ExpandedName.localName():
 				raise AssertionError('Invalid DEST')
 		else:
 			if newdest is None:
 				raise AssertionError('Missing DEST for non present destination')
 			else:
 				kwargs['DEST'] = newdest._ExpandedName.localName()
-		super(_model_simple,self)._set(value,**kwargs)
+		_model_simple.set(self, newval, **kwargs)
 		# remove old dest
 		if self._xml._dest is not None:
 			self._xml._dest._refs.remove(self._xml)
@@ -636,15 +713,37 @@ class _model_ref(_model_simple):
 class _model_container(_modelbase):
 	def value(self): # get mixed data
 		return pyxb.binding.datatypes.string(next((x.value for x in self._xml.orderedContent() if type(x) == pyxb.binding.basis.NonElementContent), ''))
-	def set(self, value=None,**kwargs):
+	def set(self, value=None,undo=None,**kwargs):
 		#todo validate all before starting to change things
+		if undo is not None:
+			class Undo():
+				_xml = None
+				_dom = None
+				_redo = None
+				def __init__(self, model):
+					self._xml = model.abspath()
+					self._dom = model.pyxb().toDOM()
+					self._redo = []
+				def redo(self):
+					xml = autosar.getRef(self._xml).pyxb()
+					self._redo.append(Undo(_model(xml)))
+					for oc in xml.orderedContent():
+						_cleanup(oc)
+					xml.reset()
+					xml.__init__(_dom_node=self._dom)
+					for oc in xml.orderedContent():
+						if type(oc) is not pyxb.binding.basis.NonElementContent:
+							_setMetadata(oc.value, oc.elementDeclaration, xml)
+					return xml
+			undo.append(Undo())				
+		for f in self._xml._file:
+			_modified[f]=True
 		if value is not None:
 			if self._xml._ContentTypeTag == self._xml._CT_MIXED:
-				remove = list(oc for oc in self._xml.orderedContent() if type(oc) == pyxb.binding.basis.NonElementContent)
+				remove = list(oc for oc in self._xml.orderedContent() if type(oc) is pyxb.binding.basis.NonElementContent)
 				for r in remove:
 					self._xml.orderedContent().remove(r)
 				self._xml.orderedContent().append(pyxb.binding.basis.NonElementContent(value))
-				return self
 			else:
 				raise AssertionError('cannot set a non element type object to this element')
 		for name, val in kwargs.items():
@@ -654,6 +753,8 @@ class _model_container(_modelbase):
 				getattr(self, name).set(val)
 			else:
 				self.create(name, val)
+		return self
+
 	def create(self, name, value=None, **kwargs):
 		e = next(x for x in self._xml._ElementMap.values() if x.id() == name)
 		if value is None:
@@ -661,24 +762,16 @@ class _model_container(_modelbase):
 		else:
 			obj = e.elementBinding().typeDefinition().Factory(value)
 		obj._parent = self._xml
+		obj._subs = OrderedDict()
 		obj._file = self._xml._file[:]
-		obj._refs = []
-		if obj._ContentTypeTag is obj._CT_SIMPLE or obj._ExpandedName is not None:
-			obj._subs = OrderedDict()
 		if hasattr(obj, 'SHORT_NAME'):
+			obj._refs = []
 			if 'SHORT_NAME' not in kwargs.keys():
 				kwargs['SHORT_NAME'] = name
-			if kwargs['SHORT_NAME'] in self._xml._parent._subs.keys():
+			if kwargs['SHORT_NAME'] in _parent(self._xml)._subs.keys():
 				raise AssertionError('SHORT_NAME is not unique')
 			_model(obj).create('SHORT_NAME', kwargs['SHORT_NAME'])
-			#e_sn = next(x for x in obj._ElementMap.values() if x.id() == 'SHORT_NAME')
-			#sn = e_sn.elementBinding().typeDefinition().Factory(kwargs['SHORT_NAME'])
-			#sn._parent = obj
-			#sn._file = obj._file[:]
-			#sn.refs = []
-			#e_sn.set(obj, sn)
-			#obj._subs['SHORT_NAME'] = sn
-			self._xml._parent._subs[kwargs['SHORT_NAME']] = obj
+			_parent(self._xml)._subs[kwargs['SHORT_NAME']] = obj
 			del kwargs['SHORT_NAME']
 			typedictionary[obj._ExpandedName.localName()].append(obj)
 		if e.isPlural():
@@ -692,6 +785,8 @@ class _model_container(_modelbase):
 		if len(kwargs) > 0:
 			# use the set function to set eventual attributes and properties
 			ret.set(value, **kwargs)
+		for f in self._xml._file:
+			_modified[f]=True
 		return ret
 	def conf(self):
 		return _model_conf(self.pyxb(), self.DEFINITION_REF.pyxb()._dest)
@@ -704,31 +799,20 @@ class _model_container(_modelbase):
 			ret.append('conf')
 		for e in self._xml._ElementMap.values():
 			if e.isPlural() or e.id() not in ret:
+				if e.isPlural():
+					ret.append(e.id())
 				ret.append('create_'+e.id())
 		return ret
 	def __getattr__(self,name):
 		if name in self._xml._subs.keys():
 			return _model(self._xml._subs[name])
-		#elif hasattr(self._xml, name) and type(getattr(self._xml, name)) is pyxb.binding.content._PluralBinding:
-		#	return ModelList((_model(x) for x in getattr(self._xml, name)))
+		elif hasattr(self._xml, name) and type(getattr(self._xml, name)) is pyxb.binding.content._PluralBinding:
+			return ModelList(_model(x) for x in getattr(self._xml, name))
 		elif name.startswith('create_') and hasattr(self._xml, name[7:]) and (getattr(self._xml, name[7:]) is None or type(getattr(self._xml, name[7:])) is pyxb.binding.content._PluralBinding):
 			return lambda **kwargs : self.create(name[7:], **kwargs)
 		raise AttributeError
 
-class _model_plural(_model_container, ModelList):
-	def __init__(self, xml):
-		_modelbase.__init__(self, xml)
-		ModelList.__init__(self, (x.value for x in xml.orderedContent()))
-	def __dir__(self):
-		ret=list(x for x in _modelbase.__dict__.keys() if not x.startswith('_'))+['create'] + dir(ModelList)
-		for e in self._xml._ElementMap.values():
-			ret.append('create_'+e.id())
-		return ret
-	def __getattr__(self,name):
-		if name.startswith('create_') and hasattr(self._xml, name[7:]) and (getattr(self._xml, name[7:]) is None or type(getattr(self._xml, name[7:])) is pyxb.binding.content._PluralBinding):
-			return lambda **kwargs : self.create(name[7:], **kwargs)
-		raise AttributeError
-		
+
 def _model_conf(model,_def):
 	#todo typecheck
 #	if hasattr(AUTOSAR.ECUC_DEFINITION_ELEMENT__SUBTYPES_ENUM, type(_def).__name__):
