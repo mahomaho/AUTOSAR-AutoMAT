@@ -111,9 +111,13 @@ class _ModelLoader(object):
 			else:
 				y.append(x)
 		self.files = y
-		dummy = self.files[0].Factory()
-		dummy._subs = OrderedDict()
-		self.model = self._mergeModel(self.files, dummy)
+		if len(self.files) > 1:
+			self.model = self._mergeModel(self.files, None)
+			# set the element binding for the root object since it gets its binding when it is assigned to an element, which the root object will not be
+			bindning = self.files[0]._ElementBindingDeclForName(self.files[0]._element().name())
+			self.model._setElement(bindning[0])
+		else:
+			self.model = self._files[0]
 		self.model._parent = None
 		print('create type dictionary\n')
 		self.typedictionary = defaultdict(list)
@@ -133,7 +137,7 @@ class _ModelLoader(object):
 		AutoMAT.autosar.getRef = _getRef.__get__(AutoMAT.autosar)
 		
 	def getRef(self,path):
-		path = path.split('/')[1:]
+		path = path.strip('/').split('/')
 		current = self.model
 		for name in path:
 			if name not in current._subs.keys():
@@ -157,14 +161,6 @@ class _ModelLoader(object):
 		if len(xml) == 1:
 			# append to subs if has name or is simple content
 			xml[0]._parent = parent
-			if hasattr(xml[0], 'SHORT_NAME'):
-				name = xml[0].SHORT_NAME.value()
-				prevref = _parent(parent)
-				if name in prevref._subs:
-					print(f'Error: element with name {name} already exists')
-				prevref._subs[xml[0].SHORT_NAME.value()] = xml[0]
-			else:
-				parent._subs[_ModelLoader._xml2name(xml[0])] = xml[0]
 			return xml[0]
 		elif xml[0]._ContentTypeTag == xml[0]._CT_SIMPLE:
 			if len([x for x in xml if x.value() != xml[0].value()]) > 0:
@@ -176,7 +172,7 @@ class _ModelLoader(object):
 			ret = xml[0].Factory(xml[0].value())
 		else:
 			ret = xml[0].Factory()
-			if xml[0]._ContentTypeTag == xml[0]._CT_MIXED:
+			if xml[0]._ContentTypeTag is xml[0]._CT_MIXED:
 				data = []
 				for x in xml:
 					content = list(oc.value for oc in x.orderedContent() if type(oc) is pyxb.binding.basis.NonElementContent)
@@ -190,38 +186,51 @@ class _ModelLoader(object):
 						print('\tfrom files:' + str([x[1]._file[0] for x in data[1:] if x[0] != data[0][0]]))
 						print('\tWill use ' + data[0][0])
 					ret.orderedContent().append(pyxb.binding.basis.NonElementContent(data[0][0]))
-		ret._file = list(f._file for f in xml)
+			elif hasattr(xml[0], 'SHORT_NAME'):
+				ret._refs = []
+		ret._file = []
+		for f in xml: ret._file.extend(f._file)
 		ret._parent = parent
 		ret._subs = OrderedDict()
-		if hasattr(xml[0], 'SHORT_NAME'):
-			name = xml[0].SHORT_NAME.value()
-			prevref = _parent(parent)
-			if name in prevref._subs:
-				print(f'Error: element with name {name} already exists')
-			prevref._subs[name] = xml[0]
-			ret._refs = []
-		else:
-			parent._subs[_ModelLoader._xml2name(xml[0])] = ret
 		for e in ret._ElementMap.values():
-			if e.isPlural():
-				if hasattr(e.elementBinding().typeDefinition(),'SHORT_NAME'):
-					splitted = defaultdict(list)
-					for x in xml:
-						for n in getattr(x,e.id()):
-							splitted[_ModelLoader._xml2name(n)].append(n)
-					for x in sorted(splitted.keys()):
-						merged = _ModelLoader._mergeModel(splitted[x], ret)
-						e.append(ret, merged)
-				else:
-					for x in xml:
-						for n in getattr(x,e.id()):
-							e.append(ret, n)
+			if hasattr(e.elementBinding().typeDefinition(),'SHORT_NAME'):
+				splitted = defaultdict(list)
+				for x in xml:
+					for n in getattr(x,e.id()):
+						splitted[n.SHORT_NAME.value()].append(n)
+				for x in sorted(splitted.keys()):
+					merged = _ModelLoader._mergeModel(splitted[x], ret)
+					e.append(ret, merged)
+					prevref = _parent(ret)
+					if merged.SHORT_NAME.value() in prevref._subs:
+						print(f'Error: element with name {merged.SHORT_NAME.value()} already exists')
+					prevref._subs[merged.SHORT_NAME.value()] = merged
+			elif e.isPlural():
+				mergelist = []
+				for x in xml:
+					if len(getattr(x,e.id())) > 0:
+						mergelist.append(x)
+				if len(mergelist) > 0:
+					if len(mergelist) > 1:
+						from AutoMAT import _model
+						print('error: merging unsplittable content, element ' + e.id() + ' of container ' + _model(xml[0]).abspath() + ' from files:\n\t' + '\n\t'.join(x._file[0] for x in mergelist))
+						print('\tWill use content from file' + mergelist[0]._file[0])
+					for n in getattr(mergelist[0],e.id()):
+						n._parent = ret
+						e.append(ret, n)
 			else:
-				tbm = list(x for x in (getattr(f, e.id()) for f in xml) if x is not None)
+				tbm = []
+				for f in xml:
+					x = getattr(f, e.id())
+					if x is not None: tbm.append(x)
 				if len(tbm) > 0:
 					try:
-						e.set(ret, _ModelLoader._mergeModel(tbm, ret))
-					except:
+						merged = _ModelLoader._mergeModel(tbm, ret)
+						e.set(ret, merged)
+						if e.id() in ret._subs.keys():
+							print(f'Error: element with name {e.id()} already exists')
+						ret._subs[e.id()] = merged
+					except Exception as ex:
 						from AutoMAT import _model
 						print('error: cannot merge container ' + _model(tbm[0]).abspath())
 						print('\tfrom files:' + str([x._file[0] for x in tbm]))

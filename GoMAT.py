@@ -399,7 +399,7 @@ class MainWindowTree(AutosarTree):
 					if event.widget.name is None:
 						event.widget.obj.set(event.widget.get(), undo=undo)
 					else:
-						event.widget.obj = event.widget.obj.create(event.widget.get(), undo=undo)
+						event.widget.obj = event.widget.obj.create(event.widget.name, event.widget.get(), undo=undo)
 						self.xmlref[event.widget.iid] = event.widget.obj.pyxb()
 					self.set(event.widget.iid,'value',event.widget.obj.value())
 				writesucceeded = True

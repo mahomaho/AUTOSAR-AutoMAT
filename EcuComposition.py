@@ -10,10 +10,10 @@ args = parser.parse_args(argv)
 
 try:
 	# remove content from previous run
-	autosar.ecu.edit().remove()
+	autosar.ecu.remove()
 except:pass
 # create the root element of the config
-root = autosar.edit().AR_PACKAGEs.set(shortName='ecu').COMPOSITION_SW_COMPONENT_TYPEs.set(shortName='RootComposition')
+root = autosar.AR_PACKAGES.create_AR_PACKAGE(SHORT_NAME='ecu').create_ELEMENTS().create_COMPOSITION_SW_COMPONENT_TYPE(SHORT_NAME='RootComposition').create_COMPONENTS()
 
 import csv
 
@@ -29,8 +29,8 @@ with open(args.codeditems) as codedItemsFile:
 			if path is None:		
 				print('cannot find: ' +  swc[0])
 				continue
-		root.SW_COMPONENT_PROTOTYPEs.set(shortName=instance).TYPE_TREF.set(path)
-	
+		root.create_SW_COMPONENT_PROTOTYPE(SHORT_NAME=instance).create_TYPE_TREF(path)
+root = root.parent().create_CONNECTORS
 # add port connection mappings from list
 addedMappings = {}
 for file in args.mappings:
@@ -54,13 +54,13 @@ for file in args.mappings:
 				print('warning: mapping with name ' + mappingName + ' already added')
 				continue
 			try:
-				mo=root.ASSEMBLY_SW_CONNECTORs.set(shortName=mappingName)
+				mo=root.create_ASSEMBLY_SW_CONNECTOR(SHORT_NAME=mappingName)
 				so = getattr(autosar.ecu.RootComposition,source.lower())
-				mo.REQUESTER_IREF.CONTEXT_COMPONENT_REF.set(so)
-				mo.REQUESTER_IREF.TARGET_R_PORT_REF.set(so.TYPE_TREF.dest().abspath()+'/'+sourceport)
+				mo.create_REQUESTER_IREF().create_CONTEXT_COMPONENT_REF(so)
+				mo.REQUESTER_IREF.create_TARGET_R_PORT_REF(so.TYPE_TREF.dest().abspath()+'/'+sourceport)
 				do = getattr(autosar.ecu.RootComposition,dest.lower())
-				mo.PROVIDER_IREF.CONTEXT_COMPONENT_REF.set(do)
-				mo.PROVIDER_IREF.TARGET_P_PORT_REF.set(do.TYPE_TREF.dest().abspath()+'/'+destport)
+				mo.create_PROVIDER_IREF().create_CONTEXT_COMPONENT_REF(do)
+				mo.PROVIDER_IREF.create_TARGET_P_PORT_REF(do.TYPE_TREF.dest().abspath()+'/'+destport)
 				addedMappings[mappingName] = None
 			except:
 				print('error: cannot create mapping ' + mappingName)
@@ -69,6 +69,6 @@ for file in args.mappings:
 			
 print('save to file')
 
-autosar.ecu.edit().save('test2.xml')
+autosar.ecu.save('test2.xml')
 
 print('done')
