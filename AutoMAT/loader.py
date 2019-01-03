@@ -158,7 +158,7 @@ class _ModelLoader(object):
 	
 	@staticmethod
 	def _mergeModel(xml, parent):
-		if len(xml) == 1:
+		if len(xml) == 1 and (xml[0]._ExpandedName is not None or xml[0]._ContentTypeTag == xml[0]._CT_SIMPLE):
 			# append to subs if has name or is simple content
 			xml[0]._parent = parent
 			return xml[0]

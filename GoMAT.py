@@ -313,6 +313,8 @@ class MainWindowTree(AutosarTree):
 		else:
 			showtext += f'\n\nSource file: {obj.pyxb()._location().locationBase}[{obj.pyxb()._location().lineNumber},{obj.pyxb()._location().columnNumber}]'
 		showtext += '\n\nObject type: ' + obj.pyxb()._diagnosticName()
+		if 'DEST' in obj.pyxb()._AttributeMap:
+			showtext += '\n\nValid destinations:\n\t' + '\n\t'.join(obj.pyxb()._AttributeMap['DEST'].dataType().values())
 		if obj.pyxb().__doc__ is not None:
 			showtext += '\n\nObject type info:\n' + obj.pyxb().__doc__
 		
@@ -340,7 +342,7 @@ class MainWindowTree(AutosarTree):
 			for t in obj_type._AttributeMap['DEST'].dataType().values():
 				for dest in AutoMAT.typedictionary[t]:
 					values.append(_model(dest).abspath())
-			w=ttk.Combobox(self, values=values, state="readonly")
+			w=ttk.Combobox(self, values=values)
 			w.set(value)
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
 		else:

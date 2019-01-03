@@ -85,7 +85,8 @@ class ModelList (list):
 		if len(self) == 0:
 			return self
 		try:
-			if callable(getattr(self[0],name)):
+			attr = getattr(self[0],name)
+			if not issubclass(type(attr), ModelList) and callable(attr):
 				def on_all(*args, **kwargs):
 					ret = type(self)()
 					for obj in self:
@@ -443,7 +444,7 @@ class _model_ref(_model_simple):
 			self._xml._dest = None
 		if newdest is not None:
 			newdest._refs.append(self._xml)
-			self._dest = newdest
+			self._xml._dest = newdest
 		return self
 
 class _model_container(_modelbase):
@@ -491,7 +492,7 @@ class _model_container(_modelbase):
 				self.create(name, val)
 		return self
 
-	def create(self, name, value=None, **kwargs):
+	def create(self, name, value=None, undo=None, **kwargs):
 		e = next(x for x in self._xml._ElementMap.values() if x.id() == name)
 		setValue = False
 		if value is None:
@@ -515,6 +516,14 @@ class _model_container(_modelbase):
 			_parent(self._xml)._subs[kwargs['SHORT_NAME']] = obj
 			del kwargs['SHORT_NAME']
 			typedictionary[obj._ExpandedName.localName()].append(obj)
+		if undo is not None:
+			class Undo():
+				_xml = self.abspath()+'/'+name
+				_redo = []
+				def redo(self):
+					xml = autosar.getRef(self._xml).pyxb()
+					xml.remove(undo=self._redo)
+			undo.append(Undo())
 		if e.isPlural():
 			e.append(self._xml, obj)
 		else:
@@ -530,7 +539,7 @@ class _model_container(_modelbase):
 			_modified[f]=True
 		return ret
 	def conf(self):
-		return _model_conf(self.pyxb(), self.DEFINITION_REF.pyxb()._dest)
+		return _model_conf(self.pyxb())
 	def __dir__(self):
 		ret=list(x for x in itertools.chain(type(self).__dict__.keys(), _modelbase.__dict__.keys()) if not x.startswith('_') and x not in ['value','conf','set'])
 		ret.extend(self._xml._subs.keys())
@@ -547,139 +556,151 @@ class _model_container(_modelbase):
 	def __getattr__(self,name):
 		if name in self._xml._subs.keys():
 			return _model(self._xml._subs[name])
-		elif hasattr(self._xml, name) and type(getattr(self._xml, name)) is pyxb.binding.content._PluralBinding:
-			return ModelList(_model(x) for x in getattr(self._xml, name))
+		elif hasattr(self._xml, name):
+			if type(getattr(self._xml, name)) is pyxb.binding.content._PluralBinding:
+				return ModelList(_model(x) for x in getattr(self._xml, name))
+			else:
+				return ModelList()
 		elif name.startswith('create_') and hasattr(self._xml, name[7:]) and (getattr(self._xml, name[7:]) is None or type(getattr(self._xml, name[7:])) is pyxb.binding.content._PluralBinding):
 			return lambda *args, **kwargs : self.create(name[7:], *args, **kwargs)
 		raise AttributeError
 
 
-def _model_conf(model,_def):
+def _model_conf(model, _def=None):
 	#todo typecheck
 #	if hasattr(AUTOSAR.ECUC_DEFINITION_ELEMENT__SUBTYPES_ENUM, type(_def).__name__):
-	if type(_def).__name__ in _modelbase_conf._supported_parap_types:
-		return globals()['_model_conf_'+type(_def).__name__](model,_def)
-	raise AssertionError('conf type '+type(_def).__name__+' not supported')
+	if _def is None:
+		_def = model.DEFINITION_REF._dest
+	name=type(_def).__name__
+	if name in _modelbase_conf._supported_parap_types:
+		return globals()['_model_conf_'+name](model,_def)
+	raise AssertionError('conf type '+name+' not supported')
 
-class _editable_conf(object):
-	_def = None
-	_conf = None
-	_depth = None
-	def __init__(self,_conf, _def, depth=0):
-		self._conf = _conf
-		self._def = _def
-		self._depth = depth
-	def __dir__(self):
-		if self._depth == 0:
-			ret=['set','remove','factory','copy']
-		else:
-			ret=['set','factory']
-		for name,d in ((x,val) for x, val in self._def._subs.items() if type(val).__name__ in _modelbase_conf._supported_parap_types):
-			if  _modelbase_conf._upperMultiplicity(d) == 1:
-				ret.append(name)
-			else:
-				ret.append(name+'s')
-		return ret
-	def __getattr__(self, name):
-		for key,d in ((x,val) for x, val in self._def._subs.items() if type(val).__name__ in _modelbase_conf._supported_parap_types):
-			if  _modelbase_conf._upperMultiplicity(d) == 1 and key == name: 
-				if self._depth == 0:
-					try:
-						conf = next(x._parent for x in d._refs if x._parent._parent._parent == self._conf)
-						return _editable_conf(conf,d)
-					except:pass
-				return _editable_conf(self._conf,d,self._depth+1)
-			elif key+'s' == name:
-				return _editable_conf(self._conf,d,self._depth+1)
-		raise AttributeError
-	def remove(self):
-		if self._depth == 0:
-			newconf = self._conf._parent._parent
-			# do restet
-			_model(self._conf).edit().remove()
-			self._conf = newconf
-			self._depth = 1
-			return self
-		raise AttributeError
-	def set(self, val=None, shortName=None, DEST=None):
-		if self._depth == 1:
-			conf = _model_conf(self._conf, self._def)
-			if shortName is None:
-				shortName = self._def.SHORT_NAME.value()
-			conf.create(shortName=shortName)
-			self._conf = conf._conf
-			self._depth = 0
-		elif self._depth > 1:
-			raise AssertionError('cannot create conf when parent is missing')
-		if issubclass(type(val), _modelbase_conf):
-			self._conf = _model(self._conf).edit().set(val.config(),DEST=DEST)._xml
-			self._depth = 0
-		else:
-			_model_conf(self._conf, self._def)._set(val,DEST=DEST)
-		return self
-				
-	def copy(self):
-		if self._depth != 0:
-			raise AssertionError('config not exists on this level')
-		return _model_conf(_model(self._conf).edit().copy()._xml, self._def)
+#class _editable_conf(object):
+#	_def = None
+#	_conf = None
+#	_depth = None
+#	def __init__(self,_conf, _def, depth=0):
+#		self._conf = _conf
+#		self._def = _def
+#		self._depth = depth
+#	def __dir__(self):
+#		if self._depth == 0:
+#			ret=['set','remove','factory','copy']
+#		else:
+#			ret=['set','factory']
+#		for name,d in ((x,val) for x, val in self._def._subs.items() if type(val).__name__ in _modelbase_conf._supported_parap_types):
+#			if  _modelbase_conf._upperMultiplicity(d) == 1:
+#				ret.append(name)
+#			else:
+#				ret.append(name+'s')
+#		return ret
+#	def __getattr__(self, name):
+#		for key,d in ((x,val) for x, val in self._def._subs.items() if type(val).__name__ in _modelbase_conf._supported_parap_types):
+#			if  _modelbase_conf._upperMultiplicity(d) == 1 and key == name: 
+#				if self._depth == 0:
+#					try:
+#						conf = next(x._parent for x in d._refs if x._parent._parent._parent == self._conf)
+#						return _editable_conf(conf,d)
+#					except:pass
+#				return _editable_conf(self._conf,d,self._depth+1)
+#			elif key+'s' == name:
+#				return _editable_conf(self._conf,d,self._depth+1)
+#		raise AttributeError
+#	def remove(self):
+#		if self._depth == 0:
+#			newconf = self._conf._parent._parent
+#			# do restet
+#			_model(self._conf).edit().remove()
+#			self._conf = newconf
+#			self._depth = 1
+#			return self
+#		raise AttributeError
+#	def set(self, val=None, shortName=None, DEST=None):
+#		if self._depth == 1:
+#			conf = _model_conf(self._conf, self._def)
+#			if shortName is None:
+#				shortName = self._def.SHORT_NAME.value()
+#			conf.create(shortName=shortName)
+#			self._conf = conf._conf
+#			self._depth = 0
+#		elif self._depth > 1:
+#			raise AssertionError('cannot create conf when parent is missing')
+#		if issubclass(type(val), _modelbase_conf):
+#			self._conf = _model(self._conf).edit().set(val.config(),DEST=DEST)._xml
+#			self._depth = 0
+#		else:
+#			_model_conf(self._conf, self._def)._set(val,DEST=DEST)
+#		return self
+#				
+#	def copy(self):
+#		if self._depth != 0:
+#			raise AssertionError('config not exists on this level')
+#		return _model_conf(_model(self._conf).edit().copy()._xml, self._def)
 
-class _modelbase_conf(object):
+class _modelbase_conf(_modelbase):
 	_supported_parap_types = ['ECUC_SYMBOLIC_NAME_REFERENCE_DEF','ECUC_CHOICE_REFERENCE_DEF','ECUC_BOOLEAN_PARAM_DEF','ECUC_INTEGER_PARAM_DEF','ECUC_FLOAT_PARAM_DEF','ECUC_ENUMERATION_PARAM_DEF','ECUC_PARAM_CONF_CONTAINER_DEF','ECUC_CHOICE_CONTAINER_DEF','ECUC_MODULE_DEF','ECUC_REFERENCE_DEF','ECUC_FOREIGN_REFERENCE_DEF','ECUC_STRING_PARAM_DEF']
 	_confcontainer=None
 	_def = None
-	_conf = None
-	def __init__(self,model,_def):
-		self._conf = model
+	def __init__(self,xml,_def):
+		_modelbase.__init__(self, xml)
 		self._def = _def
 		
 	def definition(self):
-		if self._def is None:
-			raise AttributeError
 		return _model(self._def)
 	def default(self, value):
 		return self
-	def __eq__(self,val):
-		return self._conf == val._conf
 	def _get_module(self):
-		conf = self._conf
+		conf = self._xml
 		from AUTOSAR import ECUC_MODULE_CONFIGURATION_VALUES
 		while type(conf) is not ECUC_MODULE_CONFIGURATION_VALUES:
 			conf = conf._parent
 		return _model_conf(conf, conf.DEFINITION_REF._dest)
 	def config(self):
-		if self._conf is None:
-			raise AttributeError
-		return _model(self._conf)
+		return _model(self._xml)
 	def type_name(self):
 		self.definition().SHORT_NAME.value()
-	def _set(self,value=None, DEST=None):
-		# function overridden in subclasses, default function only accept None and does nothing
-		if value is not None:
-			raise AssertionError('basetype cannot set a value')
-		return self
-	def _create(self,shortName=None):
-		value = getattr(_model(self._conf).edit(), self._confcontainer).set(shortName=shortName)
-		self._conf = value._xml
-		# set default value
-		try:
-			value.set(self._def.DEFAULT_VALUE.value())
-		except:pass
-		value.DEFINITION_REF.set(_model(self._def))
-		return self
-	@staticmethod
-	def _upperMultiplicity(definition):
-		if not hasattr(definition, 'UPPER_MULTIPLICITY'):
-			return 1
-		d= _model(definition)
+#	def _set(self,value=None, DEST=None):
+#		# function overridden in subclasses, default function only accept None and does nothing
+#		if value is not None:
+#			raise AssertionError('basetype cannot set a value')
+#		return self
+#	def _create(self,shortName=None):
+#		value = getattr(_model(self._conf).edit(), self._confcontainer).set(shortName=shortName)
+#		self._conf = value._xml
+#		# set default value
+#		try:
+#			value.set(self._def.DEFAULT_VALUE.value())
+#		except:pass
+#		value.DEFINITION_REF.set(_model(self._def))
+#		return self
+	def lowerMultiplicity(self,name=None):
+		d= self.definition()
+		if name is not None:
+			d = getattr(d, name)
+		return int(d.LOWER_MULTIPLICITY.value().default('0'))
+	def upperMultiplicity(self,name=None):
+		d= self.definition()
+		if name is not None:
+			d = getattr(d, name)
 		if _str2bool(d.UPPER_MULTIPLICITY_INFINITE.value().default('false')):
 			return float("inf")
 		return int(d.UPPER_MULTIPLICITY.value().default('1'))
+	def cnt(self,name=None):
+		d= self.definition()
+		if name is not None:
+			d = getattr(d, name)
+			refs = [x for x in d._xml._refs if x._parent._parent._parent is self._xml]
+		else:
+			refs = [x for x in self._def._refs if x._parent._parent._parent is self._xml._parent]
+		return len(refs)
+		
 	def __dir__(self):
-		ret=['definition','config','edit']
+		ret=['definition','config']
 		for name,val in self._def._subs.items():					
 			if type(val).__name__ in _modelbase_conf._supported_parap_types:
 				for conf in val._refs:
-					if conf._parent._parent._parent is self._conf:
+					if conf._parent._parent._parent is self._xml:
 						#found
 						if _modelbase_conf._upperMultiplicity(val) == 1:
 							ret.append(name)
@@ -688,110 +709,190 @@ class _modelbase_conf(object):
 						break
 		return ret
 	
-	def __repr__(self):
-		if hasattr(self, 'value'):
-			return f'{self.value()}[{self.definition().abspath()}]'
-		else:
-			return f'[{self.definition().abspath()}]'
 	def __getattr__(self, name):
 		if name in self._def._subs and _modelbase_conf._upperMultiplicity(self._def._subs[name]) == 1:
 			p = self._def._subs[name]
 			# found
 			try:
-				conf = next(x._parent for x in p._refs if x._parent._parent._parent == self._conf)
-				return _model_conf(conf,p)
+				conf = next(x._parent for x in p._refs if x._parent._parent._parent == self._xml)
+				return _model_conf(conf)
 			except:
 				return ModelList()
 		elif name[-1] == 's' and name[:-1] in self._def._subs and _modelbase_conf._upperMultiplicity(self._def._subs[name[:-1]]) > 1:
 			p = self._def._subs[name[:-1]]
 			# found
-			conf = ModelList(_model_conf(x._parent,p) for x in p._refs if x._parent._parent._parent == self._conf)
+			conf = ModelList(_model_conf(x._parent) for x in p._refs if x._parent._parent._parent == self._xml)
 			return conf
 		else:
 			raise AttributeError
+class _modelbase_conf_containerbase(_modelbase_conf):
+	def __dir__(self):
+		ret=list(set(x for x in itertools.chain(type(self).__dict__.keys(),_modelbase_conf.__dict__.keys(),_modelbase.__dict__.keys()) if x[0] != '_'))
+		supported = list(name for name, x in self._def._subs.items() if type(x).__name__ in self._supported_parap_types)
+		for name in supported:
+			cnt = self.cnt(name)
+			upper = self.upperMultiplicity(name)
+			if cnt > 0:
+				if upper > 1:
+					ret.append(name + 's')
+				else:
+					ret.append(name)
+			if cnt < upper:
+				ret.append('create_'+ name)
+		return ret
+	def __getattr__(self, name):
+		if name in self._def._subs and self.upperMultiplicity(name) == 1:
+			p = self._def._subs[name]
+			# found
+			try:
+				conf = next(x._parent for x in p._refs if x._parent._parent._parent == self._xml)
+				return _model_conf(conf)
+			except:
+				return ModelList()
+		elif name[-1] == 's' and name[:-1] in self._def._subs and self.upperMultiplicity(name[:-1]) > 1:
+			p = self._def._subs[name[:-1]]
+			# found
+			conf = ModelList(_model_conf(x._parent) for x in p._refs if x._parent._parent._parent == self._xml)
+			return conf
+		elif name.startswith('create_') and name[7:] in self._def._subs:
+			return lambda *argv, **kwargs: self.create(name[7:], *argv, **kwargs)
+		else:
+			raise AttributeError
+	def __repr__(self):
+		return f'{self.abspath()}[{self.definition().abspath()}]'
+	def create(self,name,value=None,undo=None,**kwarg):
+		if self.upperMultiplicity(name) <= self.cnt(name):
+			raise AssertionError('Trying to create more elements than allowed')
+		_def = getattr(self.definition(),name)
+		_type = _model_conf(None, _def._xml)
+		#_type = eval('_model_conf_'+_def.type_name().replace('-','_'))
+		for x in _type._confgroup:
+			if hasattr(self.config(), x):
+				parent = getattr(self.config(), x)
+				if parent == ModelList():
+					parent = self.config().create(x)
+				break
+		kwarg2 = {}
+		if 'DEST' in kwarg:
+			kwarg2['DEST'] = kwarg['DEST']
+			del kwarg['DEST']
+		if not hasattr(_type, '_value_name'):
+			if not 'SHORT_NAME' in kwarg:
+				kwarg['SHORT_NAME'] = name
+		res=parent.create(_type._confcontainer,undo=undo,**kwarg)
+		res.create('DEFINITION_REF',_def)
+		if value is not None:
+			res.create(_type._value_name, _type._value2string(value),**kwarg2)
+		return res.conf()
+		
+		
+	def set(self, undo=None,**kwarg):
+		pass
 
-	def edit(self):
-		return _editable_conf(self._conf, self._def)
+class _model_conf_ECUC_MODULE_DEF(_modelbase_conf_containerbase):
+	_confcontainer='ECUC_MODULE_CONFIGURATION_VALUES'
+	def create(self,name,undo=None,**kwarg):
+		_def = getattr(self.definition(),name)
+		_type = _model_conf(None, _def._xml)
+		if _type.upperMultiplicity() <= self.cnt(name):
+			raise AssertionError('Trying to create more elements than allowed')
+		#_type = eval('_model_conf_'+_def.type_name().replace('-','_'))
+		parent = self.config().CONTAINERS
+		if parent == ModelList():
+			parent = self.config().create_CONTAINERS()
+		if not 'SHORT_NAME' in kwarg:
+			kwarg['SHORT_NAME'] = name
+		res=parent.create(_type._confcontainer,undo=undo,**kwarg)
+		res.create('DEFINITION_REF',_def)
+		return res.conf()
 
-class _model_conf_ECUC_MODULE_DEF(_modelbase_conf):
-	_confcontainer='ECUC_MODULE_CONFIGURATION_VALUESs'
+class _model_conf_ECUC_CHOICE_CONTAINER_DEF(_modelbase_conf_containerbase):
+	_confcontainer='ECUC_CONTAINER_VALUE'
+	_confgroup=('CONTAINERS','SUB_CONTAINERS')
 
-class _model_conf_ECUC_CHOICE_CONTAINER_DEF(_modelbase_conf):
-	_confcontainer='ECUC_CONTAINER_VALUEs'
-
-class _model_conf_ECUC_PARAM_CONF_CONTAINER_DEF(_modelbase_conf):
-	_confcontainer='ECUC_CONTAINER_VALUEs'
+class _model_conf_ECUC_PARAM_CONF_CONTAINER_DEF(_modelbase_conf_containerbase):
+	_confcontainer='ECUC_CONTAINER_VALUE'
+	_confgroup=('CONTAINERS','SUB_CONTAINERS')
 	def SymbolicName(self):
 		mod = self._get_module()
 		if _modelbase_conf._upperMultiplicity(mod.definition().REFINED_MODULE_DEF_REF.dest().pyxb()) > 1:
 			bswimpl = mod.config().MODULE_DESCRIPTION_REF.dest()
-			name = mod.definition().SHORT_NAME.value() + '_' + bswimpl.VENDOR_ID.value().default('') + '_' + bswimpl.VENDOR_API_INFIX.value().default('') + 'Conf_'+ self._def.SHORT_NAME.value() + '_' + self._conf.SHORT_NAME.value()
+			name = mod.definition().SHORT_NAME.value() + '_' + bswimpl.VENDOR_ID.value().default('') + '_' + bswimpl.VENDOR_API_INFIX.value().default('') + 'Conf_'+ self._def.SHORT_NAME.value() + '_' + self._xml.SHORT_NAME.value()
 		else:
-			name = mod.definition().SHORT_NAME.value() + 'Conf_' + self._def.SHORT_NAME.value() + '_' + self._conf.SHORT_NAME.value()
+			name = mod.definition().SHORT_NAME.value() + 'Conf_' + self._def.SHORT_NAME.value() + '_' + self._xml.SHORT_NAME.value()
 		symbolic = next((val  for name, val in self._def._subs.items() if type(val) is not pyxb.binding.content._PluralBinding and 'SYMBOLIC_NAME_VALUE' in val._subs.keys() and _model(val._subs['SYMBOLIC_NAME_VALUE']).value().lower() in ('true','1')), None)
 		if symbolic is None:
 			raise AssertionError('No symbolic value for element')
 		return (name,getattr(self,symbolic.SHORT_NAME.value()).value().default(''))
 		
 		
-
-class _model_conf_ECUC_BOOLEAN_PARAM_DEF(_modelbase_conf):
-	_confcontainer='ECUC_NUMERICAL_PARAM_VALUEs'
+class _model_conf_parambase(_modelbase_conf):
+	_confgroup=('PARAMETER_VALUES',)
+	_value_name='VALUE'
 	def __dir__(self):
-		ret=list(x for x in itertools.chain(type(self).__dict__.keys(),_modelbase_conf.__dict__.keys()) if x[0] != '_')
+		ret=list(set(x for x in itertools.chain(type(self).__dict__.keys(),_model_conf_parambase.__dict__.keys(), _modelbase_conf.__dict__.keys(), _modelbase.__dict__.keys()) if x[0] != '_'))
 		return ret
+	def __repr__(self):
+		return f'{self.value().default("")}[{self.definition().abspath()}]'
+	def _value2string(self,value):
+		return str(value)
+	def _string2value(self,_string):
+		return pyxb.binding.datatypes.string(_string)
+	def value(self):
+		return self._string2value(self.config().VALUE.value())
+	def set(self, value, *argv, **kwargs):
+		self.config().VALUE.set(self._value2string(value), *argv, **kwargs)
+	def __getattr__(self, name):
+		raise AttributeError
+
+class _model_conf_ECUC_BOOLEAN_PARAM_DEF(_model_conf_parambase):
+	_confcontainer='ECUC_NUMERICAL_PARAM_VALUE'
+	def _value2string(self,value: bool) -> str:
+		return str(int(value))
+	def _string2value(self, _string):
+		return pyxb.binding.datatypes.boolean(_str2bool(_string))
 	def isTrue(self):
-		try:
-			if _str2bool(self.config().VALUE.value()):
-				return True
-		except:pass
-		return False
+		return self.value().default(False)
 	def isFalse(self):
-		try:
-			if not _str2bool(self.config().VALUE.value()):
-				return True
-		except:pass
-		return False
-	def value(self):
-		try:
-			return pyxb.binding.datatypes.boolean(_str2bool(self.config().VALUE.value()))
-		except:
-			return ModelList()
-	def _set(self, value, DEST=None):
-		self.config().edit().VALUE.set(str(int(value)))
-	def __getattr__(self, name):
-		raise AttributeError
+		return not self.value().default(True)
 
-class _model_conf_ECUC_INTEGER_PARAM_DEF(_modelbase_conf):
-	_confcontainer='ECUC_NUMERICAL_PARAM_VALUEs'
-	def __dir__(self):
-		ret=list(x for x in itertools.chain(type(self).__dict__.keys(),_modelbase_conf.__dict__.keys()) if x[0] != '_')
-		return ret
-	def value(self):
-		try:
-			return pyxb.binding.datatypes.int(int(self.config().VALUE.value(),0))
-		except:
-			return ModelList()
-	def _set(self, value, DEST=None):
-		self.config().edit().VALUE.set(str(value))
-	def __getattr__(self, name):
-		raise AttributeError
+class _model_conf_ECUC_FLOAT_PARAM_DEF(_model_conf_parambase):
+	_confcontainer='ECUC_NUMERICAL_PARAM_VALUE'
+	def _string2value(self, _string):
+		return pyxb.binding.datatypes.float(float(_string))
+	def min(self):
+		return float(self.definition().MIN.value().default('-inf'))
+	def max(self):
+		return float(self.definition().MAX.value().default('inf'))
+	def _value2string(self, value):
+		assert value >= self.min() and value <= self.max()
+		return float(value)
 
-class _model_conf_ECUC_ENUMERATION_PARAM_DEF(_modelbase_conf):
-	_confcontainer='ECUC_TEXTUAL_PARAM_VALUEs'
+class _model_conf_ECUC_INTEGER_PARAM_DEF(_model_conf_ECUC_FLOAT_PARAM_DEF):
+	_confcontainer='ECUC_NUMERICAL_PARAM_VALUE'
+	def _value2string(self, value):
+		assert value >= self.min() and value <= self.max()
+		return str(int(value))
+	def _string2value(self,_string):
+		return pyxb.binding.datatypes.int(int(_string,0))
+
+class _model_conf_ECUC_ENUMERATION_PARAM_DEF(_model_conf_parambase):
+	_confcontainer='ECUC_TEXTUAL_PARAM_VALUE'
 	def __dir__(self):
-		ret=list(x for x in itertools.chain(type(self).__dict__.keys(),_modelbase_conf.__dict__.keys()) if x[0] != '_')
-		ret.extend('is' + x for x in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEFs.SHORT_NAME.value())
+		ret=_model_conf_parambase.__dir__(self)
+		#ret=list(x for x in itertools.chain(type(self).__dict__.keys(),_modelbase_conf.__dict__.keys()) if x[0] != '_')
+		ret.extend('is' + x for x in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.SHORT_NAME.value())
 		return ret
-	def value(self):
-		try:
-			return pyxb.binding.datatypes.string(self._conf.VALUE.value())
-		except:
+	def _value2string(self, value):
+		if value not in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.SHORT_NAME.value():
+			raise AssertionError('Trying to set enum with not supported value')
+		return value
+	def _string2value(self, _string):
+		if _string not in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.SHORT_NAME.value():
 			return ModelList()
-	def _set(self, value, DEST=None):
-		self.config().edit().VALUE.set(value)
+		return pyxb.binding.datatypes.string(_string)
 	def __getattr__(self, name):
-		if name.startswith('is') and name[2:] in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEFs.SHORT_NAME.value():
+		if name.startswith('is') and name[2:] in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.SHORT_NAME.value():
 			def test_val():
 				try:
 					return self.config().VALUE.value() == name[2:]
@@ -800,60 +901,22 @@ class _model_conf_ECUC_ENUMERATION_PARAM_DEF(_modelbase_conf):
 			return test_val
 		raise AttributeError
 
-class _model_conf_ECUC_STRING_PARAM_DEF(_modelbase_conf):
-	_confcontainer='ECUC_TEXTUAL_PARAM_VALUEs'
-	def __dir__(self):
-		ret=list(x for x in itertools.chain(type(self).__dict__.keys(),_modelbase_conf.__dict__.keys()) if x[0] != '_')
-		return ret
-	def value(self):
-		try:
-			return pyxb.binding.datatypes.string(self._conf.VALUE.value())
-		except:
-			return ModelList()
-	def _set(self, value, DEST=None):
-		self.config().edit().VALUE.set(value)
-	def __getattr__(self, name):
-		raise AttributeError
+class _model_conf_ECUC_STRING_PARAM_DEF(_model_conf_parambase):
+	_confcontainer='ECUC_TEXTUAL_PARAM_VALUE'
 
-class _model_conf_ECUC_FLOAT_PARAM_DEF(_modelbase_conf):
-	_confcontainer='ECUC_NUMERICAL_PARAM_VALUEs'
-	def __dir__(self):
-		ret=list(x for x in itertools.chain(type(self).__dict__.keys(),_modelbase_conf.__dict__.keys()) if x[0] != '_')
-		return ret
+class _model_conf_ECUC_REFERENCE_DEF(_model_conf_parambase):
+	_confcontainer='ECUC_REFERENCE_VALUE'
+	_confgroup=('REFERENCE_VALUES',)
+	_value_name='VALUE_REF'
+#	def __dir__(self):
+#		ret=list(x for x in itertools.chain(type(self).__dict__.keys(),_modelbase_conf.__dict__.keys()) if x[0] != '_')
+#		return ret
+	def _value2string(self,value):
+		return value
 	def value(self):
-		try:
-			return pyxb.binding.datatypes.float(float(self._conf.VALUE.value()))
-		except:
-			return ModelList()
-	def _set(self, value, DEST=None):
-		self.config().edit().VALUE.set(str(value))
-	def __getattr__(self, name):
-		raise AttributeError
-
-class _model_conf_ECUC_REFERENCE_DEF(_modelbase_conf):
-	_confcontainer='ECUC_REFERENCE_VALUEs'
-	def __dir__(self):
-		ret=list(x for x in itertools.chain(type(self).__dict__.keys(),_modelbase_conf.__dict__.keys()) if x[0] != '_')
-		return ret
-	def value(self):
-		try:
-			return self._conf.VALUE_REF.value()
-		except:
-			return ModelList()
+		return self.config().VALUE_REF.value()
 	def dest(self):
 		return self.config().VALUE_REF.dest()
-	def _set(self, value, DEST=None):
-		if issubclass(type(value), str):
-			val = value
-		else:
-			if issubclass(type(value), _modelbase_conf):
-				val = value.config()
-			elif issubclass(type(value), _modelbase):
-				val = value
-			else:
-				raise AssertionError('unsupported type')
-			# validate that target type is correct 
-		self.config().edit().VALUE_REF.set(val, DEST=DEST)
 class _model_conf_ECUC_FOREIGN_REFERENCE_DEF(_model_conf_ECUC_REFERENCE_DEF):
 	pass
 class _model_conf_ECUC_CHOICE_REFERENCE_DEF(_model_conf_ECUC_REFERENCE_DEF):

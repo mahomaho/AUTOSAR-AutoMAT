@@ -30,7 +30,7 @@ with open(args.codeditems) as codedItemsFile:
 				print('cannot find: ' +  swc[0])
 				continue
 		root.create_SW_COMPONENT_PROTOTYPE(SHORT_NAME=instance).create_TYPE_TREF(path)
-root = root.parent().create_CONNECTORS
+root = root.parent().create_CONNECTORS()
 # add port connection mappings from list
 addedMappings = {}
 for file in args.mappings:
@@ -57,12 +57,12 @@ for file in args.mappings:
 				mo=root.create_ASSEMBLY_SW_CONNECTOR(SHORT_NAME=mappingName)
 				so = getattr(autosar.ecu.RootComposition,source.lower())
 				mo.create_REQUESTER_IREF().create_CONTEXT_COMPONENT_REF(so)
-				mo.REQUESTER_IREF.create_TARGET_R_PORT_REF(so.TYPE_TREF.dest().abspath()+'/'+sourceport)
+				mo.REQUESTER_IREF.create_TARGET_R_PORT_REF(so.TYPE_TREF.value()+'/'+sourceport)
 				do = getattr(autosar.ecu.RootComposition,dest.lower())
 				mo.create_PROVIDER_IREF().create_CONTEXT_COMPONENT_REF(do)
 				mo.PROVIDER_IREF.create_TARGET_P_PORT_REF(do.TYPE_TREF.dest().abspath()+'/'+destport)
 				addedMappings[mappingName] = None
-			except:
+			except Exception as e:
 				print('error: cannot create mapping ' + mappingName)
 	
 
