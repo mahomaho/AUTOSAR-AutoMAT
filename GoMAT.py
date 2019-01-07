@@ -23,6 +23,7 @@ from _collections import defaultdict
 
 loggo='R0lGODdhMQApANUAAP/////VZv+qZsyqZv+qmczVZszVmf/Vmcyqmf+qM8yAZsyqM8yAM5mAM8zVzMyAAJmAAP/VzJlVAJlVM2YrAGZVAMxVAJmqZv//zJmqM/+AM8wAAJkrAJkAAJmAZswrM8wrAJkrM8xVM8wAM5kAM/8rAP8rM2ZVM/8AAP8AM8xVZv9VM////////////////////////////////////////////////////////////////////////////////ywAAAAAMQApAAAG/0CAcEgsGo/IpHLJbDqf0KgyIBAMCAGBVDoUFAoFw2EQKAQOA4IUWggECgZEQRAoBAICQkAgbRqAgkIgcAgIEIPEYCAQBA4BAhAgHA4RCiKRSBQGBIHDoSAYDASJwWIgSCQGAgKBKBwMBoxho0EkEgcIQWEgGCwEi8FAQCQCFgugAwAADAYDBgAAQDAGQIBwSBQIBoiFIDEYJBILIpFIHAwQC8VwwGAQicJBYbEQLASDxWLBeBCJxCFiMBBAhJHB4EEkCoGCxWIxWAwEi8UgIQEChENiETAQDAYTiWAweBiHg0ZjIRgIEovBYJFYSIzGIWIwGAwQiMJAYkwsBAoFQ/8gGAgEgsFgAFwMKBUgQDgkEgeDwaAwGBAKg2JgsGg0LAzGQ7AYDASDhYLRmEiKxWFhMBggDIPLoAgILBgMCARCXAwWwAFjwVAoKpIFECAcEgeDgWAwUBCJGMYi05hMiEQGo8FQMBgVyWCxGAwWguFAgBAMBkSiUMNYNCREokCwYTQYDSBDwZFwNpxOpzMQDAaDAWIwAAKEQyJg4WEwigBB4gMCgUAMhcLjqUg2G06ns+kMBoIBwrAYJBKDgaAIYDCKA80HtAF9Qp8OgwFkMBqNCojT6WwEg4FgMBhwNptNZ7BIJD5AgHAoXIg2IE5n8/mEPptOx9NoKAYSCqSzGQz/BojBoNPhdDqdxWAB6hABjoRoRAJtQB3Q5rP5dIAcDojBYDA8HAikMRgIDINBp7PpcBIJEGgUAgKEwlJpMUgMEqHRZ7MBgTgczobjaTQ4lAoE0hAMEIMOZ8MRDAYg0GfzGQpBIFOpBBIMBILBAAT8gDqcDqfD4EgkFY6IIRoMEBxORzAAbTgf0OYDBAiFoBLoUwKVSqVPabEQCBILTqcjkUgknJNEMoFANpyFILH5gEabzeYzFIJKJZDpYyqZSiVTCVgqgQSLgUCQAEqEQ4nIslgsRqDNB/TZfDYfIEAoLIFKJlPJBAJ9TJ9SqWT6lEqf0kKQGAwWEwlnMBhsQKAN/wjU4YA+oKHQZAKVSqUSqFQymUrAEupTKplKJdOmVGIIFoPBYMQBgTYb0IYDAm1AQIBQaCqZPiVQyfQplVKgEqhkKpVKJRPIVPqAPqUSCAQCfTigz4YDAoE+w6GpVAKZSp8PqGQCgYAlU6lUKqE+JdOmVCqlSh/Sh7MBfUCbEQc0AgKEQ0DJVDJ9QKZSCQRCgT6fEhAkFJZKoJIJVAKNQJvNR7gRbjhAgHAoLJlKpRIIVCqVUKVSqWQqfUygUqlkKoFMplJo09mAPhzQhgQiEoWl0gf0AZVMINAHhCp9gCVQyVQCgUogEAi0+YBApBFoE9pwgADhkEgElUqlD6hUApiZSp8SqFQybUqmUslUKo2AIOFw8wEChENikQgymUCmT6lUApVKpZKpBBqVSiUQiNMBbUAjo9FY3JQ+JhAIWBIOSyBQ6VMCjUCgDUgFBAiHxKLxCCwJh6aSSQj6lD6gDgcEBAiHxKLxWASBSiWQCVQCgT6j0OaDRCKRxVWpZAKVTKDRB4REIpFIIQgEMoFCSCQSiTSCQshiEAA7'
 undo = []
+redo = []
 
 try:
     import tkinter as tk #python3
@@ -189,6 +190,7 @@ class MainWindowTree(AutosarTree):
 
 		self.bind("<Button-3>", self.on_right_click)
 		self.bind("<Control-z>", lambda event: self.on_undo())
+		self.bind("<Control-y>", lambda event: self.on_redo())
 		self.bind("<Delete>", lambda event: self.on_delete(self.focus()))
 		scroll_y = tk.Scrollbar(parent, orient="vertical", command=self.yview)
 		self.configure(yscrollcommand=scroll_y.set)
@@ -214,8 +216,9 @@ class MainWindowTree(AutosarTree):
 				if e.elementBinding().typeDefinition()._ExpandedName is None and e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY':
 					# add subcontainer
 					add_submenu = tk.Menu(self, tearoff=0)
+					sobj = getattr(obj,e.id())
 					for se in e.elementBinding().typeDefinition()._ElementMap.values():
-						if se.isPlural():
+						if se.isPlural() or se.id() not in dir(sobj):
 							add_submenu.add_command(label=se.id(), command=lambda id=iid, el=se, el1=e: self.on_add_container(id, el, el1))
 					if add_submenu.index(0) is not None:
 						add_menu.add_cascade(label=e.id(), menu=add_submenu)
@@ -236,6 +239,8 @@ class MainWindowTree(AutosarTree):
 			
 			if len(undo) > 0:
 				popup_menu.add_command(label="undo", command=self.on_undo)
+			if len(redo) > 0:
+				popup_menu.add_command(label="redo", command=self.on_redo)
 				
 			popup_menu.tk_popup(event.x_root, event.y_root, 0)
 		else:
@@ -251,7 +256,14 @@ class MainWindowTree(AutosarTree):
 		self.delete(iid)
 	def on_undo(self):
 		u = undo.pop()
-		xml = u.redo()
+		xml = u.redo(undo=redo)
+		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml)]
+		parent = self.parent(iid)
+		self.deltree(iid)
+		self.nodeadder(parent, _model(xml).name(), xml, True)
+	def on_redo(self):
+		u = redo.pop()
+		xml = u.redo(undo=undo)
 		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml)]
 		parent = self.parent(iid)
 		self.deltree(iid)
@@ -261,6 +273,7 @@ class MainWindowTree(AutosarTree):
 		obj = self.xmlref[iid]
 		parent = obj._parent
 		_model(obj).remove(undo=undo)
+		redo=[]
 		self.deltree(iid)
 	
 	def on_add_property(self,iid,element):
@@ -274,8 +287,8 @@ class MainWindowTree(AutosarTree):
 	def on_add_container(self,iid,element,pluralelement):
 		obj = self.xmlref[iid]
 		name = element.id()
-		if pluralelement:
-			if hasattr(_model(obj), pluralelement.id()):
+		if pluralelement is not None:
+			if getattr(obj, pluralelement.id()) is not None:
 				obj = getattr(obj,pluralelement.id())
 				self.exand_row(iid, True)
 				iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(obj)]
@@ -313,10 +326,10 @@ class MainWindowTree(AutosarTree):
 		else:
 			showtext += f'\n\nSource file: {obj.pyxb()._location().locationBase}[{obj.pyxb()._location().lineNumber},{obj.pyxb()._location().columnNumber}]'
 		showtext += '\n\nObject type: ' + obj.pyxb()._diagnosticName()
-		if 'DEST' in obj.pyxb()._AttributeMap:
-			showtext += '\n\nValid destinations:\n\t' + '\n\t'.join(obj.pyxb()._AttributeMap['DEST'].dataType().values())
 		if obj.pyxb().__doc__ is not None:
 			showtext += '\n\nObject type info:\n' + obj.pyxb().__doc__
+		if 'DEST' in obj.pyxb()._AttributeMap:
+			showtext += '\n\nValid destinations:\n\t' + '\n\t'.join(obj.pyxb()._AttributeMap['DEST'].dataType().values())
 		
 		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
 		tk.Label (wind, text = showtext, bg = "light yellow", relief = "ridge", borderwidth = 3, wraplength = 600, justify = "left").grid ()
@@ -393,15 +406,19 @@ class MainWindowTree(AutosarTree):
 				if event.widget.column == '#0':
 					if event.widget.name is not None:
 						event.widget.obj = event.widget.obj.create(event.widget.name,undo=undo,**{'SHORT_NAME':event.widget.get()})
+						redo=[]
 						self.xmlref[event.widget.iid] = event.widget.obj.pyxb()
 					else:
 						event.widget.obj.set(event.widget.get(), undo=undo)
+						redo=[]
 					self.item(event.widget.iid , text=event.widget.obj.SHORT_NAME.value(), values = self.item(event.widget.iid)['values'])
 				elif event.widget.column == '#1':
 					if event.widget.name is None:
 						event.widget.obj.set(event.widget.get(), undo=undo)
+						redo=[]
 					else:
 						event.widget.obj = event.widget.obj.create(event.widget.name, event.widget.get(), undo=undo)
+						redo=[]
 						self.xmlref[event.widget.iid] = event.widget.obj.pyxb()
 					self.set(event.widget.iid,'value',event.widget.obj.value())
 				writesucceeded = True

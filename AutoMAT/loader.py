@@ -66,10 +66,9 @@ def _readFile(arg):
 		return name + e.__str__()
 		
 def _parent(parent):
-	if parent._ExpandedName is not None:
-		return parent
-	else:
-		return parent._parent
+	while 'UUID' not in parent._AttributeMap and parent._parent is not None:
+		parent=parent._parent
+	return parent
 
 def _saveFile(content):
 	print('Saving changes in ' + content._file[0])
@@ -117,7 +116,7 @@ class _ModelLoader(object):
 			bindning = self.files[0]._ElementBindingDeclForName(self.files[0]._element().name())
 			self.model._setElement(bindning[0])
 		else:
-			self.model = self._files[0]
+			self.model = self.files[0]
 		self.model._parent = None
 		print('create type dictionary\n')
 		self.typedictionary = defaultdict(list)
@@ -147,7 +146,7 @@ class _ModelLoader(object):
 	
 	def _createTypeDictionary(self, xml):
 		if xml._ContentTypeTag == xml._CT_ELEMENT_ONLY:
-			if hasattr(xml, 'SHORT_NAME'):
+			if 'UUID' in xml._AttributeMap:
 				self.typedictionary[xml._ExpandedName.localName()].append(xml)
 			for oc in xml.orderedContent():
 				self._createTypeDictionary(oc.value)
@@ -158,7 +157,7 @@ class _ModelLoader(object):
 	
 	@staticmethod
 	def _mergeModel(xml, parent):
-		if len(xml) == 1 and (xml[0]._ExpandedName is not None or xml[0]._ContentTypeTag == xml[0]._CT_SIMPLE):
+		if len(xml) == 1 and ('UUID' in xml[0]._AttributeMap is not None or xml[0]._ContentTypeTag == xml[0]._CT_SIMPLE):
 			# append to subs if has name or is simple content
 			xml[0]._parent = parent
 			return xml[0]
@@ -186,14 +185,14 @@ class _ModelLoader(object):
 						print('\tfrom files:' + str([x[1]._file[0] for x in data[1:] if x[0] != data[0][0]]))
 						print('\tWill use ' + data[0][0])
 					ret.orderedContent().append(pyxb.binding.basis.NonElementContent(data[0][0]))
-			elif hasattr(xml[0], 'SHORT_NAME'):
+			elif 'UUID' in xml[0]._AttributeMap:
 				ret._refs = []
 		ret._file = []
 		for f in xml: ret._file.extend(f._file)
 		ret._parent = parent
 		ret._subs = OrderedDict()
 		for e in ret._ElementMap.values():
-			if hasattr(e.elementBinding().typeDefinition(),'SHORT_NAME'):
+			if 'UUID' in e.elementBinding().typeDefinition()._AttributeMap:
 				splitted = defaultdict(list)
 				for x in xml:
 					for n in getattr(x,e.id()):
@@ -239,7 +238,7 @@ class _ModelLoader(object):
 	
 	@staticmethod
 	def _xml2name(xml):
-		if hasattr(xml, 'SHORT_NAME') and xml.SHORT_NAME is not None:
+		if 'UUID' in xml._AttributeMap:
 			return xml.SHORT_NAME.value()
 		#return xml._element().name().localName().replace('-', '_')
 		return xml._diagnosticName().split('}')[1].replace('-', '_')
@@ -253,7 +252,7 @@ class _ModelLoader(object):
 			if not orderedContent.elementDeclaration.isPlural():
 				parent._subs[orderedContent.elementDeclaration.id()] = xml
 			return
-		elif hasattr(xml, 'SHORT_NAME'):
+		elif 'UUID' in xml._AttributeMap:
 			xml._refs = []
 			name = xml.SHORT_NAME.value()
 			prevref = _parent(parent)
