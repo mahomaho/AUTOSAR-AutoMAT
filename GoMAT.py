@@ -25,6 +25,18 @@ loggo='R0lGODdhMQApANUAAP/////VZv+qZsyqZv+qmczVZszVmf/Vmcyqmf+qM8yAZsyqM8yAM5mAM
 undo = []
 redo = []
 
+mods = {
+    0x0001: 'Shift',
+    0x0002: 'Caps Lock',
+    0x0004: 'Control',
+    0x0008: 'Left-hand Alt',
+    0x0010: 'Num Lock',
+    0x0080: 'Right-hand Alt',
+    0x0100: 'Mouse button 1',
+    0x0200: 'Mouse button 2',
+    0x0400: 'Mouse button 3'
+}
+
 try:
     import tkinter as tk #python3
     from tkinter import ttk
@@ -86,7 +98,12 @@ class AutosarTree(ttk.Treeview, object):
 			pass
 		return 'break'
 		
-	def nodeadder(self,parent,name,asr,openExpanded):
+	def nodeadder(self,parent,name,asr,openDepth):
+		if openDepth == 0:
+			openExpanded = False
+		else:
+			openExpanded = True
+			openDepth -= 1
 		numRows=0
 		if hasattr(asr, 'DEFINITION_REF') and asr.DEFINITION_REF._dest is not None:
 			ref = asr.DEFINITION_REF._dest
@@ -121,13 +138,13 @@ class AutosarTree(ttk.Treeview, object):
 					sortedproperties[ref].append(node)
 			for nodes in sortedsubs.values():
 				for name,node in nodes:
-					numRows += self.nodeadder(ny, name, node, openExpanded)
+					numRows += self.nodeadder(ny, name, node, openDepth)
 			for ref, nodes in sortedproperties.items():
 				if AutoMAT._modelbase_conf._upperMultiplicity(ref) == 1:
-					numRows += self.nodeadder(ny, ref.SHORT_NAME.value(), nodes[0], openExpanded)
+					numRows += self.nodeadder(ny, ref.SHORT_NAME.value(), nodes[0], openDepth)
 				else:
 					for idx,node in enumerate(nodes):
-						numRows += self.nodeadder(ny, f'{ref.SHORT_NAME.value()}[{idx}]', node, openExpanded)
+						numRows += self.nodeadder(ny, f'{ref.SHORT_NAME.value()}[{idx}]', node, openDepth)
 		else:
 			if asr._ContentTypeTag is asr._CT_ELEMENT_ONLY:
 				ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(asr).type_name()), tags=('container',))
@@ -142,12 +159,12 @@ class AutosarTree(ttk.Treeview, object):
 				for idx,oc in enumerate(asr.orderedContent()):
 					if type(oc) is not pyxb.binding.basis.NonElementContent:
 						if hasattr(oc.value,'SHORT_NAME'):
-							numRows += self.nodeadder(ny,oc.value.SHORT_NAME.value(),oc.value,openExpanded)
+							numRows += self.nodeadder(ny,oc.value.SHORT_NAME.value(),oc.value,openDepth)
 						else:
-							numRows += self.nodeadder(ny,oc.elementDeclaration.id(),oc.value,openExpanded)
+							numRows += self.nodeadder(ny,oc.elementDeclaration.id(),oc.value,openDepth)
 		return numRows
 
-	def __init__(self, parent, model, openExpanded=False, **kwargs):
+	def __init__(self, parent, model, openDepth=1, **kwargs):
 		
 		self.xmlref = {}
 		ttk.Treeview.__init__(self, parent, **kwargs)
@@ -164,10 +181,9 @@ class AutosarTree(ttk.Treeview, object):
 		self.heading("Type", text="Type",anchor=tk.W, command=lambda c="Type": self.on_click_heading(c, False))
 		self.heading("file", text="file",anchor=tk.W, command=lambda c="file": self.on_click_heading(c, False))
 		
-		numRows = self.nodeadder('','AUTOSAR',model.pyxb(), openExpanded)
+		numRows = self.nodeadder('','AUTOSAR',model.pyxb(), openDepth)
 		self.item(self.identify_row(0), open=True)
-		if(openExpanded):
-			self['height']=numRows
+		self['height']=numRows
 
 		
 		self.tag_configure('container', background='#F0F0F0')
@@ -186,9 +202,9 @@ class MainWindowTree(AutosarTree):
 		style.configure("mystyle.Treeview.Heading", font=('Calibri', 13,'bold')) # Modify the font of the headings
 		style.layout("mystyle.Treeview", [('mystyle.Treeview.treearea', {'sticky': 'nswe'})]) # Remove the borders
 		
-		AutosarTree.__init__(self, parent, autosar, *args, style="mystyle.Treeview", height=30, **kwargs)
+		AutosarTree.__init__(self, parent, autosar, *args, openDepth=2, style="mystyle.Treeview", height=30, **kwargs)
 
-		self.bind("<Button-3>", self.on_right_click)
+		self.bind("<ButtonRelease-3>", self.on_right_click)
 		self.bind("<Control-z>", lambda event: self.on_undo())
 		self.bind("<Control-y>", lambda event: self.on_redo())
 		self.bind("<Delete>", lambda event: self.on_delete(self.focus()))
@@ -196,7 +212,72 @@ class MainWindowTree(AutosarTree):
 		self.configure(yscrollcommand=scroll_y.set)
 		scroll_y.pack(side='right', fill='y')
 		self.bind("<Double-Button-1>", self.on_double_click)
+		self.bind("<Button-1>", self.on_left_press)
+		self.bind("<ButtonRelease-1>", self.on_left_release)
 		
+	left_press_timer = None
+	left_press_window = None
+	def on_left_press(self, event):
+		self.left_press_timer = self.after(1000, self.on_left_press_delayed)
+	def on_left_release(self, event):
+		if self.left_press_timer is not None:
+			self.after_cancel(self.left_press_timer)
+			self.left_press_timer = None
+		if self.left_press_window is not None:
+			self.left_press_window.on_left_release(event)
+			self.left_press_window = None
+	def on_left_press_delayed(self):
+		self.left_press_timer = None
+		iid = self.focus()
+		if iid:
+			obj = _model(self.xmlref[iid])
+			class Move(tk.Toplevel):
+				_master = None
+				_obj = None
+				_iid=None
+				def __init__ (self, master, obj,iid):
+					self._master = master
+					self._iid=iid
+					tk.Toplevel.__init__(self, master)
+					self._obj=obj
+					self.geometry(f'+{master.winfo_pointerx()}+{master.winfo_pointery()}')
+					self.config (bg = "white")
+					master.bind("<B1-Motion>", self.on_movement)
+				def on_movement(self, event):
+					self.geometry(f'+{event.x_root}+{event.y_root}')
+					iid = self._master.identify_row(event.y)
+					if iid:
+						obj = _model(self._master.xmlref[iid])
+						if _model(self._obj.pyxb()._parent).type_name() == obj.type_name() or obj == self._obj:
+							self._master.focus(iid)
+							self._master.selection_set(iid)
+							if(event.state & 4): # event number for control key
+								self._master.config(cursor='plus')
+							else:
+								self._master.config(cursor='sb_right_arrow')
+						else:
+							self._master.selection_set('')
+							self._master.config(cursor='X_cursor')
+				def on_left_release(self, event):
+					iid = self._master.identify_row(event.y)
+					if iid:
+						obj = _model(self._master.xmlref[iid])
+						if _model(self._obj.pyxb()._parent).type_name() == obj.type_name() and _model(self._obj.pyxb()._parent) != obj:
+							to = self._obj.copy_to(obj,undo=undo)
+							self._master.nodeadder(iid, to.name(), to.pyxb(), 0)
+							redo=[]
+							if((event.state & 4) == 0): # event number for control key
+								self._master.on_delete(self._iid)
+					self._master.config(cursor='')
+					self.destroy()
+					
+			wind = Move (self, obj, iid)
+			ref = AutosarTree(wind, obj, openDepth=-1)
+			ref.column("#0", width=300)
+			ref.pack()
+			self.left_press_window = wind
+		
+
 	def pack(self, *args, **kwargs):
 		ttk.Treeview.pack(self, *args, side=tk.LEFT,fill=tk.BOTH, expand=True, **kwargs)
 
@@ -260,15 +341,14 @@ class MainWindowTree(AutosarTree):
 		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml)]
 		parent = self.parent(iid)
 		self.deltree(iid)
-		self.nodeadder(parent, _model(xml).name(), xml, True)
+		self.nodeadder(parent, _model(xml).name(), xml, 1)
 	def on_redo(self):
 		u = redo.pop()
 		xml = u.redo(undo=undo)
 		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml)]
 		parent = self.parent(iid)
 		self.deltree(iid)
-		self.nodeadder(parent, _model(xml).name(), xml, True)
-		
+		self.nodeadder(parent, _model(xml).name(), xml, 1)
 	def on_delete(self,iid):
 		obj = self.xmlref[iid]
 		parent = obj._parent
@@ -312,7 +392,7 @@ class MainWindowTree(AutosarTree):
 
 	def on_show_ref(self, obj):
 		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
-		ref = AutosarTree(wind, obj.dest(), openExpanded=True)
+		ref = AutosarTree(wind, obj.dest(), openDepth=-1)
 		ref.column("#0", width=300)
 		ref.pack()
 

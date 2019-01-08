@@ -68,6 +68,9 @@ class ModelList (list):
 			return arg
 		return self
 	
+	def isNone(self):
+		return len(self) == 0
+	
 	def foreach(self, function, *args, **kwargs):
 		ret = type(self)()
 		for x in self:
@@ -202,7 +205,9 @@ class _modelbase(object):
 	def __init__(self,xml):
 		self._xml = xml
 	def __repr__(self):
-		return f'{str(self.value())}[{self.type_name()}@{self.abspath()}]'
+		return f'{str(self.value())}**<{self.type_name()}@{self.abspath()}>**'
+	def __hash__(self):
+		return self._xml.__hash__() ^ 0xAAAAAAAA
 	def pyxb(self):
 		return self._xml
 	def parent(self):
@@ -282,6 +287,10 @@ class _modelbase(object):
 					e = next(x for x in xml._ElementMap.values() if x.id() == self._name)
 					restored = e.elementBinding().typeDefinition().Factory(_dom_node=self._dom, _from_xml=True)
 					e.setOrAppend(xml,restored)
+					# move to correct index
+					oc = next(x for x in xml.orderedContent() if x.value == restored)
+					xml.orderedContent().remove(oc)
+					xml.orderedContent().insert(self._pos, oc)
 					_setMetadata(restored, e, xml)
 					if undo is not None:
 						class Redo():
@@ -336,30 +345,21 @@ class _modelbase(object):
 #			xml._subs = {}
 #		return _model(xml)
 	
-	def copy(self, to):
-		# todo: fix all _refs etc when copying
-		source = self._xml
-		res = source
-		depth = 0
-		while source._parent is not None:
-			depth = depth + 1
-			mod = source._parent.Factory()
-			oc=next(x for x in source._parent.orderedContent() if x.value == source)
-			eb = next(x for x in mod._ElementMap.values() if x.id() == oc.elementDeclaration.id())
-			eb.setOrAppend(mod,res)
-			try:
-				eb = next(x for x in mod._ElementMap.values() if x.id() == 'SHORT_NAME')
-				eb.setOrAppend(mod,source._parent.SHORT_NAME.value())
-			except: pass
-			res = mod
-			source = source._parent				
-		
-		import AUTOSAR
-		dest = AUTOSAR.CreateFromDOM(res.toDOM(None,None,'AUTOSAR'))
-		while depth > 0:
-			dest = next(x.value for x in dest.orderedContent() if x.value._ContentTypeTag != "SIMPLE")
-			depth = depth - 1
-		return _model(dest)
+	def copy_to(self, to, undo=None):
+		e=self._xml._parent._ElementMap[self._xml._element().name()]
+		cp=self._xml.Factory(_dom_node=self._xml.toDOM(), _from_xml=True)
+		e.setOrAppend(to._xml,cp)
+		_setMetadata(cp, e, to._xml)
+		if undo is not None:
+			class Redo():
+				_xml = _model(cp).abspath()
+				def redo(self, undo=None):
+					xml = autosar.getRef(self._xml)
+					parent = xml.pyxb()._parent
+					xml.remove(undo=undo)
+					return parent
+			undo.append(Redo())
+		return _model(cp)
 	
 	def set_attribute(self,attribute,value):
 		setattr(self._xml,attribute, value)
@@ -772,7 +772,7 @@ class _modelbase_conf_containerbase(_modelbase_conf):
 		else:
 			raise AttributeError
 	def __repr__(self):
-		return f'{self.abspath()}[{self.definition().abspath()}]'
+		return f'{self.abspath()}**<{self.definition().abspath()}>**'
 	def create(self,name,value=None,undo=None,**kwarg):
 		if self.upperMultiplicity(name) <= self.cnt(name):
 			raise AssertionError('Trying to create more elements than allowed')
@@ -846,7 +846,7 @@ class _model_conf_parambase(_modelbase_conf):
 		ret=list(set(x for x in itertools.chain(type(self).__dict__.keys(),_model_conf_parambase.__dict__.keys(), _modelbase_conf.__dict__.keys(), _modelbase.__dict__.keys()) if x[0] != '_'))
 		return ret
 	def __repr__(self):
-		return f'{self.value().default("")}[{self.definition().abspath()}]'
+		return f'{self.value().default("")}**<{self.definition().abspath()}>**'
 	def _value2string(self,value):
 		return str(value)
 	def _string2value(self,_string):
