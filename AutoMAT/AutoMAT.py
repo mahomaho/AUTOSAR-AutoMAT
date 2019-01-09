@@ -308,43 +308,7 @@ class _modelbase(object):
 			getattr(parent,oc.elementDeclaration.id()).remove(self._xml)
 		else:
 			setattr(parent,oc.elementDeclaration.id(),None)
-	
-#	def factory(self, value=None, DEST=None):
-#		if value is None:
-#			xml = self._xml.Factory()
-#		elif 'DEST' in self._xml._AttributeMap.keys():
-#			if issubclass(type(value), _modelbase):
-#				dest = value._xml
-#				val = value.abspath()
-#			else:
-#				val = value
-#				ref = autosar.getRef(value)
-#				if ref is not None:
-#					dest = ref._xml
-#				else:
-#					dest = None
-#			xml = self._xml.Factory(val)
-#			xml._dest = dest
-#			if dest is not None:
-#				dest._refs.append(xml)
-#				if DEST is None:
-#					DEST = dest._ExpandedName.localName()
-#			if DEST is not None:
-#				xml.DEST = DEST
-#			else:
-#				raise AssertionError('Creating reference object without DEST, required attribute, value:' + val)
-#		elif self._xml._ContentTypeTag is self._xml._CT_MIXED:
-#			xml = self._xml.Factory()
-#			xml.orderedContent().append(pyxb.binding.basis.NonElementContent(value))
-#		else:
-#			xml = self._xml.Factory(value)
-#		xml._file = []
-#		xml._refs = []
-#		xml._parent = None
-#		if xml._ExpandedName is not None or xml._ContentTypeTag == xml._CT_SIMPLE:
-#			xml._subs = {}
-#		return _model(xml)
-	
+		
 	def copy_to(self, to, undo=None):
 		e=self._xml._parent._ElementMap[self._xml._element().name()]
 		cp=self._xml.Factory(_dom_node=self._xml.toDOM(), _from_xml=True)
@@ -383,20 +347,31 @@ class _model_simple(_modelbase):
 			class Undo():
 				_xml = None
 				_dom = None
-				_redo = None
-				def __init__(self, model):
+				_SHORT_NAME = None
+				def __init__(self, model,SHORT_NAME=None):
 					self._xml = model.abspath()
 					self._dom = model.pyxb().toDOM()
+					self._SHORT_NAME = SHORT_NAME
 				def redo(self, undo=None):
-					xml = autosar.getRef(self._xml).pyxb()
+					xml = autosar.getRef(self._xml)
 					if undo is not None:
-						undo.append(Undo(_model(xml)))
-					xml.reset()
-					xml.__init__(_dom_node=self._dom)
-					for f in xml._file:
+						if self._SHORT_NAME is None:
+							undo.append(Undo(xml))
+						else:
+							undo.append(Undo(xml,xml.value()))
+					if self._SHORT_NAME is not None:
+						subs = xml.parent().parent().pyxb()._subs
+						subs[self._SHORT_NAME] = subs[xml.SHORT_NAME.value()]
+						del subs[xml.SHORT_NAME.value()]
+					xml.pyxb().reset()
+					xml.pyxb().__init__(_dom_node=self._dom)
+					for f in xml.pyxb()._file:
 						_modified[f]=True
-					return xml
-			undo.append(Undo(self))
+					return xml.pyxb()
+			if self.name() == 'SHORT_NAME':
+				undo.append(Undo(self,self.value()))
+			else:
+				undo.append(Undo(self))
 		if self._xml._element().name().localName() == 'SHORT-NAME':
 			# changing name, update _subs container
 			subs=_parent(self._xml._parent._parent)._subs
@@ -444,6 +419,8 @@ class _model_ref(_model_simple):
 			newdest._refs.append(self._xml)
 			self._xml._dest = newdest
 		return self
+	def dest_types(self):
+		return ModelList(self._xml._AttributeMap['DEST'].dataType().values())
 
 class _model_container(_modelbase):
 	def value(self): # get mixed data
@@ -454,23 +431,34 @@ class _model_container(_modelbase):
 			class Undo():
 				_xml = None
 				_dom = None
-				_redo = None
-				def __init__(self, model):
-					self._xml = model.abspath()
+				_SHORT_NAME = None
+				def __init__(self, model,SHORT_NAME):
+					if SHORT_NAME is None:
+						self._xml = model.abspath()
+						self._SHORT_NAME = None
+					else:
+						self._xml = model.parent().abspath() +'/'+ SHORT_NAME
+						self._SHORT_NAME = model.SHORT_NAME.value()
 					self._dom = model.pyxb().toDOM()
 				def redo(self, undo=None):
-					xml = autosar.getRef(self._xml).pyxb()
+					xml = autosar.getRef(self._xml)
 					if undo is not None:
-						undo.append(Undo(_model(xml)))
-					for oc in xml.orderedContent():
+						if self._SHORT_NAME is None:
+							undo.append(Undo(xml, None))
+						else:
+							undo.append(Undo(xml, xml.SHORT_NAME.value()))
+					if self._SHORT_NAME is not None:
+						xml.parent().pyxb()._subs[self._SHORT_NAME] = xml.parent().pyxb()._subs[xml.SHORT_NAME.value()]
+						del xml.parent().pyxb()._subs[xml.SHORT_NAME.value()]
+					for oc in xml.pyxb().orderedContent():
 						_cleanup(oc)
-					xml.reset()
-					xml.__init__(_dom_node=self._dom)
-					for oc in xml.orderedContent():
+					xml.pyxb().reset()
+					xml.pyxb().__init__(_dom_node=self._dom)
+					for oc in xml.pyxb().orderedContent():
 						if type(oc) is not pyxb.binding.basis.NonElementContent:
-							_setMetadata(oc.value, oc.elementDeclaration, xml)
-					return xml
-			undo.append(Undo(self))				
+							_setMetadata(oc.value, oc.elementDeclaration, xml.pyxb())
+					return xml.pyxb()
+			undo.append(Undo(self,kwargs.get('SHORT_NAME',None)))
 		for f in self._xml._file:
 			_modified[f]=True
 		if value is not None:
@@ -589,68 +577,6 @@ def _model_conf(model, _def=None):
 		return globals()['_model_conf_'+name](model,_def)
 	raise AssertionError('conf type '+name+' not supported')
 
-#class _editable_conf(object):
-#	_def = None
-#	_conf = None
-#	_depth = None
-#	def __init__(self,_conf, _def, depth=0):
-#		self._conf = _conf
-#		self._def = _def
-#		self._depth = depth
-#	def __dir__(self):
-#		if self._depth == 0:
-#			ret=['set','remove','factory','copy']
-#		else:
-#			ret=['set','factory']
-#		for name,d in ((x,val) for x, val in self._def._subs.items() if type(val).__name__ in _modelbase_conf._supported_parap_types):
-#			if  _modelbase_conf._upperMultiplicity(d) == 1:
-#				ret.append(name)
-#			else:
-#				ret.append(name+'s')
-#		return ret
-#	def __getattr__(self, name):
-#		for key,d in ((x,val) for x, val in self._def._subs.items() if type(val).__name__ in _modelbase_conf._supported_parap_types):
-#			if  _modelbase_conf._upperMultiplicity(d) == 1 and key == name: 
-#				if self._depth == 0:
-#					try:
-#						conf = next(x._parent for x in d._refs if x._parent._parent._parent == self._conf)
-#						return _editable_conf(conf,d)
-#					except:pass
-#				return _editable_conf(self._conf,d,self._depth+1)
-#			elif key+'s' == name:
-#				return _editable_conf(self._conf,d,self._depth+1)
-#		raise AttributeError
-#	def remove(self):
-#		if self._depth == 0:
-#			newconf = self._conf._parent._parent
-#			# do restet
-#			_model(self._conf).edit().remove()
-#			self._conf = newconf
-#			self._depth = 1
-#			return self
-#		raise AttributeError
-#	def set(self, val=None, shortName=None, DEST=None):
-#		if self._depth == 1:
-#			conf = _model_conf(self._conf, self._def)
-#			if shortName is None:
-#				shortName = self._def.SHORT_NAME.value()
-#			conf.create(shortName=shortName)
-#			self._conf = conf._conf
-#			self._depth = 0
-#		elif self._depth > 1:
-#			raise AssertionError('cannot create conf when parent is missing')
-#		if issubclass(type(val), _modelbase_conf):
-#			self._conf = _model(self._conf).edit().set(val.config(),DEST=DEST)._xml
-#			self._depth = 0
-#		else:
-#			_model_conf(self._conf, self._def)._set(val,DEST=DEST)
-#		return self
-#				
-#	def copy(self):
-#		if self._depth != 0:
-#			raise AssertionError('config not exists on this level')
-#		return _model_conf(_model(self._conf).edit().copy()._xml, self._def)
-
 class _modelbase_conf(_modelbase):
 	_supported_parap_types = ['ECUC_SYMBOLIC_NAME_REFERENCE_DEF','ECUC_CHOICE_REFERENCE_DEF','ECUC_BOOLEAN_PARAM_DEF','ECUC_INTEGER_PARAM_DEF','ECUC_FLOAT_PARAM_DEF','ECUC_ENUMERATION_PARAM_DEF','ECUC_PARAM_CONF_CONTAINER_DEF','ECUC_CHOICE_CONTAINER_DEF','ECUC_MODULE_DEF','ECUC_REFERENCE_DEF','ECUC_FOREIGN_REFERENCE_DEF','ECUC_STRING_PARAM_DEF']
 	_confcontainer=None
@@ -658,7 +584,8 @@ class _modelbase_conf(_modelbase):
 	def __init__(self,xml,_def):
 		_modelbase.__init__(self, xml)
 		self._def = _def
-		
+	def __hash__(self):
+		return self._xml.__hash__() ^ 0x55555555		
 	def definition(self):
 		return _model(self._def)
 	def default(self, value):
@@ -673,20 +600,6 @@ class _modelbase_conf(_modelbase):
 		return _model(self._xml)
 	def type_name(self):
 		self.definition().SHORT_NAME.value()
-#	def _set(self,value=None, DEST=None):
-#		# function overridden in subclasses, default function only accept None and does nothing
-#		if value is not None:
-#			raise AssertionError('basetype cannot set a value')
-#		return self
-#	def _create(self,shortName=None):
-#		value = getattr(_model(self._conf).edit(), self._confcontainer).set(shortName=shortName)
-#		self._conf = value._xml
-#		# set default value
-#		try:
-#			value.set(self._def.DEFAULT_VALUE.value())
-#		except:pass
-#		value.DEFINITION_REF.set(_model(self._def))
-#		return self
 	def lowerMultiplicity(self,name=None):
 		d= self.definition()
 		if name is not None:
@@ -817,7 +730,7 @@ class _model_conf_ECUC_MODULE_DEF(_modelbase_conf_containerbase):
 			kwarg['SHORT_NAME'] = name
 		res=parent.create(_type._confcontainer,undo=undo,**kwarg)
 		res.create('DEFINITION_REF',_def)
-		return res.conf()
+		return res.conf()		
 
 class _model_conf_ECUC_CHOICE_CONTAINER_DEF(_modelbase_conf_containerbase):
 	_confcontainer='ECUC_CONTAINER_VALUE'
@@ -930,9 +843,27 @@ class _model_conf_ECUC_REFERENCE_DEF(_model_conf_parambase):
 		return self.config().VALUE_REF.value()
 	def dest(self):
 		return self.config().VALUE_REF.dest()
+	def dest_types(self):
+		return ModelList([self.definition().DESTINATION_REF.value()])
+	def set(self, value, *argv, **kwargs):
+		destTypes = self.dest_types()
+		if issubclass(type(value), _modelbase_conf):
+			if value.definition().abspath() not in destTypes:
+				raise AssertionError('Invalid destination')
+		elif issubclass(type(value), _modelbase):
+			if value.type_name() not in destTypes:
+				raise AssertionError('Invalid destination')
+		else:
+			raise AssertionError('Currently no support to set other than model refs')
+		self.config().VALUE_REF.set(value, *argv, **kwargs)
 class _model_conf_ECUC_FOREIGN_REFERENCE_DEF(_model_conf_ECUC_REFERENCE_DEF):
-	pass
+	def dest_types(self):
+		return ModelList([self.definition().DESTINATION_TYPE.value()])
 class _model_conf_ECUC_CHOICE_REFERENCE_DEF(_model_conf_ECUC_REFERENCE_DEF):
-	pass
+	def dest_types(self):
+		return self.definition().DESTINATION_REFS.DESTINATION_REF.value()
 class _model_conf_ECUC_SYMBOLIC_NAME_REFERENCE_DEF(_model_conf_ECUC_REFERENCE_DEF):
 	pass
+#class _model_conf_ECUC_INSTANCE_REFERENCE_DEF(_model_conf_ECUC_REFERENCE_DEF):
+#	def dest_types(self):
+#		return ModelList([self.definition().DESTINATION_TYPE.value()])

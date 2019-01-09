@@ -432,7 +432,7 @@ class MainWindowTree(AutosarTree):
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
 		elif issubclass(obj_type._TypeDefinition, AUTOSAR.REF__SIMPLE):
 			values = []
-			for t in obj_type._AttributeMap['DEST'].dataType().values():
+			for t in _model(obj_type).dest_types():
 				for dest in AutoMAT.typedictionary[t]:
 					values.append(_model(dest).abspath())
 			w=ttk.Combobox(self, values=values)
@@ -468,7 +468,7 @@ class MainWindowTree(AutosarTree):
 				obj = self.xmlref[iid]
 				if not hasattr(obj,'SHORT_NAME'):
 					return
-				self.edit_property(_model(obj.SHORT_NAME),None,iid,obj.SHORT_NAME.value(),type(obj.SHORT_NAME),column)
+				self.edit_property(_model(obj),None,iid,obj.SHORT_NAME.value(),type(obj.SHORT_NAME),column)
 				return 'break'
 			elif column == '#1':
 				obj = self.xmlref[iid]
@@ -489,9 +489,9 @@ class MainWindowTree(AutosarTree):
 						redo=[]
 						self.xmlref[event.widget.iid] = event.widget.obj.pyxb()
 					else:
-						event.widget.obj.set(event.widget.get(), undo=undo)
+						event.widget.obj.set(SHORT_NAME=event.widget.get(),undo=undo)
 						redo=[]
-					self.item(event.widget.iid , text=event.widget.obj.SHORT_NAME.value(), values = self.item(event.widget.iid)['values'])
+					self.item(event.widget.iid , text=event.widget.obj.SHORT_NAME.value())
 				elif event.widget.column == '#1':
 					if event.widget.name is None:
 						event.widget.obj.set(event.widget.get(), undo=undo)
