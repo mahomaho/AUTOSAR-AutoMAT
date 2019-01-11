@@ -9,8 +9,8 @@ parser.add_argument('-o', '--outputfile', help='output file name')
 args = parser.parse_args(argv)
 
 try:
-	# remove content from previous run
-	autosar.ecu.remove()
+	# delete content from previous run
+	autosar.ecu.delete()
 except:pass
 # create the root element of the config
 root = autosar.AR_PACKAGES.create_AR_PACKAGE(SHORT_NAME='ecu').create_ELEMENTS().create_COMPOSITION_SW_COMPONENT_TYPE(SHORT_NAME='RootComposition').create_COMPONENTS()

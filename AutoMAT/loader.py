@@ -121,19 +121,23 @@ class _ModelLoader(object):
 		print('create type dictionary\n')
 		self.typedictionary = defaultdict(list)
 		self._createTypeDictionary(self.model)
+		print('merge done\n')
+	
+	def configureAutoMAT(self,argv):
 		#from AutoMAT import typedictionary,autosar
 		#global autosar
 		import AutoMAT
 		#global typedictionary
 		AutoMAT.typedictionary = self.typedictionary
-		print('merge done\n')
 		AutoMAT.autosar = AutoMAT._model(self.model)
 		def _getRef(self,path):
 			try:
-				return eval('self'+path.replace('/','.'))
+				return eval('AutoMAT.autosar'+path.replace('/','.'))
 			except:
 				return None
 		AutoMAT.autosar.getRef = _getRef.__get__(AutoMAT.autosar)
+		AutoMAT.argv = argv
+
 		
 	def getRef(self,path):
 		path = path.strip('/').split('/')
@@ -311,20 +315,24 @@ if __name__ == '__main__':
 	loader.load(args.arxml[:], processes=args.processes,disablevalidation=args.no_validation)
 	import imp
 	import traceback
-	import AutoMAT
 	while(True):
 		for script in args.scripts:
 			import gc
 			gc.collect()
 			print('execute :' + script)
 			script = script.split()
-			AutoMAT.argv = script[1:]
+			loader.configureAutoMAT(script[1:])
 			try:
 				imp.load_source('script', script[0])
 
 			except:
 				print(traceback.format_exc())
-		if not args.debug:break
+		if args.debug:
+			from importlib import reload
+			import AutoMAT
+			reload(AutoMAT)
+			continue
+		break
 	if args.update:
 		loader.saveChanges()
 		

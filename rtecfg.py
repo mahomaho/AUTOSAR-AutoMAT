@@ -2,8 +2,8 @@ from AutoMAT import *
 import enum
 
 try:
-	# remove content from previous run
-	autosar.test.remove()
+	# delete content from previous run
+	autosar.test.delete()
 except:pass
 # create the root element of the config
 autosar.AR_PACKAGES.create_AR_PACKAGE(SHORT_NAME='test')

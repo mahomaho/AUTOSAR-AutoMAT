@@ -9,8 +9,8 @@ parser.add_argument('-o', '--outputfile', help='output file name')
 args = parser.parse_args(argv)
 
 try:
-	# remove content from previous run
-	autosar.system.remove()
+	# delete content from previous run
+	autosar.system.delete()
 except:pass
 # create the system element of the config
 sys = autosar.AR_PACKAGES.create_AR_PACKAGE(SHORT_NAME='system').create_ELEMENTS().create_SYSTEM(SHORT_NAME='system')
@@ -72,7 +72,7 @@ for file in args.mappings:
 				m.create_SYSTEM_SIGNAL_REF('/SystemWeaver/SystemSignals/'+sig)
 			except Exception as e:
 				print(f'error: cannot create mapping {mapping}')
-				m.remove()
+				m.delete()
 	
 
 			

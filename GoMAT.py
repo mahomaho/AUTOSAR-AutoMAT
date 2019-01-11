@@ -342,6 +342,7 @@ class MainWindowTree(AutosarTree):
 		parent = self.parent(iid)
 		self.deltree(iid)
 		self.nodeadder(parent, _model(xml).name(), xml, 1)
+		self.see(list(self.xmlref.keys())[list(self.xmlref.values()).index(xml)])
 	def on_redo(self):
 		u = redo.pop()
 		xml = u.redo(undo=undo)
@@ -349,18 +350,20 @@ class MainWindowTree(AutosarTree):
 		parent = self.parent(iid)
 		self.deltree(iid)
 		self.nodeadder(parent, _model(xml).name(), xml, 1)
+		self.see(list(self.xmlref.keys())[list(self.xmlref.values()).index(xml)])
 	def on_delete(self,iid):
 		obj = self.xmlref[iid]
 		parent = obj._parent
-		_model(obj).remove(undo=undo)
+		_model(obj).delete(undo=undo)
 		redo=[]
 		self.deltree(iid)
 	
 	def on_add_property(self,iid,element):
 		obj = self.xmlref[iid]
 		name = element.id()
-		ny = self.insert(iid, "0", text=element.id(), values=('', element.elementBinding().name().localName()), tags=('parameter',))
-		self.item(iid, open=True)
+		ny = self.insert(iid, "end", text=element.id(), values=('', element.elementBinding().name().localName()), tags=('parameter',))
+		self.see(ny)
+		self.update()
 		w = self.edit_property(_model(obj),name,ny,'',element.elementBinding().typeDefinition(),'#1')
 		w.add_property = True
 
@@ -370,23 +373,24 @@ class MainWindowTree(AutosarTree):
 		if pluralelement is not None:
 			if getattr(obj, pluralelement.id()) is not None:
 				obj = getattr(obj,pluralelement.id())
-				self.exand_row(iid, True)
 				iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(obj)]
 			else:
 				obj = _model(obj).create(pluralelement.id()).pyxb()
-				self.exand_row(iid, True)
-				iid = self.insert(iid, "0", text=pluralelement.id(), values=('', _model(obj).type_name()), tags=('container',))
+				iid = self.insert(iid, "end", text=pluralelement.id(), values=('', _model(obj).type_name()), tags=('container',))
 				self.xmlref[iid] = obj
-			self.exand_row(iid, True)
+			self.see(iid)
+			self.update()
 		if not hasattr(element.elementBinding().typeDefinition(), 'SHORT_NAME'):
 			# do not need to set a short name on container, just add it
 			newobj = _model(obj).create(name)
-			ny = self.insert(iid, "0", text=newobj.name(), values=('', newobj.type_name()), tags=('container',))
-			self.exand_row(iid, True)
+			ny = self.insert(iid, "end", text=newobj.name(), values=('', newobj.type_name()), tags=('container',))
+			self.see(ny)
+			self.update()
 			self.xmlref[ny] = newobj.pyxb()
 		else:
-			ny = self.insert(iid, "0", text=name, values=('', element.elementBinding().typeDefinition().__name__), tags=('container',))
-			self.item(iid, open=True)
+			ny = self.insert(iid, "end", text=name, values=('', element.elementBinding().typeDefinition().__name__), tags=('container',))
+			self.see(ny)
+			self.update()
 			w = self.edit_property(_model(obj),name,ny,element.id(),AUTOSAR.IDENTIFIER,'#0')
 			w.add_container = True
 
