@@ -16,10 +16,11 @@
 
 import pyxb
 from collections import defaultdict, OrderedDict
-from multiprocessing import Pool as _ThreadPool
+from multiprocessing import Pool as _ThreadPool, TimeoutError
 import sys
 import xml
 from pyxb.exceptions_ import ValidationError
+import signal
 
 #must be top level function to make it picklable
 def _readFile(arg):
@@ -95,9 +96,23 @@ class _ModelLoader(object):
 		
 		
 	def load(self, files, processes=None, disablevalidation=False):
+		# disable sigint, ctrl-c, before pool is created to block sigint in the threads
+		original_sigint_handler = signal.signal(signal.SIGINT, signal.SIG_IGN)
 		pool = _ThreadPool(processes=processes)
 		from itertools import repeat
-		self.files = pool.map(_readFile, zip(files,repeat(not disablevalidation)))
+		res = pool.map_async(_readFile, zip(files,repeat(not disablevalidation)))
+		#restore sigint handler
+		signal.signal(signal.SIGINT, original_sigint_handler)
+		while(True):
+			try:
+				self.files = res.get(1)
+				break
+			except (KeyboardInterrupt, SystemExit):
+				print('Cntrl-C pressed')
+				pool.terminate()
+				sys.exit(-1)
+			except TimeoutError:
+				pass
 		pool.close()
 		pool.join()
 		
@@ -131,8 +146,9 @@ class _ModelLoader(object):
 		AutoMAT.typedictionary = self.typedictionary
 		AutoMAT.autosar = AutoMAT._model(self.model)
 		def _getRef(self,path):
+			from AutoMAT import autosar
 			try:
-				return eval('AutoMAT.autosar'+path.replace('/','.'))
+				return eval('autosar'+path.replace('/','.'))
 			except:
 				return None
 		AutoMAT.autosar.getRef = _getRef.__get__(AutoMAT.autosar)
@@ -313,7 +329,7 @@ if __name__ == '__main__':
 	
 	loader = _ModelLoader()
 	loader.load(args.arxml[:], processes=args.processes,disablevalidation=args.no_validation)
-	import imp
+	from importlib.machinery import SourceFileLoader
 	import traceback
 	while(True):
 		for script in args.scripts:
@@ -323,8 +339,7 @@ if __name__ == '__main__':
 			script = script.split()
 			loader.configureAutoMAT(script[1:])
 			try:
-				imp.load_source('script', script[0])
-
+				mymodule = SourceFileLoader('script', script[0]).load_module()
 			except:
 				print(traceback.format_exc())
 		if args.debug:

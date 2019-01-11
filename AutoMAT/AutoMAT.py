@@ -553,6 +553,13 @@ class _model_container(_modelbase):
 		if len(kwargs) > 0 or setValue:
 			# use the set function to set eventual attributes and properties
 			ret.set(value, **kwargs)
+		if e.isPlural():
+			e.append(self._xml, obj)
+		else:
+			if name in self._xml._subs.keys():
+				raise AssertionError('Trying to create an already existing node')
+			e.set(self._xml, obj)
+			self._xml._subs[name] = obj
 		if undo is not None:
 			class Undo():
 				_xml = ret.abspath()
@@ -562,13 +569,6 @@ class _model_container(_modelbase):
 					xml.delete(undo=undo)
 					return parent
 			undo.append(Undo())
-		if e.isPlural():
-			e.append(self._xml, obj)
-		else:
-			if name in self._xml._subs.keys():
-				raise AssertionError('Trying to create an already existing node')
-			e.set(self._xml, obj)
-			self._xml._subs[name] = obj
 		for f in self._xml._file:
 			_modified[f]=True
 		return ret
