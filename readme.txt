@@ -19,13 +19,13 @@ These products uses Python and some packages.
 
 To be able to run,..
 
-Install Python or your computer, preferrably the 64-bit variant since the Autosar model if often big and therefore a lot of RAM is needed
+Install Python 3 on your computer, preferrably the 64-bit variant since the Autosar model if often big and therefore a lot of RAM is needed
 
 Install python package manager if not included in your installation, pip
 
 Install pyxb package (python -m pip install Pyxb)
 
-Install python 3 like enumerator library if using python 2 (python -m pip install enum34)
+Install rpyc package if you plan to use the remote access server (python -m pip install rpyc)
 
 Done!
 
@@ -33,7 +33,7 @@ You execute the framework by calling the loader with suitable arguments: python 
 
 
 Note!
-AutoMAT is more of a framework for working with the AUTOSAR model than a product by itself. If you want to do cool stuff then you should write your own
+AutoMAT is a framework for working with the AUTOSAR model. If you want to do cool stuff then you should write your own
 scripts. The GoMAT AUTOSAR model viewer is actually a model script itself running on top of the AutoMAT framework.
 To start GoMAT, run python AutoMAT/loader.py -s GoMAT.py -a [arxml files] -l [directory to search for arxml files] -L [directory to search for arxml files, including subdirectories]
 

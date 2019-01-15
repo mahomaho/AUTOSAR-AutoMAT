@@ -22,6 +22,9 @@ autosar=None
 typedictionary=None
 _modified={}
 argv=None
+delete_callback = None
+create_callback = None
+set_callback = None
 
 def _str2bool(v):
 	v = v.lower()
@@ -145,6 +148,12 @@ def _parent(parent):
 	while 'UUID' not in parent._AttributeMap and parent._parent is not None:
 		parent=parent._parent
 	return parent
+
+def _model_sort_key(oc):
+	if type(oc) is pyxb.binding.basis.NonElementContent:
+		return '_'
+	else:
+		return _model(oc.value).name().lower()
 
 def _cleanup(oc):
 	xml = oc.value
@@ -289,6 +298,8 @@ class _modelbase(object):
 		parent = self._xml._parent
 		for f in self._xml._file:
 			_modified[f]=True
+		if delete_callback is not None:
+			delete_callback(self)
 		_cleanup(oc)
 		if undo is not None:
 			class Undo():
@@ -306,16 +317,15 @@ class _modelbase(object):
 					xml.orderedContent().remove(oc)
 					xml.orderedContent().insert(self._pos, oc)
 					_setMetadata(restored, e, xml)
+					model=_model(restored)
 					if undo is not None:
 						class Redo():
-							_xml = _model(restored).abspath()
+							_xml = model.abspath()
 							def redo(self, undo=None):
 								xml = autosar.getRef(self._xml)
-								parent = xml.pyxb()._parent
 								xml.delete(undo=undo)
-								return parent
 						undo.append(Redo())
-					return xml
+					if create_callback is not None: create_callback(model)
 			undo.append(Undo())
 		parent.orderedContent().remove(oc)
 		if oc.elementDeclaration.isPlural():
@@ -326,18 +336,23 @@ class _modelbase(object):
 	def copy_to(self, to, undo=None):
 		e=self._xml._parent._ElementMap[self._xml._element().name()]
 		cp=self._xml.Factory(_dom_node=self._xml.toDOM(), _from_xml=True)
-		e.setOrAppend(to._xml,cp)
+		if e.isPlural():
+			e.append(to._xml,cp)
+		elif e.value(to._xml) is None:
+			e.set(to._xml,cp)
+		else:
+			raise AssertionError('Cannot copy since element already exists')
 		_setMetadata(cp, e, to._xml)
+		model = _model(cp)
 		if undo is not None:
-			class Redo():
-				_xml = _model(cp).abspath()
+			class Undo():
+				_xml = model.abspath()
 				def redo(self, undo=None):
 					xml = autosar.getRef(self._xml)
-					parent = xml.pyxb()._parent
 					xml.delete(undo=undo)
-					return parent
-			undo.append(Redo())
-		return _model(cp)
+			undo.append(Undo())
+		if create_callback is not None: create_callback(model)
+		return model
 	
 	def set_attribute(self,attribute,value):
 		setattr(self._xml,attribute, value)
@@ -353,51 +368,55 @@ class _model_simple(_modelbase):
 			return self.pyxb().value()
 		except:
 			return ModelList()
-	def set(self, value,undo=None,**kwargs):
+	def _set(self, value, **kwargs):
 		if not set(kwargs.keys()).issubset(self._xml._AttributeMap.keys()):
 			raise AssertionError('argument not an attribute to node.')
-		self._xml._CompatibleValue(value)
+		for attr, val in kwargs.items():
+			self.set_attribute(attr, val)
+		if self._xml._element().name().localName() == 'SHORT-NAME':
+			# changing name, update _subs container
+			parent = self._xml._parent._parent
+			oc = next(oc for oc in parent.orderedContent() if oc.value == self._xml._parent)
+			_cleanup(oc)
+			self._xml._setValue(value)
+			_setMetadata(oc.value, oc.elementDeclaration, parent)
+			parent.orderedContent().sort(key=_model_sort_key)
+
+		else:
+			self._xml._setValue(value)
+		return self
+
+	def set(self, value,undo=None,**kwargs):
+		for f in self._xml._file:
+			_modified[f]=True
 		if undo is not None:
 			class Undo():
 				_xml = None
 				_dom = None
-				_SHORT_NAME = None
-				def __init__(self, model,SHORT_NAME=None):
+				def __init__(self,model):
 					self._xml = model.abspath()
-					self._dom = model.pyxb().toDOM()
-					self._SHORT_NAME = SHORT_NAME
+					self._dom = model._xml.toDOM()
 				def redo(self, undo=None):
 					xml = autosar.getRef(self._xml)
 					if undo is not None:
-						if self._SHORT_NAME is None:
-							undo.append(Undo(xml))
-						else:
-							undo.append(Undo(xml,xml.value()))
-					if self._SHORT_NAME is not None:
-						subs = xml.parent().parent().pyxb()._subs
-						subs[self._SHORT_NAME] = subs[xml.SHORT_NAME.value()]
-						del subs[xml.SHORT_NAME.value()]
-					xml.pyxb().reset()
-					xml.pyxb().__init__(_dom_node=self._dom)
-					for f in xml.pyxb()._file:
-						_modified[f]=True
-					return xml.pyxb()
-			if self.name() == 'SHORT_NAME':
-				undo.append(Undo(self,self.value()))
-			else:
-				undo.append(Undo(self))
-		if self._xml._element().name().localName() == 'SHORT-NAME':
-			# changing name, update _subs container
-			subs=_parent(self._xml._parent._parent)._subs
-			if value in subs.keys():
-				raise AssertionError('Shortname not unique')
-			del subs[self._xml.value()]
-			subs[value] = self._xml._parent
-		for attr, val in kwargs.items():
-			self.set_attribute(attr, val)
-		for f in self._xml._file:
-			_modified[f]=True
-		self._xml._setValue(value)
+						undo.append(Undo(xml))
+					if xml._xml._element().name().localName() == 'SHORT-NAME':
+						# changing name, update _subs container
+						parent = xml._xml._parent._parent
+						oc = next(oc for oc in parent.orderedContent() if oc.value == xml._xml._parent)
+						_cleanup(oc)
+						xml._xml.reset()
+						xml._xml.__init__(_dom_node=self._dom)
+						_setMetadata(oc.value, oc.elementDeclaration, parent)
+					else:
+						xml._xml.reset()
+						xml._xml.__init__(_dom_node=self._dom)
+			redo = Undo(self)
+			self._set(value, **kwargs)
+			undo.append(redo)
+		else:
+			self._set(value, **kwargs)
+		if set_callback is not None: set_callback(self)
 		return self
 
 class _model_enum(_model_simple):
@@ -417,7 +436,7 @@ class _model_ref(_model_simple):
 		if self.pyxb()._dest is None:
 			return ModelList()
 		return _model(self.pyxb()._dest)
-	def set(self, value,**kwargs):
+	def _set(self, value, **kwargs):
 		if issubclass(type(value), _modelbase):
 			newval = value.abspath()
 			newdest = value._xml
@@ -434,7 +453,7 @@ class _model_ref(_model_simple):
 				raise AssertionError('Missing DEST for non present destination')
 			else:
 				kwargs['DEST'] = newdest._element().name().localName()
-		_model_simple.set(self, newval, **kwargs)
+		_model_simple._set(self, newval, **kwargs)
 		# remove old dest
 		if self._xml._dest is not None:
 			self._xml._dest._refs.remove(self._xml)
@@ -442,6 +461,28 @@ class _model_ref(_model_simple):
 		if newdest is not None:
 			newdest._refs.append(self._xml)
 			self._xml._dest = newdest
+
+	def set(self, value,undo=None,**kwargs):
+		for f in self._xml._file:
+			_modified[f]=True
+		if undo is not None:
+			class Undo():
+				_xml = None
+				_value = None
+				_DEST = None
+				def __init__(self,model):
+					self._xml = model.abspath()
+					self._value = model.value()
+					self._DEST = model.pyxb().DEST
+				def redo(self, undo=None):
+					xml = autosar.getRef(self._xml)
+					xml.set(self._value,undo=undo,DEST=self._DEST)
+			redo = Undo(self)
+			self._set(value,**kwargs)
+			undo.append(redo)
+		else:
+			self._set(value,**kwargs)
+		if set_callback is not None: set_callback(self)
 		return self
 	def dest_types(self):
 		return ModelList(self._xml._AttributeMap['DEST'].dataType().values())
@@ -449,57 +490,53 @@ class _model_ref(_model_simple):
 class _model_container(_modelbase):
 	def value(self): # get mixed data
 		return pyxb.binding.datatypes.string(next((x.value for x in self._xml.orderedContent() if type(x) == pyxb.binding.basis.NonElementContent), ''))
-	def set(self, value=None,undo=None,**kwargs):
-		#todo validate all before starting to change things
-		if undo is not None:
-			class Undo():
-				_xml = None
-				_dom = None
-				_SHORT_NAME = None
-				def __init__(self, model,SHORT_NAME):
-					if SHORT_NAME is None:
-						self._xml = model.abspath()
-						self._SHORT_NAME = None
-					else:
-						self._xml = model.parent().abspath() +'/'+ SHORT_NAME
-						self._SHORT_NAME = model.SHORT_NAME.value()
-					self._dom = model.pyxb().toDOM()
-				def redo(self, undo=None):
-					xml = autosar.getRef(self._xml)
-					if undo is not None:
-						if self._SHORT_NAME is None:
-							undo.append(Undo(xml, None))
-						else:
-							undo.append(Undo(xml, xml.SHORT_NAME.value()))
-					if self._SHORT_NAME is not None:
-						xml.parent().pyxb()._subs[self._SHORT_NAME] = xml.parent().pyxb()._subs[xml.SHORT_NAME.value()]
-						del xml.parent().pyxb()._subs[xml.SHORT_NAME.value()]
-					for oc in xml.pyxb().orderedContent():
-						_cleanup(oc)
-					xml.pyxb().reset()
-					xml.pyxb().__init__(_dom_node=self._dom)
-					for oc in xml.pyxb().orderedContent():
-						if type(oc) is not pyxb.binding.basis.NonElementContent:
-							_setMetadata(oc.value, oc.elementDeclaration, xml.pyxb())
-					return xml.pyxb()
-			undo.append(Undo(self,kwargs.get('SHORT_NAME',None)))
-		for f in self._xml._file:
-			_modified[f]=True
+	def _set(self, value,**kwargs):
 		if value is not None:
-			if self._xml._ContentTypeTag == self._xml._CT_MIXED:
-				remove = list(oc for oc in self._xml.orderedContent() if type(oc) is pyxb.binding.basis.NonElementContent)
-				for r in remove:
-					self._xml.orderedContent().remove(r)
-				self._xml.orderedContent().append(pyxb.binding.basis.NonElementContent(value))
-			else:
+			if self._xml._ContentTypeTag != self._xml._CT_MIXED:
 				raise AssertionError('cannot set a non element type object to this element')
+			remove = list(oc for oc in self._xml.orderedContent() if type(oc) is pyxb.binding.basis.NonElementContent)
+			for r in remove:
+				self._xml.orderedContent().remove(r)
+			self._xml.orderedContent().append(pyxb.binding.basis.NonElementContent(value))
 		for name, val in kwargs.items():
 			if name in self._xml._AttributeMap.keys():
 				self.set_attribute(name, val)
 			elif name in self._xml._subs.keys():
-				getattr(self, name).set(val)
+				getattr(self, name)._set(val)
 			else:
-				self.create(name, val)
+				#will call on_create, crash
+				self._create(name, val)
+		return self
+	def set(self, value=None,undo=None,**kwargs):
+		#todo validate all before starting to change things
+		for f in self._xml._file:
+			_modified[f]=True
+		if undo is not None:
+			class Undo():
+				_xml = None
+				_dom = None
+				def __init__(self, model):
+					self._xml = model.abspath()
+					self._dom = model.pyxb().toDOM()
+				def _set_dom(self,xml):
+					parent = xml._xml._parent
+					oc = next(oc for oc in parent.orderedContent() if oc.value == xml._xml)
+					_cleanup(oc)
+					xml._xml.reset()
+					xml._xml.__init__(_dom_node=self._dom)
+					_setMetadata(oc.value, oc.elementDeclaration, parent)
+				def redo(self, undo=None):
+					xml = autosar.getRef(self._xml)
+					if undo is not None:
+						redo = Undo(xml)
+						self._set_dom(xml)
+						undo.append(redo)
+					else:
+						self._set_dom(xml)
+					if set_callback is not None: set_callback(xml)
+			undo.append(Undo(self))
+		self._set(value,**kwargs)
+		if set_callback is not None: set_callback(self)
 		return self
 	def set_property(self, name, value=None, undo=None, **kwargs):
 		e = next(x for x in self._xml._ElementMap.values() if x.id() == name)
@@ -516,7 +553,7 @@ class _model_container(_modelbase):
 		else:
 			_model(e.value(self._xml)).set(value,undo=undo,**kwargs)
 		return self
-	def create(self, name, value=None, undo=None, **kwargs):
+	def _create(self, name, value=None,**kwargs):
 		e = next(x for x in self._xml._ElementMap.values() if x.id() == name)
 		setValue = False
 		if value is None:
@@ -545,33 +582,37 @@ class _model_container(_modelbase):
 				kwargs['SHORT_NAME'] = name
 			if kwargs['SHORT_NAME'] in _parent(self._xml)._subs.keys():
 				raise AssertionError('SHORT_NAME is not unique')
-			_model(obj).create('SHORT_NAME', kwargs['SHORT_NAME'])
+			_model(obj)._create('SHORT_NAME', kwargs['SHORT_NAME'])
 			_parent(self._xml)._subs[kwargs['SHORT_NAME']] = obj
 			del kwargs['SHORT_NAME']
 			typedictionary[obj._element().name().localName()].append(obj)
 		ret = _model(obj)
 		if len(kwargs) > 0 or setValue:
 			# use the set function to set eventual attributes and properties
-			ret.set(value, **kwargs)
+			ret._set(value, **kwargs)
 		if e.isPlural():
 			e.append(self._xml, obj)
+			self._xml.orderedContent().sort(key=_model_sort_key)
 		else:
 			if name in self._xml._subs.keys():
 				raise AssertionError('Trying to create an already existing node')
 			e.set(self._xml, obj)
 			self._xml._subs[name] = obj
+		return ret
+		
+	def create(self, name, value=None, undo=None, **kwargs):
+		obj = self._create(name,value,**kwargs)
+		for f in obj._xml._file:
+			_modified[f]=True
 		if undo is not None:
 			class Undo():
-				_xml = ret.abspath()
+				_xml = obj.abspath()
 				def redo(self, undo=None):
 					xml = autosar.getRef(self._xml)
-					parent = xml.pyxb()._parent
 					xml.delete(undo=undo)
-					return parent
 			undo.append(Undo())
-		for f in self._xml._file:
-			_modified[f]=True
-		return ret
+		if create_callback is not None: create_callback(obj)
+		return obj
 	def conf(self):
 		return _model_conf(self.pyxb())
 	def references(self):

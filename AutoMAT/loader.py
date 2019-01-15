@@ -153,7 +153,9 @@ class _ModelLoader(object):
 				return None
 		AutoMAT.autosar.getRef = _getRef.__get__(AutoMAT.autosar)
 		AutoMAT.argv = argv
-
+		AutoMAT.delete_callback = None
+		AutoMAT.create_callback = None
+		AutoMAT.set_callback = None
 		
 	def getRef(self,path):
 		path = path.strip('/').split('/')
@@ -286,7 +288,37 @@ class _ModelLoader(object):
 			if type(oc) != pyxb.binding.basis.NonElementContent:
 				_ModelLoader._setRoot(file, oc, xml)
 
-
+def SetupServer():
+	import rpyc
+	from rpyc.utils.server import ThreadedServer # or ForkingServer
+	import threading
+	import AutoMAT
+	class AutoMATService(rpyc.Service):
+		exposed_autosar = AutoMAT.autosar
+	rpyc.core.protocol.DEFAULT_CONFIG['allow_pickle'] = True
+	rpyc.core.protocol.DEFAULT_CONFIG['allow_all_attrs'] = True
+	#server = ThreadedServer(AutoMATService, port=18811, hostname='localhost', protocol_config = rpyc.core.protocol.DEFAULT_CONFIG)
+	#server.start()
+	t = threading.Thread(target=lambda: ThreadedServer(AutoMATService, port=18811, hostname='localhost', protocol_config = rpyc.core.protocol.DEFAULT_CONFIG).start())
+	t.daemon=True
+	t.start()
+	return t
+#def Client():
+#	import rpyc
+#	conn = rpyc.connect('localhost', 18811, config = {"allow_all_attrs" : True,'allow_pickle':True})
+#	return conn
+#def setupClient():
+#	#import subprocess
+#	#process = subprocess.Popen(["grep", "hello"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+#	import readline
+#	import rlcompleter
+#	vars = globals()
+#	vars.update(locals())
+#	#readline.set_completer(rlcompleter.Completer(vars).complete)
+#	readline.parse_and_bind("tab: complete")	
+#	import code
+#	code.interact(local=dict(globals(), **locals()))
+	
 if __name__ == '__main__':
 	# freeze support must be called first in script when using thread pool
 	from multiprocessing import freeze_support
@@ -297,7 +329,7 @@ if __name__ == '__main__':
 	start_time = time.time()
 
 	parser = argparse.ArgumentParser(description='AutoMat arxml script tool')
-	parser.add_argument('-s', '--scripts', nargs='*', help='script files to be executed', default=[])
+	parser.add_argument('-s', '--scripts', nargs='*', help='script files to be executed. It is also possible to pass arguments to the script. To do so, surround the script and arguments with quotations', default=[])
 	parser.add_argument('-u', '--update', action='store_true', help='update file content with changes', default=False)
 	parser.add_argument('-d', '--debug', action='store_true', help='debug mode, rerun scrips forever', default=False)
 	parser.add_argument('-v', '--verbose', action='store_true', help='enable debug printouts', default=False)
@@ -331,6 +363,7 @@ if __name__ == '__main__':
 	loader.load(args.arxml[:], processes=args.processes,disablevalidation=args.no_validation)
 	from importlib.machinery import SourceFileLoader
 	import traceback
+	server = None
 	while(True):
 		for script in args.scripts:
 			import gc
@@ -338,6 +371,8 @@ if __name__ == '__main__':
 			print('execute :' + script)
 			script = script.split()
 			loader.configureAutoMAT(script[1:])
+			if server is None:
+				server = SetupServer()
 			try:
 				mymodule = SourceFileLoader('script', script[0]).load_module()
 			except:

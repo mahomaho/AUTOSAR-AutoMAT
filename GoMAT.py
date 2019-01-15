@@ -164,6 +164,42 @@ class AutosarTree(ttk.Treeview, object):
 							numRows += self.nodeadder(ny,oc.elementDeclaration.id(),oc.value,openDepth)
 		return numRows
 
+	def on_deletecb(self, xml):
+		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml.pyxb())]
+		parent = self.parent(iid)
+		self.deltree(iid)
+		self.see(parent)
+	
+	def on_setcb(self, xml):
+		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml.pyxb())]
+		parent = self.parent(iid)
+		#index = self.index(iid)
+		self.deltree(iid)
+		self.nodeadder(parent, xml.name(), xml.pyxb(), 0)
+		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml.pyxb())]
+		oc = next(x for x in xml.pyxb()._parent.orderedContent() if x.value == xml.pyxb())
+		index = xml.pyxb()._parent.orderedContent().index(oc)
+		self.move(iid, parent, index)
+		self.see(iid)
+		self.update()
+		self.focus(iid)
+		self.selection_set(iid)
+
+	def on_createcb(self, xml):
+		parentxml=xml.parent()
+		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(parentxml.pyxb())]
+		parent = self.parent(iid)
+		index = self.index(iid)
+		self.deltree(iid)
+		self.nodeadder(parent, parentxml.name(), parentxml.pyxb(), 1)
+		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(parentxml.pyxb())]
+		self.move(iid, parent, index)
+		iidnew = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml.pyxb())]
+		self.see(iidnew)
+		self.update()
+		self.focus(iidnew)
+		self.selection_set(iidnew)
+
 	def __init__(self, parent, model, openDepth=1, **kwargs):
 		
 		self.xmlref = {}
@@ -189,6 +225,8 @@ class AutosarTree(ttk.Treeview, object):
 		self.tag_configure('container', background='#F0F0F0')
 		self.tag_configure('parameter', background='#DFDFDF', font=('Calibri', 10,'bold'))
 		self.tag_configure('config', background='#e0ffe0', font=('Calibri', 10,'bold'))
+		self.tag_configure('merged', foreground='dim grey')
+		#self.tag_configure('', foreground='black')
 		
 		self.bind('<Triple-Button-1>', self.on_expand_subtree)		
 		
@@ -196,6 +234,9 @@ class MainWindowTree(AutosarTree):
 	popup_menu = None
 
 	def __init__(self, parent, *args, **kwargs):
+		AutoMAT.delete_callback = self.on_deletecb
+		AutoMAT.create_callback = self.on_createcb
+		AutoMAT.set_callback = self.on_setcb
 
 		style = ttk.Style()
 		style.configure("mystyle.Treeview", highlightthickness=0, bd=0, font=('Calibri', 11)) # Modify the font of the body
@@ -259,17 +300,19 @@ class MainWindowTree(AutosarTree):
 							self._master.selection_set('')
 							self._master.config(cursor='X_cursor')
 				def on_left_release(self, event):
-					iid = self._master.identify_row(event.y)
-					if iid:
-						obj = _model(self._master.xmlref[iid])
-						if _model(self._obj.pyxb()._parent).type_name() == obj.type_name() and _model(self._obj.pyxb()._parent) != obj:
-							to = self._obj.copy_to(obj,undo=undo)
-							self._master.nodeadder(iid, to.name(), to.pyxb(), 0)
-							redo=[]
-							if((event.state & 4) == 0): # event number for control key
-								self._master.on_delete(self._iid)
-					self._master.config(cursor='')
-					self.destroy()
+					try:
+						iid = self._master.identify_row(event.y)
+						if iid:
+							obj = _model(self._master.xmlref[iid])
+							if _model(self._obj.pyxb()._parent).type_name() == obj.type_name() and _model(self._obj.pyxb()._parent) != obj:
+								to = self._obj.copy_to(obj,undo=undo)
+								#self._master.nodeadder(iid, to.name(), to.pyxb(), 0)
+								redo=[]
+								if((event.state & 4) == 0): # event number for control key
+									self._master.on_delete(self._iid)
+						self._master.config(cursor='')
+					finally:
+						self.destroy()
 					
 			wind = Move (self, obj, iid)
 			ref = AutosarTree(wind, obj, openDepth=-1)
@@ -324,11 +367,6 @@ class MainWindowTree(AutosarTree):
 				popup_menu.add_command(label="redo", command=self.on_redo)
 				
 			popup_menu.tk_popup(event.x_root, event.y_root, 0)
-		else:
-			# mouse pointer not over item
-			# occurs when items do not fill frame
-			# no action required
-			pass
 	def deltree(self, iid):
 		children = self.get_children(iid)
 		for child in children:
@@ -336,27 +374,18 @@ class MainWindowTree(AutosarTree):
 		del self.xmlref[iid]
 		self.delete(iid)
 	def on_undo(self):
-		u = undo.pop()
-		xml = u.redo(undo=redo)
-		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml)]
-		parent = self.parent(iid)
-		self.deltree(iid)
-		self.nodeadder(parent, _model(xml).name(), xml, 1)
-		self.see(list(self.xmlref.keys())[list(self.xmlref.values()).index(xml)])
+		if len(undo) > 0:
+			u = undo.pop()
+			u.redo(undo=redo)
 	def on_redo(self):
-		u = redo.pop()
-		xml = u.redo(undo=undo)
-		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml)]
-		parent = self.parent(iid)
-		self.deltree(iid)
-		self.nodeadder(parent, _model(xml).name(), xml, 1)
-		self.see(list(self.xmlref.keys())[list(self.xmlref.values()).index(xml)])
+		if len(redo) > 0:
+			u = redo.pop()
+			u.redo(undo=undo)
 	def on_delete(self,iid):
 		obj = self.xmlref[iid]
 		parent = obj._parent
 		_model(obj).delete(undo=undo)
 		redo=[]
-		self.deltree(iid)
 	
 	def on_add_property(self,iid,element):
 		obj = self.xmlref[iid]
@@ -376,8 +405,7 @@ class MainWindowTree(AutosarTree):
 				iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(obj)]
 			else:
 				obj = _model(obj).create(pluralelement.id()).pyxb()
-				iid = self.insert(iid, "end", text=pluralelement.id(), values=('', _model(obj).type_name()), tags=('container',))
-				self.xmlref[iid] = obj
+				iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(obj)]
 			self.see(iid)
 			self.update()
 		if not hasattr(element.elementBinding().typeDefinition(), 'SHORT_NAME'):
@@ -484,18 +512,24 @@ class MainWindowTree(AutosarTree):
 			#w.configure(bbox=lambda x=iid, y=column : self.bbox(x, y))
 	def on_closeedit(self,event):
 		#print(f'Selected value:{event.widget.get()}')
-		writesucceeded = False
+		if hasattr(event.widget, 'add_property'):
+			# remove the line
+			self.delete(event.widget.iid)
+		elif hasattr(event.widget, 'add_container'):
+			# remove the line
+			self.delete(event.widget.iid)
+			# ensure that element exists
 		try:
 			if event.type != tk.EventType.KeyPress or event.keysym != 'Escape':
 				if event.widget.column == '#0':
 					if event.widget.name is not None:
 						event.widget.obj = event.widget.obj.create(event.widget.name,undo=undo,**{'SHORT_NAME':event.widget.get()})
 						redo=[]
-						self.xmlref[event.widget.iid] = event.widget.obj.pyxb()
+						#self.xmlref[event.widget.iid] = event.widget.obj.pyxb()
 					else:
 						event.widget.obj.set(SHORT_NAME=event.widget.get(),undo=undo)
 						redo=[]
-					self.item(event.widget.iid , text=event.widget.obj.SHORT_NAME.value())
+					#self.item(event.widget.iid , text=event.widget.obj.SHORT_NAME.value())
 				elif event.widget.column == '#1':
 					if event.widget.name is None:
 						event.widget.obj.set(event.widget.get(), undo=undo)
@@ -503,25 +537,15 @@ class MainWindowTree(AutosarTree):
 					else:
 						event.widget.obj = event.widget.obj.create(event.widget.name, event.widget.get(), undo=undo)
 						redo=[]
-						self.xmlref[event.widget.iid] = event.widget.obj.pyxb()
-					self.set(event.widget.iid,'value',event.widget.obj.value())
-				writesucceeded = True
+						#self.xmlref[event.widget.iid] = event.widget.obj.pyxb()
+					#self.set(event.widget.iid,'value',event.widget.obj.value())
 		except Exception as e:
-			print(f'Selected value not accepted by validation:{event.widget.get()}')
+			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{e}')
 		finally:
-			if not writesucceeded:
-				if hasattr(event.widget, 'add_property'):
-					# remove the line
-					self.delete(event.widget.iid)
-				elif hasattr(event.widget, 'add_container'):
-					# remove the line
-					self.delete(event.widget.iid)
-					# ensure that element exists
 			event.widget.destroy()
 		
 
 window = tk.Tk()
-
 try:
 
 	tree = MainWindowTree(window)
