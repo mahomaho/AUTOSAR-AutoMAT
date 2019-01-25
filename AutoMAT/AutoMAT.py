@@ -701,7 +701,15 @@ class _modelbase_conf(_modelbase):
 		else:
 			refs = [x for x in self._def._refs if x._parent._parent._parent is self._xml._parent]
 		return len(refs)
-		
+	def siblings(self):
+		ret = OrderedDict()
+		for name,_def in self._def._subs.items():
+			if  type(_def).__name__ in _modelbase_conf._supported_parap_types:
+				if self.upperMultiplicity(name) > 1:
+					ret[name+'s'] = ModelList(_model_conf(x._parent,_def) for x in _def._refs if x._parent._parent._parent is self._xml)
+				else:
+					ret[name] = next((_model_conf(x._parent,_def) for x in _def._refs if x._parent._parent._parent is self._xml), ModelList())
+		return ret
 	def __dir__(self):
 		ret=['definition','config']
 		for name,val in self._def._subs.items():					
@@ -709,7 +717,7 @@ class _modelbase_conf(_modelbase):
 				for conf in val._refs:
 					if conf._parent._parent._parent is self._xml:
 						#found
-						if _modelbase_conf._upperMultiplicity(val) == 1:
+						if _modelbase_conf.upperMultiplicity(val) == 1:
 							ret.append(name)
 						else:
 							ret.append(name+'s')
@@ -779,17 +787,27 @@ class _modelbase_conf_containerbase(_modelbase_conf):
 				if parent == ModelList():
 					parent = self.config().create(x)
 				break
-		kwarg2 = {}
-		if 'DEST' in kwarg:
-			kwarg2['DEST'] = kwarg['DEST']
-			del kwarg['DEST']
 		if not hasattr(_type, '_value_name'):
-			if not 'SHORT_NAME' in kwarg:
-				kwarg['SHORT_NAME'] = name
-		res=parent.create(_type._confcontainer,undo=undo,**kwarg)
+			# this is a container
+			res=parent.create(_type._confcontainer,undo=undo,SHORT_NAME=kwarg.get('SHORT_NAME', name))
+			if 'SHORT_NAME' in kwarg.keys():
+				del kwarg['SHORT_NAME']
+		else:
+			res=parent.create(_type._confcontainer,undo=undo)
 		res.create('DEFINITION_REF',_def)
 		if value is not None:
-			res.create(_type._value_name, _type._value2string(value),**kwarg2)
+			if 'DEST' in kwarg.keys():
+				res.create(_type._value_name, _type._value2string(value),DEST=kwarg['DEST'])
+				del kwarg['DEST']
+			else:
+				res.create(_type._value_name, _type._value2string(value))
+		if not set(kwarg.keys).issubset(_def._xml._subs.keys()):
+			raise AssertionError('arguments not in container definition')
+		for par in _def._xml._subs.keys():
+			if par.name() in kwarg:
+				res.create(par.name(),value=kwarg[par.name()])
+			elif res.lowerMultiplicity(par.name()) != 0:
+				res.create(par.name(),par.default_value.value().default(None))
 		return res.conf()	
 		
 	def set(self, undo=None,**kwarg):

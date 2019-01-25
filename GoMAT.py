@@ -107,12 +107,13 @@ class AutosarTree(ttk.Treeview, object):
 		numRows=0
 		if hasattr(asr, 'DEFINITION_REF') and asr.DEFINITION_REF._dest is not None:
 			ref = asr.DEFINITION_REF._dest
+			conf = _model(asr).conf()
 			if asr._ContentTypeTag is asr._CT_ELEMENT_ONLY and hasattr(asr, 'SHORT_NAME'):
 				try:
 					s = _model(asr).conf().SymbolicName()
-					ny = self.insert(parent, "end", open=openExpanded, text=s[0], values=(s[1], _model(ref).abspath()), tags=('config',))
+					ny = self.insert(parent, "end", open=openExpanded, text=s[0], values=(s[1], _model(ref).abspath()), tags=('conf_cont',))
 				except:
-					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(ref).abspath()), tags=('config',))
+					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(ref).abspath()), tags=('conf_cont',))
 				self.xmlref[ny] = asr
 				numRows += 1
 			elif hasattr(ref, 'SYMBOLIC_NAME_VALUE') and _model(ref).SYMBOLIC_NAME_VALUE.value().toBool().default(False):
@@ -120,31 +121,55 @@ class AutosarTree(ttk.Treeview, object):
 				return numRows
 			else:
 				try:
-					ny = self.insert(parent, "end", open=openExpanded, text=name, values=(str(_model(asr).conf().value()), _model(ref).abspath()), tags=('config',))
+					ny = self.insert(parent, "end", open=openExpanded, text=name, values=(str(_model(asr).conf().value()), _model(ref).abspath()), tags=('conf_param',))
 					self.xmlref[ny] = asr
 					numRows += 1
 				except:
 					return numRows
 					# ignore parameter if value not set
-			sortedsubs = defaultdict(list)
-			sortedproperties = defaultdict(list)
-			for name,node in asr._subs.items():
-				if type(node) is pyxb.binding.content._PluralBinding or not hasattr(node, 'DEFINITION_REF'):
-					continue
-				ref = node.DEFINITION_REF._dest
-				if hasattr(node, 'SHORT_NAME'):
-					sortedsubs[ref].append((name,node))
+			sortedsubs = OrderedDict()
+			sortedproperties = OrderedDict()
+			for name,val in conf.siblings().items():
+				try:
+					assert(val.config().SHORT_NAME.default(None) is not None)
+					sortedsubs[name] = val
+				except:
+					sortedproperties[name] = val
+			for name,sibling in sortedsubs.items():
+				if issubclass(type(sibling), ModelList):
+					nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_cont',))
+					numRows+=1
+					for s in sibling:
+						numRows += self.nodeadder(nylist, s.name(), s._xml, openDepth)
 				else:
-					sortedproperties[ref].append(node)
-			for nodes in sortedsubs.values():
-				for name,node in nodes:
-					numRows += self.nodeadder(ny, name, node, openDepth)
-			for ref, nodes in sortedproperties.items():
-				if AutoMAT._modelbase_conf._upperMultiplicity(ref) == 1:
-					numRows += self.nodeadder(ny, ref.SHORT_NAME.value(), nodes[0], openDepth)
+					numRows += self.nodeadder(ny, sibling.config().SHORT_NAME.value(), sibling._xml, openDepth)
+			for name,sibling in sortedproperties.items():
+				if issubclass(type(sibling), ModelList):
+					nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_param',))
+					numRows+=1
+					for idx,s in enumerate(sibling):
+						numRows += self.nodeadder(nylist, f'[{idx}]', s._xml, openDepth)
 				else:
-					for idx,node in enumerate(nodes):
-						numRows += self.nodeadder(ny, f'{ref.SHORT_NAME.value()}[{idx}]', node, openDepth)
+					numRows += self.nodeadder(ny, name, sibling._xml, openDepth)
+				
+			
+#			for name,node in asr._subs.items():
+#				if type(node) is pyxb.binding.content._PluralBinding or not hasattr(node, 'DEFINITION_REF'):
+#					continue
+#				ref = node.DEFINITION_REF._dest
+#				if hasattr(node, 'SHORT_NAME'):
+#					sortedsubs[ref].append((name,node))
+#				else:
+#					sortedproperties[ref].append(node)
+#			for nodes in sortedsubs.values():
+#				for name,node in nodes:
+#					numRows += self.nodeadder(ny, name, node, openDepth)
+#			for ref, nodes in sortedproperties.items():
+#				if AutoMAT._modelbase_conf._upperMultiplicity(ref) == 1:
+#					numRows += self.nodeadder(ny, ref.SHORT_NAME.value(), nodes[0], openDepth)
+#				else:
+#					for idx,node in enumerate(nodes):
+#						numRows += self.nodeadder(ny, f'{ref.SHORT_NAME.value()}[{idx}]', node, openDepth)
 		else:
 			if asr._ContentTypeTag is asr._CT_ELEMENT_ONLY:
 				ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(asr).type_name()), tags=('container',))
@@ -224,9 +249,10 @@ class AutosarTree(ttk.Treeview, object):
 		
 		self.tag_configure('container', background='#F0F0F0')
 		self.tag_configure('parameter', background='#DFDFDF', font=('Calibri', 10,'bold'))
-		self.tag_configure('config', background='#e0ffe0', font=('Calibri', 10,'bold'))
-		self.tag_configure('merged', foreground='dim grey')
+		self.tag_configure('readonly', foreground='dim grey')
 		#self.tag_configure('', foreground='black')
+		self.tag_configure('conf_cont', background='#e0ffe0')
+		self.tag_configure('conf_param', background='#d0ffd0', font=('Calibri', 10,'bold'))
 		
 		self.bind('<Triple-Button-1>', self.on_expand_subtree)		
 		
