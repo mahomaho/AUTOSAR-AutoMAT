@@ -145,10 +145,18 @@ class AutosarTree(ttk.Treeview, object):
 					numRows += self.nodeadder(ny, sibling.config().SHORT_NAME.value(), sibling._xml, openDepth)
 			for name,sibling in sortedproperties.items():
 				if issubclass(type(sibling), ModelList):
-					nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_param',))
-					numRows+=1
-					for idx,s in enumerate(sibling):
-						numRows += self.nodeadder(nylist, f'[{idx}]', s._xml, openDepth)
+					if len(sibling) == 0:
+						try:
+							if conf.upperMultiplicity(name) == 1:
+								nylist = self.insert(ny, "end", open=openExpanded, text=name, values=('', ''), tags=('readonly','conf_param',))
+						except:
+							# probably an array named with 's'
+							nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_param',))								
+					else:
+						nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_param',))
+						numRows+=1
+						for idx,s in enumerate(sibling):
+							numRows += self.nodeadder(nylist, f'[{idx}]', s._xml, openDepth)
 				else:
 					numRows += self.nodeadder(ny, name, sibling._xml, openDepth)
 				
