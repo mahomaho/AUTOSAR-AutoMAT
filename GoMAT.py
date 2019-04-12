@@ -500,7 +500,7 @@ class MainWindowTree(AutosarTree):
 			values = []
 			for t in _model(obj_type).dest_types():
 				for dest in AutoMAT.typedictionary[t]:
-					values.append(_model(dest).abspath())
+					values.append(dest.abspath())
 			w=ttk.Combobox(self, values=values)
 			w.set(value)
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)

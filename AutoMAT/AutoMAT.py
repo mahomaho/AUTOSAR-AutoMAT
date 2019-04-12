@@ -20,6 +20,7 @@ import itertools
 
 autosar=None
 typedictionary=None
+_typedictionary=None
 _modified={}
 argv=None
 delete_callback = None
@@ -96,6 +97,19 @@ class ModelList (list):
 					ret.append(res)
 			except:pass
 		return ret
+	def __hash__(self):
+		if len(self) == 0:
+			return None.__hash__()
+		else:
+			raise TypeError('unhashable type: ModelList')
+	def __add__(self,other):
+		res=ModelList(self)
+		res.extend(other)
+		return res
+	def __getitem__(self, n):
+		if n < len(self):
+			return super(ModelList, self).__getitem__(n)
+		return ModelList()
 	
 	def __getattr__(self, name):
 		if len(self) == 0:
@@ -137,6 +151,9 @@ class ModelList (list):
 def _default(self, val):
 	return self
 pyxb.binding.basis.simpleTypeDefinition.default = _default
+def _isNone(self):
+	return False
+pyxb.binding.basis.simpleTypeDefinition.isNone = _isNone
 
 def _xml2name(xml):
 	if 'UUID' in xml._AttributeMap:
@@ -160,7 +177,7 @@ def _cleanup(oc):
 	if type(oc) is pyxb.binding.basis.NonElementContent:
 		return
 	elif 'UUID' in xml._AttributeMap:
-		typedictionary[xml._element().name().localName()].remove(xml)
+		_typedictionary[xml._element().name().localName()].remove(xml)
 		del _parent(xml._parent)._subs[xml.SHORT_NAME.value()]
 		for r in xml._refs:
 			r._dest = None
@@ -197,7 +214,7 @@ def _setMetadata(xml, elementDeclaration, parent):
 			xml._dest = dest
 		return
 	elif 'UUID' in xml._AttributeMap:
-		typedictionary[xml._element().name().localName()].append(xml)
+		_typedictionary[xml._element().name().localName()].append(xml)
 		xml._refs = []
 		name = xml.SHORT_NAME.value()
 		prevref = _parent(parent)
@@ -237,6 +254,8 @@ class _modelbase(object):
 		if(self._xml._parent is None):
 			return None
 		return _model(_parent(self._xml._parent))
+	def enclosing_container(self):
+		return _model(self._xml._parent)
 	def name(self):
 		return _xml2name(self._xml)
 	def type_name(self):
@@ -244,6 +263,8 @@ class _modelbase(object):
 	def default(self, value):
 		# for handling of invalid values, if empty array, default will return value
 		return self
+	def isNone(self):
+		return False
 	def __eq__(self,val):
 		return self._xml == val._xml
 	def abspath(self):
@@ -421,10 +442,12 @@ class _model_simple(_modelbase):
 
 class _model_enum(_model_simple):
 	def __dir__(self):
-		return [x for x in itertools.chain(_model_simple.__dict__.keys(), _modelbase.__dict__.keys(),_model_enum.__dict__.keys()) if not x.startswith('_')] + ['is'+x for x in self.values()]
+		import re
+		return [x for x in itertools.chain(_model_simple.__dict__.keys(), _modelbase.__dict__.keys(),_model_enum.__dict__.keys()) if not x.startswith('_')] + ['is'+re.sub(r'[^a-zA-Z0-9_]','_',x) for x in self.values()]
 	def __getattr__(self,name):
-		if name[0:2] == 'is' and name[2:] in self.values():
-			return self.value() == name[2:]
+		if name[0:2] == 'is':
+			import re
+			return lambda : re.sub(r'[^a-zA-Z0-9_]','_',self.value()) == name[2:]
 		raise AttributeError
 	def values(self):
 		return ModelList(self._xml._TypeDefinition.values())
@@ -585,7 +608,7 @@ class _model_container(_modelbase):
 			_model(obj)._create('SHORT_NAME', kwargs['SHORT_NAME'])
 			_parent(self._xml)._subs[kwargs['SHORT_NAME']] = obj
 			del kwargs['SHORT_NAME']
-			typedictionary[obj._element().name().localName()].append(obj)
+			_typedictionary[obj._element().name().localName()].append(obj)
 		ret = _model(obj)
 		if len(kwargs) > 0 or setValue:
 			# use the set function to set eventual attributes and properties

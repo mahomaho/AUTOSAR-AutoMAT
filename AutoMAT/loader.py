@@ -142,8 +142,18 @@ class _ModelLoader(object):
 		#from AutoMAT import typedictionary,autosar
 		#global autosar
 		import AutoMAT
+		class TypeDictionaryT:
+			_typedictionary = None
+			def __init__(self, typedictionary):
+				self._typedictionary = typedictionary
+			def __getitem__(self, key):
+				ret=AutoMAT.ModelList()
+				for e in self._typedictionary[key]:
+					ret.append(AutoMAT._model(e))
+				return ret
 		#global typedictionary
-		AutoMAT.typedictionary = self.typedictionary
+		AutoMAT._typedictionary = self.typedictionary
+		AutoMAT.typedictionary = TypeDictionaryT(self.typedictionary)
 		AutoMAT.autosar = AutoMAT._model(self.model)
 		def _getRef(self,path):
 			from AutoMAT import autosar
@@ -289,19 +299,28 @@ class _ModelLoader(object):
 				_ModelLoader._setRoot(file, oc, xml)
 
 def SetupServer():
-	import rpyc
-	from rpyc.utils.server import ThreadedServer # or ForkingServer
-	import threading
-	import AutoMAT
-	class AutoMATService(rpyc.Service):
-		exposed_autosar = AutoMAT.autosar
-	rpyc.core.protocol.DEFAULT_CONFIG['allow_pickle'] = True
-	rpyc.core.protocol.DEFAULT_CONFIG['allow_all_attrs'] = True
-	#server = ThreadedServer(AutoMATService, port=18811, hostname='localhost', protocol_config = rpyc.core.protocol.DEFAULT_CONFIG)
-	#server.start()
-	t = threading.Thread(target=lambda: ThreadedServer(AutoMATService, port=18811, hostname='localhost', protocol_config = rpyc.core.protocol.DEFAULT_CONFIG).start())
-	t.daemon=True
-	t.start()
+	try:
+		import rpyc
+		from rpyc.utils.server import ThreadedServer # or ForkingServer
+		import threading
+		import AutoMAT
+		class AutoMATService(rpyc.Service):
+			exposed_autosar = AutoMAT.autosar
+		rpyc.core.protocol.DEFAULT_CONFIG['allow_pickle'] = True
+		rpyc.core.protocol.DEFAULT_CONFIG['allow_all_attrs'] = True
+		#server = ThreadedServer(AutoMATService, port=18811, hostname='localhost', protocol_config = rpyc.core.protocol.DEFAULT_CONFIG)
+		#server.start()
+		def _startserver():
+			try:
+				ThreadedServer(AutoMATService, port=18811, hostname='localhost', protocol_config = rpyc.core.protocol.DEFAULT_CONFIG).start()
+			except:
+				print('failed to start server')
+		t = threading.Thread(target=_startserver)
+		t.daemon=True
+		t.start()
+	except:
+		print('Failed to start server')
+		t=None
 	return t
 #def Client():
 #	import rpyc
@@ -364,6 +383,7 @@ if __name__ == '__main__':
 	from importlib.machinery import SourceFileLoader
 	import traceback
 	server = None
+	numerrs=0
 	while(True):
 		for script in args.scripts:
 			import gc
@@ -377,6 +397,7 @@ if __name__ == '__main__':
 				mymodule = SourceFileLoader('script', script[0]).load_module()
 			except:
 				print(traceback.format_exc())
+				numerrs+=1
 		if args.debug:
 			from importlib import reload
 			import AutoMAT
