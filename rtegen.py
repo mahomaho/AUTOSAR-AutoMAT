@@ -2,7 +2,12 @@ from AutoMAT import *
 import enum
 from collections import defaultdict, OrderedDict
 import csv
-
+import sys,os
+sys.path.append(os.path.abspath('.'))
+import helpers.rtehelper
+from importlib import reload
+reload(helpers.rtehelper)
+from helpers.rtehelper import *
 
 # and finally get the conf
 EcucValueCollection = autosar.BSW_pkg.AQ_E41
@@ -14,13 +19,16 @@ rootcomposition = extract.ROOT_SOFTWARE_COMPOSITIONS.ROOT_SW_COMPOSITION_PROTOTY
 class CWriter():
 	_indent = None
 	_filename = None
+	_content=None
 	def __init__(self, filename):
 		self._indent=''
 		self._filename = filename
-		print('opened file ' + filename + '.h for write')
+		self._content=''
+		print('opened file ' + filename + ' for write')
 	
 	def __lshift__(self, val):
 		print(self._indent + val)
+		self._content+=self._indent + val+'\n'
 		return self
 	
 	def inc(self):
@@ -30,6 +38,8 @@ class CWriter():
 		self.indent=self.indent[:-4]
 	
 	def close(self):
+		with open('Rte/'+self._filename,'w') as f:
+			f.write(self._content)
 		print(f'file {self._filename} closed')
 
 # get all types
@@ -108,7 +118,7 @@ class _Rte_type_h():
 
 #include "Rte.h"'''
 		for h in self._rte_types_includes:
-			c << h
+			c << '#include "'+h+'"'
 		c << ''
 		numfailed=0
 		while len(self._typedefs) > 0:
@@ -138,7 +148,7 @@ class _Rte_type_h():
 
 Rte_type_h = _Rte_type_h()
 
-class CSV_():
+class Rte_CSV_h():
 	class Instance():
 		class DataElement():
 			_dataelementref=None
@@ -147,9 +157,15 @@ class CSV_():
 			#_initval=None
 			_rxcomspec=None
 			_txcomspec=None
-			def __init__(self, dataelement,port):
+			_runnables=None
+			_storeLocal=None
+			_buf_name=None
+			def __init__(self, dataelement,port,behavior,instance):
 				self._dataelementref=[]
-				self._type=dataelement.TYPE_TREF.dest()
+				self._type=TYPE(dataelement.TYPE_TREF.dest(),behavior)
+				self._runnables={}
+				self._storeLocal=False
+				self._buf_name=f'Rte_{instance.name()}_{port.name()}_{dataelement.name()}'
 				if port.type_name() == 'R-PORT-PROTOTYPE':
 					if not port.REQUIRED_COM_SPECS.isNone():
 						self._rxcomspec=dataelement.references().enclosing_container().next(lambda self:self.enclosing_container() == port.REQUIRED_COM_SPECS)
@@ -159,9 +175,22 @@ class CSV_():
 		class CSOperation():
 			_dataelementref=None
 			_operation=None
+			_runnables=None
+			_tasks=None
 			def __init__(self,operation,port):
 				self._dataelementref=[]
 				self.operation=operation
+				self._runnables={}
+		class Runnable():
+			_runnable=None
+			_taskMappings=None
+			def __init__(self,runnable,mappings):
+				self._runnable=runnable
+				self._taskMappings=mappings
+				#self._tasks=mappings.RteMappedToTaskRef.dest()
+		#class Event():
+		#	_runnable=None
+		#	_taskMapping=None
 			
 		_behavior=None
 		_rxdataelements=None
@@ -169,25 +198,42 @@ class CSV_():
 		_clients=None
 		_servers=None
 		_runnables=None
-		def __init__(self,beh):
+		def __init__(self,instace,beh):
+			rteSwComponentInstace=rte.RteSwComponentInstances.next(lambda self:self.RteSoftwareComponentInstanceRef.dest()==instace)
 			self._behavior=beh
-			self._runnables=beh.RUNNABLES.RUNNABLE_ENTITY.select(lambda self:beh.EVENTS in self.references().parent().enclosing_container())
+			runnables=beh.RUNNABLES.RUNNABLE_ENTITY.select(lambda self:beh.EVENTS in self.references().parent().enclosing_container())
+			self._runnables={}
 			self._rxdataelements={}
-			for dataref in (self._runnables.DATA_RECEIVE_POINT_BY_VALUES + self._runnables.DATA_RECEIVE_POINT_BY_ARGUMENTS + self._runnables.DATA_READ_ACCESSS).VARIABLE_ACCESS.ACCESSED_VARIABLE.AUTOSAR_VARIABLE_IREF:
-				id=(dataref.PORT_PROTOTYPE_REF.dest(),dataref.TARGET_DATA_PROTOTYPE_REF.dest())
-				self._rxdataelements.setdefault(id,self.DataElement(dataref.TARGET_DATA_PROTOTYPE_REF.dest(),dataref.PORT_PROTOTYPE_REF.dest()))
 			self._txdataelements={}
-			for dataref in (self._runnables.DATA_SEND_POINTS + self._runnables.DATA_WRITE_ACCESSS).VARIABLE_ACCESS.ACCESSED_VARIABLE.AUTOSAR_VARIABLE_IREF:
-				id=(dataref.PORT_PROTOTYPE_REF.dest(),dataref.TARGET_DATA_PROTOTYPE_REF.dest())
-				self._txdataelements.setdefault(id,self.DataElement(dataref.TARGET_DATA_PROTOTYPE_REF.dest(),dataref.PORT_PROTOTYPE_REF.dest()))
 			self._clients={}
-			for operationref in (self._runnables.SERVER_CALL_POINTS.SYNCHRONOUS_SERVER_CALL_POINT + self._runnables.SERVER_CALL_POINTS.ASYNCHRONOUS_SERVER_CALL_POINT).OPERATION_IREF:
-				id=(operationref.CONTEXT_R_PORT_REF.dest(),operationref.TARGET_REQUIRED_OPERATION_REF.dest())
-				self._clients.setdefault(id,self.CSOperation(operationref.TARGET_REQUIRED_OPERATION_REF.dest(),operationref.CONTEXT_R_PORT_REF.dest()))
 			self._servers={}
+			for runnable in runnables:
+				events=runnable.references().parent().select(lambda self:self.enclosing_container() == beh.EVENTS)
+				mappings={}
+				for event in events:
+					mappings[event] = rteSwComponentInstace.RteEventToTaskMappings.next(lambda self:self.RteEventRef.dest() == event)
+				#mappings=rteSwComponentInstace.RteEventToTaskMappings.select(lambda self:self.RteEventRef.dest() in events)
+				self._runnables.setdefault(runnable,self.Runnable(runnable,mappings))
+				for dataref in (runnable.DATA_RECEIVE_POINT_BY_VALUES.VARIABLE_ACCESS + runnable.DATA_RECEIVE_POINT_BY_ARGUMENTS.VARIABLE_ACCESS + runnable.DATA_READ_ACCESSS.VARIABLE_ACCESS).ACCESSED_VARIABLE.AUTOSAR_VARIABLE_IREF:
+					id=(dataref.PORT_PROTOTYPE_REF.dest(),dataref.TARGET_DATA_PROTOTYPE_REF.dest())
+					self._rxdataelements.setdefault(id,self.DataElement(dataref.TARGET_DATA_PROTOTYPE_REF.dest(),dataref.PORT_PROTOTYPE_REF.dest(),beh,instace))
+					self._rxdataelements[id]._runnables[runnable]=self._runnables[runnable]
+				for dataref in (runnable.DATA_SEND_POINTS.VARIABLE_ACCESS + runnable.DATA_WRITE_ACCESSS.VARIABLE_ACCESS).ACCESSED_VARIABLE.AUTOSAR_VARIABLE_IREF:
+					id=(dataref.PORT_PROTOTYPE_REF.dest(),dataref.TARGET_DATA_PROTOTYPE_REF.dest())
+					self._txdataelements.setdefault(id,self.DataElement(dataref.TARGET_DATA_PROTOTYPE_REF.dest(),dataref.PORT_PROTOTYPE_REF.dest(),beh,instace))
+					self._txdataelements[id]._runnables[runnable]=self._runnables[runnable]
+				for operationref in (runnable.SERVER_CALL_POINTS.SYNCHRONOUS_SERVER_CALL_POINT + runnable.SERVER_CALL_POINTS.ASYNCHRONOUS_SERVER_CALL_POINT).OPERATION_IREF:
+					id=(operationref.CONTEXT_R_PORT_REF.dest(),operationref.TARGET_REQUIRED_OPERATION_REF.dest())
+					self._clients.setdefault(id,self.CSOperation(operationref.TARGET_REQUIRED_OPERATION_REF.dest(),operationref.CONTEXT_R_PORT_REF.dest()))
+					self._clients[id]._runnables[runnable]=self._runnables[runnable]
 			for operationref in beh.EVENTS.OPERATION_INVOKED_EVENT.OPERATION_IREF:
 				id=(operationref.CONTEXT_P_PORT_REF.dest(),operationref.TARGET_PROVIDED_OPERATION_REF.dest())
 				self._servers.setdefault(id,self.CSOperation(operationref.TARGET_PROVIDED_OPERATION_REF.dest(),operationref.CONTEXT_P_PORT_REF.dest()))
+				event=operationref.parent()
+				runnable=event.START_ON_EVENT_REF.dest()
+				mapping=rteSwComponentInstace.RteEventToTaskMappings.select(lambda self:self.RteEventRef.dest() == event)
+				self._runnables.setdefault(runnable,self.Runnable(runnable,mappings))
+				self._servers[id]._runnables[runnable]=self._runnables[runnable]
 	_csv = None
 	_instances=None
 	_used_internal_behaviors=None
@@ -196,7 +242,7 @@ class CSV_():
 		self._instances={}
 		self._used_internal_behaviors = defaultdict(list) # key: behaviour, value:instances
 	def add(self,instance, behavior):
-		self._instances[instance]=self.Instance(behavior)
+		self._instances[instance]=self.Instance(instance,behavior)
 		self._used_internal_behaviors[behavior].append(self._instances[instance])
 	def Write_Rte_SWC_h(self):
 		c = CWriter(f'Rte_{self._csv.SHORT_NAME.value()}.h')
@@ -223,11 +269,19 @@ extern "C" {{
 			if i == len(used_runnables)-1:
 				res += '''
 	#define RTE_RUNNABLEAPI
+#else
+	#undef RTE_APPLICATION_HEADER_FILE
 #endif
 '''
 		c << res
+		
+		#application data types
+		c << '// define all used application data types'
+		for map in ModelList(self._used_internal_behaviors.keys()).DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP:
+			if map.APPLICATION_DATA_TYPE_REF.dest_name() != map.IMPLEMENTATION_DATA_TYPE_REF.dest_name():
+				c << f'#define {map.APPLICATION_DATA_TYPE_REF.dest_name()} {map.IMPLEMENTATION_DATA_TYPE_REF.dest_name()}'
 
-		# initial values, todo
+		c << '// Define all initial values'
 		for port in self._csv.PORTS.P_PORT_PROTOTYPE:
 			for initval in port.PROVIDED_COM_SPECS.NONQUEUED_SENDER_COM_SPEC.select(lambda self:self.DATA_ELEMENT_REF.dest().TYPE_TREF.dest().CATEGORY.value() == 'VALUE').INIT_VALUE:
 				c << f'#define Rte_InitValue_{port.name()}_{initval.enclosing_container().DATA_ELEMENT_REF.dest().name()} {initval.CONSTANT_REFERENCE.CONSTANT_REF.dest().VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value()}' #<suffix>
@@ -235,7 +289,7 @@ extern "C" {{
 			for initval in port.REQUIRED_COM_SPECS.NONQUEUED_RECEIVER_COM_SPEC.select(lambda self:self.DATA_ELEMENT_REF.dest().TYPE_TREF.dest().CATEGORY.value() == 'VALUE').INIT_VALUE:
 				c << f'#define Rte_InitValue_{port.SHORT_NAME.value()}_{initval.enclosing_container().DATA_ELEMENT_REF.dest().name()} {initval.CONSTANT_REFERENCE.CONSTANT_REF.dest().VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value()}' #<suffix>
 		
-		# pim types
+		c << '// Define all PIM types'
 		pimtypes = {}
 		for pim in self._csv.INTERNAL_BEHAVIORS.SWC_INTERNAL_BEHAVIOR.PER_INSTANCE_MEMORYS.PER_INSTANCE_MEMORY:
 			pimtypes[pim.TYPE.value()] = pim.TYPE_DEFINITION.value()
@@ -251,7 +305,7 @@ extern "C" {{
 			for runnalbe in runnables:
 				pass
 		else:
-			instance=self._instances.values().__iter__().__next__()
+			instanceobj,instance=self._instances.items().__iter__().__next__()
 			DATA_RECEIVE_POINT_BY_VALUES=defaultdict(list)
 			DATA_RECEIVE_POINT_BY_ARGUMENTS=defaultdict(list)
 			DATA_READ_ACCESSS=defaultdict(list)
@@ -279,42 +333,73 @@ extern "C" {{
 					SERVER_CALL_POINTS[id].append(runnable)
 			for id,runnables in DATA_RECEIVE_POINT_BY_VALUES.items():
 				dataelement=instance._rxdataelements[id]
-				res = '#if defined(RTE_RUNNABLEAPI)'
-				for runnable in runnables:
-					res += f' ||\n\tdefined(RTE_RUNNABLEAPI_{runnable.name()})'
-				res+=f'''
-static inline {dataelement._type.name()} Rte_DRead_{id[0].name()}_{id[1].name()}(void) {{
+				res = RunnableApiOpen(runnables)
+				res+=f'''static inline {dataelement._type.name()} Rte_DRead_{id[0].name()}_{id[1].name()}(void) {{
 	extern {dataelement._type.name()} Rte_CDATA_{id[0].name()}_{id[1].name()};
 	return Rte_CDATA_{id[0].name()}_{id[1].name()};
 }}
-#endif
 '''
+				res+=RunnableApiClose()
 				c << res
 			for id,runnables in DATA_RECEIVE_POINT_BY_ARGUMENTS.items():
 				dataelement=instance._rxdataelements[id]
-				res = '#if defined(RTE_RUNNABLEAPI)'
-				for runnable in runnables:
-					res += f' ||\n\tdefined(RTE_RUNNABLEAPI_{runnable.name()})'
-				res+=f'''
-static inline Std_ReturnType Rte_Read_{id[0].name()}_{id[1].name()}({dataelement._type.name()} *data) {{
-	extern {dataelement._type.name()} Rte_CDATA_{id[0].name()}_{id[1].name()};
-	*data = Rte_CDATA_{id[0].name()}_{id[1].name()};
-	return Rte_E_OK;
-}}
-#endif
-'''
+				res = RunnableApiOpen(runnables)
+				res+=f'static inline Std_ReturnType Rte_Read_{id[0].name()}_{id[1].name()}({dataelement._type.name()} {"" if dataelement._type.isArray() else "*"}data) {{\n'
+				if dataelement._dataelementref.__len__() == 0:
+					#unconnected
+					if dataelement._type.isArray():
+						res+=f'\tmemcpy(data, ({dataelement._type.name()})Rte_InitValue_{id[0].name()}_{id[1].name()}, sizeof({dataelement._type.name()}));\n'
+					else:
+						res+=f'\t*data = ({dataelement._type.name()})Rte_InitValue_{id[0].name()}_{id[1].name()}\n'
+					res+='\treturn RTE_E_UNCONNECTED;\n}\n'
+				else:
+					if dataelement._storeLocal:
+						res+=f'\textern {dataelement._type.name()} {dataelement._buf_name};\n'
+						if dataelement._type.isArray():
+							res+=f'\tmemcpy(data, {dataelement._buf_name}, sizeof({dataelement._buf_name}));\n'
+						else:
+							res+=f'\t*data = {dataelement._buf_name};\n'
+					else:
+						res+=f'\textern {dataelement._dataelementref[0]._type.name()} {dataelement._dataelementref[0]._buf_name};\n'
+						if dataelement._type.isArray():
+							res+=f'\tmemcpy(data, {dataelement._dataelementref[0]._buf_name}, sizeof({dataelement._dataelementref[0]._buf_name}));\n'
+						else:
+							res+=f'\t*data = {Scale(dataelement._dataelementref[0]._type,dataelement._type,dataelement._dataelementref[0]._buf_name)};\n'
+					res+='\treturn Rte_E_OK;\n}\n'
+				res+=RunnableApiClose()
+				c << res
+			for id,runnables in DATA_SEND_POINTS.items():
+				dataelement=instance._txdataelements[id]
+				res = RunnableApiOpen(runnables)
+				res+=f'static inline Std_ReturnType Rte_Write_{id[0].name()}_{id[1].name()}({dataelement._type.name()} {"*" if dataelement._type.isRecord() else ""}data) {{\n'
+				if dataelement._storeLocal:
+					res+=f'\textern {dataelement._type.name()} {dataelement._buf_name};\n'
+					if dataelement._type.isArray():
+						res+=f'\tmemcpy({dataelement._buf_name}, data, sizeof({dataelement._buf_name}));\n'
+					else:
+						res+=f'\t{dataelement._buf_name} = data;\n'
+				for rxdataelement in ModelList(dataelement._dataelementref).select(lambda self: self._storeLocal):
+					res+=f'\textern {rxdataelement._type.name()} {rxdataelement._buf_name};\n'
+					if dataelement._type.isArray():
+						res+=f'\tmemcpy({rxdataelement._buf_name}, data, sizeof({rxdataelement._buf_name}));\n'
+					else:
+						res+=f'\t{rxdataelement._buf_name} = {Scale(dataelement._type, rxdataelement._type,"data")};\n'
+				res+='\treturn Rte_E_OK;\n}\n'
+				res+=RunnableApiClose()
 				c << res				
 			for id,runnables in SERVER_CALL_POINTS.items():
 				dataelement=instance._clients[id]
-				res = '#if defined(RTE_RUNNABLEAPI)'
-				for runnable in runnables:
-					res += f' ||\n\tdefined(RTE_RUNNABLEAPI_{runnable.name()})'
-				res+=f'''
-static inline Std_ReturnType Rte_Call_{id[0].name()}_{id[1].name()}(todo) {{
-	return Rte_E_OK;
-}}
-#endif
-'''
+				res = RunnableApiOpen(runnables)
+				res+=f'#define Rte_Call_{id[0].name()}_{id[1].name()} Rte_Call_{instanceobj.name()}_{id[0].name()}_{id[1].name()}\n'
+				res+=f'extern Std_ReturnType Rte_Call_{instanceobj.name()}_{id[0].name()}_{id[1].name()}('
+				for i,arg in enumerate(id[1].ARGUMENTS.ARGUMENT_DATA_PROTOTYPE):
+					if i!=0:
+						res+=','
+					res+= f'\n\t/* {arg.DIRECTION.value()} */ {arg.TYPE_TREF.dest().name()} '
+					res+='*' if not arg.DIRECTION.isIN() and not TYPE(arg.TYPE_TREF.dest()).isArray() or arg.DIRECTION.isIN() and TYPE(arg.TYPE_TREF.dest()).isRecord() else ''
+					res+= f'{arg.name()}'
+				res+=');\n'
+				res+=RunnableApiClose()
 				c << res				
 		
 		
@@ -333,15 +418,18 @@ static inline Std_ReturnType Rte_Call_{id[0].name()}_{id[1].name()}(todo) {{
 } // extern "C"
 #endif
 '''
+		c.close()
 
 csvs = {}
+# add all instances
 for instmap in extract.MAPPINGS.SYSTEM_MAPPING.SW_IMPL_MAPPINGS.SWC_TO_IMPL_MAPPING:
 	behavior = instmap.COMPONENT_IMPLEMENTATION_REF.dest().BEHAVIOR_REF.dest()
 	for inst in instmap.COMPONENT_IREFS.COMPONENT_IREF.select(lambda self:self.CONTEXT_COMPOSITION_REF.dest() == rootcomposition).TARGET_COMPONENT_REF.dest():
 		if behavior.parent() not in csvs:
-			csvs[behavior.parent()] = CSV_(behavior.parent())
+			csvs[behavior.parent()] = Rte_CSV_h(behavior.parent())
 		csvs[behavior.parent()].add(inst,behavior)
 
+# map the ports
 for conn in rootcomposition.SOFTWARE_COMPOSITION_TREF.dest().CONNECTORS.ASSEMBLY_SW_CONNECTOR:
 	provider_port=conn.PROVIDER_IREF.TARGET_P_PORT_REF.dest()
 	requester_port=conn.REQUESTER_IREF.TARGET_R_PORT_REF.dest()
@@ -389,6 +477,29 @@ for conn in rootcomposition.SOFTWARE_COMPOSITION_TREF.dest().CONNECTORS.ASSEMBLY
 					txdataelem=provider_inst_obj._servers[(provider_port,operation)]
 					rxdataelem._dataelementref.append(txdataelem)
 					txdataelem._dataelementref.append(rxdataelem)
+
+
+srbuffers=""
+# identify sender receiver storage location
+for csv in csvs.values():
+	for instanceobj,instance in csv._instances.items():
+		for txdataelem in instance._txdataelements.values():
+			txstorage=False
+			if txdataelem._dataelementref.__len__() > 0:
+				for rxdataelem in txdataelem._dataelementref:
+					if rxdataelem._dataelementref.__len__() > 1:
+						if rxdataelem._storeLocal == False:
+							srbuffers+=f'{rxdataelem._type.impl_name()} {rxdataelem._buf_name};\n'
+						rxdataelem._storeLocal=True
+					else:
+						txstorage=True
+			else:
+				txstorage=True
+			txdataelem._storeLocal=txstorage
+			if txdataelem._storeLocal == True:
+				srbuffers+=f'{txdataelem._type.impl_name()} {txdataelem._buf_name};\n'
+
+print(srbuffers)
 
 list(csvs.values())[0].Write_Rte_SWC_h()
 Rte_type_h.Write_Rte_type()

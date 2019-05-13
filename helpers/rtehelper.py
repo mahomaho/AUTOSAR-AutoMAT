@@ -1,0 +1,88 @@
+
+def RunnableApiOpen(runnables):
+	res = '#if defined(RTE_RUNNABLEAPI)'
+	for runnable in runnables:
+		res += f' || \\\n\tdefined(RTE_RUNNABLEAPI_{runnable.name()})'
+	return res+'\n'
+def RunnableApiClose():
+	return '#endif // RTE_RUNNABLEAPI\n'
+
+class TYPE():
+	_impl_type=None
+	_type=None
+	#_int_beh=None
+	def __init__(self,type_ref, internalBehavior=None):
+		if type_ref.CATEGORY.value() == 'ARRAY' and type_ref.type_name() != 'IMPLEMENTATION-DATA-TYPE':
+			type_ref.__dir__()
+			type_ref.ELEMENT
+			
+		self._type=type_ref
+		# internalBehaviour only needed for application data types
+		if type_ref.type_name() == 'APPLICATION-PRIMITIVE-DATA-TYPE':
+			type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
+		while type_ref.type_name() == 'IMPLEMENTATION-DATA-TYPE' and type_ref.CATEGORY.value() == 'TYPE_REFERENCE':
+			type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL.IMPLEMENTATION_DATA_TYPE_REF.dest()		
+		self._impl_type = type_ref
+		#self._int_beh=internalBehavior
+	def isArray(self):
+		return self._impl_type.CATEGORY.value() == 'ARRAY'
+	def isRecord(self):
+		return self._impl_type.CATEGORY.value() == 'RECORD'
+	def name(self):
+		return self._type.name()
+	def impl_name(self):
+		return self._impl_type.name()
+	def base_isSigned(self):
+		return self._impl_type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest().BASE_TYPE_ENCODING.value() in ('2C','IEEE754')
+	def base_isFloat(self):
+		return self._impl_type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest().BASE_TYPE_ENCODING.value() == 'IEEE754'
+	def base_size(self):
+		return int(self._impl_type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest().BASE_TYPE_SIZE.value())
+
+def Scale(fromT, toT, var):
+	fromC=fromT._type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
+	toC=toT._type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
+	res=f'({toT.impl_name()})('
+	if fromC.CATEGORY.value() == 'LINEAR' or toC.CATEGORY.value() == 'LINEAR':
+		fromF = float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+		toF = float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+		fromO=float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value().default('0')) / float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+		toO=float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value().default('0')) / float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+		offset = (fromO-toO)/toF
+		if fromT.base_isFloat() or toT.base_isFloat():
+			if fromF != toF:
+				res+=f'{fromF/toF} * (float){var}'
+			else:
+				res+=f'(float){var}'
+			if offset < 0:
+				res+=f' - {-offset}'
+			elif offset > 0:
+				res+=f' + {offset}'
+		else:
+			from fractions import Fraction
+			maxsize = max(fromT.base_size(),toT.base_size())
+			fr = Fraction.from_float(toF/fromF).limit_denominator(2**maxsize)
+			offset = float(offset*fr.numerator).__round__()
+			if offset != 0 and fr.numerator != 1:
+				res += '('
+			if fr.denominator == 1:
+				res+=f'{var}'
+			else:
+				import math
+				numsize=math.ceil(math.log2(fr.denominator))
+				temptype = 'sint' if toT.base_isSigned() else 'uint'
+				temptype+=f'{2 ** math.ceil(math.log2(fromT.base_size()+numsize))}'
+				res+=f'({temptype}){var} * {fr.denominator}'
+			if offset < 0:
+				res += f' - {-offset}'
+			elif offset > 0:
+				res += f' + {offset}'
+			if fr.numerator != 1:
+				if offset != 0:
+					res+=')'
+				res += f' / {fr.numerator}'
+	else:
+		res+=var
+	res+=')'
+	return res
+		

@@ -58,7 +58,7 @@ class GroupedUndo(list):
 
 class ModelList (list):
 	def next(self, function, *args, **kwargs):
-		return next(x for x in self if function(x, *args, **kwargs))
+		return next((x for x in self if function(x, *args, **kwargs)), ModelList())
 
 	
 	def select(self, function, *args, **kwargs):
@@ -89,7 +89,7 @@ class ModelList (list):
 		ret = type(self)()
 		for x in self:
 			try:
-				res = function(self,*args, **kwargs)
+				res = function(x,*args, **kwargs)
 #				if hasattr(res,'__iter__'):
 				if type(res) == type(self):
 					res.extend(res)
@@ -509,6 +509,10 @@ class _model_ref(_model_simple):
 		return self
 	def dest_types(self):
 		return ModelList(self._xml._AttributeMap['DEST'].dataType().values())
+	def dest_name(self):
+		return self.value().split('/')[-1]
+	def dest_type_name(self):
+		return self._xml.DEST
 
 class _model_container(_modelbase):
 	def value(self): # get mixed data
