@@ -258,9 +258,6 @@ class _ModelLoader(object):
 					try:
 						merged = _ModelLoader._mergeModel(tbm, ret)
 						e.set(ret, merged)
-						if e.id() in ret._subs.keys():
-							print(f'Error: element with name {e.id()} already exists')
-						ret._subs[e.id()] = merged
 					except Exception as ex:
 						from AutoMAT import _model
 						print('error: cannot merge container ' + _model(tbm[0]).abspath())
@@ -281,8 +278,6 @@ class _ModelLoader(object):
 		xml._parent = parent
 		xml._subs = OrderedDict()
 		if xml._ContentTypeTag is xml._CT_SIMPLE:
-			if not orderedContent.elementDeclaration.isPlural():
-				parent._subs[orderedContent.elementDeclaration.id()] = xml
 			return
 		elif 'UUID' in xml._AttributeMap:
 			xml._refs = []
@@ -291,9 +286,6 @@ class _ModelLoader(object):
 			if name in prevref._subs:
 				print('Model error: SHORT_NAME is not unique:' + name)
 			prevref._subs[name] = xml
-		else:
-			if not orderedContent.elementDeclaration.isPlural():
-				parent._subs[orderedContent.elementDeclaration.id()] = xml
 		for oc in xml.orderedContent():
 			if type(oc) != pyxb.binding.basis.NonElementContent:
 				_ModelLoader._setRoot(file, oc, xml)

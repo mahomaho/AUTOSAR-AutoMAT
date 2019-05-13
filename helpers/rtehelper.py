@@ -1,3 +1,4 @@
+from AutoMAT import *
 
 def RunnableApiOpen(runnables):
 	res = '#if defined(RTE_RUNNABLEAPI)'
@@ -10,16 +11,19 @@ def RunnableApiClose():
 class TYPE():
 	_impl_type=None
 	_type=None
+	_compu=ModelList()
 	#_int_beh=None
 	def __init__(self,type_ref, internalBehavior=None):
-		if type_ref.CATEGORY.value() == 'ARRAY' and type_ref.type_name() != 'IMPLEMENTATION-DATA-TYPE':
-			type_ref.__dir__()
-			type_ref.ELEMENT
-			
 		self._type=type_ref
 		# internalBehaviour only needed for application data types
 		if type_ref.type_name() == 'APPLICATION-PRIMITIVE-DATA-TYPE':
+			self._compu=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL.COMPU_METHOD_REF.dest()
 			type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
+		#if type_ref.CATEGORY.value() == 'ARRAY' and 
+		elif type_ref.type_name() == 'APPLICATION-ARRAY-DATA-TYPE':
+			self._compu=type_ref.ELEMENT.TYPE_TREF.dest().SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL.COMPU_METHOD_REF.dest()
+			type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
+			
 		while type_ref.type_name() == 'IMPLEMENTATION-DATA-TYPE' and type_ref.CATEGORY.value() == 'TYPE_REFERENCE':
 			type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL.IMPLEMENTATION_DATA_TYPE_REF.dest()		
 		self._impl_type = type_ref
@@ -40,8 +44,8 @@ class TYPE():
 		return int(self._impl_type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest().BASE_TYPE_SIZE.value())
 
 def Scale(fromT, toT, var):
-	fromC=fromT._type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
-	toC=toT._type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
+	fromC=fromT._compu
+	toC=toT._compu
 	res=f'({toT.impl_name()})('
 	if fromC.CATEGORY.value() == 'LINEAR' or toC.CATEGORY.value() == 'LINEAR':
 		fromF = float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))

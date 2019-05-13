@@ -350,7 +350,7 @@ extern "C" {{
 					if dataelement._type.isArray():
 						res+=f'\tmemcpy(data, ({dataelement._type.name()})Rte_InitValue_{id[0].name()}_{id[1].name()}, sizeof({dataelement._type.name()}));\n'
 					else:
-						res+=f'\t*data = ({dataelement._type.name()})Rte_InitValue_{id[0].name()}_{id[1].name()}\n'
+						res+=f'\t*data = ({dataelement._type.name()})Rte_InitValue_{id[0].name()}_{id[1].name()};\n'
 					res+='\treturn RTE_E_UNCONNECTED;\n}\n'
 				else:
 					if dataelement._storeLocal:

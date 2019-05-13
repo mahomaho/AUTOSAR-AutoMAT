@@ -182,8 +182,6 @@ def _cleanup(oc):
 		for r in xml._refs:
 			r._dest = None
 		del xml._refs
-	elif not oc.elementDeclaration.isPlural():
-		del xml._parent._subs[_xml2name(xml)]
 	if xml._ContentTypeTag is not xml._CT_SIMPLE:
 		for oc1 in xml.orderedContent():
 			_cleanup(oc1)
@@ -204,8 +202,6 @@ def _setMetadata(xml, elementDeclaration, parent):
 	else:
 		xml._file = parent._file[:]
 	if xml._ContentTypeTag is xml._CT_SIMPLE:
-		if not elementDeclaration.isPlural():
-			parent._subs[elementDeclaration.id()] = xml
 		if 'DEST' in xml._AttributeMap:
 			dest = autosar.getRef(xml.value())
 			if dest is not None:
@@ -221,9 +217,6 @@ def _setMetadata(xml, elementDeclaration, parent):
 		if name in prevref._subs.keys():
 			print('Model error: SHORT_NAME is not unique:' + name)
 		prevref._subs[name] = xml
-	else:
-		if not elementDeclaration.isPlural():
-			parent._subs[elementDeclaration.id()] = xml
 	for oc in xml.orderedContent():
 		if type(oc) != pyxb.binding.basis.NonElementContent:
 			_setMetadata(oc.value, oc.elementDeclaration, xml)
@@ -528,7 +521,7 @@ class _model_container(_modelbase):
 		for name, val in kwargs.items():
 			if name in self._xml._AttributeMap.keys():
 				self.set_attribute(name, val)
-			elif name in self._xml._subs.keys():
+			elif name in self.__dir__():
 				getattr(self, name)._set(val)
 			else:
 				#will call on_create, crash
@@ -621,10 +614,9 @@ class _model_container(_modelbase):
 			e.append(self._xml, obj)
 			self._xml.orderedContent().sort(key=_model_sort_key)
 		else:
-			if name in self._xml._subs.keys():
+			if getattr(self._xml,name) is not None:
 				raise AssertionError('Trying to create an already existing node')
 			e.set(self._xml, obj)
-			self._xml._subs[name] = obj
 		return ret
 		
 	def create(self, name, value=None, undo=None, **kwargs):
@@ -655,19 +647,27 @@ class _model_container(_modelbase):
 		elif hasattr(self._xml, 'DEFINITION_REF'):
 			ret.append('conf')
 		for e in self._xml._ElementMap.values():
-			if e.isPlural() or e.id() not in ret:
-				if e.isPlural() and len(getattr(self._xml, e.id())) > 0:
-					ret.append(e.id())
+			if e.isPlural():
 				ret.append('create_'+e.id())
+				if len(getattr(self._xml, e.id())) > 0:
+					ret.append(e.id())
+			else:
+				if getattr(self._xml, e.id()) is not None:
+					ret.append(e.id())
+				else:
+					ret.append('create_'+e.id())
 		return ret
 	def __getattr__(self,name):
 		if name in self._xml._subs.keys():
 			return _model(self._xml._subs[name])
 		elif hasattr(self._xml, name):
-			if type(getattr(self._xml, name)) is pyxb.binding.content._PluralBinding:
-				return ModelList(_model(x) for x in getattr(self._xml, name))
-			else:
+			subs = getattr(self._xml, name)
+			if type(subs) is pyxb.binding.content._PluralBinding:
+				return ModelList(_model(x) for x in subs)
+			elif subs is None:
 				return ModelList()
+			else:
+				return _model(subs)
 		elif name.startswith('set_'):
 			return lambda *args, **kwargs : self.set_property(name[4:], *args, **kwargs)
 		elif name.startswith('create_') and hasattr(self._xml, name[7:]) and (getattr(self._xml, name[7:]) is None or type(getattr(self._xml, name[7:])) is pyxb.binding.content._PluralBinding):

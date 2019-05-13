@@ -381,7 +381,7 @@ class MainWindowTree(AutosarTree):
 					if add_submenu.index(0) is not None:
 						add_menu.add_cascade(label=e.id(), menu=add_submenu)
 					continue
-				if not e.isPlural() and e.id() in obj.pyxb()._subs.keys():
+				if not e.isPlural() and e.id() in obj.__dir__():
 					# already 
 					continue
 				elif e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY':
