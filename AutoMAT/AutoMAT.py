@@ -399,6 +399,8 @@ class _model_simple(_modelbase):
 		else:
 			self._xml._setValue(value)
 		return self
+	def siblings(self):
+		return ModelList()
 
 	def set(self, value,undo=None,**kwargs):
 		for f in self._xml._file:
@@ -639,6 +641,8 @@ class _model_container(_modelbase):
 			return ModelList(_model(x) for x in self._xml._refs)
 		except:
 			return ModelList()
+	def siblings(self):
+		return ModelList(self._xml.orderedContent()).value.foreach(lambda e:_model(e))
 	def __dir__(self):
 		ret=list(x for x in itertools.chain(type(self).__dict__.keys(), _modelbase.__dict__.keys()) if not x.startswith('_') and x not in ['value','conf','set'])
 		ret.extend(self._xml._subs.keys())

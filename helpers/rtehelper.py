@@ -11,82 +11,118 @@ def RunnableApiClose():
 class TYPE():
 	_impl_type=None
 	_type=None
-	_compu=ModelList()
+	_type_root=None
+	_type_base=None
+	_compu=None
 	#_int_beh=None
 	def __init__(self,type_ref, internalBehavior=None):
 		self._type=type_ref
 		# internalBehaviour only needed for application data types
 		if type_ref.type_name() == 'APPLICATION-PRIMITIVE-DATA-TYPE':
-			self._compu=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL.COMPU_METHOD_REF.dest()
-			type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
+			self._compu=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
+			if internalBehavior is not None:
+				type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
 		#if type_ref.CATEGORY.value() == 'ARRAY' and 
 		elif type_ref.type_name() == 'APPLICATION-ARRAY-DATA-TYPE':
-			self._compu=type_ref.ELEMENT.TYPE_TREF.dest().SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL.COMPU_METHOD_REF.dest()
-			type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
-			
-		while type_ref.type_name() == 'IMPLEMENTATION-DATA-TYPE' and type_ref.CATEGORY.value() == 'TYPE_REFERENCE':
-			type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL.IMPLEMENTATION_DATA_TYPE_REF.dest()		
+			self._compu=type_ref.ELEMENT.TYPE_TREF.dest().SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
+			if internalBehavior is not None:
+				type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
+		elif type_ref.type_name() == 'MODE-DECLARATION-GROUP':
+			if internalBehavior is not None:
+				type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().MODE_REQUEST_TYPE_MAPS.MODE_REQUEST_TYPE_MAP.next(lambda self: self.MODE_GROUP_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
 		self._impl_type = type_ref
+		while type_ref.type_name() == 'IMPLEMENTATION-DATA-TYPE' and type_ref.CATEGORY.value() == 'TYPE_REFERENCE':
+			type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest()
+		self._type_root = type_ref
+		self._type_base=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
 		#self._int_beh=internalBehavior
 	def isArray(self):
-		return self._impl_type.CATEGORY.value() == 'ARRAY'
+		return self._type_root.CATEGORY.value() == 'ARRAY'
 	def isRecord(self):
-		return self._impl_type.CATEGORY.value() == 'RECORD'
+		return self._type_root.CATEGORY.value() == 'RECORD'
+	def isAppl(self):
+		return self._compu is not None
 	def name(self):
 		return self._type.name()
 	def impl_name(self):
 		return self._impl_type.name()
 	def base_isSigned(self):
-		return self._impl_type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest().BASE_TYPE_ENCODING.value() in ('2C','IEEE754')
+		return self._type_base.BASE_TYPE_ENCODING.value() in ('2C','IEEE754')
 	def base_isFloat(self):
-		return self._impl_type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest().BASE_TYPE_ENCODING.value() == 'IEEE754'
+		return self._type_base.BASE_TYPE_ENCODING.value() == 'IEEE754'
 	def base_size(self):
-		return int(self._impl_type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest().BASE_TYPE_SIZE.value())
-
-def Scale(fromT, toT, var):
-	fromC=fromT._compu
-	toC=toT._compu
-	res=f'({toT.impl_name()})('
-	if fromC.CATEGORY.value() == 'LINEAR' or toC.CATEGORY.value() == 'LINEAR':
-		fromF = float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
-		toF = float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
-		fromO=float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value().default('0')) / float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
-		toO=float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value().default('0')) / float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
-		offset = (fromO-toO)/toF
-		if fromT.base_isFloat() or toT.base_isFloat():
-			if fromF != toF:
-				res+=f'{fromF/toF} * (float){var}'
-			else:
-				res+=f'(float){var}'
-			if offset < 0:
-				res+=f' - {-offset}'
-			elif offset > 0:
-				res+=f' + {offset}'
+		return int(self._type_base.BASE_TYPE_SIZE.value())
+	def VALUE2str(self,VALUE_SPEC):
+		if self.isAppl():
+			val = float(VALUE_SPEC.APPLICATION_VALUE_SPECIFICATION.VALUE.value().default('0'))
+			if self._compu.CATEGORY.value() == 'LINEAR':
+				toF = float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+				toO=float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value().default('0')) / float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+				val=(val+toO)/toF
+			if not self.base_isFloat():
+				val=val.__round__()
+			return str(val)
 		else:
-			from fractions import Fraction
-			maxsize = max(fromT.base_size(),toT.base_size())
-			fr = Fraction.from_float(toF/fromF).limit_denominator(2**maxsize)
-			offset = float(offset*fr.numerator).__round__()
-			if offset != 0 and fr.numerator != 1:
-				res += '('
-			if fr.denominator == 1:
-				res+=f'{var}'
+			return VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value()
+	def Scale(self,fromT, var):
+		toT = self
+		fromC=fromT._compu if fromT.isAppl() else ModelList()
+		toC=toT._compu if toT.isAppl() else ModelList()
+		res=f'({toT.impl_name()})('
+		if fromC.CATEGORY.value() == 'LINEAR' or toC.CATEGORY.value() == 'LINEAR':
+			fromF = float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+			toF = float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+			fromO=float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value().default('0')) / float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+			toO=float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value().default('0')) / float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+			offset = (fromO-toO)/toF
+			if fromT.base_isFloat() or toT.base_isFloat():
+				if fromF != toF:
+					res+=f'{fromF/toF} * (float){var}'
+				else:
+					res+=f'(float){var}'
+				if offset < 0:
+					res+=f' - {-offset}'
+				elif offset > 0:
+					res+=f' + {offset}'
 			else:
-				import math
-				numsize=math.ceil(math.log2(fr.denominator))
-				temptype = 'sint' if toT.base_isSigned() else 'uint'
-				temptype+=f'{2 ** math.ceil(math.log2(fromT.base_size()+numsize))}'
-				res+=f'({temptype}){var} * {fr.denominator}'
-			if offset < 0:
-				res += f' - {-offset}'
-			elif offset > 0:
-				res += f' + {offset}'
-			if fr.numerator != 1:
-				if offset != 0:
-					res+=')'
-				res += f' / {fr.numerator}'
-	else:
-		res+=var
-	res+=')'
-	return res
+				from fractions import Fraction
+				maxsize = max(fromT.base_size(),toT.base_size())
+				fr = Fraction.from_float(toF/fromF).limit_denominator(2**maxsize)
+				offset = float(offset*fr.numerator).__round__()
+				if offset != 0 and fr.numerator != 1:
+					res += '('
+				if fr.denominator == 1:
+					res+=f'{var}'
+				else:
+					import math
+					numsize=math.ceil(math.log2(fr.denominator))
+					temptype = 'sint' if toT.base_isSigned() else 'uint'
+					temptype+=f'{2 ** math.ceil(math.log2(fromT.base_size()+numsize))}'
+					res+=f'({temptype}){var} * {fr.denominator}'
+				if offset < 0:
+					res += f' - {-offset}'
+				elif offset > 0:
+					res += f' + {offset}'
+				if fr.numerator != 1:
+					if offset != 0:
+						res+=')'
+					res += f' / {fr.numerator}'
+		else:
+			res+=var
+		res+=')'
+		return res
+
+def ReferencedObjects(obj):
+	import AutoMAT
+	def CreateRefs(obj, reflist):
+		reflist[obj.type_name()].append(obj)
+		if type(obj) is AutoMAT._model_ref:
+			CreateRefs(obj.dest(), reflist)
+		else:
+			for sibling in obj.siblings():
+				CreateRefs(sibling,reflist)
+	reflist = defaultdict(ModelList)
+	CreateRefs(obj,reflist)
+	return reflist
+
 		
