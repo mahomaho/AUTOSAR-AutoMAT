@@ -92,11 +92,15 @@ class ModelList (list):
 				res = function(x,*args, **kwargs)
 #				if hasattr(res,'__iter__'):
 				if type(res) == type(self):
-					res.extend(res)
+					ret.extend(res)
 				else:
 					ret.append(res)
 			except:pass
 		return ret
+	def sort(self,key=None, reverse=False):
+		list.sort(self,key=key,reverse=reverse)
+		return self
+		
 	def __hash__(self):
 		if len(self) == 0:
 			return None.__hash__()
@@ -894,7 +898,17 @@ class _model_conf_parambase(_modelbase_conf):
 	_confgroup=('PARAMETER_VALUES',)
 	_value_name='VALUE'
 	def __dir__(self):
-		ret=list(set(x for x in itertools.chain(type(self).__dict__.keys(),_model_conf_parambase.__dict__.keys(), _modelbase_conf.__dict__.keys(), _modelbase.__dict__.keys()) if x[0] != '_'))
+		#ret=list(set(x for x in itertools.chain(type(self).__dict__.keys(),_model_conf_parambase.__dict__.keys(), _modelbase_conf.__dict__.keys(), _modelbase.__dict__.keys()) if x[0] != '_'))
+		def base_dir(base):
+			ret = set(x for x in base.__dict__.keys() if x[0] != '_')
+			for b in base.__bases__:
+				ret=ret.union(base_dir(b))
+			return ret
+		ret = base_dir(type(self))
+		#ret = set(x for x in type(self).__dict__.keys() if x[0] != '_')
+		#for base in type(self).__bases__:
+		#	set.union(base.__dir__(super(base, self).__dir__()))
+			#set.union(x for x in base.__dir__(self) if x[0] != '_')
 		return ret
 	def __repr__(self):
 		return f'{self.value().default("")}**<{self.definition().abspath()}>**'

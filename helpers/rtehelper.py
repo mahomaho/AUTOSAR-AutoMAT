@@ -13,7 +13,7 @@ class TYPE():
 	_type=None
 	_type_root=None
 	_type_base=None
-	_compu=None
+	_compu=ModelList()
 	#_int_beh=None
 	def __init__(self,type_ref, internalBehavior=None):
 		self._type=type_ref
@@ -41,7 +41,7 @@ class TYPE():
 	def isRecord(self):
 		return self._type_root.CATEGORY.value() == 'RECORD'
 	def isAppl(self):
-		return self._compu is not None
+		return self._type.type_name() is not 'IMPLEMENTATION-DATA-TYPE'
 	def name(self):
 		return self._type.name()
 	def impl_name(self):
@@ -64,12 +64,36 @@ class TYPE():
 			return str(val)
 		else:
 			return VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value()
+	def isLinear(self):
+		if self._compu.isNone():
+			return True
+		if self._compu.CATEGORY.value() == 'LINEAR':
+			return True
+		if self._compu.CATEGORY.value() == 'RATIONAL':
+			if(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V.__len__() <= 2 and
+			   self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V.__len__() <= 1):
+				return True
+		return False
+	def ScalingNeeded(self,fromT):
+		if fromT.isLinear() and self.isLinear():
+			fromCoffs=fromT._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0]
+			toCoffs=self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0]
+			if(fromCoffs.COMPU_NUMERATOR.V[0].value().default('0') != toCoffs.COMPU_NUMERATOR.V[0].value().default('0') or
+			   fromCoffs.COMPU_NUMERATOR.V[1].value().default('1') != toCoffs.COMPU_NUMERATOR.V[1].value().default('1') or
+			   fromCoffs.COMPU_DENOMINATOR.V[0].value().default('1') != toCoffs.COMPU_DENOMINATOR.V[0].value().default('1')):
+				return True
+			else:
+				return False
+		else:
+			#todo
+			return False
+		
 	def Scale(self,fromT, var):
 		toT = self
-		fromC=fromT._compu if fromT.isAppl() else ModelList()
-		toC=toT._compu if toT.isAppl() else ModelList()
+		fromC=fromT._compu
+		toC=toT._compu
 		res=f'({toT.impl_name()})('
-		if fromC.CATEGORY.value() == 'LINEAR' or toC.CATEGORY.value() == 'LINEAR':
+		if fromT.isLinear() and toT.isLinear():
 			fromF = float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
 			toF = float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
 			fromO=float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value().default('0')) / float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
