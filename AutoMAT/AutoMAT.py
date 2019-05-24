@@ -263,7 +263,7 @@ class _modelbase(object):
 	def isNone(self):
 		return False
 	def __eq__(self,val):
-		return self._xml == val._xml
+		return hasattr(val,'_xml') and self._xml == val._xml
 	def abspath(self):
 		names=[]
 		
@@ -909,7 +909,7 @@ class _model_conf_parambase(_modelbase_conf):
 		#for base in type(self).__bases__:
 		#	set.union(base.__dir__(super(base, self).__dir__()))
 			#set.union(x for x in base.__dir__(self) if x[0] != '_')
-		return ret
+		return list(ret)
 	def __repr__(self):
 		return f'{self.value().default("")}**<{self.definition().abspath()}>**'
 	def _value2string(self,value):
@@ -959,7 +959,7 @@ class _model_conf_ECUC_ENUMERATION_PARAM_DEF(_model_conf_parambase):
 	def __dir__(self):
 		ret=_model_conf_parambase.__dir__(self)
 		#ret=list(x for x in itertools.chain(type(self).__dict__.keys(),_modelbase_conf.__dict__.keys()) if x[0] != '_')
-		ret.extend('is' + x for x in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.SHORT_NAME.value())
+		ret.extend('is' + x for x in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name())
 		return ret
 	def _value2string(self, value):
 		if value not in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.SHORT_NAME.value():
@@ -994,7 +994,7 @@ class _model_conf_ECUC_REFERENCE_DEF(_model_conf_parambase):
 	def value(self):
 		return self.config().VALUE_REF.value()
 	def dest(self):
-		return self.config().VALUE_REF.dest()
+		return self.config().VALUE_REF.dest().conf()
 	def dest_types(self):
 		return ModelList([self.definition().DESTINATION_REF.value()])
 	def set(self, value, *argv, **kwargs):
@@ -1009,6 +1009,8 @@ class _model_conf_ECUC_REFERENCE_DEF(_model_conf_parambase):
 			raise AssertionError('Currently no support to set other than model refs')
 		self.config().VALUE_REF.set(value, *argv, **kwargs)
 class _model_conf_ECUC_FOREIGN_REFERENCE_DEF(_model_conf_ECUC_REFERENCE_DEF):
+	def dest(self):
+		return self.config().VALUE_REF.dest()
 	def dest_types(self):
 		return ModelList([self.definition().DESTINATION_TYPE.value()])
 class _model_conf_ECUC_CHOICE_REFERENCE_DEF(_model_conf_ECUC_REFERENCE_DEF):

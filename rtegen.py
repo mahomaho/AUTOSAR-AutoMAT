@@ -33,9 +33,9 @@ class CWriter():
 			self._indent+=line.count('{') - line.count('}') + line.count('(') - line.count(')')
 			if line.startswith('case') or line.startswith('}'):
 				indent-=1
-			line='\t'*indent + line + '\n'
+			line='\t'*indent + line
 			print(line)
-			self._content+=line
+			self._content+=line + '\n'
 		#print(self._indent + val)
 		#self._content+=self._indent + val+'\n'
 		return self
@@ -208,19 +208,58 @@ class Rte_CSV_h():
 		class Runnable():
 			_runnable=None
 			_taskMappings=None
+			_tasks=None
+			_exlusiveAreas=None
 			def __init__(self,runnable,mappings):
 				self._runnable=runnable
 				self._taskMappings=mappings
+				self._tasks=mappings.RteMappedToTaskRef.dest()
+				self._exlusiveAreas=ModelList()
 			def print_call(self):
-				res= f'{{\n\textern void {self._runnable.SYMBOL.value()}();\n\t{self._runnable.SYMBOL.value()}();\n}}'
+				exclAreaImpl=set()
+				for exlusiveArea in self._exlusiveAreas:
+					exclAreaImpl.add(exlusiveArea._implementation.RteExclusiveAreaImplMechanism.value())
+				res= f'{{\n\textern void {self._runnable.SYMBOL.value()}();\n'
+				if exclAreaImpl.__len__() == 0:
+					res+=f'{self._runnable.SYMBOL.value()}();\n}}'
+				elif 'ALL_INTERRUPT_BLOCKING' in exclAreaImpl:
+					res+=f'SuspendAllInterrupts();\n{self._runnable.SYMBOL.value()}();\nResumeAllInterrupts();\n}}'
+				elif 'OS_INTERRUPT_BLOCKING' in exclAreaImpl:
+					res+=f'SuspendOSInterrupts();\n{self._runnable.SYMBOL.value()}();\nResumeOSInterrupts();\n}}'
+				elif 'OS_RESOURCE' in exclAreaImpl:
+					resource=exlusiveArea._implementation.RteExclusiveAreaOsResourceRef[0].dest().name()
+					res+=f'GetResource({resource});\n{self._runnable.SYMBOL.value()}();\ReleaseResource({resource});\n}}'
 				return res
-			
+		class ExclusiveArea():
+			_runnables=None
+			_runnables_canEnter=None
+			_exclusiveArea=None
+			_implementation=None
+			def __init__(self,exclArea,rteSwComponentInstace):
+				self._runnables=ModelList()
+				self._runnables_canEnter=ModelList()
+				self._exclusiveArea=exclArea
+				self._implementation=rteSwComponentInstace.RteExclusiveAreaImplementations.next(lambda e:e.RteExclusiveAreaRef.dest() == exclArea)
+				self._runnables_protectionNeeded=ModelList()
+			def analyse(self):
+				noProtectionNeeded = not self._implementation.RteExclusiveAreaImplMechanism.isNone() or self._implementation.RteExclusiveAreaImplMechanism.isCOOPERATIVE_RUNNABLE_PLACEMENT()
+				maxPrio=max(self._runnables.foreach(lambda e:e._tasks.OsTaskPriority.value().default(0xffffffff)))
+				for runnable in self._runnables:
+					minPrio=min(runnable._tasks.OsTaskPriority.value().default([0]))
+					if noProtectionNeeded and minPrio < maxPrio:
+						self._runnables_protectionNeeded.append(runnable)
+					else:
+						try:
+							runnable._exlusiveAreas.remove(self)
+						except:
+							pass
 		_behavior=None
 		_rxdataelements=None
 		_txdataelements=None
 		_clients=None
 		_servers=None
 		_runnables=None
+		_exclusiveAreas=None
 		def _set_dataref(self,dataref,dataelements,runnable,accesstype,beh,instance):
 			id=(dataref.PORT_PROTOTYPE_REF.dest(),dataref.TARGET_DATA_PROTOTYPE_REF.dest())
 			dataelement = dataelements.setdefault(id,self.DataElement(dataref.TARGET_DATA_PROTOTYPE_REF.dest(),dataref.PORT_PROTOTYPE_REF.dest(),beh,instance))
@@ -234,7 +273,7 @@ class Rte_CSV_h():
 		def __init__(self,instance,beh):
 			rteSwComponentInstace=rte.RteSwComponentInstances.next(lambda self:self.RteSoftwareComponentInstanceRef.dest()==instance)
 			self._behavior=beh
-			runnables=beh.RUNNABLES.RUNNABLE_ENTITY#.select(lambda self:beh.EVENTS in self.references().parent().enclosing_container())
+			runnables=beh.RUNNABLES.RUNNABLE_ENTITY
 			self._runnables={}
 			self._rxdataelements={}
 			self._txdataelements={}
@@ -242,10 +281,20 @@ class Rte_CSV_h():
 			self._servers={}
 			self._modes={}
 			self._rxmodes={}
+			self._exclusiveAreas={}
 			for runnable in runnables:
 				events=runnable.references().parent().select(lambda self:self.enclosing_container() == beh.EVENTS)
 				mappings=rteSwComponentInstace.RteEventToTaskMappings.select(lambda self:self.RteEventRef.dest() in events)
-				runnableObj=self._runnables.setdefault(runnable,self.Runnable(runnable,mappings))
+				runnableObj=self.Runnable(runnable,mappings)
+				self._runnables[runnable]=runnableObj
+				for exlusiveArea in runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF.dest():
+					exlusiveAreaObj=self._exclusiveAreas.setdefault(exlusiveArea, self.ExclusiveArea(exlusiveArea,rteSwComponentInstace))
+					exlusiveAreaObj._runnables.append(runnableObj)
+					runnableObj._exlusiveAreas.append(exlusiveAreaObj)
+				for exlusiveArea in runnable.CAN_ENTER_EXCLUSIVE_AREA_REFS.CAN_ENTER_EXCLUSIVE_AREA_REF.dest():
+					exlusiveAreaObj=self._exclusiveAreas.setdefault(exlusiveArea, ExclusiveArea(exlusiveArea,rteSwComponentInstace))
+					exlusiveAreaObj._runnables.append(runnableObj)
+					exlusiveAreaObj_runnables_canEnter.append(runnableObj)
 				for dataref in runnable.DATA_RECEIVE_POINT_BY_VALUES.VARIABLE_ACCESS.ACCESSED_VARIABLE.AUTOSAR_VARIABLE_IREF:
 					self._set_dataref(dataref,self._rxdataelements,runnableObj,'DATA_RECEIVE_POINT_BY_VALUES',beh,instance)
 				for dataref in runnable.DATA_RECEIVE_POINT_BY_ARGUMENTS.VARIABLE_ACCESS.ACCESSED_VARIABLE.AUTOSAR_VARIABLE_IREF:
@@ -262,9 +311,9 @@ class Rte_CSV_h():
 					self._set_operationref(operationref,self._clients,runnableObj,'ASYNCHRONOUS_SERVER_CALL_POINT')
 				for operationref in beh.EVENTS.OPERATION_INVOKED_EVENT.OPERATION_IREF.select(lambda self:self.parent().START_ON_EVENT_REF.dest() == runnable):
 					id=(operationref.CONTEXT_P_PORT_REF.dest(),operationref.TARGET_PROVIDED_OPERATION_REF.dest())
-					server = self._servers.setdefault(id,self.CSOperation(operationref.TARGET_PROVIDED_OPERATION_REF.dest(),operationref.CONTEXT_P_PORT_REF.dest()))
+					server = self._servers[id]=self.CSOperation(operationref.TARGET_PROVIDED_OPERATION_REF.dest(),operationref.CONTEXT_P_PORT_REF.dest())
 					#event=operationref.parent()
-					server._runnables.append(runnableObj)
+					server._runnables=runnableObj
 				for moderef in beh.EVENTS.SWC_MODE_SWITCH_EVENT.MODE_IREFS.MODE_IREF.select(lambda self:self.parent().START_ON_EVENT_REF.dest() == runnable):
 					id=(moderef.CONTEXT_PORT_REF.dest(),moderef.CONTEXT_MODE_DECLARATION_GROUP_PROTOTYPE_REF.dest())
 					mode = self._rxmodes.setdefault(id,self.Mode(moderef.CONTEXT_MODE_DECLARATION_GROUP_PROTOTYPE_REF.dest(),moderef.CONTEXT_PORT_REF.dest(),self))
@@ -282,7 +331,6 @@ class Rte_CSV_h():
 					id=(modegroupref.CONTEXT_P_PORT_REF.dest(),modegroupref.TARGET_MODE_GROUP_REF.dest())
 					mode = self._modes.setdefault(id,self.Mode(modegroupref.TARGET_MODE_GROUP_REF.dest(),modegroupref.CONTEXT_P_PORT_REF.dest(),self))
 					mode._runnables['MODE_ACCESS_POINT'].append(runnableObj)
-				
 	_csv = None
 	_instances=None
 	_internal_behavior=None
@@ -377,11 +425,12 @@ extern "C" {{
 		
 		# read and write functions
 		if self._internal_behavior.SUPPORTS_MULTIPLE_INSTANTIATION.value().toBool().default(0):
-			runnables=set()
-			for instance in self._instances.values():
-				runnables.union(set(instance._runnables))
-			for runnalbe in runnables:
-				pass
+			#runnables=set()
+			#for instance in self._instances.values():
+			#	runnables.union(set(instance._runnables))
+			#for runnalbe in runnables:
+			#	pass
+			adsfasdf.thisShouldCrash()
 		else:
 			instanceobj,instance=self._instances.items().__iter__().__next__()
 			
@@ -461,7 +510,7 @@ extern "C" {{
 				res += f'static inline Std_ReturnType Rte_Call_{id[0].name()}_{id[1].name()}({args})'
 				if len(operation._dataelementref) == 0:
 					res += '{\n\treturn RTE_E_UNCONNECTED;\n}\n'
-				elif operation._dataelementref[0]._runnables[0]._taskMappings.__len__() > 0:
+				elif operation._dataelementref[0]._runnables._tasks.__len__() > 0:
 					fname=f'Rte_Call_{self._csv.name()}_{id[0].name()}_{id[1].name()}'
 					res += f'''{{
 	extern Std_ReturnType {fname}({args});
@@ -470,8 +519,8 @@ extern "C" {{
 '''
 				else:
 					op=operation._dataelementref[0]
-					intbeh=op._runnables[0]._runnable.parent()
-					opname=op._runnables[0]._runnable.SYMBOL.value()
+					intbeh=op._runnables._runnable.parent()
+					opname=op._runnables._runnable.SYMBOL.value()
 					portApiOption=intbeh.PORT_API_OPTIONS.PORT_API_OPTION.select(lambda self:self.PORT_REF.dest() == operation._dataelementref[0]._port)
 					arglist=ModelList()
 					unnamedarg=0
@@ -587,6 +636,8 @@ for conn in rootcomposition.SOFTWARE_COMPOSITION_TREF.dest().CONNECTORS.ASSEMBLY
 					txdataelem=provider_inst_obj._servers[(provider_port,operation)]
 					rxdataelem._dataelementref.append(txdataelem)
 					txdataelem._dataelementref.append(rxdataelem)
+					if txdataelem._runnables._tasks.isNone():
+						txdataelem._runnables._tasks=ModelList(set(rxdataelem._runnables._tasks))
 	elif provider_port.PROVIDED_INTERFACE_TREF.dest().type_name() == 'MODE-SWITCH-INTERFACE':
 		#for operation in provider_port.PROVIDED_INTERFACE_TREF.dest().OPERATIONS.CLIENT_SERVER_OPERATION:
 		modegroup=provider_port.PROVIDED_INTERFACE_TREF.dest().MODE_GROUP
@@ -611,12 +662,15 @@ for conn in rootcomposition.SOFTWARE_COMPOSITION_TREF.dest().CONNECTORS.ASSEMBLY
 		#provider_port.PROVIDED_INTERFACE_TREF.
 
 c = CWriter('Rte.c')
-c << '''#include "Rte.h"
+c << '''#include <Rte.h>
+#include <Os.h>
 '''
-tasks=defaultdict(lambda : defaultdict(ModelList))
+tasks=defaultdict(ModelList)
 # identify sender receiver storage location
 for csv in csvs.values():
 	for instanceobj,instance in csv._instances.items():
+		for exclarea in instance._exclusiveAreas.values():
+			exclarea.analyse()
 		for txdataelem in instance._txdataelements.values():
 			txstorage=False
 			if txdataelem._dataelementref.__len__() > 0:
@@ -633,12 +687,11 @@ for csv in csvs.values():
 			if txdataelem._storeLocal == True:
 				c << f'{txdataelem._type.impl_name()} {txdataelem._buf_name};'
 		# identify runnables to be scheduled
-		for runnable in instance._runnables.values():
+		for timingEvent in instance._behavior.EVENTS.TIMING_EVENT:
 			# all runnables triggered by a timing event should be scheduled
-			timingEvent = runnable._taskMappings.next(lambda e:e.RteEventRef.dest().type_name() == 'TIMING-EVENT')
-			if not timingEvent.isNone():
-				tasks[timingEvent.RteMappedToTaskRef.dest()]['TIMING-EVENT'].append(runnable)
-			#runnable._taskMappings[0].RteEventRef
+			runnable=instance._runnables[timingEvent.START_ON_EVENT_REF.dest()]
+			mapping=runnable._taskMappings.next(lambda e:e.RteEventRef.dest() == timingEvent)
+			tasks[mapping.RteMappedToTaskRef.dest()].append((mapping,'TIMING-EVENT',runnable))
 		for id,mode in instance._modes.items():
 			# all modes shall have a function to set the mode and the mode clients may be scheduled to a runnable
 			if mode._dataelementref.__len__() > 0:
@@ -687,19 +740,50 @@ for csv in csvs.values():
 				c << f'if(Rte_mode_next_{instanceobj.name()}_{id[0].name()}_{id[1].name()} != mode) {{\n'
 				c << f'Rte_mode_next_{instanceobj.name()}_{id[0].name()}_{id[1].name()} = mode;'
 				# use one task mapping, doesn't matter which since all modeswitches must be scheduled by the same task
-				taskMapping=mode._dataelementref[0]._runnables.values().__iter__().__next__()[0]._taskMappings[0]
+				mappedRunnable=mode._dataelementref[0]._runnables.values().__iter__().__next__()[0]
+				taskMapping=mappedRunnable._taskMappings.next(lambda e:e.RteEventRef.dest().START_ON_EVENT_REF.dest() == mappedRunnable._runnable)
 				task = taskMapping.RteMappedToTaskRef.dest()
 				if not task.isNone():
 					if not taskMapping.RteUsedOsEventRef.dest().isNone():
 						c << f'SetEvent({task.name()},{taskMapping.RteUsedOsEventRef.dest().name()});' 
 					elif not taskMapping.RteUsedOsAlarmRef.dest().isNone():
 						c << f'ActivateTask({task.name()});'
-					tasks[task]['MODE-SWITCH-EVENT'].append(mode)
+					tasks[task].append((taskMapping,'MODE-SWITCH-EVENT',f'{instanceobj.name()}_{id[0].name()}_{id[1].name()}'))
 				else:
 					# no task reference
 					c << f'Rte_mode_{instanceobj.name()}_{id[0].name()}_{id[1].name()}();'
 				c << '}\nreturn RTE_E_OK;\n}'
 
+for task,events in tasks.items():
+	if not task.isNone():
+		events.sort(key=lambda e:e[0].RtePositionInTask.value().default(0xFFFFFFFF))
+		c << f'\nTASK({task.name()}) {{'
+		if not events[0][0].RteUsedOsEventRef.dest().isNone():
+			osEvents=ModelList(set(events.foreach(lambda e:e[0].RteUsedOsEventRef.dest())))
+			c << f'EventMaskType event;\nWaitEvent({" & ".join(osEvents.name())});'
+			c << f'GetEvent({task.name()}, &event);'
+			c << f'ClearEvent({task.name()}, event & {" & ".join(osEvents.name())});'
+			prevEvent = ModelList()
+			for (mapping,type,obj) in events:
+				ev = mapping.RteUsedOsEventRef.dest()
+				if prevEvent != ev:
+					if not prevEvent.isNone():
+						c << '}'
+					c << f'if(event & {ev.name()}) {{'
+					prevEvent=ev
+				if type == 'TIMING-EVENT':
+					c << obj.print_call()
+				elif type == 'MODE-SWITCH-EVENT':
+					c << f'Rte_mode_{obj}();'
+			c << '}'
+		else:
+			for (mapping,type,obj) in events:
+				if type == 'TIMING-EVENT':
+					c << obj.print_call()
+				elif type == 'MODE-SWITCH-EVENT':
+					c << f'if(Rte_mode_next_{obj} != Rte_mode_current_{obj}) {{'
+					c << f'Rte_mode_{obj}();\n}}'
+		c << '}\n'
 c.close()
 
 Rte_type_h.Write_Rte_type()
