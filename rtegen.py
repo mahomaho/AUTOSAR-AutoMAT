@@ -216,25 +216,33 @@ class Rte_CSV_h():
 				self._tasks=mappings.RteMappedToTaskRef.dest()
 				self._exlusiveAreas=ModelList()
 			def print_call(self):
-				exclAreaImpl=set()
-				for exlusiveArea in self._exlusiveAreas:
-					exclAreaImpl.add(exlusiveArea._implementation.RteExclusiveAreaImplMechanism.value())
 				res= f'{{\n\textern void {self._runnable.SYMBOL.value()}();\n'
-				if exclAreaImpl.__len__() == 0:
+				if self._exlusiveAreas.__len__() > 0:
+					exclAreaImpl=set()
+					sep='\n// \tand '
+					res += f'// runs within exclusive area {sep.join(self._exlusiveAreas._exclusiveArea.name())}\n'
+					exlusiveAreas=self._exlusiveAreas.select(lambda e:self in e._runnables_protectionNeeded)
+					for exlusiveArea in exlusiveAreas:
+						exclAreaImpl.add(exlusiveArea._implementation.RteExclusiveAreaImplMechanism.value())
+					if 'ALL_INTERRUPT_BLOCKING' in exclAreaImpl:
+						res+=f'SuspendAllInterrupts();\n{self._runnable.SYMBOL.value()}();\nResumeAllInterrupts();\n}}'
+					elif 'OS_INTERRUPT_BLOCKING' in exclAreaImpl:
+						res+=f'SuspendOSInterrupts();\n{self._runnable.SYMBOL.value()}();\nResumeOSInterrupts();\n}}'
+					elif 'OS_RESOURCE' in exclAreaImpl:
+						resource=exlusiveArea._implementation.RteExclusiveAreaOsResourceRef[0].dest().name()
+						res+=f'GetResource({resource});\n{self._runnable.SYMBOL.value()}();\ReleaseResource({resource});\n}}'
+					else:
+						res+='// all exclusive areas optimized away due to running highest prio\n'
+						res+=f'{self._runnable.SYMBOL.value()}();\n}}'
+				else:		
 					res+=f'{self._runnable.SYMBOL.value()}();\n}}'
-				elif 'ALL_INTERRUPT_BLOCKING' in exclAreaImpl:
-					res+=f'SuspendAllInterrupts();\n{self._runnable.SYMBOL.value()}();\nResumeAllInterrupts();\n}}'
-				elif 'OS_INTERRUPT_BLOCKING' in exclAreaImpl:
-					res+=f'SuspendOSInterrupts();\n{self._runnable.SYMBOL.value()}();\nResumeOSInterrupts();\n}}'
-				elif 'OS_RESOURCE' in exclAreaImpl:
-					resource=exlusiveArea._implementation.RteExclusiveAreaOsResourceRef[0].dest().name()
-					res+=f'GetResource({resource});\n{self._runnable.SYMBOL.value()}();\ReleaseResource({resource});\n}}'
 				return res
 		class ExclusiveArea():
 			_runnables=None
 			_runnables_canEnter=None
 			_exclusiveArea=None
 			_implementation=None
+			_runnables_protectionNeeded=None
 			def __init__(self,exclArea,rteSwComponentInstace):
 				self._runnables=ModelList()
 				self._runnables_canEnter=ModelList()
@@ -242,17 +250,14 @@ class Rte_CSV_h():
 				self._implementation=rteSwComponentInstace.RteExclusiveAreaImplementations.next(lambda e:e.RteExclusiveAreaRef.dest() == exclArea)
 				self._runnables_protectionNeeded=ModelList()
 			def analyse(self):
-				noProtectionNeeded = not self._implementation.RteExclusiveAreaImplMechanism.isNone() or self._implementation.RteExclusiveAreaImplMechanism.isCOOPERATIVE_RUNNABLE_PLACEMENT()
-				maxPrio=max(self._runnables.foreach(lambda e:e._tasks.OsTaskPriority.value().default(0xffffffff)))
+				if self._implementation.RteExclusiveAreaImplMechanism.isNone() or self._implementation.RteExclusiveAreaImplMechanism.isCOOPERATIVE_RUNNABLE_PLACEMENT():
+					# no protection needed
+					return
+				maxPrio=max(self._runnables.foreach(lambda e:e._tasks.OsTaskPriority.value().default(0)))
 				for runnable in self._runnables:
 					minPrio=min(runnable._tasks.OsTaskPriority.value().default([0]))
-					if noProtectionNeeded and minPrio < maxPrio:
+					if minPrio < maxPrio:
 						self._runnables_protectionNeeded.append(runnable)
-					else:
-						try:
-							runnable._exlusiveAreas.remove(self)
-						except:
-							pass
 		_behavior=None
 		_rxdataelements=None
 		_txdataelements=None
@@ -260,17 +265,23 @@ class Rte_CSV_h():
 		_servers=None
 		_runnables=None
 		_exclusiveAreas=None
+		_error_codes=None
+		_csv=None
 		def _set_dataref(self,dataref,dataelements,runnable,accesstype,beh,instance):
 			id=(dataref.PORT_PROTOTYPE_REF.dest(),dataref.TARGET_DATA_PROTOTYPE_REF.dest())
 			dataelement = dataelements.setdefault(id,self.DataElement(dataref.TARGET_DATA_PROTOTYPE_REF.dest(),dataref.PORT_PROTOTYPE_REF.dest(),beh,instance))
 			dataelement._runnables[accesstype].append(runnable)
 		def _set_operationref(self,operationref,operations,runnable,accesstype):
-			id=(operationref.CONTEXT_R_PORT_REF.dest(),operationref.TARGET_REQUIRED_OPERATION_REF.dest())
-			operation = operations.setdefault(id,self.CSOperation(operationref.TARGET_REQUIRED_OPERATION_REF.dest(),operationref.CONTEXT_R_PORT_REF.dest()))
+			operationObj=operationref.TARGET_REQUIRED_OPERATION_REF.dest()
+			id=(operationref.CONTEXT_R_PORT_REF.dest(),operationObj)
+			operation = operations.setdefault(id,self.CSOperation(operationObj,operationref.CONTEXT_R_PORT_REF.dest()))
 			operation._runnables.append(runnable)
 			operation._assync = accesstype == 'ASYNCHRONOUS_SERVER_CALL_POINT'
+			for error in operationObj.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF.dest():
+				if error.name() != 'RTE_E_INVALID':
+					self._csv._error_codes[f'RTE_E_{operationObj.parent().name()}_{error.name()}'] = error.ERROR_CODE.value()
 			
-		def __init__(self,instance,beh):
+		def __init__(self,instance,beh,csv):
 			rteSwComponentInstace=rte.RteSwComponentInstances.next(lambda self:self.RteSoftwareComponentInstanceRef.dest()==instance)
 			self._behavior=beh
 			runnables=beh.RUNNABLES.RUNNABLE_ENTITY
@@ -282,6 +293,7 @@ class Rte_CSV_h():
 			self._modes={}
 			self._rxmodes={}
 			self._exclusiveAreas={}
+			self._csv=csv
 			for runnable in runnables:
 				events=runnable.references().parent().select(lambda self:self.enclosing_container() == beh.EVENTS)
 				mappings=rteSwComponentInstace.RteEventToTaskMappings.select(lambda self:self.RteEventRef.dest() in events)
@@ -310,10 +322,14 @@ class Rte_CSV_h():
 				for operationref in runnable.SERVER_CALL_POINTS.ASYNCHRONOUS_SERVER_CALL_POINT.OPERATION_IREF:
 					self._set_operationref(operationref,self._clients,runnableObj,'ASYNCHRONOUS_SERVER_CALL_POINT')
 				for operationref in beh.EVENTS.OPERATION_INVOKED_EVENT.OPERATION_IREF.select(lambda self:self.parent().START_ON_EVENT_REF.dest() == runnable):
-					id=(operationref.CONTEXT_P_PORT_REF.dest(),operationref.TARGET_PROVIDED_OPERATION_REF.dest())
-					server = self._servers[id]=self.CSOperation(operationref.TARGET_PROVIDED_OPERATION_REF.dest(),operationref.CONTEXT_P_PORT_REF.dest())
+					operationObj=operationref.TARGET_PROVIDED_OPERATION_REF.dest()
+					id=(operationref.CONTEXT_P_PORT_REF.dest(),operationObj)
+					server = self._servers[id]=self.CSOperation(operationObj,operationref.CONTEXT_P_PORT_REF.dest())
 					#event=operationref.parent()
 					server._runnables=runnableObj
+					for error in operationObj.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF.dest():
+						if error.name() != 'RTE_E_INVALID':
+							self._csv._error_codes[f'RTE_E_{operationObj.parent().name()}_{error.name()}'] = error.ERROR_CODE.value()
 				for moderef in beh.EVENTS.SWC_MODE_SWITCH_EVENT.MODE_IREFS.MODE_IREF.select(lambda self:self.parent().START_ON_EVENT_REF.dest() == runnable):
 					id=(moderef.CONTEXT_PORT_REF.dest(),moderef.CONTEXT_MODE_DECLARATION_GROUP_PROTOTYPE_REF.dest())
 					mode = self._rxmodes.setdefault(id,self.Mode(moderef.CONTEXT_MODE_DECLARATION_GROUP_PROTOTYPE_REF.dest(),moderef.CONTEXT_PORT_REF.dest(),self))
@@ -334,11 +350,13 @@ class Rte_CSV_h():
 	_csv = None
 	_instances=None
 	_internal_behavior=None
+	_error_codes=None
 	def __init__(self, csv):
 		self._csv = csv
 		self._instances={}
+		self._error_codes={}
 	def add(self,instance, behavior):
-		instanceObj = self._instances[instance]=self.Instance(instance,behavior)
+		instanceObj = self._instances[instance]=self.Instance(instance,behavior,self)
 		self._internal_behavior=behavior
 	def Write_Rte_SWC_type_h(self):
 		c = CWriter(f'Rte_{self._csv.name()}_type.h')
@@ -402,27 +420,33 @@ extern "C" {{
 		c << res
 		
 		#application data types
-		c << '// define all used application data types'
+		c << '\n// define all used application data types'
 		for map in self._internal_behavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP:
 			if map.APPLICATION_DATA_TYPE_REF.dest_name() != map.IMPLEMENTATION_DATA_TYPE_REF.dest_name():
 				c << f'#define {map.APPLICATION_DATA_TYPE_REF.dest_name()} {map.IMPLEMENTATION_DATA_TYPE_REF.dest_name()}'
 
-		c << '// Define all initial values'
+		c << '\n// Define all initial values'
 		for port in self._csv.PORTS.P_PORT_PROTOTYPE:
 			for initval in port.PROVIDED_COM_SPECS.NONQUEUED_SENDER_COM_SPEC.select(lambda self:self.DATA_ELEMENT_REF.dest().TYPE_TREF.dest().CATEGORY.value() == 'VALUE').INIT_VALUE:
 				c << f'#define Rte_InitValue_{port.name()}_{initval.enclosing_container().DATA_ELEMENT_REF.dest().name()} {initval.CONSTANT_REFERENCE.CONSTANT_REF.dest().VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value()}' #<suffix>
 		for port in self._csv.PORTS.R_PORT_PROTOTYPE:
 			for initval in port.REQUIRED_COM_SPECS.NONQUEUED_RECEIVER_COM_SPEC.select(lambda self:self.DATA_ELEMENT_REF.dest().TYPE_TREF.dest().CATEGORY.value() == 'VALUE').INIT_VALUE:
 				c << f'#define Rte_InitValue_{port.name()}_{initval.enclosing_container().DATA_ELEMENT_REF.dest().name()} {initval.CONSTANT_REFERENCE.CONSTANT_REF.dest().VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value()}' #<suffix>
-		
-		c << '// Define all PIM types'
+		c << '\n// Define all Application error codes'
+		for error,val in self._error_codes.items():
+			c << f'#define {error} {val}'
+		c << '\n// Define all PIM types'
 		pimtypes = {}
-		for pim in self._csv.INTERNAL_BEHAVIORS.SWC_INTERNAL_BEHAVIOR.PER_INSTANCE_MEMORYS.PER_INSTANCE_MEMORY:
+		for pim in self._internal_behavior.PER_INSTANCE_MEMORYS.PER_INSTANCE_MEMORY:
 			pimtypes[pim.TYPE.value()] = pim.TYPE_DEFINITION.value()
 		for type,typedefinition in pimtypes.items():
-			c << f'typedef Rte_PimType_{self._csv.name()}_{type} {type}'
+			c << f'\ntypedef Rte_PimType_{self._csv.name()}_{type} {type};'
 			Rte_type_h.AddPimType(f'typedef {typedefinition} Rte_PimType_{self._csv.name()}_{type};')
-		
+		c << '\n// Define all PIM access functions'
+		for pim in self._internal_behavior.PER_INSTANCE_MEMORYS.PER_INSTANCE_MEMORY:
+			name=f'Rte_Pim_{self._internal_behavior.name()}_{pim.name()}'
+			c << f'static inline {pim.TYPE.value()}* Rte_Pim_{pim.name()}(void) {{'
+			c << f'extern {pim.TYPE.value()} {name};\nreturn &{name};\n}}\n'
 		# read and write functions
 		if self._internal_behavior.SUPPORTS_MULTIPLE_INSTANTIATION.value().toBool().default(0):
 			#runnables=set()
@@ -660,6 +684,38 @@ for conn in rootcomposition.SOFTWARE_COMPOSITION_TREF.dest().CONNECTORS.ASSEMBLY
 					rxdataelem._dataelementref.append(txdataelem)
 					txdataelem._dataelementref.append(rxdataelem)
 		#provider_port.PROVIDED_INTERFACE_TREF.
+for mapping in extract.MAPPINGS.SYSTEM_MAPPING.DATA_MAPPINGS.SENDER_RECEIVER_TO_SIGNAL_MAPPING:
+	port=mapping.DATA_ELEMENT_IREF.CONTEXT_PORT_REF.dest()
+	instance=mapping.DATA_ELEMENT_IREF.CONTEXT_COMPONENT_REF[0].dest()
+	csv=csvs[instance.TYPE_TREF.dest()]
+	inst_obj=csv._instances[instance]
+	dataelement=mapping.DATA_ELEMENT_IREF.TARGET_DATA_PROTOTYPE_REF.dest()
+	if (port,dataelement) in inst_obj._txdataelements:
+		pass
+	elif (port,dataelement) in inst_obj._rxdataelements:
+		systemsig=mapping.SYSTEM_SIGNAL_REF.dest()
+		isig=systemsig.references()parent().next(lambda e:e.type_name() == 'SYSTEM_SIGNAL')
+		pass
+	
+	#for dataelement in provider_port.PROVIDED_INTERFACE_TREF.dest().DATA_ELEMENTS.VARIABLE_DATA_PROTOTYPE:
+	#	if (provider_port,dataelement) in provider_inst_obj._txdataelements:
+	#		# search for requester port
+	#		requester_dataelement=None
+	#		if dataelement in conn.MAPPING_REF.dest().DATA_MAPPINGS.DATA_PROTOTYPE_MAPPING.FIRST_DATA_PROTOTYPE_REF.dest():
+	#			requester_dataelement=conn.MAPPING_REF.dest().DATA_MAPPINGS.DATA_PROTOTYPE_MAPPING.next(lambda self:self.FIRST_DATA_PROTOTYPE_REF.dest()==dataelement).SECOND_DATA_PROTOTYPE_REF.dest()
+	#		elif dataelement in conn.MAPPING_REF.dest().DATA_MAPPINGS.DATA_PROTOTYPE_MAPPING.SECOND_DATA_PROTOTYPE_REF.dest():
+	#			requester_dataelement=conn.MAPPING_REF.dest().DATA_MAPPINGS.DATA_PROTOTYPE_MAPPING.next(lambda self:self.SECOND_DATA_PROTOTYPE_REF.dest()==dataelement).FIRST_DATA_PROTOTYPE_REF.dest()
+	#		else:
+	#			for (rport,relement) in requester_inst_obj._rxdataelements.keys():
+	#				if rport == requester_port and relement.name() == dataelement.name():
+	#					requester_dataelement=relement
+	#					break
+	#		if requester_dataelement is not None and (requester_port,requester_dataelement) in requester_inst_obj._rxdataelements:
+	#			rxdataelem=requester_inst_obj._rxdataelements[(requester_port,requester_dataelement)]
+	#			txdataelem=provider_inst_obj._txdataelements[(provider_port,dataelement)]
+	#			rxdataelem._dataelementref.append(txdataelem)
+	#			txdataelem._dataelementref.append(rxdataelem)
+	
 
 c = CWriter('Rte.c')
 c << '''#include <Rte.h>
@@ -786,11 +842,11 @@ for task,events in tasks.items():
 		c << '}\n'
 c.close()
 
-Rte_type_h.Write_Rte_type()
-
 for csv in csvs.values():
 	csv.Write_Rte_SWC_h()
 	#csv.Write_Rte_SWC_type_h()
+
+Rte_type_h.Write_Rte_type()
 
 adsadd.err()
 		
