@@ -1,3 +1,19 @@
+# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# Copyright (c) 2019 Mattias Holmqvist.
+# 
+# AutoMAT is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+# 
+# AutoMAT is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU General Public License
+# along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
+
 from AutoMAT import *
 from enum import Enum
 from collections import defaultdict, OrderedDict
@@ -180,18 +196,60 @@ class CSV():
 					if not port.PROVIDED_COM_SPECS.isNone():
 						self._txcomspec=dataelement.references().enclosing_container().next(lambda self:self.enclosing_container() == port.PROVIDED_COM_SPECS)
 			def needProtection(self):
+				if self._storeLocal and self._type.isAtomic() and min(self._dataelementref.select(lambda e:e._storeLocal)._type.isAtomic().default([1])) > 0:
+					return False
 				runnables=ModelList(self._runnables.values())
 				minprio=min(runnables._minprio)
 				maxprio=max(ModelList(self._dataelementref._runnables.values())._maxprio + runnables._maxprio)
 				return minprio < maxprio
-		class CSOperation():
+		class CSServer():
+			_dataelementref=None
+			_operation=None
+			_port=None
+			_runnable=None
+			_mapping=None
+			_args=None
+			def __init__(self,operation,port,runnable,mapping,intbeh):
+				self._dataelementref=ModelList()
+				self._operation=operation
+				self._port=port
+				self._runnable=runnable
+				runnable._csServer=self
+				self._mapping=mapping
+				self._args=ModelList()
+				portApiOption=intbeh.PORT_API_OPTIONS.PORT_API_OPTION.select(lambda e:e.PORT_REF.dest() == port)
+				for i,arg in enumerate(portApiOption.PORT_ARG_VALUES.PORT_DEFINED_ARGUMENT_VALUE):
+					self._args.append(('IN',TYPE(arg.VALUE_TYPE_TREF.dest(),intbeh),f'arg_{i}'))
+				for arg in operation.ARGUMENTS.ARGUMENT_DATA_PROTOTYPE:
+					self._args.append((arg.DIRECTION.value(),TYPE(arg.TYPE_TREF.dest(),intbeh),arg.name()))
+			def print_def(self):
+				if self._operation.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF.isNone():
+					ret='extern Std_ReturnType '
+				else:
+					ret='extern void '
+				ret+=self._runnable._runnable.SYMBOL.value()+'('
+				if self._args.isNone():
+					ret+='void'
+				else:
+					args=[]
+					for direction,typeref,varname, in self._args:
+						#args.append(f'/* {direction} */ {typeref.impl_name()} {varname}')
+						args.append(f'\n/* {direction} */ {typeref.impl_name()} ' +
+							('*' if not direction=='IN' and not typeref.isArray() or direction=='IN' and typeref.isRecord() else '') + varname)
+					ret+=','.join(args)
+				ret+=');\n'
+				return ret
+				
+		class CSClient():
 			_dataelementref=None
 			_operation=None
 			_port=None
 			_runnables=None
 			_assync=False
-			def __init__(self,operation,port):
-				self._dataelementref=ModelList()
+			def __init__(self,operationref):
+				operation=operationref.TARGET_REQUIRED_OPERATION_REF.dest()
+				port=operationref.CONTEXT_R_PORT_REF.dest()
+				self._assync = operationref.enclosing_container().type_name() == 'ASYNCHRONOUS-SERVER-CALL-POINT'
 				self._operation=operation
 				self._port=port
 				self._runnables=ModelList()
@@ -209,6 +267,7 @@ class CSV():
 				self._runnables=defaultdict(ModelList)
 			
 		class Runnable():
+			_csServer=None
 			_runnable=None
 			_taskMappings=None
 			_minprio=None
@@ -254,11 +313,14 @@ class CSV():
 						#self._minprio=0xffffffff
 					else:
 						self._excareaImpl=0
-			def print_call(self,command=None,definition=None):
+			def print_def(self):
+				if self._csServer is not None:
+					return self._csServer.print_def()
+				return f'extern void {self._runnable.SYMBOL.value()}(void);\n'
+			def print_call(self,command=None):
 				if command is None:
 					command=self._runnable.SYMBOL.value()+'()'
-					definition=f'void {self._runnable.SYMBOL.value()}(void)'
-				res= f'{{\n\textern {definition};\n'
+				res= f'{{\n{self.print_def()}'
 				if self._exlusiveAreas.__len__() > 0:
 					sep='\n// \tand '
 					res += f'// runs within exclusive area {sep.join(self._exlusiveAreas._exclusiveArea.name())}\n'
@@ -319,12 +381,11 @@ class CSV():
 			id=(dataref.PORT_PROTOTYPE_REF.dest(),dataref.TARGET_DATA_PROTOTYPE_REF.dest())
 			dataelement = dataelements.setdefault(id,self.DataElement(dataref.TARGET_DATA_PROTOTYPE_REF.dest(),dataref.PORT_PROTOTYPE_REF.dest(),beh,instance))
 			dataelement._runnables[accesstype].append(runnable)
-		def _set_operationref(self,operationref,operations,runnable,accesstype):
+		def _set_operationref(self,operationref,operations,runnable):
 			operationObj=operationref.TARGET_REQUIRED_OPERATION_REF.dest()
 			id=(operationref.CONTEXT_R_PORT_REF.dest(),operationObj)
-			operation = operations.setdefault(id,self.CSOperation(operationObj,operationref.CONTEXT_R_PORT_REF.dest()))
+			operation = operations.setdefault(id,self.CSClient(operationref))
 			operation._runnables.append(runnable)
-			operation._assync = accesstype == 'ASYNCHRONOUS_SERVER_CALL_POINT'
 			for error in operationObj.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF.dest():
 				if error.name() != 'RTE_E_INVALID':
 					self._csv._error_codes[f'RTE_E_{operationObj.parent().name()}_{error.name()}'] = error.ERROR_CODE.value()
@@ -371,16 +432,14 @@ class CSV():
 				for dataref in runnable.DATA_WRITE_ACCESSS.VARIABLE_ACCESS.ACCESSED_VARIABLE.AUTOSAR_VARIABLE_IREF:
 					self._set_dataref(dataref,self._txdataelements,runnableObj,'DATA_WRITE_ACCESSS',beh,instance)
 				for operationref in runnable.SERVER_CALL_POINTS.SYNCHRONOUS_SERVER_CALL_POINT.OPERATION_IREF:
-					self._set_operationref(operationref,self._clients,runnableObj,'SYNCHRONOUS_SERVER_CALL_POINT')
+					self._set_operationref(operationref,self._clients,runnableObj)
 				for operationref in runnable.SERVER_CALL_POINTS.ASYNCHRONOUS_SERVER_CALL_POINT.OPERATION_IREF:
-					self._set_operationref(operationref,self._clients,runnableObj,'ASYNCHRONOUS_SERVER_CALL_POINT')
+					self._set_operationref(operationref,self._clients,runnableObj)
 				for operationref in beh.EVENTS.OPERATION_INVOKED_EVENT.OPERATION_IREF.select(lambda self:self.parent().START_ON_EVENT_REF.dest() == runnable):
 					operationObj=operationref.TARGET_PROVIDED_OPERATION_REF.dest()
 					id=(operationref.CONTEXT_P_PORT_REF.dest(),operationObj)
-					server = self._servers[id]=self.CSOperation(operationObj,operationref.CONTEXT_P_PORT_REF.dest())
+					server = self._servers[id]=self.CSServer(operationObj,operationref.CONTEXT_P_PORT_REF.dest(), runnableObj, mappings.next(lambda e:e.RteEventRef.dest()==operationref.parent()),beh)
 					#event=operationref.parent()
-					server._runnables=runnableObj
-					server._mapping=mappings.next(lambda e:e.RteEventRef.dest()==operationref.parent())
 					for error in operationObj.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF.dest():
 						if error.name() != 'RTE_E_INVALID':
 							self._csv._error_codes[f'RTE_E_{operationObj.parent().name()}_{error.name()}'] = error.ERROR_CODE.value()
@@ -487,9 +546,11 @@ extern "C" {{
 		for port in self._csv.PORTS.R_PORT_PROTOTYPE:
 			for initval in port.REQUIRED_COM_SPECS.NONQUEUED_RECEIVER_COM_SPEC.select(lambda self:self.DATA_ELEMENT_REF.dest().TYPE_TREF.dest().CATEGORY.value() == 'VALUE').INIT_VALUE:
 				c << f'#define Rte_InitValue_{port.name()}_{initval.enclosing_container().DATA_ELEMENT_REF.dest().name()} {initval.CONSTANT_REFERENCE.CONSTANT_REF.dest().VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value()}' #<suffix>
+		
 		c << '\n// Define all Application error codes'
 		for error,val in self._error_codes.items():
 			c << f'#define {error} {val}'
+		
 		c << '\n// Define all PIM types'
 		pimtypes = {}
 		for pim in self._internal_behavior.PER_INSTANCE_MEMORYS.PER_INSTANCE_MEMORY:
@@ -497,11 +558,13 @@ extern "C" {{
 		for type,typedefinition in pimtypes.items():
 			c << f'\ntypedef Rte_PimType_{self._csv.name()}_{type} {type};'
 			Rte_type_h.AddPimType(f'typedef {typedefinition} Rte_PimType_{self._csv.name()}_{type};')
+		
 		c << '\n// Define all PIM access functions'
 		for pim in self._internal_behavior.PER_INSTANCE_MEMORYS.PER_INSTANCE_MEMORY:
 			name=f'Rte_Pim_{self._internal_behavior.name()}_{pim.name()}'
 			c << f'static inline {pim.TYPE.value()}* Rte_Pim_{pim.name()}(void) {{'
 			c << f'extern {pim.TYPE.value()} {name};\nreturn &{name};\n}}\n'
+		
 		# read and write functions
 		if self._internal_behavior.SUPPORTS_MULTIPLE_INSTANTIATION.value().toBool().default(False):
 			#runnables=set()
@@ -513,6 +576,8 @@ extern "C" {{
 		else:
 			instanceobj,instance=self._instances.items().__iter__().__next__()
 			
+			for runnable in instance._runnables.values():
+				c << runnable.print_def()
 			for localvar,accesslist in instance._irvdataelements.items():
 				vartype=TYPE(localvar.TYPE_TREF.dest(),instance._behavior)
 				atomic=vartype.isAtomic()
@@ -581,7 +646,7 @@ extern "C" {{
 							res+=f'*data = ({dataelement._type.name()})Rte_InitValue_{id[0].name()}_{id[1].name()};\n'
 						res+='return RTE_E_UNCONNECTED;\n}\n'
 					else:
-						needsprotection= not dataelement._type.isAtomic() and dataelement.needProtection()
+						needsprotection= dataelement.needProtection()
 						if needsprotection:
 							res+='Rte_EnterExclusive();\n'
 						if dataelement._dataelementref.__len__() > 0:
@@ -619,7 +684,7 @@ extern "C" {{
 				if len(runnables) > 0:
 					res = RunnableApiOpen(runnables)
 					res+=f'static inline Std_ReturnType Rte_Write_{id[0].name()}_{id[1].name()}({dataelement._type.name()} {"*" if dataelement._type.isRecord() else ""}data) {{\n'
-					needsprotection= not dataelement._type.isAtomic() and dataelement.needProtection()
+					needsprotection= dataelement.needProtection()
 					if needsprotection:
 						res+='Rte_EnterExclusive();\n'
 					if dataelement._storeLocal:
@@ -662,24 +727,22 @@ extern "C" {{
 						arg.name())
 				args=','.join(arglist)
 				res += f'static inline Std_ReturnType Rte_Call_{id[0].name()}_{id[1].name()}({args}) {{\n'
-				if len(operation._dataelementref) == 0:
+				if operation._dataelementref is None:
 					res += 'return RTE_E_UNCONNECTED;\n}\n'
-				elif not operation._dataelementref[0]._mapping.RteMappedToTaskRef.dest().isNone():
+				elif not operation._dataelementref._mapping.RteMappedToTaskRef.dest().isNone():
 					fname=f'Rte_Call_{self._csv.name()}_{id[0].name()}_{id[1].name()}'
 					res += f'''extern Std_ReturnType {fname}({args});
 	return {fname}({', '.join(id[1].ARGUMENTS.ARGUMENT_DATA_PROTOTYPE.name())});
 }}
 '''
 				else:
-					op=operation._dataelementref[0]
-					intbeh=op._runnables._runnable.parent()
-					opname=op._runnables._runnable.SYMBOL.value()
-					portApiOption=intbeh.PORT_API_OPTIONS.PORT_API_OPTION.select(lambda self:self.PORT_REF.dest() == operation._dataelementref[0]._port)
-					arglist=ModelList()
+					op=operation._dataelementref
+					intbeh=op._runnable._runnable.parent()
+					opname=op._runnable._runnable.SYMBOL.value()
+					portApiOption=intbeh.PORT_API_OPTIONS.PORT_API_OPTION.select(lambda self:self.PORT_REF.dest() == operation._dataelementref._port)
 					unnamedarg=0
 					runnableargs=ModelList()
 					for arg in portApiOption.PORT_ARG_VALUES.PORT_DEFINED_ARGUMENT_VALUE:
-						arglist.append(f'\n/* IN */ {TYPE(arg.VALUE_TYPE_TREF.dest(),intbeh).impl_name()} arg_{unnamedarg}')
 						runnableargs.append(arg.VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value())
 						unnamedarg+=1
 					for arg, callarg in zip(op._operation.ARGUMENTS.ARGUMENT_DATA_PROTOTYPE, callarglist):
@@ -691,13 +754,9 @@ extern "C" {{
 							unnamedarg+=1
 						else:
 							runnableargs.append(callarg[1])
-						arglist.append(f'\n\t\t/* {arg.DIRECTION.value()} */ {argtype.impl_name()} ' +
-							('*' if not arg.DIRECTION.isIN() and not argtype.isArray() or arg.DIRECTION.isIN() and argtype.isRecord() else '') +
-							arg.name())
-					args=','.join(arglist)
 					voidtype=op._operation.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF.isNone()
 					res+='Str_ReturnType ret = RTE_E_OK;\n'
-					res+=op._runnables.print_call(f'{"ret = " if not voidtype else ""}{opname}({", ".join(runnableargs)})',f'{"void" if voidtype else "Std_ReturnType"} {opname}({args})')
+					res+=op._runnable.print_call(f'{"ret = " if not voidtype else ""}{opname}({", ".join(runnableargs)})')
 #					res += f'''{{
 #	extern {"void" if voidtype else "Std_ReturnType"} {opname}({args});
 #	{'return ' if not voidtype else ''}{opname}({', '.join(runnableargs)});
@@ -790,10 +849,10 @@ for conn in rootcomposition.SOFTWARE_COMPOSITION_TREF.dest().CONNECTORS.ASSEMBLY
 				if client_op is not None and (requester_port,client_op) in requester_inst_obj._clients:
 					rxdataelem=requester_inst_obj._clients[(requester_port,client_op)]
 					txdataelem=provider_inst_obj._servers[(provider_port,operation)]
-					rxdataelem._dataelementref.append(txdataelem)
+					rxdataelem._dataelementref=txdataelem
 					txdataelem._dataelementref.append(rxdataelem)
 					if txdataelem._mapping.RteMappedToTaskRef.dest().isNone():
-						txdataelem._runnables._activatedByRunnables.update(rxdataelem._runnables)
+						txdataelem._runnable._activatedByRunnables.update(rxdataelem._runnables)
 	elif provider_port.PROVIDED_INTERFACE_TREF.dest().type_name() == 'MODE-SWITCH-INTERFACE':
 		#for operation in provider_port.PROVIDED_INTERFACE_TREF.dest().OPERATIONS.CLIENT_SERVER_OPERATION:
 		modegroup=provider_port.PROVIDED_INTERFACE_TREF.dest().MODE_GROUP
@@ -1005,7 +1064,7 @@ for csv in csvs.values():
 
 Rte_type_h.Write_Rte_type()
 
-adsadd.err()
+WeAreDone.err()
 		
 
 print('done')
