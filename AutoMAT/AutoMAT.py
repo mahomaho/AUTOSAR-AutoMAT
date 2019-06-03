@@ -57,10 +57,23 @@ class GroupedUndo(list):
 			_redo.redo(undo=undo)
 
 class ModelList (list):
+	def __init__(self,*args):
+		list.__init__(self, *args)
+		if self.__len__() > 0:
+			first=self[0]
+			if hasattr(first,'__iter__') and not issubclass(type(first), str):
+				if type(first) is ModelList:
+					ret=self.foreach(lambda e: e)
+				else:
+					ret=self.foreach(lambda e: ModelList(e))
+				self.clear()
+				self.extend(ret)
 	def next(self, function, *args, **kwargs):
 		return next((x for x in self if function(x, *args, **kwargs)), ModelList())
 
-	
+	def append(self, *args, **kwargs):
+		list.append(self, *args, **kwargs)
+		return self
 	def select(self, function, *args, **kwargs):
 		ret = type(self)()
 		for x in self:
@@ -126,8 +139,8 @@ class ModelList (list):
 					for obj in self:
 						try:
 							res = getattr(obj, name)(*args, **kwargs)
-#							if hasattr(res,'__iter__'):
-							if issubclass(type(res), ModelList):
+							if hasattr(res,'__iter__') and not issubclass(type(res), str):
+#							if issubclass(type(res), ModelList):
 								ret.extend(res)
 							else:
 								ret.append(res)

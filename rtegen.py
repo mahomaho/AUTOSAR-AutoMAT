@@ -12,7 +12,9 @@ from helpers.rtehelper import *
 # and finally get the conf
 EcucValueCollection = autosar.BSW_pkg.AQ_E41
 extract = EcucValueCollection.ECU_EXTRACT_REF.dest()
-rte = EcucValueCollection.ECUC_VALUES.ECUC_MODULE_CONFIGURATION_VALUES_REF_CONDITIONAL.ECUC_MODULE_CONFIGURATION_VALUES_REF.dest().next(lambda self:self.name()=='Rte').conf()
+rte = EcucValueCollection.ECUC_VALUES.ECUC_MODULE_CONFIGURATION_VALUES_REF_CONDITIONAL.ECUC_MODULE_CONFIGURATION_VALUES_REF.dest().next(lambda e:e.DEFINITION_REF.dest().REFINED_MODULE_DEF_REF.dest_name()=='Rte').conf()
+#com = EcucValueCollection.ECUC_VALUES.ECUC_MODULE_CONFIGURATION_VALUES_REF_CONDITIONAL.ECUC_MODULE_CONFIGURATION_VALUES_REF.dest().next(lambda e:e.DEFINITION_REF.dest().REFINED_MODULE_DEF_REF.dest_name()=='Com')
+com = EcucValueCollection.ECUC_VALUES.ECUC_MODULE_CONFIGURATION_VALUES_REF_CONDITIONAL.ECUC_MODULE_CONFIGURATION_VALUES_REF.dest().next(lambda e:e.DEFINITION_REF.dest_name()=='Com')
 rootcomposition = extract.ROOT_SOFTWARE_COMPOSITIONS.ROOT_SW_COMPOSITION_PROTOTYPE[0]
 
 
@@ -39,12 +41,6 @@ class CWriter():
 		#print(self._indent + val)
 		#self._content+=self._indent + val+'\n'
 		return self
-	
-	def inc(self):
-		self._indent+='    '
-	
-	def dec(self):
-		self.indent=self.indent[:-4]
 	
 	def close(self):
 		with open('Rte/'+self._filename,'w') as f:
@@ -157,10 +153,11 @@ class _Rte_type_h():
 
 Rte_type_h = _Rte_type_h()
 
-class Rte_CSV_h():
+class CSV():
 	class Instance():
 		class DataElement():
 			_dataelementref=None
+			_comSignalRef=None
 			_type=None
 			_compu=None
 			#_initval=None
@@ -171,6 +168,7 @@ class Rte_CSV_h():
 			_buf_name=None
 			def __init__(self, dataelement,port,behavior,instance):
 				self._dataelementref=ModelList()
+				self._comSignalRef=ModelList()
 				self._type=TYPE(dataelement.TYPE_TREF.dest(),behavior)
 				self._runnables=defaultdict(ModelList)
 				self._storeLocal=False
@@ -181,6 +179,11 @@ class Rte_CSV_h():
 				else:
 					if not port.PROVIDED_COM_SPECS.isNone():
 						self._txcomspec=dataelement.references().enclosing_container().next(lambda self:self.enclosing_container() == port.PROVIDED_COM_SPECS)
+			def needProtection(self):
+				runnables=ModelList(self._runnables.values())
+				minprio=min(runnables._minprio)
+				maxprio=max(ModelList(self._dataelementref._runnables.values())._maxprio + runnables._maxprio)
+				return minprio < maxprio
 		class CSOperation():
 			_dataelementref=None
 			_operation=None
@@ -208,34 +211,73 @@ class Rte_CSV_h():
 		class Runnable():
 			_runnable=None
 			_taskMappings=None
+			_minprio=None
+			_maxprio=None
 			_tasks=None
+			_activatedByRunnables=None
 			_exlusiveAreas=None
 			def __init__(self,runnable,mappings):
 				self._runnable=runnable
 				self._taskMappings=mappings
-				self._tasks=mappings.RteMappedToTaskRef.dest()
+				self._tasks=mappings.RteMappedToTaskRef.dest().foreach(lambda e:OsTask.get(e))
+				self._activatedByRunnables=set()
 				self._exlusiveAreas=ModelList()
-			def print_call(self):
-				res= f'{{\n\textern void {self._runnable.SYMBOL.value()}();\n'
+			def calcprio(self):
+				if self._maxprio is None:
+					self._minprio=0
+					self._maxprio=0xffffffff
+					if self._activatedByRunnables.__len__() > 0:
+						ModelList(self._activatedByRunnables).calcprio()
+						self._maxprio=max(ModelList(self._activatedByRunnables)._maxprio)
+						self._maxprio=max(self._tasks.prio.append(self._maxprio))
+						self._minprio=min(ModelList(self._activatedByRunnables)._minprio)
+						self._minprio=min(self._tasks.prio.append(self._minprio))
+					elif self._tasks.__len__() > 0:
+						self._minprio=min(self._tasks.prio)
+						self._maxprio=max(self._tasks.prio)
+			def runsWithinExclArea(self):
 				if self._exlusiveAreas.__len__() > 0:
-					exclAreaImpl=set()
-					sep='\n// \tand '
-					res += f'// runs within exclusive area {sep.join(self._exlusiveAreas._exclusiveArea.name())}\n'
+					exclAreaImpl=defaultdict(list)
 					exlusiveAreas=self._exlusiveAreas.select(lambda e:self in e._runnables_protectionNeeded)
 					for exlusiveArea in exlusiveAreas:
-						exclAreaImpl.add(exlusiveArea._implementation.RteExclusiveAreaImplMechanism.value())
+						exclAreaImpl[exlusiveArea._implementation.RteExclusiveAreaImplMechanism.value()].append(exlusiveArea)
 					if 'ALL_INTERRUPT_BLOCKING' in exclAreaImpl:
-						res+=f'SuspendAllInterrupts();\n{self._runnable.SYMBOL.value()}();\nResumeAllInterrupts();\n}}'
+						self._excareaImpl=1
+						self._minprio=0xffffffff
 					elif 'OS_INTERRUPT_BLOCKING' in exclAreaImpl:
-						res+=f'SuspendOSInterrupts();\n{self._runnable.SYMBOL.value()}();\nResumeOSInterrupts();\n}}'
+						self._excareaImpl=2
+						self._minprio=0xffffffff
 					elif 'OS_RESOURCE' in exclAreaImpl:
+						self._excareaImpl=3
+						self._exclareaResources=set(exclAreaImpl['OS_RESOURCE']._implementation.RteExclusiveAreaOsResourceRef.dest())
+						# todo: calc prio from resource
+						#self._minprio=0xffffffff
+					else:
+						self._excareaImpl=0
+			def print_call(self,command=None,definition=None):
+				if command is None:
+					command=self._runnable.SYMBOL.value()+'()'
+					definition=f'void {self._runnable.SYMBOL.value()}(void)'
+				res= f'{{\n\textern {definition};\n'
+				if self._exlusiveAreas.__len__() > 0:
+					sep='\n// \tand '
+					res += f'// runs within exclusive area {sep.join(self._exlusiveAreas._exclusiveArea.name())}\n'
+					if self._excareaImpl==1:
+						res+=f'SuspendAllInterrupts();\n{command};\nResumeAllInterrupts();\n}}'
+					elif self._excareaImpl==2:
+						res+=f'SuspendOSInterrupts();\n{command};\nResumeOSInterrupts();\n}}'
+					elif self._excareaImpl==3:
 						resource=exlusiveArea._implementation.RteExclusiveAreaOsResourceRef[0].dest().name()
-						res+=f'GetResource({resource});\n{self._runnable.SYMBOL.value()}();\ReleaseResource({resource});\n}}'
+						for resource in self._exclareaResources:
+							res+=f'GetResource({resource.name()});\n'
+						res+=f'{command};\n'
+						for resource in self._exclareaResources:
+							res+=f'ReleaseResource({resource.name()});\n}}'
 					else:
 						res+='// all exclusive areas optimized away due to running highest prio\n'
-						res+=f'{self._runnable.SYMBOL.value()}();\n}}'
+						res+=f'{command};\n}}'
 				else:		
-					res+=f'{self._runnable.SYMBOL.value()}();\n}}'
+					res+=f'{command};\n}}'
 				return res
 		class ExclusiveArea():
 			_runnables=None
@@ -253,14 +295,20 @@ class Rte_CSV_h():
 				if self._implementation.RteExclusiveAreaImplMechanism.isNone() or self._implementation.RteExclusiveAreaImplMechanism.isCOOPERATIVE_RUNNABLE_PLACEMENT():
 					# no protection needed
 					return
-				maxPrio=max(self._runnables.foreach(lambda e:e._tasks.OsTaskPriority.value().default(0)))
+				maxPrio=max(self._runnables._maxprio)
 				for runnable in self._runnables:
-					minPrio=min(runnable._tasks.OsTaskPriority.value().default([0]))
-					if minPrio < maxPrio:
+					if runnable._minprio < maxPrio:
 						self._runnables_protectionNeeded.append(runnable)
+		class Irv():
+			_runnable=None,
+			_read=True
+			def __init__(self,runnable,read):
+				self._runnable=runnable
+				self._read=read
 		_behavior=None
 		_rxdataelements=None
 		_txdataelements=None
+		_irvdataelements=None
 		_clients=None
 		_servers=None
 		_runnables=None
@@ -288,6 +336,7 @@ class Rte_CSV_h():
 			self._runnables={}
 			self._rxdataelements={}
 			self._txdataelements={}
+			self._irvdataelements=defaultdict(ModelList)
 			self._clients={}
 			self._servers={}
 			self._modes={}
@@ -307,6 +356,10 @@ class Rte_CSV_h():
 					exlusiveAreaObj=self._exclusiveAreas.setdefault(exlusiveArea, ExclusiveArea(exlusiveArea,rteSwComponentInstace))
 					exlusiveAreaObj._runnables.append(runnableObj)
 					exlusiveAreaObj_runnables_canEnter.append(runnableObj)
+				for localvar in runnable.READ_LOCAL_VARIABLES.VARIABLE_ACCESS.ACCESSED_VARIABLE.LOCAL_VARIABLE_REF.dest():
+					self._irvdataelements[localvar].append(self.Irv(runnable,True))
+				for localvar in runnable.WRITTEN_LOCAL_VARIABLES.VARIABLE_ACCESS.ACCESSED_VARIABLE.LOCAL_VARIABLE_REF.dest():
+					self._irvdataelements[localvar].append(self.Irv(runnable,False))
 				for dataref in runnable.DATA_RECEIVE_POINT_BY_VALUES.VARIABLE_ACCESS.ACCESSED_VARIABLE.AUTOSAR_VARIABLE_IREF:
 					self._set_dataref(dataref,self._rxdataelements,runnableObj,'DATA_RECEIVE_POINT_BY_VALUES',beh,instance)
 				for dataref in runnable.DATA_RECEIVE_POINT_BY_ARGUMENTS.VARIABLE_ACCESS.ACCESSED_VARIABLE.AUTOSAR_VARIABLE_IREF:
@@ -327,6 +380,7 @@ class Rte_CSV_h():
 					server = self._servers[id]=self.CSOperation(operationObj,operationref.CONTEXT_P_PORT_REF.dest())
 					#event=operationref.parent()
 					server._runnables=runnableObj
+					server._mapping=mappings.next(lambda e:e.RteEventRef.dest()==operationref.parent())
 					for error in operationObj.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF.dest():
 						if error.name() != 'RTE_E_INVALID':
 							self._csv._error_codes[f'RTE_E_{operationObj.parent().name()}_{error.name()}'] = error.ERROR_CODE.value()
@@ -334,7 +388,8 @@ class Rte_CSV_h():
 					id=(moderef.CONTEXT_PORT_REF.dest(),moderef.CONTEXT_MODE_DECLARATION_GROUP_PROTOTYPE_REF.dest())
 					mode = self._rxmodes.setdefault(id,self.Mode(moderef.CONTEXT_MODE_DECLARATION_GROUP_PROTOTYPE_REF.dest(),moderef.CONTEXT_PORT_REF.dest(),self))
 					#event=moderef.parent()
-					mode._runnables[(moderef.parent().ACTIVATION.value(),moderef.TARGET_MODE_DECLARATION_REF.dest())].append(runnableObj)
+					mode._runnables[(moderef.parent().ACTIVATION.value(),moderef.TARGET_MODE_DECLARATION_REF.dest())]=runnableObj
+					mode._mapping=mappings.next(lambda e:e.RteEventRef.dest()==moderef.parent())
 				for modegroupref in runnable.MODE_SWITCH_POINTS.MODE_SWITCH_POINT.MODE_GROUP_IREF:
 					id=(modegroupref.CONTEXT_P_PORT_REF.dest(),modegroupref.TARGET_MODE_GROUP_REF.dest())
 					mode = self._modes.setdefault(id,self.Mode(modegroupref.TARGET_MODE_GROUP_REF.dest(),modegroupref.CONTEXT_P_PORT_REF.dest(),self))
@@ -448,7 +503,7 @@ extern "C" {{
 			c << f'static inline {pim.TYPE.value()}* Rte_Pim_{pim.name()}(void) {{'
 			c << f'extern {pim.TYPE.value()} {name};\nreturn &{name};\n}}\n'
 		# read and write functions
-		if self._internal_behavior.SUPPORTS_MULTIPLE_INSTANTIATION.value().toBool().default(0):
+		if self._internal_behavior.SUPPORTS_MULTIPLE_INSTANTIATION.value().toBool().default(False):
 			#runnables=set()
 			#for instance in self._instances.values():
 			#	runnables.union(set(instance._runnables))
@@ -457,6 +512,48 @@ extern "C" {{
 			adsfasdf.thisShouldCrash()
 		else:
 			instanceobj,instance=self._instances.items().__iter__().__next__()
+			
+			for localvar,accesslist in instance._irvdataelements.items():
+				vartype=TYPE(localvar.TYPE_TREF.dest(),instance._behavior)
+				atomic=vartype.isAtomic()
+				if not atomic:
+					readers=accesslist.select(lambda e:e._read)
+					maxreadprio=max(readers._runnable._maxprio)
+					writers=accesslist.select(lambda e:e._read)
+					maxwriteprio=max(writers._runnable._maxprio)
+				#return minprio < maxprio
+				for irv in accesslist:
+					res = RunnableApiOpen([irv._runnable])
+					if irv._read:
+						if not atomic:
+							needsprotection=irv._runnable._minprio < maxwriteprio
+						else:
+							needsprotection=False
+						res+=f'static inline {vartype.name()} Rte_IrvRead_{irv._runnable.name()}_{localvar.name()}(void) {{\n'
+						res+=f'extern {vartype.name()} Rte_Irv_{instanceobj.name()}_{localvar.name()};\n'
+						if needsprotection:
+							res+='Rte_EnterExclusive();\n'
+						res+=f'{vartype.name()} ret = Rte_Irv_{instanceobj.name()}_{localvar.name()};\n'
+						if needsprotection:
+							res+='Rte_ExitExclusive();\n'
+						res+='return ret;\n'
+					else:
+						if not atomic:
+							needsprotection=irv._runnable._minprio < maxreadprio
+						else:
+							needsprotection=False
+						res+=f'static inline void Rte_IrvWrite_{irv._runnable.name()}_{localvar.name()}({vartype.name()} data) {{\n'
+						res+=f'extern {vartype.name()} Rte_Irv_{instanceobj.name()}_{localvar.name()};\n'
+						if needsprotection:
+							res+='Rte_EnterExclusive();\n'
+						res+=f'Rte_Irv_{instanceobj.name()}_{localvar.name()} = data;\n'
+						if needsprotection:
+							res+='Rte_ExitExclusive();\n'
+					res+='}\n'
+					res+=RunnableApiClose()
+					c << res
+					
+				#(read,runnable)
 			
 			for id, dataelement in instance._rxdataelements.items():
 				runnables = ModelList(dataelement._runnables['DATA_RECEIVE_POINT_BY_VALUES'])._runnable
@@ -476,7 +573,7 @@ extern "C" {{
 				if len(runnables) > 0:
 					res = RunnableApiOpen(runnables)
 					res+=f'static inline Std_ReturnType Rte_Read_{id[0].name()}_{id[1].name()}({dataelement._type.name()} {"" if dataelement._type.isArray() else "*"}data) {{\n'
-					if dataelement._dataelementref.__len__() == 0:
+					if dataelement._dataelementref.__len__() == 0 and dataelement._comSignalRef.__len__() == 0:
 						#unconnected
 						if dataelement._type.isArray():
 							res+=f'memcpy(data, ({dataelement._type.name()})Rte_InitValue_{id[0].name()}_{id[1].name()}, sizeof({dataelement._type.name()}));\n'
@@ -484,18 +581,35 @@ extern "C" {{
 							res+=f'*data = ({dataelement._type.name()})Rte_InitValue_{id[0].name()}_{id[1].name()};\n'
 						res+='return RTE_E_UNCONNECTED;\n}\n'
 					else:
-						if dataelement._storeLocal:
-							res+=f'extern {dataelement._type.name()} {dataelement._buf_name};\n'
-							if dataelement._type.isArray():
-								res+=f'memcpy(data, {dataelement._buf_name}, sizeof({dataelement._buf_name}));\n'
+						needsprotection= not dataelement._type.isAtomic() and dataelement.needProtection()
+						if needsprotection:
+							res+='Rte_EnterExclusive();\n'
+						if dataelement._dataelementref.__len__() > 0:
+							if dataelement._storeLocal:
+								res+=f'extern {dataelement._type.name()} {dataelement._buf_name};\n'
+								if dataelement._type.isArray():
+									res+=f'memcpy(data, {dataelement._buf_name}, sizeof({dataelement._buf_name}));\n'
+								else:
+									res+=f'*data = {dataelement._buf_name};\n'
 							else:
-								res+=f'*data = {dataelement._buf_name};\n'
-						else:
-							res+=f'extern {dataelement._dataelementref[0]._type.name()} {dataelement._dataelementref[0]._buf_name};\n'
-							if dataelement._type.isArray():
-								res+=f'memcpy(data, {dataelement._dataelementref[0]._buf_name}, sizeof({dataelement._dataelementref[0]._buf_name}));\n'
+								res+=f'extern {dataelement._dataelementref[0]._type.name()} {dataelement._dataelementref[0]._buf_name};\n'
+								if dataelement._type.isArray():
+									res+=f'memcpy(data, {dataelement._dataelementref[0]._buf_name}, sizeof({dataelement._dataelementref[0]._buf_name}));\n'
+								else:
+									res+=f'*data = {dataelement._type.Scale(dataelement._dataelementref[0]._type,dataelement._dataelementref[0]._buf_name)};\n'
+						for (systemsig,isig,comSig) in dataelement._comSignalRef:
+							basetype=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
+							# todo: this is wrong, should take compu method from system signal instead
+							compu=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
+							comType=TYPE(basetype,compu=compu)
+							if comType.ScalingNeeded(dataelement._type):
+								res+=f'{{\n{basetype.NATIVE_DECLARATION.value()} temp;\n'
+								res+=f'Com_ReceiveSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, &temp);\n'
+								res+=f'*data = {dataelement._type.Scale(comType,"temp")};\n}}\n'
 							else:
-								res+=f'*data = {dataelement._type.Scale(dataelement._dataelementref[0]._type,dataelement._dataelementref[0]._buf_name)};\n'
+								res+=f'Com_ReceiveSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, data);\n'
+						if needsprotection:
+							res+='Rte_ExitExclusive();\n'
 						res+='return Rte_E_OK;\n}\n'
 					res+=RunnableApiClose()
 					c << res
@@ -505,6 +619,9 @@ extern "C" {{
 				if len(runnables) > 0:
 					res = RunnableApiOpen(runnables)
 					res+=f'static inline Std_ReturnType Rte_Write_{id[0].name()}_{id[1].name()}({dataelement._type.name()} {"*" if dataelement._type.isRecord() else ""}data) {{\n'
+					needsprotection= not dataelement._type.isAtomic() and dataelement.needProtection()
+					if needsprotection:
+						res+='Rte_EnterExclusive();\n'
 					if dataelement._storeLocal:
 						res+=f'extern {dataelement._type.name()} {dataelement._buf_name};\n'
 						if dataelement._type.isArray():
@@ -517,6 +634,19 @@ extern "C" {{
 							res+=f'memcpy({rxdataelement._buf_name}, data, sizeof({rxdataelement._buf_name}));\n'
 						else:
 							res+=f'{rxdataelement._buf_name} = {rxdataelement._type.Scale(dataelement._type, "data")};\n'
+					for (systemsig,isig,comSig) in dataelement._comSignalRef:
+						basetype=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
+						# todo: this is wrong, should take compu method from system signal instead
+						compu=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
+						comType=TYPE(basetype,compu=compu)
+						if comType.ScalingNeeded(dataelement._type):
+							res+=f'{{\n{basetype.NATIVE_DECLARATION.value()} temp = {comType.Scale(dataelement._type,"*data")};\n'
+							res+=f'Com_SendSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, &temp);\n}}\n'
+						else:
+							res+=f'Com_SendSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, data);\n'
+								
+					if needsprotection:
+						res+='Rte_ExitExclusive();\n'
 					res+='return Rte_E_OK;\n}\n'
 					res+=RunnableApiClose()
 					c << res
@@ -531,13 +661,12 @@ extern "C" {{
 						('*' if not arg.DIRECTION.isIN() and not argtype.isArray() or arg.DIRECTION.isIN() and argtype.isRecord() else '') +
 						arg.name())
 				args=','.join(arglist)
-				res += f'static inline Std_ReturnType Rte_Call_{id[0].name()}_{id[1].name()}({args})'
+				res += f'static inline Std_ReturnType Rte_Call_{id[0].name()}_{id[1].name()}({args}) {{\n'
 				if len(operation._dataelementref) == 0:
-					res += '{\n\treturn RTE_E_UNCONNECTED;\n}\n'
-				elif operation._dataelementref[0]._runnables._tasks.__len__() > 0:
+					res += 'return RTE_E_UNCONNECTED;\n}\n'
+				elif not operation._dataelementref[0]._mapping.RteMappedToTaskRef.dest().isNone():
 					fname=f'Rte_Call_{self._csv.name()}_{id[0].name()}_{id[1].name()}'
-					res += f'''{{
-	extern Std_ReturnType {fname}({args});
+					res += f'''extern Std_ReturnType {fname}({args});
 	return {fname}({', '.join(id[1].ARGUMENTS.ARGUMENT_DATA_PROTOTYPE.name())});
 }}
 '''
@@ -550,8 +679,8 @@ extern "C" {{
 					unnamedarg=0
 					runnableargs=ModelList()
 					for arg in portApiOption.PORT_ARG_VALUES.PORT_DEFINED_ARGUMENT_VALUE:
-						arglist.append(f'\n\t\t/* IN */ {TYPE(arg.VALUE_TYPE_TREF.dest(),intbeh).impl_name()} arg_{unnamedarg}')
-						callarglist.append(arg.VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value())
+						arglist.append(f'\n/* IN */ {TYPE(arg.VALUE_TYPE_TREF.dest(),intbeh).impl_name()} arg_{unnamedarg}')
+						runnableargs.append(arg.VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value())
 						unnamedarg+=1
 					for arg, callarg in zip(op._operation.ARGUMENTS.ARGUMENT_DATA_PROTOTYPE, callarglist):
 						argtype=TYPE(arg.TYPE_TREF.dest(),intbeh)
@@ -567,13 +696,16 @@ extern "C" {{
 							arg.name())
 					args=','.join(arglist)
 					voidtype=op._operation.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF.isNone()
-					res += f'''{{
-	extern {"void" if voidtype else "Std_ReturnType"} {opname}({args});
-	{'return ' if not voidtype else ''}{opname}({', '.join(runnableargs)});
-'''
-					res+='return RTE_E_OK;\n}\n' if voidtype else '}\n'
-					res+=RunnableApiClose()
-					c << res
+					res+='Str_ReturnType ret = RTE_E_OK;\n'
+					res+=op._runnables.print_call(f'{"ret = " if not voidtype else ""}{opname}({", ".join(runnableargs)})',f'{"void" if voidtype else "Std_ReturnType"} {opname}({args})')
+#					res += f'''{{
+#	extern {"void" if voidtype else "Std_ReturnType"} {opname}({args});
+#	{'return ' if not voidtype else ''}{opname}({', '.join(runnableargs)});
+#'''
+#					res+='return RTE_E_OK;\n}\n' if voidtype else '}\n'
+					res+='\nreturn ret;\n}\n'
+				res+=RunnableApiClose()
+				c << res
 			
 			for id,mode in instance._modes.items():
 				res = RunnableApiOpen(mode._runnables['MODE_SWITCH_POINT']._runnable)
@@ -609,7 +741,7 @@ for instmap in extract.MAPPINGS.SYSTEM_MAPPING.SW_IMPL_MAPPINGS.SWC_TO_IMPL_MAPP
 	behavior = instmap.COMPONENT_IMPLEMENTATION_REF.dest().BEHAVIOR_REF.dest()
 	for inst in instmap.COMPONENT_IREFS.COMPONENT_IREF.select(lambda self:self.CONTEXT_COMPOSITION_REF.dest() == rootcomposition).TARGET_COMPONENT_REF.dest():
 		if behavior.parent() not in csvs:
-			csvs[behavior.parent()] = Rte_CSV_h(behavior.parent())
+			csvs[behavior.parent()] = CSV(behavior.parent())
 		csvs[behavior.parent()].add(inst,behavior)
 
 # map the ports
@@ -660,8 +792,8 @@ for conn in rootcomposition.SOFTWARE_COMPOSITION_TREF.dest().CONNECTORS.ASSEMBLY
 					txdataelem=provider_inst_obj._servers[(provider_port,operation)]
 					rxdataelem._dataelementref.append(txdataelem)
 					txdataelem._dataelementref.append(rxdataelem)
-					if txdataelem._runnables._tasks.isNone():
-						txdataelem._runnables._tasks=ModelList(set(rxdataelem._runnables._tasks))
+					if txdataelem._mapping.RteMappedToTaskRef.dest().isNone():
+						txdataelem._runnables._activatedByRunnables.update(rxdataelem._runnables)
 	elif provider_port.PROVIDED_INTERFACE_TREF.dest().type_name() == 'MODE-SWITCH-INTERFACE':
 		#for operation in provider_port.PROVIDED_INTERFACE_TREF.dest().OPERATIONS.CLIENT_SERVER_OPERATION:
 		modegroup=provider_port.PROVIDED_INTERFACE_TREF.dest().MODE_GROUP
@@ -683,6 +815,8 @@ for conn in rootcomposition.SOFTWARE_COMPOSITION_TREF.dest().CONNECTORS.ASSEMBLY
 					txdataelem=provider_inst_obj._modes[(provider_port,modegroup)]
 					rxdataelem._dataelementref.append(txdataelem)
 					txdataelem._dataelementref.append(rxdataelem)
+					if rxdataelem._mapping.RteMappedToTaskRef.dest().isNone():
+						ModelList(rxdataelem._runnables.values())._activatedByRunnables.update(txdataelem._runnables['MODE_SWITCH_POINT'])
 		#provider_port.PROVIDED_INTERFACE_TREF.
 for mapping in extract.MAPPINGS.SYSTEM_MAPPING.DATA_MAPPINGS.SENDER_RECEIVER_TO_SIGNAL_MAPPING:
 	port=mapping.DATA_ELEMENT_IREF.CONTEXT_PORT_REF.dest()
@@ -690,12 +824,29 @@ for mapping in extract.MAPPINGS.SYSTEM_MAPPING.DATA_MAPPINGS.SENDER_RECEIVER_TO_
 	csv=csvs[instance.TYPE_TREF.dest()]
 	inst_obj=csv._instances[instance]
 	dataelement=mapping.DATA_ELEMENT_IREF.TARGET_DATA_PROTOTYPE_REF.dest()
-	if (port,dataelement) in inst_obj._txdataelements:
-		pass
-	elif (port,dataelement) in inst_obj._rxdataelements:
+	i=(port,dataelement)
+	if i in inst_obj._txdataelements:
+		dataelement=inst_obj._txdataelements[i]
 		systemsig=mapping.SYSTEM_SIGNAL_REF.dest()
-		isig=systemsig.references()parent().next(lambda e:e.type_name() == 'SYSTEM_SIGNAL')
-		pass
+		isig=systemsig.references().parent().select(lambda e:e.type_name() == 'I-SIGNAL')
+		isigMapping=isig.references().parent().select(lambda e:e.type_name()=='I-SIGNAL-TO-I-PDU-MAPPING')
+		comSig=isigMapping.references().parent().next(lambda e:e.parent().parent()==com)
+		if comSig.isNone():
+			print(f'Error 001: Cannot find Com signal for referenced system signal {mapping.SYSTEM_SIGNAL_REF.value()}')
+			continue
+		dataelement._comSignalRef.append((systemsig,isig,comSig))
+	elif i in inst_obj._rxdataelements:
+		dataelement=inst_obj._rxdataelements[i]
+		systemsig=mapping.SYSTEM_SIGNAL_REF.dest()
+		isig=systemsig.references().parent().select(lambda e:e.type_name() == 'I-SIGNAL')
+		isigMapping=isig.references().parent().select(lambda e:e.type_name()=='I-SIGNAL-TO-I-PDU-MAPPING')
+		comSig=isigMapping.references().parent().next(lambda e:e.parent().parent()==com)
+		if comSig.isNone():
+			print(f'Error 001: Cannot find Com signal for referenced system signal {mapping.SYSTEM_SIGNAL_REF.value()}')
+			continue
+		dataelement._comSignalRef.append((systemsig,isig,comSig))
+	else:
+		print(f'Error 002: Cannot find port mapped signal {i}')
 	
 	#for dataelement in provider_port.PROVIDED_INTERFACE_TREF.dest().DATA_ELEMENTS.VARIABLE_DATA_PROTOTYPE:
 	#	if (provider_port,dataelement) in provider_inst_obj._txdataelements:
@@ -725,8 +876,15 @@ tasks=defaultdict(ModelList)
 # identify sender receiver storage location
 for csv in csvs.values():
 	for instanceobj,instance in csv._instances.items():
+		for runnable in instance._runnables.values():
+			runnable.calcprio()
 		for exclarea in instance._exclusiveAreas.values():
 			exclarea.analyse()
+		for runnable in instance._runnables.values():
+			runnable.runsWithinExclArea()
+		for irv in instance._irvdataelements:
+			irvType=TYPE(irv.TYPE_TREF.dest(),instance._behavior)
+			c << f'{irvType.impl_name()} Rte_Irv_{instanceobj.name()}_{irv.name()};'
 		for txdataelem in instance._txdataelements.values():
 			txstorage=False
 			if txdataelem._dataelementref.__len__() > 0:
@@ -757,14 +915,13 @@ for csv in csvs.values():
 				onTrans=defaultdict(ModelList)
 				onEntry=defaultdict(ModelList)
 				for modeswitchpoint in mode._dataelementref:
-					for (point,modeObj),runnables in modeswitchpoint._runnables.items():
-						for runnable in runnables:
-							if point == 'ON-EXIT':
-								onExit[modeObj.name()].append(runnable)
-							elif point == 'ON-ENTRY':
-								onEntry[modeObj.name()].append(runnable)
-							elif point == 'ON-TRANS':
-								onTrans[modeObj.name()].append(runnable)
+					for (point,modeObj),runnable in modeswitchpoint._runnables.items():
+						if point == 'ON-EXIT':
+							onExit[modeObj.name()].append(runnable)
+						elif point == 'ON-ENTRY':
+							onEntry[modeObj.name()].append(runnable)
+						elif point == 'ON-TRANS':
+							onTrans[modeObj.name()].append(runnable)
 				def PrintSwitch(c, mode, runnableDict):
 					for i,m in enumerate(mode._modeGroup.TYPE_TREF.dest().MODE_DECLARATIONS.MODE_DECLARATION):
 						runnables=runnableDict[m.name()].sort(key=lambda e:e._taskMappings[0].RtePositionInTask.value().default(0xffffffff))
@@ -796,7 +953,7 @@ for csv in csvs.values():
 				c << f'if(Rte_mode_next_{instanceobj.name()}_{id[0].name()}_{id[1].name()} != mode) {{\n'
 				c << f'Rte_mode_next_{instanceobj.name()}_{id[0].name()}_{id[1].name()} = mode;'
 				# use one task mapping, doesn't matter which since all modeswitches must be scheduled by the same task
-				mappedRunnable=mode._dataelementref[0]._runnables.values().__iter__().__next__()[0]
+				mappedRunnable=mode._dataelementref[0]._runnables.values().__iter__().__next__()
 				taskMapping=mappedRunnable._taskMappings.next(lambda e:e.RteEventRef.dest().START_ON_EVENT_REF.dest() == mappedRunnable._runnable)
 				task = taskMapping.RteMappedToTaskRef.dest()
 				if not task.isNone():

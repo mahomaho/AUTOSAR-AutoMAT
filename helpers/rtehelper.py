@@ -15,9 +15,15 @@ class TYPE():
 	_type_base=None
 	_compu=ModelList()
 	#_int_beh=None
-	def __init__(self,type_ref, internalBehavior=None):
+	def __init__(self,type_ref, internalBehavior=None,compu=None):
 		self._type=type_ref
 		# internalBehaviour only needed for application data types
+		if type_ref.type_name() == 'SW-BASE-TYPE':
+			self._type_root=type_ref
+			self._type_base=type_ref
+			self._impl_type=type_ref
+			self._compu=compu
+			return
 		if type_ref.type_name() == 'APPLICATION-PRIMITIVE-DATA-TYPE':
 			self._compu=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
 			if internalBehavior is not None:
@@ -40,6 +46,8 @@ class TYPE():
 		return self._type_root.CATEGORY.value() == 'ARRAY'
 	def isRecord(self):
 		return self._type_root.CATEGORY.value() == 'RECORD'
+	def isAtomic(self):
+		return self._type_root.CATEGORY.value() == 'VALUE' and int(self._type_base.BASE_TYPE_SIZE.value()) <= 64
 	def isAppl(self):
 		return self._type.type_name() is not 'IMPLEMENTATION-DATA-TYPE'
 	def name(self):
@@ -149,4 +157,21 @@ def ReferencedObjects(obj):
 	CreateRefs(obj,reflist)
 	return reflist
 
+class OsTask():
+	prio=0
+	_task=None
+	_tasks={}
+	def __init__(self, task):
+		self._task=task
+		self.prio=task.OsTaskPriority.value()
+	@staticmethod
+	def get(task):
+		if task in OsTask._tasks:
+			return OsTask._tasks[task]
+		else:
+			t=OsTask(task)
+			OsTask._tasks[task]=t
+			return t
+			
+		
 		
