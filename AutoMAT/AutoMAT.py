@@ -130,7 +130,7 @@ class ModelList (list):
 	
 	def __getattr__(self, name):
 		if len(self) == 0:
-			return self
+			return ModelList()
 		try:
 			attr = getattr(self[0],name)
 			if not issubclass(type(attr), ModelList) and callable(attr):

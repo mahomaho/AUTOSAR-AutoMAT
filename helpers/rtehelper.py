@@ -111,7 +111,12 @@ class TYPE():
 		else:
 			#todo
 			return False
-		
+	def copy(self, tovar, fromT, var):
+		if self.isArray():
+			#todo
+			return f'memcpy({tovar}, {var}, sizeof({self.impl_name()}));\n'
+		else:
+			return f'{tovar} = {self.Scale(fromT,var)};\n'
 	def Scale(self,fromT, var):
 		toT = self
 		fromC=fromT._compu
