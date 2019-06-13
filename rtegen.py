@@ -35,11 +35,11 @@ rootcomposition = extract.ROOT_SOFTWARE_COMPOSITIONS.ROOT_SW_COMPOSITION_PROTOTY
 
 
 class CWriter():
-	_indent = None
+	_indent = 0
 	_filename = None
 	_content=None
+	_file=None
 	def __init__(self, filename):
-		self._indent=0
 		self._filename = filename
 		self._content=''
 		print('opened file ' + filename + ' for write')
@@ -691,8 +691,10 @@ extern "C" {{
 		c << '\n// Define all PIM access functions'
 		for pim in self._internal_behavior.PER_INSTANCE_MEMORYS.PER_INSTANCE_MEMORY:
 			name=f'Rte_Pim_{self._internal_behavior.name()}_{pim.name()}'
-			c << f'static inline {pim.TYPE.value()}* Rte_Pim_{pim.name()}(void) {{'
-			c << f'extern {pim.TYPE.value()} {name};\nreturn &{name};\n}}\n'
+			c << f'''static inline {pim.TYPE.value()}* Rte_Pim_{pim.name()}(void) {{
+				extern {pim.TYPE.value()} {name};
+				return &{name};
+			}}'''
 		
 		# read and write functions
 		if self._internal_behavior.SUPPORTS_MULTIPLE_INSTANTIATION.value().toBool().default(False):
@@ -960,13 +962,15 @@ extern "C" {{
 			
 			for id,mode in instance._modes.items():
 				res = RunnableApiOpen(mode._runnables['MODE_SWITCH_POINT']._runnable)
-				modeType=TYPE(mode._modeGroup.TYPE_TREF.dest(),instance._behavior)
 				name=f'{id[0].name()}_{id[1].name()}'
-				res += f'''static inline Std_ReturnType Rte_Switch_{name}({modeType.impl_name()} mode){{
-					extern Std_ReturnType Rte_Switch_{self._csv.name()}_{name}({modeType.impl_name()} mode);
-					return Rte_Switch_{self._csv.name()}_{name}(mode);
-				}}
-				'''
+				res += f'static inline Std_ReturnType Rte_Switch_{name}({mode._type.impl_name()} mode){{\n'
+				if mode._dataelementref.__len__() > 0:
+					res+=f'''extern Std_ReturnType Rte_Switch_{self._csv.name()}_{name}({mode._type.impl_name()} mode);
+						return Rte_Switch_{self._csv.name()}_{name}(mode);
+					}}
+					'''
+				else:
+					res+='return RTE_E_UNCONNECTED;\n}\n'
 				res+=RunnableApiClose()
 				c << res
 			
@@ -1174,6 +1178,14 @@ for csv in csvs.values():
 		for runnable in instance._runnables.values():
 			for implicit,type in runnable._implicits.items():
 				c << f'{type.impl_name()} {implicit};'
+		c << '// pim buffers'
+		for pim in instance._behavior.PER_INSTANCE_MEMORYS.PER_INSTANCE_MEMORY:
+			if pim.INIT_VALUE.value().default('') != '':
+				init=f' = {pim.INIT_VALUE.value()}'
+			else:
+				init=''
+			c << f'Rte_PimType_{csv._csv.name()}_{pim.TYPE.value()} Rte_Pim_{instance._behavior.name()}_{pim.name()}{init};'
+
 		# identify runnables to be scheduled
 		for timingEvent in instance._behavior.EVENTS.TIMING_EVENT:
 			# all runnables triggered by a timing event should be scheduled
@@ -1334,8 +1346,22 @@ void Rte_StartTiming(void);
 
 #endif // RTE_MAIN_H_
 '''
-
 c.close()
+
+c = CWriter('Rte_Main.c')
+c << '''#include "Rte_Main.h"
+
+Std_ReturnType Rte_Start(void) {
+}
+Std_ReturnType Rte_Stop(void);
+//void Rte_PartitionTerminated_<PID>(void)
+//void Rte_PartitionRestarting_<PID>(void)
+//Std_ReturnType Rte_RestartPartition_<PID>(void)
+//void Rte_Init_<InitContainer>(void)
+void Rte_StartTiming(void);
+'''
+c.close()
+
 WeAreDone.err()
 		
 
