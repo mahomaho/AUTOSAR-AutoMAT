@@ -53,7 +53,7 @@ class TYPE():
 			if internalBehavior is not None:
 				type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().MODE_REQUEST_TYPE_MAPS.MODE_REQUEST_TYPE_MAP.next(lambda self: self.MODE_GROUP_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
 		self._impl_type = type_ref
-		while type_ref.type_name() == 'IMPLEMENTATION-DATA-TYPE' and type_ref.CATEGORY.value() == 'TYPE_REFERENCE':
+		while type_ref.CATEGORY.value() == 'TYPE_REFERENCE':
 			type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest()
 		self._type_root = type_ref
 		self._type_base=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
@@ -62,6 +62,8 @@ class TYPE():
 		return self._type_root.CATEGORY.value() == 'ARRAY'
 	def isRecord(self):
 		return self._type_root.CATEGORY.value() == 'RECORD'
+	def isPrimitive(self):
+		return self._type_root.CATEGORY.value() == 'VALUE'
 	def isAtomic(self):
 		return self._type_root.CATEGORY.value() == 'VALUE' and int(self._type_base.BASE_TYPE_SIZE.value()) <= 64
 	def isAppl(self):
@@ -74,20 +76,64 @@ class TYPE():
 		return self._type_base.BASE_TYPE_ENCODING.value() in ('2C','IEEE754')
 	def base_isFloat(self):
 		return self._type_base.BASE_TYPE_ENCODING.value() == 'IEEE754'
+	def base_isBoolean(self):
+		return self._type_base.BASE_TYPE_ENCODING.value() == 'BOOLEAN'
 	def base_size(self):
 		return int(self._type_base.BASE_TYPE_SIZE.value())
-	def VALUE2str(self,VALUE_SPEC):
-		if self.isAppl():
-			val = float(VALUE_SPEC.APPLICATION_VALUE_SPECIFICATION.VALUE.value().default('0'))
-			if self._compu.CATEGORY.value() == 'LINEAR':
-				toF = float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
-				toO=float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value().default('0')) / float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
-				val=(val+toO)/toF
-			if not self.base_isFloat():
-				val=val.__round__()
-			return str(val)
+	def element_type(self):
+		elementtype=TYPE(self._type_root.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest())
+		elementtype._compu=self._compu
+		return elementtype
+	def scale_val(self,val):
+		if self._compu.CATEGORY.value() == 'LINEAR':
+			toF = float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+			toO=float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value().default('0')) / float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+			val=(val+toO)/toF
+		return val
+	def str2val(self,valuestring):
+		if self.base_isFloat():
+			return float(valuestring.default('0'))
+		elif self.base_isBoolean():
+			val = valuestring.default('False').lower()
+			if val in ('true','false'):
+				return val=='true'
+			else:
+				return int(val,0)
 		else:
-			return VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value()
+			return int(valuestring.default('0'),0)
+		
+		
+	def print_val(self,val):
+		if self.base_isFloat():
+			return str(val)
+		elif self.base_isSigned():
+			return str(val.__round__())
+		elif self.base_isBoolean():
+			return 'TRUE' if val else 'FALSE'
+		else:
+			return str(val.__round__())+'U'
+		
+	def VALUE2str(self,VALUE_SPEC):
+		while not VALUE_SPEC.CONSTANT_REFERENCE.isNone():
+			VALUE_SPEC=VALUE_SPEC.CONSTANT_REFERENCE.CONSTANT_REF.dest().VALUE_SPEC
+		if self.isArray():
+			elementtype=self.element_type()
+			vals=[]
+			for val in VALUE_SPEC.ARRAY_VALUE_SPECIFICATION.ELEMENTS.NUMERICAL_VALUE_SPECIFICATION:
+				val=elementtype.str2val(val.VALUE.value())
+				val=elementtype.scale_val(val)
+				vals.append(elementtype.print_val(val))
+			return f'{{{", ".join(vals)}}}'
+		else:
+			if not VALUE_SPEC.APPLICATION_VALUE_SPECIFICATION.isNone():
+				val=self.str2val(VALUE_SPEC.APPLICATION_VALUE_SPECIFICATION.VALUE.value())
+				val=self.scale_val(val)
+			elif not VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.isNone():
+				val=self.str2val(VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value())
+				val=self.scale_val(val)
+			else:
+				val=0.0
+			return self.print_val(val)
 	def isLinear(self):
 		if self._compu.isNone():
 			return True
@@ -98,6 +144,7 @@ class TYPE():
 			   self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V.__len__() <= 1):
 				return True
 		return False
+			
 	def ScalingNeeded(self,fromT):
 		if fromT.isLinear() and self.isLinear():
 			fromCoffs=fromT._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0]
@@ -111,10 +158,22 @@ class TYPE():
 		else:
 			#todo
 			return False
+	#def _arrayElement(self):
+	#	assert(self.isArray())
+	#	toelementtype=TYPE(self._type_root.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest())
+	#	toelementtype._compu=self._compu
+	#	return toelementtype
+		
 	def copy(self, tovar, fromT, var):
 		if self.isArray():
-			#todo
-			return f'memcpy({tovar}, {var}, sizeof({self.impl_name()}));\n'
+			res=f'for(int Rte_i = 0; Rte_i < {self._type_root.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].ARRAY_SIZE.value()}; Rte_i++) {{\n'
+			#toelementtype=TYPE(self._type_root.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest())
+			#toelementtype._compu=self._compu
+			#fromelementtype=TYPE(fromT._type_root.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest())
+			#fromelementtype._compu=fromT._compu
+			res+=f'{tovar}[Rte_i] = {self.element_type().Scale(fromT.element_type(),var+"[Rte_i]")};\n'
+			res+='}\n'
+			return res
 		else:
 			return f'{tovar} = {self.Scale(fromT,var)};\n'
 	def Scale(self,fromT, var):

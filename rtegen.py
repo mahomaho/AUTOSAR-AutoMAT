@@ -80,7 +80,7 @@ class _Rte_type_h():
 			try:
 				deps = ModelList()
 				props = impltype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0]
-				if not impltype.TYPE_EMITTER.value().isNone() and impltype.TYPE_EMITTER.value() != 'RTE':
+				if not impltype.TYPE_EMITTER.value().isNone() and impltype.TYPE_EMITTER.value() not in  ('RTE', 'BSW'):
 					self._rte_types_includes[impltype.TYPE_EMITTER.value()] = f'#include "{impltype.TYPE_EMITTER.value()}"'
 					self._handledtypes.add(name)
 					continue
@@ -110,6 +110,20 @@ class _Rte_type_h():
 					for dim in impltype.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT:
 						res += f'[{dim.ARRAY_SIZE.value()}]'
 					res += ';'
+				elif impltype.CATEGORY.value() == 'DATA_REFERENCE':
+					tqlA=props.SW_POINTER_TARGET_PROPS.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].SW_IMPL_POLICY.value().default("").lower()
+					tqlB=props.SW_IMPL_POLICY.value().default("").lower()
+					addtqlA=props.SW_POINTER_TARGET_PROPS.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].ADDITIONAL_NATIVE_TYPE_QUALIFIER.value().default("").lower()
+					addtqlB=props.ADDITIONAL_NATIVE_TYPE_QUALIFIER.value().default("").lower()
+					if props.SW_POINTER_TARGET_PROPS.TARGET_CATEGORY.value() == 'VALUE':
+						typename = props.SW_POINTER_TARGET_PROPS.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest().NATIVE_DECLARATION.value()
+					elif props.SW_POINTER_TARGET_PROPS.TARGET_CATEGORY.value() == 'TYPE_REFERENCE':
+						typename = props.SW_POINTER_TARGET_PROPS.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest().name()
+						deps.append(typename)
+					else:
+						raise 'not supported'
+					res=f'typedef {tqlA} {addtqlA} {typename} * {tqlB} {addtqlB} {name};'
+						
 				else:
 					raise 'not supported'
 				#print(res)
@@ -122,7 +136,7 @@ class _Rte_type_h():
 		self._pimtypes += pimtype + '\n'
 		
 	def Write_Rte_type(self):
-		c = CWriter('Rte_type.h')
+		c = CWriter('Rte_Type.h')
 		c << '''#ifndef RTE_TYPE_H
 #define RTE_TYPE_H
 
@@ -141,6 +155,7 @@ class _Rte_type_h():
 						numfailed+=1
 						self._typedefs[name] = (val,deps)
 						raise Exception('wait with type until deps generated')
+				c << f'#define _DEFINED_TYPEDEF_FOR_{name}_'
 				c << val
 				self._handledtypes.add(name)
 				numfailed=0
@@ -166,7 +181,7 @@ class CSV():
 			_type=None
 			_compu=None
 			#_initval=None
-			_rxcomspec=None
+			_rxcomspec=ModelList()
 			_txcomspec=None
 			_runnables=None
 			_storeLocal=None
@@ -193,13 +208,20 @@ class CSV():
 				return minprio < maxprio
 			def print_read(self,to_varptr):
 				res=""
+				if self._type.isArray():
+					to_var=to_varptr
+				else:
+					if to_varptr[0]=='&':
+						to_var=to_varptr[1:]
+					else:
+						to_var='*'+to_varptr
 				if self._dataelementref.__len__() > 0:
 					if self._storeLocal:
 						res+=f'extern {self._type.name()} {self._buf_name};\n'
-						res+=self._type.copy(f'*{to_varptr}',self._type, self._buf_name)
+						res+=self._type.copy(f'{to_var}',self._type, self._buf_name)
 					else:
 						res+=f'extern {self._dataelementref[0]._type.name()} {self._dataelementref[0]._buf_name};\n'
-						res+=self._type.copy(f'*{to_varptr}',self._dataelementref[0]._type, self._dataelementref[0]._buf_name)
+						res+=self._type.copy(f'{to_var}',self._dataelementref[0]._type, self._dataelementref[0]._buf_name)
 				for (systemsig,isig,comSig) in self._comSignalRef:
 					basetype=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
 					# todo: this is wrong, should take compu method from system signal instead
@@ -208,18 +230,18 @@ class CSV():
 					if comType.ScalingNeeded(self._type):
 						res+=f'{{\n{basetype.NATIVE_DECLARATION.value()} temp;\n'
 						res+=f'Com_ReceiveSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, &temp);\n'
-						res+=self._type.copy(f'*{to_varptr}',comType,'temp') + '}\n'
+						res+=self._type.copy(f'{to_var}',comType,'temp') + '}\n'
 					else:
 						res+=f'Com_ReceiveSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, {to_varptr});\n'
 				return res
-			def print_write(self, varptr):
+			def print_write(self, var):
 				res=""
 				if self._storeLocal:
 					res+=f'extern {self._type.name()} {self._buf_name};\n'
-					res+=self._type.copy(self._buf_name,self._type,varptr)
+					res+=self._type.copy(self._buf_name,self._type,var)
 				for rxdataelement in self._dataelementref.select(lambda e: e._storeLocal):
 					res+=f'extern {rxdataelement._type.name()} {rxdataelement._buf_name};\n'
-					res+=rxdataelement._type.copy(rxdataelement._buf_name,self._type,varptr)
+					res+=rxdataelement._type.copy(rxdataelement._buf_name,self._type,var)
 						
 				for (systemsig,isig,comSig) in self._comSignalRef:
 					basetype=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
@@ -228,11 +250,17 @@ class CSV():
 					comType=TYPE(basetype,compu=compu)
 					if comType.ScalingNeeded(self._type):
 						res+=f'{{\n{basetype.NATIVE_DECLARATION.value()} temp;\n'
-						res+=comType.copy('temp',self._type,varptr)
+						res+=comType.copy('temp',self._type,var)
 						res+=f'Com_SendSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, &temp);\n}}\n'
 					else:
-						res+=f'Com_SendSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, {varptr});\n'
+						res+=f'Com_SendSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, &{var});\n'
 				return res
+		class CalParam():
+			_runnables=None
+			_type=None
+			def __init__(self,param,behavior):
+				self._runnables=ModelList()
+				self._type=TYPE(param.TYPE_TREF.dest(),behavior)
 		class CSServer():
 			_dataelementref=None
 			_operation=None
@@ -254,7 +282,7 @@ class CSV():
 				for arg in operation.ARGUMENTS.ARGUMENT_DATA_PROTOTYPE:
 					self._args.append((arg.DIRECTION.value(),TYPE(arg.TYPE_TREF.dest(),intbeh),arg.name()))
 			def print_def(self):
-				if self._operation.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF.isNone():
+				if not self._operation.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF.isNone():
 					ret='extern Std_ReturnType '
 				else:
 					ret='extern void '
@@ -264,8 +292,18 @@ class CSV():
 				else:
 					args=[]
 					for direction,typeref,varname, in self._args:
-						args.append(f'\n/* {direction} */ {typeref.impl_name()} ' +
-							('*' if not direction=='IN' and not typeref.isArray() or direction=='IN' and typeref.isRecord() else '') + varname)
+						if direction=='IN':
+							if typeref.isArray():
+								args.append(f'\n/* IN */ const {typeref.impl_name()} {varname}')
+							elif typeref.isRecord():
+								args.append(f'\n/* IN */ const {typeref.impl_name()} *{varname}')
+							else:
+								args.append(f'\n/* IN */ {typeref.impl_name()} {varname}')
+						else:
+							if typeref.isArray():
+								args.append(f'\n/* {direction} */ {typeref.impl_name()} {varname}')
+							else:
+								args.append(f'\n/* {direction} */ {typeref.impl_name()} *{varname}')
 					ret+=','.join(args)
 				ret+=');\n'
 				return ret
@@ -380,7 +418,7 @@ class CSV():
 					res+=f'{command};\n'
 				if self._post !='':
 					res+=f'Rte_EnterExclusive();\n{self._post}Rte_ExitExclusive();\n'
-				return res+'}\n'
+				return res+'}'
 		class ExclusiveArea():
 			_runnables=None
 			_runnables_canEnter=None
@@ -410,6 +448,7 @@ class CSV():
 		_behavior=None
 		_rxdataelements=None
 		_txdataelements=None
+		_calparams=None
 		_irvdataelements=None
 		_clients=None
 		_servers=None
@@ -437,6 +476,7 @@ class CSV():
 			self._runnables={}
 			self._rxdataelements={}
 			self._txdataelements={}
+			self._calparams={}
 			self._irvdataelements=defaultdict(ModelList)
 			self._clients={}
 			self._servers={}
@@ -471,6 +511,9 @@ class CSV():
 					self._set_dataref(dataref,self._txdataelements,runnableObj,'DATA_SEND_POINTS',beh,instance)
 				for dataref in runnable.DATA_WRITE_ACCESSS.VARIABLE_ACCESS.ACCESSED_VARIABLE.AUTOSAR_VARIABLE_IREF:
 					self._set_dataref(dataref,self._txdataelements,runnableObj,'DATA_WRITE_ACCESSS',beh,instance)
+				for calparamref in runnable.PARAMETER_ACCESSS.PARAMETER_ACCESS.ACCESSED_PARAMETER.LOCAL_PARAMETER_REF.dest():
+					calparam=self._calparams.setdefault(calparamref,self.CalParam(calparamref,beh))
+					calparam._runnables.append(runnableObj)
 				for operationref in runnable.SERVER_CALL_POINTS.SYNCHRONOUS_SERVER_CALL_POINT.OPERATION_IREF:
 					self._set_operationref(operationref,self._clients,runnableObj)
 				for operationref in runnable.SERVER_CALL_POINTS.ASYNCHRONOUS_SERVER_CALL_POINT.OPERATION_IREF:
@@ -511,16 +554,35 @@ class CSV():
 		instanceObj = self._instances[instance]=self.Instance(instance,behavior,self)
 		self._internal_behavior=behavior
 	def Write_Rte_SWC_type_h(self):
-		c = CWriter(f'Rte_{self._csv.name()}_type.h')
-		c << f'''#ifndef RTE_{self._csv.name().upper()}_type_H
-#define RTE_{self._csv.name().upper()}_H
+		c = CWriter(f'Rte_{self._csv.name()}_Type.h')
+		c << f'''#ifndef RTE_{self._csv.name().upper()}_TYPE_H
+#define RTE_{self._csv.name().upper()}_TYPE_H
 
 #include "Rte_Type.h"
 
 '''
-		refs=ReferencedObjects(self._internal_behavior)
+		interfaces=self._csv.PORTS.P_PORT_PROTOTYPE.PROVIDED_INTERFACE_TREF.dest() + self._csv.PORTS.R_PORT_PROTOTYPE.REQUIRED_INTERFACE_TREF.dest()
+		reftypes=interfaces.DATA_ELEMENTS.VARIABLE_DATA_PROTOTYPE.TYPE_TREF.dest()
+		reftypes.extend(interfaces.OPERATIONS.siblings().ARGUMENTS.ARGUMENT_DATA_PROTOTYPE.TYPE_TREF.dest())
+		for pimtype in set(self._internal_behavior.PER_INSTANCE_MEMORYS.PER_INSTANCE_MEMORY.TYPE_DEFINITION.value()):
+			try:
+				reftypes.append(typedictionary['IMPLEMENTATION-DATA-TYPE'].next(lambda e:e.name() == pimtype.__str__()))
+			except:
+				pass
+		# explicit and implicit irvs, rtyped pims etc
+		reftypes.extend(self._internal_behavior.siblings().VARIABLE_DATA_PROTOTYPE.TYPE_TREF.dest())
+		reftypes.extend(self._internal_behavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.foreach(lambda e:(e.APPLICATION_DATA_TYPE_REF.dest(),e.IMPLEMENTATION_DATA_TYPE_REF.dest())))
+		reftypes.extend(self._internal_behavior.siblings().PARAMETER_DATA_PROTOTYPE.TYPE_TREF.dest())
+		refs={}
+		for reftype in reftypes:
+			refs[reftype.name()]=reftype
+		
+
+		
+		#refs=ReferencedObjects(self._internal_behavior)
 		scales={}
-		for scale in (refs['APPLICATION-PRIMITIVE-DATA-TYPE'] + refs['IMPLEMENTATION-DATA-TYPE']).SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL.COMPU_METHOD_REF.dest().select(lambda e:e.CATEGORY.value() == 'TEXTTABLE').COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE:
+		#for scale in (refs['APPLICATION-PRIMITIVE-DATA-TYPE'] + refs['IMPLEMENTATION-DATA-TYPE']).SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL.COMPU_METHOD_REF.dest().select(lambda e:e.CATEGORY.value() == 'TEXTTABLE').COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE:
+		for scale in ModelList(refs.values()).SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL.COMPU_METHOD_REF.dest().select(lambda e:e.CATEGORY.value() == 'TEXTTABLE').COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE:
 			if not scale.SYMBOL.isNone():
 				name = scale.SYMBOL.value()
 			elif not scale.COMPU_CONST.VT.isNone():
@@ -532,12 +594,35 @@ class CSV():
 			if scale.LOWER_LIMIT.value() != scale.UPPER_LIMIT.value():
 				continue
 			scales[name] = scale.LOWER_LIMIT.value()
+				
 		for name, val in scales.items():
-			c << f'#ifndef {name}'
-			c << f'#define {name} {val}\n#endif // {name}'
+			c << f'''#ifndef {name}
+				#define {name} {val}
+				#endif // {name}
+				'''
 		c << f'''
-#endif // RTE_{self._csv.name().upper()}_type_H
+#endif // RTE_{self._csv.name().upper()}_TYPE_H
 '''
+		# get all the used mode ports
+		refmodedeclgroups=set(interfaces.MODE_GROUP.TYPE_TREF.dest())
+		for modedeclgroup in refmodedeclgroups:
+			# should use sorted index if category is ALPHABETIC_ORDER and specified value if EXPLICIT_ORDER
+			modetype=TYPE(modedeclgroup,self._internal_behavior)
+			# cannot find that this type should be generated but necessary to get example to run remove?
+			c << f'''
+				#ifndef RTE_MODETYPE_{modedeclgroup.name()}
+				#define RTE_MODETYPE_{modedeclgroup.name()}
+				typedef {modetype.impl_name()} Rte_ModeType_{modedeclgroup.name()};
+				#endif'''
+			for i,mode in enumerate(modedeclgroup.MODE_DECLARATIONS.MODE_DECLARATION.sort(lambda e:e.name())):
+				name=f'RTE_MODE_{modedeclgroup.name()}_{mode.name()}'
+				c << f'''#ifndef {name}
+					#define {name} {i}
+					#endif'''
+			c << f'''#ifndef RTE_TRANSITION_{modedeclgroup.name()}
+				#define RTE_TRANSITION_{modedeclgroup.name()} {len(modedeclgroup.MODE_DECLARATIONS.MODE_DECLARATION)}
+				#endif'''
+
 		c.close()
 		
 	def Write_Rte_SWC_h(self):
@@ -554,7 +639,13 @@ class CSV():
 extern "C" {{
 #endif
 
-#include "Rte_{self._csv.name()}_type.h"'''
+#include "Rte_{self._csv.name()}_Type.h"
+#include <Os.h>
+#include <Com.h>
+
+#define Rte_EnterExclusive()	SuspendAllInterrupts()
+#define Rte_ExitExclusive()		ResumeAllInterrupts()
+'''
 		used_runnables = self._internal_behavior.RUNNABLES.RUNNABLE_ENTITY
 		res = ''
 		for i,runnable in enumerate(used_runnables.name()):
@@ -621,17 +712,31 @@ extern "C" {{
 						if needsprotection:
 							varname=f'Rte_Implicit_{irv._runnable.name()}_Irv_{instanceobj.name()}_{localvar.name()}'
 							accesslist._runnable._implicits[varname] = vartype
+							decl = f'''extern {vartype.impl_name()} {varname};
+							extern {vartype.impl_name()} {irvvarname};
+							'''
 							if irv._read:
-								irv._runnable._pre+=vartype.copy(varname,vartype,irvvarname)
+								irv._runnable._pre+=decl+vartype.copy(varname,vartype,irvvarname)
 							else:
-								irv._runnable._post+=vartype.copy(irvvarname,vartype,varname)
+								irv._runnable._post+=decl+vartype.copy(irvvarname,vartype,varname)
 						else:
 							varname=irvvarname
 						res = RunnableApiOpen([irv._runnable])
 						if irv._read:
-							res+=f'static inline {vartype.name()} Rte_IrvIRead_{irv._runnable.name()}_{localvar.name()}(void) {{\n'
+							if vartype.isPrimitive():
+								rettype=vartype.name()
+							elif vartype.isArray():
+								rettype='const ' + vartype.element_type().name()+'*'
+							elif vartype.isRecord():
+								rettype='const ' + vartype.name()+'*'
+							else:
+								rettype='error not supported type category'
+							res+=f'static inline {rettype} Rte_IrvIRead_{irv._runnable.name()}_{localvar.name()}(void) {{\n'
 							res+=f'extern {vartype.name()} {varname};\n'
-							res+=f'return {varname};\n}}\n'
+							if vartype.isRecord():
+								res+=f'return &{varname};\n}}\n'
+							else:
+								res+=f'return {varname};\n}}\n'
 						else:
 							res+=f'static inline void Rte_IrvWrite_{irv._runnable.name()}_{localvar.name()}({vartype.name()} data) {{\n'
 							res+=f'extern {vartype.name()} {varname};\n'
@@ -654,14 +759,24 @@ extern "C" {{
 								needsprotection=irv._runnable._minprio < maxwriteprio
 							else:
 								needsprotection=False
-							res+=f'static inline {vartype.name()} Rte_IrvRead_{irv._runnable.name()}_{localvar.name()}(void) {{\n'
-							res+=f'extern {vartype.name()} Rte_Irv_{instanceobj.name()}_{localvar.name()};\n'
-							if needsprotection:
-								res+='Rte_EnterExclusive();\n'
-							res+=f'{vartype.name()} ret = Rte_Irv_{instanceobj.name()}_{localvar.name()};\n'
-							if needsprotection:
-								res+='Rte_ExitExclusive();\n'
-							res+='return ret;\n'
+							if vartype.isPrimitive():
+								res+=f'static inline {vartype.name()} Rte_IrvRead_{irv._runnable.name()}_{localvar.name()}(void) {{\n'
+								res+=f'extern {vartype.name()} Rte_Irv_{instanceobj.name()}_{localvar.name()};\n'
+								if needsprotection:
+									res+='Rte_EnterExclusive();\n'
+								res+=f'{vartype.name()} ret = Rte_Irv_{instanceobj.name()}_{localvar.name()};\n'
+								if needsprotection:
+									res+='Rte_ExitExclusive();\n'
+								res+='return ret;\n'
+							else:
+								if vartype.isArray():
+									rettype=vartype.element_type().name()+'*'
+								elif vartype.isRecord():
+									rettype=vartype.name()+'*'
+								else:
+									rettype='error not supported type category'
+								res+=f'static inline void Rte_IrvRead_{irv._runnable.name()}_{localvar.name()}({rettype} data) {{\n'
+								to.do()
 						else:
 							if not atomic:
 								needsprotection=irv._runnable._minprio < maxreadprio
@@ -684,29 +799,37 @@ extern "C" {{
 				runnables = dataelement._runnables['DATA_READ_ACCESSS']
 				for runnable in runnables:
 					res = RunnableApiOpen([runnable._runnable])
-					res+=f'static inline Std_ReturnType Rte_IRead_{runnable._runnable.name()}_{id[0].name()}_{id[1].name()}({dataelement._type.name()} {"" if dataelement._type.isArray() else "*"}data) {{\n'
+					if dataelement._type.isPrimitive():
+						rettype=dataelement._type.name()
+					elif dataelement._type.isArray():
+						rettype='const ' + dataelement._type.element_type().name()+'*'
+					elif dataelement._type.isRecord():
+						rettype='const ' + dataelement._type.name()+'*'
+					else:
+						rettype='error not supported type category'
+					res+=f'static inline {rettype} Rte_IRead_{runnable._runnable.name()}_{id[0].name()}_{id[1].name()}(void) {{\n'
 					if dataelement._dataelementref.__len__() == 0 and dataelement._comSignalRef.__len__() == 0:
 						#unconnected
-						res+=dataelement._type.copy('*data',dataelement._type, f'Rte_InitValue_{id[0].name()}_{id[1].name()}')
-						res+='return RTE_E_UNCONNECTED;\n}\n'
+						res+=f'return ({dataelement._type.name()}){dataelement._type.VALUE2str(dataelement._rxcomspec.INIT_VALUE)};\n}}\n'
 					else:
-						if dataelement._comSignalRef.__len__() > 0 or runnable._minprio < max(ModelList(dataelement._dataelementref._runnables.values())._maxprio.append(runnable._maxprio)):
+						if dataelement._comSignalRef.__len__() > 0 or runnable._minprio < max(ModelList(dataelement._dataelementref._runnables.values())._maxprio.append(runnable._maxprio)) or dataelement._type.isArray():
 							# protected variable
 							vartype=dataelement._type
 							varname=f'Rte_Implicit_{runnable._runnable.name()}_SR_{id[0].name()}_{id[1].name()}'
 							runnable._implicits[varname]=vartype
-							runnable._pre+=dataelement.print_read(varname)
+							if not vartype.isArray():
+								varnameptr='&'+varname
+							else:
+								varnameptr=varname
+							runnable._pre+=f'extern {vartype.impl_name()} {varname};'
+							runnable._pre+=dataelement.print_read(varnameptr)
+							res+=f'extern {vartype.name()} {varname};\n'
+							res+=f'return {varname};\n}}\n'
 						else:
 							# no need for access protection
-							if dataelement._storeLocal:
-								vartype=dataelement._type
-								varname=dataelement._buf_name
-							else:
-								vartype=dataelement._dataelementref[0]._type
-								varname=dataelement._dataelementref[0]._buf_name
-						res+=f'extern {vartype.name()} {varname};\n'
-						res+=dataelement._type.copy('*data',vartype,varname)
-						res+='return RTE_E_OK;\n}\n'
+							res+=f' {dataelement._type.impl_name()} temp;\n'
+							res+=dataelement.print_read('&temp')
+							res+='return temp;\n}\n'
 					res+=RunnableApiClose()
 					c << res
 				runnables = dataelement._runnables['DATA_RECEIVE_POINT_BY_VALUES']._runnable
@@ -728,34 +851,17 @@ extern "C" {{
 					res+=f'static inline Std_ReturnType Rte_Read_{id[0].name()}_{id[1].name()}({dataelement._type.name()} {"" if dataelement._type.isArray() else "*"}data) {{\n'
 					if dataelement._dataelementref.__len__() == 0 and dataelement._comSignalRef.__len__() == 0:
 						#unconnected
-						res+=dataelement._type.copy('*data',dataelement._type, f'Rte_InitValue_{id[0].name()}_{id[1].name()}')
+						res+=f'static const {dataelement._type.name()} init = {dataelement._type.VALUE2str(dataelement._rxcomspec.INIT_VALUE)};\n'
+						res+=dataelement._type.copy('*data',dataelement._type, 'init')
 						res+='return RTE_E_UNCONNECTED;\n}\n'
 					else:
 						needsprotection= dataelement.needProtection()
 						if needsprotection:
 							res+='Rte_EnterExclusive();\n'
 						res+=dataelement.print_read('data')
-#						if dataelement._dataelementref.__len__() > 0:
-#							if dataelement._storeLocal:
-#								res+=f'extern {dataelement._type.name()} {dataelement._buf_name};\n'
-#								res+=dataelement._type.copy('*data',dataelement._type, dataelement._buf_name)
-#							else:
-#								res+=f'extern {dataelement._dataelementref[0]._type.name()} {dataelement._dataelementref[0]._buf_name};\n'
-#								res+=dataelement._type.copy('*data',dataelement._dataelementref[0]._type, dataelement._dataelementref[0]._buf_name)
-#						for (systemsig,isig,comSig) in dataelement._comSignalRef:
-#							basetype=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
-#							# todo: this is wrong, should take compu method from system signal instead
-#							compu=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
-#							comType=TYPE(basetype,compu=compu)
-#							if comType.ScalingNeeded(dataelement._type):
-#								res+=f'{{\n{basetype.NATIVE_DECLARATION.value()} temp;\n'
-#								res+=f'Com_ReceiveSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, &temp);\n'
-#								res+=dataelement._type.copy('*data',comType,'temp') + '}\n'
-#							else:
-#								res+=f'Com_ReceiveSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, data);\n'
 						if needsprotection:
 							res+='Rte_ExitExclusive();\n'
-						res+='return Rte_E_OK;\n}\n'
+						res+='return RTE_E_OK;\n}\n'
 					res+=RunnableApiClose()
 					c << res
 				
@@ -763,73 +869,48 @@ extern "C" {{
 				runnables = dataelement._runnables['DATA_WRITE_ACCESSS']
 				for runnable in runnables:
 					res = RunnableApiOpen([runnable._runnable])
-					res+=f'static inline Std_ReturnType Rte_IWrite_{runnable._runnable.name()}_{id[0].name()}_{id[1].name()}({dataelement._type.name()} {"*" if dataelement._type.isRecord() else ""}data) {{\n'
+					res+=f'static inline Std_ReturnType Rte_IWrite_{runnable._runnable.name()}_{id[0].name()}_{id[1].name()}( const {dataelement._type.name()} {"*" if dataelement._type.isRecord() else ""}data) {{\n'
 					if dataelement._comSignalRef.__len__() > 0 or runnable._minprio < max(ModelList(dataelement._dataelementref._runnables.values())._maxprio.append(runnable._maxprio)):
 						# protected variable
 						vartype=dataelement._type
 						varname=f'Rte_Implicit_{runnable._runnable.name()}_SR_{id[0].name()}_{id[1].name()}'
 						runnable._implicits[varname]=vartype
+						runnable._post+=f'extern {vartype.impl_name()} {varname};\n'
 						runnable._post+=dataelement.print_write(varname)
 					else:
 						res+=dataelement.print_write('data')
-#						I_var=f'Rte_SRI_{runnable._runnable.name()}_{id[0].name()}_{id[1].name()}'
-#						runnable._implicits[f'SR_{id[0].name()}_{id[1].name()}']=dataelement._type
-#						res+=f'extern {dataelement._type.name()} {I_var};\n'
-#						res+=dataelement._type.copy(I_var,dataelement._type,'data')
-#					else:
-#						if dataelement._storeLocal:
-#							res+=f'extern {dataelement._type.name()} {dataelement._buf_name};\n'
-#							res+=dataelement._type.copy(dataelement._buf_name,dataelement._type,'data')
-#						for rxdataelement in dataelement._dataelementref.select(lambda e: e._storeLocal):
-#							res+=f'extern {rxdataelement._type.name()} {rxdataelement._buf_name};\n'
-#							res+=rxdataelement._type.copy(rxdataelement._buf_name,dataelement._type,'data')
-#								
-#						for (systemsig,isig,comSig) in dataelement._comSignalRef:
-#							basetype=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
-#							# todo: this is wrong, should take compu method from system signal instead
-#							compu=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
-#							comType=TYPE(basetype,compu=compu)
-#							if comType.ScalingNeeded(dataelement._type):
-#								res+=f'{{\n{basetype.NATIVE_DECLARATION.value()} temp;\n'
-#								res+=comType.copy('temp',dataelement._type,'data')
-#								res+=f'Com_SendSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, &temp);\n}}\n'
-#							else:
-#								res+=f'Com_SendSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, data);\n'
-					res+='return Rte_E_OK;\n}\n'
+					res+='return RTE_E_OK;\n}\n'
 					res+=RunnableApiClose()
 					c << res
 
 				runnables = dataelement._runnables['DATA_SEND_POINTS']._runnable
 				if len(runnables) > 0:
 					res = RunnableApiOpen(runnables)
-					res+=f'static inline Std_ReturnType Rte_Write_{id[0].name()}_{id[1].name()}({dataelement._type.name()} {"*" if dataelement._type.isRecord() else ""}data) {{\n'
+					res+=f'static inline Std_ReturnType Rte_Write_{id[0].name()}_{id[1].name()}(const {dataelement._type.name()} {"*" if dataelement._type.isRecord() else ""}data) {{\n'
 					needsprotection= dataelement.needProtection()
 					if needsprotection:
 						res+='Rte_EnterExclusive();\n'
 					res+=dataelement.print_write('data')
-#					if dataelement._storeLocal:
-#						res+=f'extern {dataelement._type.name()} {dataelement._buf_name};\n'
-#						res+=dataelement._type.copy(dataelement._buf_name,dataelement._type,'data')
-#					for rxdataelement in ModelList(dataelement._dataelementref).select(lambda self: self._storeLocal):
-#						res+=f'extern {rxdataelement._type.name()} {rxdataelement._buf_name};\n'
-#						res+=rxdataelement._type.copy(rxdataelement._buf_name,dataelement._type,'data')
-#					for (systemsig,isig,comSig) in dataelement._comSignalRef:
-#						basetype=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
-#						# todo: this is wrong, should take compu method from system signal instead
-#						compu=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
-#						comType=TYPE(basetype,compu=compu)
-#						if comType.ScalingNeeded(dataelement._type):
-#							res+=f'{{\n{basetype.NATIVE_DECLARATION.value()} temp;\n'
-#							res+=comType.copy('temp',dataelement._type,'data')
-#							res+=f'Com_SendSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, &temp);\n}}\n'
-#						else:
-#							res+=f'Com_SendSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, data);\n'
-#								
 					if needsprotection:
 						res+='Rte_ExitExclusive();\n'
-					res+='return Rte_E_OK;\n}\n'
+					res+='return RTE_E_OK;\n}\n'
 					res+=RunnableApiClose()
 					c << res
+			for calparamobj,calparam in instance._calparams.items():
+				res=RunnableApiOpen(calparam._runnables._runnable)
+				if calparam._type.isPrimitive():
+					rettype=calparam._type.name()
+				elif calparam._type.isArray():
+					rettype='const ' + calparam._type.element_type().name()+'*'
+				elif calparam._type.isRecord():
+					rettype='const ' + calparam._type.name()+'*'
+				else:
+					rettype='error not supported type category'
+				res+=f'static inline {rettype} Rte_CData_{calparamobj.name()}(void) {{\n'
+				res+=f'extern {calparam._type.name()} Rte_Param_CData_{instanceobj.name()}_{calparamobj.name()};\n'
+				res+=f'return Rte_Param_CData_{instanceobj.name()}_{calparamobj.name()};\n}}\n'
+				res+=RunnableApiClose()
+				c << res
 			for id,operation in instance._clients.items():
 				res = RunnableApiOpen(operation._runnables._runnable)
 				arglist=ModelList()
@@ -837,7 +918,7 @@ extern "C" {{
 				for arg in id[1].ARGUMENTS.ARGUMENT_DATA_PROTOTYPE:
 					argtype=TYPE(arg.TYPE_TREF.dest())
 					callarglist.append((argtype,arg.name()))
-					arglist.append(f'\n\t/* {arg.DIRECTION.value()} */ {argtype.name()} ' +
+					arglist.append(f'\n\t/* {arg.DIRECTION.value()} */ {"const " if arg.DIRECTION.isIN() else ""}{argtype.name()} ' +
 						('*' if not arg.DIRECTION.isIN() and not argtype.isArray() or arg.DIRECTION.isIN() and argtype.isRecord() else '') +
 						arg.name())
 				args=','.join(arglist)
@@ -871,7 +952,7 @@ extern "C" {{
 						else:
 							runnableargs.append(callarg[1])
 					voidtype=op._operation.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF.isNone()
-					res+='Str_ReturnType ret = RTE_E_OK;\n'
+					res+='Std_ReturnType ret = RTE_E_OK;\n'
 					res+=op._runnable.print_call(f'{"ret = " if not voidtype else ""}{opname}({", ".join(runnableargs)})')
 					res+='\nreturn ret;\n}\n'
 				res+=RunnableApiClose()
@@ -881,13 +962,39 @@ extern "C" {{
 				res = RunnableApiOpen(mode._runnables['MODE_SWITCH_POINT']._runnable)
 				modeType=TYPE(mode._modeGroup.TYPE_TREF.dest(),instance._behavior)
 				name=f'{id[0].name()}_{id[1].name()}'
-				res += f'''static inline Std_ReturnType Rte_Switch_{name}({modeType.impl_name()} mode){{}}
-	extern Std_ReturnType Rte_Switch_{self._csv.name()}_{name}({modeType.impl_name()} mode);
-	return Rte_Switch_{self._csv.name()}_{name}(mode);
-}}
-'''
+				res += f'''static inline Std_ReturnType Rte_Switch_{name}({modeType.impl_name()} mode){{
+					extern Std_ReturnType Rte_Switch_{self._csv.name()}_{name}({modeType.impl_name()} mode);
+					return Rte_Switch_{self._csv.name()}_{name}(mode);
+				}}
+				'''
 				res+=RunnableApiClose()
 				c << res
+			
+			for id,mode in {**instance._rxmodes, **instance._modes}.items():
+				if 'MODE_ACCESS_POINT' not in mode._runnables:
+					continue
+				res = RunnableApiOpen(mode._runnables['MODE_ACCESS_POINT']._runnable)
+				res+=f'static inline {mode._type.impl_name()} Rte_Mode_{id[0].name()}_{id[1].name()}(void) {{\n'
+				if mode._dataelementref.__len__() == 0:
+					#unconnected
+					if mode._modeGroup.TYPE_TREF.dest().INITIAL_MODE_REF.value().isNone():
+						initialMode = '0'
+					else:
+						initialMode=f'RTE_MODE_{mode._modeGroup.TYPE_TREF.dest().name()}_{mode._modeGroup.TYPE_TREF.dest().INITIAL_MODE_REF.dest_name()}'
+					res+=f'''return {initialMode};
+					}}
+					'''
+				else:
+					res += f'''if() {{
+							return RTE_TRANSITION_{mode._modeGroup.name()};
+						}} else {{
+						
+						}}
+					}}
+					'''
+				res+=RunnableApiClose()
+				c << res
+					
 				
 		# per runnable med event: gen
 		
@@ -896,12 +1003,13 @@ extern "C" {{
 			c << f'''#ifdef RTE_RUNNABLEAPI_{runnable}
 	#undef RTE_RUNNABLEAPI_{runnable}
 #endif'''
-		c << '''#ifdef RTE_RUNNABLEAPI
+		c << f'''#ifdef RTE_RUNNABLEAPI
 	#undef RTE_RUNNABLEAPI
 #endif
 #ifdef __cplusplus
-} // extern "C"
+}} // extern "C"
 #endif
+#endif // RTE_{self._csv.name().upper()}_H
 '''
 		c.close()
 
@@ -1035,10 +1143,15 @@ for csv in csvs.values():
 
 for csv in csvs.values():
 	csv.Write_Rte_SWC_h()
+	csv.Write_Rte_SWC_type_h()
 
 c = CWriter('Rte.c')
 c << '''#include <Rte.h>
 #include <Os.h>
+#include <Com.h>
+
+#define Rte_EnterExclusive()	SuspendAllInterrupts()
+#define Rte_ExitExclusive()		ResumeAllInterrupts()
 '''
 tasks=defaultdict(ModelList)
 # identify sender receiver storage location
@@ -1049,22 +1162,7 @@ for csv in csvs.values():
 		for irv in instance._irvdataelements:
 			irvType=TYPE(irv.TYPE_TREF.dest(),instance._behavior)
 			c << f'{irvType.impl_name()} Rte_Irv_{instanceobj.name()}_{irv.name()};'
-#		for txdataelem in instance._txdataelements.values():
-#			txstorage=False
-#			if txdataelem._dataelementref.__len__() > 0:
-#				for rxdataelem in txdataelem._dataelementref:
-#					if rxdataelem._dataelementref.__len__() > 1:
-#						if rxdataelem._storeLocal == False:
-#							c << f'{rxdataelem._type.impl_name()} {rxdataelem._buf_name};'
-#						rxdataelem._storeLocal=True
-#					else:
-#						txstorage=True
-#			else:
-#				txstorage=True
-#			txdataelem._storeLocal=txstorage
-#			if txdataelem._storeLocal == True:
-#				c << f'{txdataelem._type.impl_name()} {txdataelem._buf_name};'
-		c << '\n// SR buffers'
+		c << '// SR buffers'
 		for txdataelem in instance._txdataelements.values():
 			if txdataelem._storeLocal == True:
 				c << f'{txdataelem._type.impl_name()} {txdataelem._buf_name};'
@@ -1072,7 +1170,7 @@ for csv in csvs.values():
 			if rxdataelem._storeLocal == True:
 				c << f'{rxdataelem._type.impl_name()} {rxdataelem._buf_name};'
 						
-		c << '\n// implicit buffers'
+		c << '// implicit buffers'
 		for runnable in instance._runnables.values():
 			for implicit,type in runnable._implicits.items():
 				c << f'{type.impl_name()} {implicit};'
@@ -1132,9 +1230,9 @@ for csv in csvs.values():
 				task = taskMapping.RteMappedToTaskRef.dest()
 				if not task.isNone():
 					if not taskMapping.RteUsedOsEventRef.dest().isNone():
-						c << f'SetEvent({task.name()},{taskMapping.RteUsedOsEventRef.dest().name()});' 
+						c << f'SetEvent(TASK_ID_{task.name()},EVENT_MASK_{taskMapping.RteUsedOsEventRef.dest().name()});' 
 					elif not taskMapping.RteUsedOsAlarmRef.dest().isNone():
-						c << f'ActivateTask({task.name()});'
+						c << f'ActivateTask(TASK_ID_{task.name()});'
 					tasks[task].append((taskMapping,'MODE-SWITCH-EVENT',f'{instanceobj.name()}_{id[0].name()}_{id[1].name()}'))
 				else:
 					# no task reference
@@ -1147,16 +1245,16 @@ for task,events in tasks.items():
 		c << f'\nTASK({task.name()}) {{'
 		if not events[0][0].RteUsedOsEventRef.dest().isNone():
 			osEvents=ModelList(set(events.foreach(lambda e:e[0].RteUsedOsEventRef.dest())))
-			c << f'EventMaskType event;\nWaitEvent({" & ".join(osEvents.name())});'
-			c << f'GetEvent({task.name()}, &event);'
-			c << f'ClearEvent({task.name()}, event & {" & ".join(osEvents.name())});'
+			c << f'EventMaskType event;\nWaitEvent(EVENT_MASK_{" & EVENT_MASK_".join(osEvents.name())});'
+			c << f'GetEvent(TASK_ID_{task.name()}, &event);'
+			c << f'ClearEvent(event & EVENT_MASK_{" & EVENT_MASK_".join(osEvents.name())});'
 			prevEvent = ModelList()
 			for (mapping,type,obj) in events:
 				ev = mapping.RteUsedOsEventRef.dest()
 				if prevEvent != ev:
 					if not prevEvent.isNone():
 						c << '}'
-					c << f'if(event & {ev.name()}) {{'
+					c << f'if(event & EVENT_MASK_{ev.name()}) {{'
 					prevEvent=ev
 				if type == 'TIMING-EVENT':
 					c << obj.print_call()
@@ -1170,15 +1268,74 @@ for task,events in tasks.items():
 				elif type == 'MODE-SWITCH-EVENT':
 					c << f'if(Rte_mode_next_{obj} != Rte_mode_current_{obj}) {{'
 					c << f'Rte_mode_{obj}();\n}}'
-		c << '}\n'
+		c << '}'
 c.close()
 
-#for csv in csvs.values():
-#	csv.Write_Rte_SWC_h()
-	#csv.Write_Rte_SWC_type_h()
+c = CWriter('Rte_Param.c')
+c << '#include <Rte_Type.h>\n'
+for csv in csvs.values():
+	for instanceobj,instance in csv._instances.items():
+		for calparamobj,calparam in instance._calparams.items():
+			c << f'{calparam._type.name()} Rte_Param_CData_{instanceobj.name()}_{calparamobj.name()} = {calparam._type.VALUE2str(calparamobj.INIT_VALUE)};'
+
+c.close()
+
 
 Rte_type_h.Write_Rte_type()
 
+c = CWriter('Rte.h')
+c << '''#ifndef RTE_H_
+#define RTE_H_
+
+#include "Std_Types.h"
+#include "Rte_Type.h"
+
+// error codes
+#define RTE_E_OK						0U
+#define RTE_E_NOK						1U
+#define RTE_E_INVALID					1U
+#define RTE_E_COM_STOPPED				128U
+#define RTE_E_TIMEOUT					129U
+#define RTE_E_LIMIT						130U
+#define RTE_E_NO_DATA					131U
+#define RTE_E_TRANSMIT_ACK				132U
+#define RTE_E_NEVER_RECEIVED			133U
+#define RTE_E_UNCONNECTED				134U
+#define RTE_E_IN_EXCLUSIVE_AREA			135U
+#define RTE_E_SEG_FAULT					136U
+#define RTE_E_OUT_OF_RANGE				137U
+#define RTE_E_SERIALIZATION_ERROR		138U
+#define RTE_E_HARD_TRANSFORMER_ERROR	138U
+#define RTE_E_SERIALIZATION_LIMIT		139U
+#define RTE_E_TRANSFORMER_LIMIT			139U
+#define RTE_E_SOFT_TRANSFORMER_ERROR	140U
+#define RTE_E_COM_BUSY					141U
+#define RTE_E_LOST_DATA                 64U
+#define RTE_E_MAX_AGE_EXCEEDED          64U
+
+#endif // RTE_H_
+'''
+
+c.close()
+
+c = CWriter('Rte_Main.h')
+c << '''#ifndef RTE_MAIN_H_
+#define RTE_MAIN_H_
+
+#include "Rte.h"
+
+Std_ReturnType Rte_Start(void);
+Std_ReturnType Rte_Stop(void);
+//void Rte_PartitionTerminated_<PID>(void)
+//void Rte_PartitionRestarting_<PID>(void)
+//Std_ReturnType Rte_RestartPartition_<PID>(void)
+//void Rte_Init_<InitContainer>(void)
+void Rte_StartTiming(void);
+
+#endif // RTE_MAIN_H_
+'''
+
+c.close()
 WeAreDone.err()
 		
 

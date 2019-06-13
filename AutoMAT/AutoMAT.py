@@ -104,7 +104,8 @@ class ModelList (list):
 			try:
 				res = function(x,*args, **kwargs)
 #				if hasattr(res,'__iter__'):
-				if type(res) == type(self):
+#				if type(res) == type(self):
+				if hasattr(res,'__iter__') and not issubclass(type(res), str):
 					ret.extend(res)
 				else:
 					ret.append(res)
