@@ -528,7 +528,7 @@ class CSV():
 				for moderef in beh.EVENTS.SWC_MODE_SWITCH_EVENT.MODE_IREFS.MODE_IREF.select(lambda self:self.parent().START_ON_EVENT_REF.dest() == runnable):
 					id=(moderef.CONTEXT_PORT_REF.dest(),moderef.CONTEXT_MODE_DECLARATION_GROUP_PROTOTYPE_REF.dest())
 					mode = self._rxmodes.setdefault(id,self.Mode(moderef.CONTEXT_MODE_DECLARATION_GROUP_PROTOTYPE_REF.dest(),moderef.CONTEXT_PORT_REF.dest(),self))
-					mode._runnables[(moderef.parent().ACTIVATION.value(),moderef.TARGET_MODE_DECLARATION_REF.dest())]=runnableObj
+					mode._runnables[(moderef.parent().ACTIVATION.value(),moderef.TARGET_MODE_DECLARATION_REF.dest())].append(runnableObj)
 					mode._mapping=mappings.next(lambda e:e.RteEventRef.dest()==moderef.parent())
 				for modegroupref in runnable.MODE_SWITCH_POINTS.MODE_SWITCH_POINT.MODE_GROUP_IREF:
 					id=(modegroupref.CONTEXT_P_PORT_REF.dest(),modegroupref.TARGET_MODE_GROUP_REF.dest())
@@ -823,7 +823,7 @@ extern "C" {{
 								varnameptr='&'+varname
 							else:
 								varnameptr=varname
-							runnable._pre+=f'extern {vartype.impl_name()} {varname};'
+							runnable._pre+=f'extern {vartype.impl_name()} {varname};\n'
 							runnable._pre+=dataelement.print_read(varnameptr)
 							res+=f'extern {vartype.name()} {varname};\n'
 							res+=f'return {varname};\n}}\n'
@@ -908,9 +908,13 @@ extern "C" {{
 					rettype='const ' + calparam._type.name()+'*'
 				else:
 					rettype='error not supported type category'
+				if calparamobj.enclosing_container().type_name() == 'SHARED-PARAMETERS':
+					name=f'Rte_CalPrm_Rom_{self._csv.name()}_{calparamobj.name()}'
+				else:
+					name=f'Rte_CalPrm_Rom_{instanceobj.name()}_{calparamobj.name()}'					
 				res+=f'static inline {rettype} Rte_CData_{calparamobj.name()}(void) {{\n'
-				res+=f'extern {calparam._type.name()} Rte_Param_CData_{instanceobj.name()}_{calparamobj.name()};\n'
-				res+=f'return Rte_Param_CData_{instanceobj.name()}_{calparamobj.name()};\n}}\n'
+				res+=f'extern {calparam._type.name()} {name};\n'
+				res+=f'return {name};\n}}\n'
 				res+=RunnableApiClose()
 				c << res
 			for id,operation in instance._clients.items():
@@ -1141,7 +1145,7 @@ for csv in csvs.values():
 						rxdataelem._storeLocal=True
 					else:
 						txstorage=True
-			else:
+			elif txdataelem._comSignalRef.__len__() == 0:
 				txstorage=True
 			txdataelem._storeLocal=txstorage
 
@@ -1201,11 +1205,11 @@ for csv in csvs.values():
 				for modeswitchpoint in mode._dataelementref:
 					for (point,modeObj),runnable in modeswitchpoint._runnables.items():
 						if point == 'ON-EXIT':
-							onExit[modeObj.name()].append(runnable)
+							onExit[modeObj.name()].extend(runnable)
 						elif point == 'ON-ENTRY':
-							onEntry[modeObj.name()].append(runnable)
+							onEntry[modeObj.name()].extend(runnable)
 						elif point == 'ON-TRANS':
-							onTrans[modeObj.name()].append(runnable)
+							onTrans[modeObj.name()].extend(runnable)
 				def PrintSwitch(c, mode, runnableDict):
 					for i,m in enumerate(mode._modeGroup.TYPE_TREF.dest().MODE_DECLARATIONS.MODE_DECLARATION):
 						runnables=runnableDict[m.name()].sort(key=lambda e:e._taskMappings[0].RtePositionInTask.value().default(0xffffffff))
@@ -1290,7 +1294,11 @@ c << '#include <Rte_Type.h>\n'
 for csv in csvs.values():
 	for instanceobj,instance in csv._instances.items():
 		for calparamobj,calparam in instance._calparams.items():
-			c << f'const {calparam._type.name()} Rte_Param_CData_{instanceobj.name()}_{calparamobj.name()} = {calparam._type.VALUE2str(calparamobj.INIT_VALUE)};'
+			if calparamobj.enclosing_container().type_name() == 'SHARED-PARAMETERS':
+				name=f'Rte_CalPrm_Rom_{csv._csv.name()}_{calparamobj.name()}'
+			else:
+				name=f'Rte_CalPrm_Rom_{instanceobj.name()}_{calparamobj.name()}'					
+			c << f'const {calparam._type.name()} {name} = {calparam._type.VALUE2str(calparamobj.INIT_VALUE)};'
 
 c.close()
 
