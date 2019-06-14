@@ -1257,9 +1257,11 @@ for task,events in tasks.items():
 		c << f'\nTASK({task.name()}) {{'
 		if not events[0][0].RteUsedOsEventRef.dest().isNone():
 			osEvents=ModelList(set(events.foreach(lambda e:e[0].RteUsedOsEventRef.dest())))
-			c << f'EventMaskType event;\nWaitEvent(EVENT_MASK_{" & EVENT_MASK_".join(osEvents.name())});'
-			c << f'GetEvent(TASK_ID_{task.name()}, &event);'
-			c << f'ClearEvent(event & EVENT_MASK_{" & EVENT_MASK_".join(osEvents.name())});'
+			c << f'''while(1) {{
+				EventMaskType event;
+				WaitEvent(EVENT_MASK_{" | EVENT_MASK_".join(osEvents.name())});
+				GetEvent(TASK_ID_{task.name()}, &event);
+				ClearEvent(event & (EVENT_MASK_{" | EVENT_MASK_".join(osEvents.name())}));'''
 			prevEvent = ModelList()
 			for (mapping,type,obj) in events:
 				ev = mapping.RteUsedOsEventRef.dest()
@@ -1272,7 +1274,7 @@ for task,events in tasks.items():
 					c << obj.print_call()
 				elif type == 'MODE-SWITCH-EVENT':
 					c << f'Rte_mode_{obj}();'
-			c << '}'
+			c << '}\n}'
 		else:
 			for (mapping,type,obj) in events:
 				if type == 'TIMING-EVENT':
@@ -1288,7 +1290,7 @@ c << '#include <Rte_Type.h>\n'
 for csv in csvs.values():
 	for instanceobj,instance in csv._instances.items():
 		for calparamobj,calparam in instance._calparams.items():
-			c << f'{calparam._type.name()} Rte_Param_CData_{instanceobj.name()}_{calparamobj.name()} = {calparam._type.VALUE2str(calparamobj.INIT_VALUE)};'
+			c << f'const {calparam._type.name()} Rte_Param_CData_{instanceobj.name()}_{calparamobj.name()} = {calparam._type.VALUE2str(calparamobj.INIT_VALUE)};'
 
 c.close()
 
