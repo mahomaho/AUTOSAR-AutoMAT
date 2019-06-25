@@ -200,7 +200,10 @@ class CSV():
 					if not port.PROVIDED_COM_SPECS.isNone():
 						self._txcomspec=dataelement.references().enclosing_container().next(lambda self:self.enclosing_container() == port.PROVIDED_COM_SPECS)
 			def needProtection(self):
-				if self._storeLocal and self._type.isAtomic() and min(self._dataelementref.select(lambda e:e._storeLocal)._type.isAtomic().default([1])) > 0:
+				if self._storeLocal:
+					if self._type.isAtomic():
+						return False
+				elif  min(self._dataelementref.select(lambda e:e._storeLocal)._type.isAtomic().default([1])) > 0:
 					return False
 				runnables=ModelList(self._runnables.values())
 				minprio=min(runnables._minprio)
@@ -226,7 +229,8 @@ class CSV():
 					basetype=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
 					# todo: this is wrong, should take compu method from system signal instead
 					compu=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
-					comType=TYPE(basetype,compu=compu)
+					comType=TYPE(basetype)
+					comType._compu=compu
 					if comType.ScalingNeeded(self._type):
 						res+=f'{{\n{basetype.NATIVE_DECLARATION.value()} temp;\n'
 						res+=f'Com_ReceiveSignal(ComConf_{comSig.DEFINITION_REF.dest_name()}_{comSig.name()}, &temp);\n'
@@ -247,7 +251,8 @@ class CSV():
 					basetype=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
 					# todo: this is wrong, should take compu method from system signal instead
 					compu=isig.NETWORK_REPRESENTATION_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
-					comType=TYPE(basetype,compu=compu)
+					comType=TYPE(basetype)
+					comType._compu=compu
 					if comType.ScalingNeeded(self._type):
 						res+=f'{{\n{basetype.NATIVE_DECLARATION.value()} temp;\n'
 						res+=comType.copy('temp',self._type,var)

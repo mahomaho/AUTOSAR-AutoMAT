@@ -24,54 +24,64 @@ def RunnableApiOpen(runnables):
 def RunnableApiClose():
 	return '#endif // RTE_RUNNABLEAPI\n'
 
-class TYPE():
+def TYPE(_type, internalBehavior=None):
+	if _type.type_name() == 'MODE-DECLARATION-GROUP':
+		return _VALUE_TYPE(_type, internalBehavior)
+	elif _type.type_name() == 'SW-BASE-TYPE':
+		return _BASE_TYPE(_type,internalBehavior)
+	type_ref=_type
+	while type_ref.CATEGORY.value() == 'TYPE_REFERENCE':
+		type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest()
+	if type_ref.CATEGORY.value() == 'VALUE':
+		return _VALUE_TYPE(_type, internalBehavior)
+	elif type_ref.CATEGORY.value() == 'ARRAY':
+		return _ARRAY_TYPE(_type, internalBehavior)
+	elif type_ref.CATEGORY.value() == 'DATA_REFERENCE':
+		return _PTR_TYPE(_type, internalBehavior)
+	else:
+		print(f'Error: unsupported type {_type.name()}')
+
+
+class _TYPE():
 	_impl_type=None
 	_type=None
-	_type_root=None
-	_type_base=None
-	_compu=ModelList()
 	#_int_beh=None
-	def __init__(self,type_ref, internalBehavior=None,compu=None):
-		self._type=type_ref
-		# internalBehaviour only needed for application data types
-		if type_ref.type_name() == 'SW-BASE-TYPE':
-			self._type_root=type_ref
-			self._type_base=type_ref
-			self._impl_type=type_ref
-			self._compu=compu
-			return
-		if type_ref.type_name() == 'APPLICATION-PRIMITIVE-DATA-TYPE':
-			self._compu=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
-			if internalBehavior is not None:
-				type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
-		#if type_ref.CATEGORY.value() == 'ARRAY' and 
-		elif type_ref.type_name() == 'APPLICATION-ARRAY-DATA-TYPE':
-			self._compu=type_ref.ELEMENT.TYPE_TREF.dest().SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
-			if internalBehavior is not None:
-				type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
-		elif type_ref.type_name() == 'MODE-DECLARATION-GROUP':
-			if internalBehavior is not None:
-				type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().MODE_REQUEST_TYPE_MAPS.MODE_REQUEST_TYPE_MAP.next(lambda self: self.MODE_GROUP_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
-		self._impl_type = type_ref
-		while type_ref.CATEGORY.value() == 'TYPE_REFERENCE':
-			type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest()
-		self._type_root = type_ref
-		self._type_base=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
-		#self._int_beh=internalBehavior
-	def isArray(self):
-		return self._type_root.CATEGORY.value() == 'ARRAY'
-	def isRecord(self):
-		return self._type_root.CATEGORY.value() == 'RECORD'
-	def isPrimitive(self):
-		return self._type_root.CATEGORY.value() == 'VALUE'
-	def isAtomic(self):
-		return self._type_root.CATEGORY.value() == 'VALUE' and int(self._type_base.BASE_TYPE_SIZE.value()) <= 64
 	def isAppl(self):
 		return self._type.type_name() is not 'IMPLEMENTATION-DATA-TYPE'
 	def name(self):
 		return self._type.name()
 	def impl_name(self):
 		return self._impl_type.name()
+
+class _VALUE_TYPE(_TYPE):
+	_type_base=None
+	_compu=ModelList()
+	def __init__(self,type_ref, internalBehavior=None):
+		self._type=type_ref
+		# internalBehaviour only needed for application data types
+		if type_ref.type_name() == 'APPLICATION-PRIMITIVE-DATA-TYPE':
+			self._compu=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
+			if internalBehavior is not None:
+				type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
+		elif type_ref.type_name() == 'MODE-DECLARATION-GROUP':
+			if internalBehavior is not None:
+				type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().MODE_REQUEST_TYPE_MAPS.MODE_REQUEST_TYPE_MAP.next(lambda self: self.MODE_GROUP_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
+		else:
+			self._compu=ModelList()
+		#if type_ref.CATEGORY.value() == 'ARRAY' and 
+		self._impl_type=type_ref
+		while type_ref.CATEGORY.value() == 'TYPE_REFERENCE':
+			type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest()
+		self._type_base=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
+		#self._int_beh=internalBehavior
+	def isArray(self):
+		return False
+	def isRecord(self):
+		return False
+	def isPrimitive(self):
+		return True
+	def isAtomic(self):
+		return int(self._type_base.BASE_TYPE_SIZE.value()) <= 64
 	def base_isSigned(self):
 		return self._type_base.BASE_TYPE_ENCODING.value() in ('2C','IEEE754')
 	def base_isFloat(self):
@@ -80,10 +90,6 @@ class TYPE():
 		return self._type_base.BASE_TYPE_ENCODING.value() == 'BOOLEAN'
 	def base_size(self):
 		return int(self._type_base.BASE_TYPE_SIZE.value())
-	def element_type(self):
-		elementtype=TYPE(self._type_root.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest())
-		elementtype._compu=self._compu
-		return elementtype
 	def scale_val(self,val):
 		if self._compu.CATEGORY.value() == 'LINEAR':
 			toF = float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
@@ -101,8 +107,6 @@ class TYPE():
 				return int(val,0)
 		else:
 			return int(valuestring.default('0'),0)
-		
-		
 	def print_val(self,val):
 		if self.base_isFloat():
 			return str(val)
@@ -116,24 +120,15 @@ class TYPE():
 	def VALUE2str(self,VALUE_SPEC):
 		while not VALUE_SPEC.CONSTANT_REFERENCE.isNone():
 			VALUE_SPEC=VALUE_SPEC.CONSTANT_REFERENCE.CONSTANT_REF.dest().VALUE_SPEC
-		if self.isArray():
-			elementtype=self.element_type()
-			vals=[]
-			for val in VALUE_SPEC.ARRAY_VALUE_SPECIFICATION.ELEMENTS.NUMERICAL_VALUE_SPECIFICATION:
-				val=elementtype.str2val(val.VALUE.value())
-				val=elementtype.scale_val(val)
-				vals.append(elementtype.print_val(val))
-			return f'{{{", ".join(vals)}}}'
+		if not VALUE_SPEC.APPLICATION_VALUE_SPECIFICATION.isNone():
+			val=self.str2val(VALUE_SPEC.APPLICATION_VALUE_SPECIFICATION.VALUE.value())
+			val=self.scale_val(val)
+		elif not VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.isNone():
+			val=self.str2val(VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value())
+			val=self.scale_val(val)
 		else:
-			if not VALUE_SPEC.APPLICATION_VALUE_SPECIFICATION.isNone():
-				val=self.str2val(VALUE_SPEC.APPLICATION_VALUE_SPECIFICATION.VALUE.value())
-				val=self.scale_val(val)
-			elif not VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.isNone():
-				val=self.str2val(VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value())
-				val=self.scale_val(val)
-			else:
-				val=0.0
-			return self.print_val(val)
+			val=0.0
+		return self.print_val(val)
 	def isLinear(self):
 		if self._compu.isNone():
 			return True
@@ -146,6 +141,9 @@ class TYPE():
 		return False
 			
 	def ScalingNeeded(self,fromT):
+		if type(fromT) is not type(self):
+			print(f'Error: trying to map datatype {self.name()} to datatype {fromT.name()}')
+			return False
 		if fromT.isLinear() and self.isLinear():
 			fromCoffs=fromT._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0]
 			toCoffs=self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0]
@@ -158,24 +156,8 @@ class TYPE():
 		else:
 			#todo
 			return False
-	#def _arrayElement(self):
-	#	assert(self.isArray())
-	#	toelementtype=TYPE(self._type_root.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest())
-	#	toelementtype._compu=self._compu
-	#	return toelementtype
-		
 	def copy(self, tovar, fromT, var):
-		if self.isArray():
-			res=f'for(int Rte_i = 0; Rte_i < {self._type_root.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].ARRAY_SIZE.value()}; Rte_i++) {{\n'
-			#toelementtype=TYPE(self._type_root.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest())
-			#toelementtype._compu=self._compu
-			#fromelementtype=TYPE(fromT._type_root.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest())
-			#fromelementtype._compu=fromT._compu
-			res+=f'{tovar}[Rte_i] = {self.element_type().Scale(fromT.element_type(),var+"[Rte_i]")};\n'
-			res+='}\n'
-			return res
-		else:
-			return f'{tovar} = {self.Scale(fromT,var)};\n'
+		return f'{tovar} = {self.Scale(fromT,var)};\n'
 	def Scale(self,fromT, var):
 		toT = self
 		fromC=fromT._compu
@@ -224,6 +206,95 @@ class TYPE():
 		res+=')'
 		return res
 
+class _PTR_TYPE(_VALUE_TYPE):
+	# todo: implement full support for ptr elements
+	_ptr_type=None
+	def __init__(self,type_ref, internalBehavior=None):
+		swdatadefprops=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].SW_POINTER_TARGET_PROPS
+		if swdatadefprops.TARGET_CATEGORY.value()=='VALUE':
+			self._ptr_type=TYPE(swdatadefprops.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest(),internalBehavior)
+		elif swdatadefprops.TARGET_CATEGORY.value()=='TYPE_REFERENCE':
+			self._ptr_type=TYPE(swdatadefprops.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest(),internalBehavior)
+		else:
+			print('Error: Not supported pointer ref element type')
+		self._type=type_ref
+		self._impl_type=type_ref
+
+class _BASE_TYPE(_VALUE_TYPE):
+	def __init__(self,type_ref, internalBehavior=None):
+		self._type=type_ref
+		# internalBehaviour only needed for application data types
+		self._type_base=type_ref
+		self._impl_type=type_ref
+	
+
+class _ARRAY_TYPE(_TYPE):
+	_elementType=None
+	_size=0
+	def __init__(self,type_ref, internalBehavior):
+		self._type=type_ref
+		# internalBehaviour only needed for application data types
+		if type_ref.type_name() == 'APPLICATION-ARRAY-DATA-TYPE':
+			#self._compu=type_ref.ELEMENT.TYPE_TREF.dest().SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
+			self._elementType=TYPE(type_ref.ELEMENT.TYPE_TREF.dest(),internalBehavior)
+			self._size=int(type_ref.ELEMENT.MAX_NUMBER_OF_ELEMENTS.value())
+			if internalBehavior is not None:
+				self._impl_type=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
+		else:
+			self._impl_type=type_ref
+			while type_ref.CATEGORY.value() == 'TYPE_REFERENCE':
+				type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest()
+			self._size=int(type_ref.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].ARRAY_SIZE.value())
+			self._elementType=TYPE(type_ref.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest())
+		#self._type_base=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
+		#self._int_beh=internalBehavior
+	def isArray(self):
+		return True
+	def isRecord(self):
+		return False
+	def isPrimitive(self):
+		return False
+	def isAtomic(self):
+		return False
+	def element_type(self):
+		return self._elementType
+	def str2val(self,valuestring):
+		if self.base_isFloat():
+			return float(valuestring.default('0'))
+		elif self.base_isBoolean():
+			val = valuestring.default('False').lower()
+			if val in ('true','false'):
+				return val=='true'
+			else:
+				return int(val,0)
+		else:
+			return int(valuestring.default('0'),0)
+		
+	def VALUE2str(self,VALUE_SPEC):
+		while not VALUE_SPEC.CONSTANT_REFERENCE.isNone():
+			VALUE_SPEC=VALUE_SPEC.CONSTANT_REFERENCE.CONSTANT_REF.dest().VALUE_SPEC
+		vals=[]
+		for val in VALUE_SPEC.ARRAY_VALUE_SPECIFICATION.ELEMENTS.NUMERICAL_VALUE_SPECIFICATION:
+			val=self._elementType.str2val(val.VALUE.value())
+			val=self._elementType.scale_val(val)
+			vals.append(self._elementType.print_val(val))
+		return f'{{{", ".join(vals)}}}'
+			
+	def ScalingNeeded(self,fromT):
+		if type(fromT) is not type(self):
+			print(f'Error: trying to map datatype {self.name()} to datatype {fromT.name()}')
+			return False
+		return self._elementType.ScalingNeeded(fromT)
+		
+	def copy(self, tovar, fromT, var):
+		if type(fromT) is not type(self):
+			return f'Error: Trying to copy non array type {fromT.name()} to array type {self.name()}'
+		res=f'''for(int Rte_i = 0; Rte_i < {self._size}; Rte_i++) {{
+			{tovar}[Rte_i] = {self._elementType.Scale(fromT._elementType,var+"[Rte_i]")};
+		}}
+		'''
+		return res
+	
 def ReferencedObjects(obj):
 	import AutoMAT
 	def CreateRefs(obj, reflist):
