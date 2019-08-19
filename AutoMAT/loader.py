@@ -22,6 +22,27 @@ import xml
 from pyxb.exceptions_ import ValidationError
 import signal
 
+def CreateModel(files):
+	import AutoMAT
+	return AutoMAT.model_rootcontainer(files)
+_unset_refs=[]
+_typedictionary=None
+def UpdateRefs(root):
+	import AutoMAT
+	global _typedictionary
+	_typedictionary=defaultdict(AutoMAT.ModelList)
+	def recursive(element):
+		_typedictionary[element.type_name()].append(element)
+		if issubclass(type(element), AutoMAT.model_ref):
+			element._dest=root.getRef(element.value())
+			if element._dest.isNone():
+				_unset_refs.append(element)
+			else:
+				element._dest._refs.append(element)
+		elif issubclass(type(element), AutoMAT.model_container):
+			for sub in element.siblings():
+				recursive(sub)
+	recursive(root)
 #must be top level function to make it picklable
 def _readFile(arg):
 	(name, validate) = arg
@@ -36,10 +57,12 @@ def _readFile(arg):
 		pyxb.RequireValidWhenParsing(validate)
 		#pyxb._SetXMLStyle(pyxb.XMLStyle_minidom)
 		from AUTOSAR import CreateFromDocument
+		#from AutoMAT import FileInfo
 		txt = open(name).read()
 		if txt.startswith('\xef\xbb\xbf'):
 			txt=txt[3:] #remove BOM
 		root = CreateFromDocument(txt,location_base=name)
+		#root._fileInfo=FileInfo(name,root)
 		root._file = [name]
 		root._refs = []
 		root._parent = None
@@ -105,6 +128,8 @@ class _ModelLoader(object):
 		signal.signal(signal.SIGINT, original_sigint_handler)
 		while(True):
 			try:
+				from time import sleep
+				sleep(0.1)
 				self.files = res.get(1)
 				break
 			except (KeyboardInterrupt, SystemExit):
@@ -118,13 +143,27 @@ class _ModelLoader(object):
 		
 		print('merge model\n')
 		y=[]
-		for x in self.files:
+		for x,file in zip(self.files,files):
 			if type(x) == str:
 				print('Failed to convert file:' + x + '\n')
-				self.files.remove(x)
+				#self.files.remove(x)
+				#files.remove(file)
 			else:
-				y.append(x)
+				y.append((x,file))
 		self.files = y
+		zz=CreateModel(y)
+		UpdateRefs(zz)
+		zz.__dir__()
+		k=zz.AR_PACKAGES
+		zz.AR_PACKAGES.__dir__()
+		zz.AR_PACKAGES.AR_PACKAGE
+		xx=zz.ACBD_pkg.ACBD_dt.COMPU_Boolean
+		yy=xx.edit(file='qwerty.xml').SHORT_NAME_PATTERN('ssdfdd')
+		yy.set('asdfgh')
+		yy.delete()
+		yy=zz.ACBD_pkg.edit(file='qwerty.xml')
+		yy.delete()
+		zz.edit().AR_PACKAGES().delete()
 		if len(self.files) > 1:
 			self.model = self._mergeModel(self.files, None)
 			# set the element binding for the root object since it gets its binding when it is assigned to an element, which the root object will not be
@@ -275,6 +314,7 @@ class _ModelLoader(object):
 	def _setRoot(file, orderedContent, parent):
 		xml = orderedContent.value
 		xml._file = file[:]
+		#xml._fileInfo=parent._fileInfo
 		xml._parent = parent
 		xml._subs = OrderedDict()
 		if xml._ContentTypeTag is xml._CT_SIMPLE:
