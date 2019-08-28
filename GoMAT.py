@@ -18,7 +18,6 @@
 from AutoMAT import *
 import AutoMAT
 import AUTOSAR
-from AutoMAT import _model
 from _collections import defaultdict
 
 loggo='R0lGODdhMQApANUAAP/////VZv+qZsyqZv+qmczVZszVmf/Vmcyqmf+qM8yAZsyqM8yAM5mAM8zVzMyAAJmAAP/VzJlVAJlVM2YrAGZVAMxVAJmqZv//zJmqM/+AM8wAAJkrAJkAAJmAZswrM8wrAJkrM8xVM8wAM5kAM/8rAP8rM2ZVM/8AAP8AM8xVZv9VM////////////////////////////////////////////////////////////////////////////////ywAAAAAMQApAAAG/0CAcEgsGo/IpHLJbDqf0KgyIBAMCAGBVDoUFAoFw2EQKAQOA4IUWggECgZEQRAoBAICQkAgbRqAgkIgcAgIEIPEYCAQBA4BAhAgHA4RCiKRSBQGBIHDoSAYDASJwWIgSCQGAgKBKBwMBoxho0EkEgcIQWEgGCwEi8FAQCQCFgugAwAADAYDBgAAQDAGQIBwSBQIBoiFIDEYJBILIpFIHAwQC8VwwGAQicJBYbEQLASDxWLBeBCJxCFiMBBAhJHB4EEkCoGCxWIxWAwEi8UgIQEChENiETAQDAYTiWAweBiHg0ZjIRgIEovBYJFYSIzGIWIwGAwQiMJAYkwsBAoFQ/8gGAgEgsFgAFwMKBUgQDgkEgeDwaAwGBAKg2JgsGg0LAzGQ7AYDASDhYLRmEiKxWFhMBggDIPLoAgILBgMCARCXAwWwAFjwVAoKpIFECAcEgeDgWAwUBCJGMYi05hMiEQGo8FQMBgVyWCxGAwWguFAgBAMBkSiUMNYNCREokCwYTQYDSBDwZFwNpxOpzMQDAaDAWIwAAKEQyJg4WEwigBB4gMCgUAMhcLjqUg2G06ns+kMBoIBwrAYJBKDgaAIYDCKA80HtAF9Qp8OgwFkMBqNCojT6WwEg4FgMBhwNptNZ7BIJD5AgHAoXIg2IE5n8/mEPptOx9NoKAYSCqSzGQz/BojBoNPhdDqdxWAB6hABjoRoRAJtQB3Q5rP5dIAcDojBYDA8HAikMRgIDINBp7PpcBIJEGgUAgKEwlJpMUgMEqHRZ7MBgTgczobjaTQ4lAoE0hAMEIMOZ8MRDAYg0GfzGQpBIFOpBBIMBILBAAT8gDqcDqfD4EgkFY6IIRoMEBxORzAAbTgf0OYDBAiFoBLoUwKVSqVPabEQCBILTqcjkUgknJNEMoFANpyFILH5gEabzeYzFIJKJZDpYyqZSiVTCVgqgQSLgUCQAEqEQ4nIslgsRqDNB/TZfDYfIEAoLIFKJlPJBAJ9TJ9SqWT6lEqf0kKQGAwWEwlnMBhsQKAN/wjU4YA+oKHQZAKVSqUSqFQymUrAEupTKplKJdOmVGIIFoPBYMQBgTYb0IYDAm1AQIBQaCqZPiVQyfQplVKgEqhkKpVKJRPIVPqAPqUSCAQCfTigz4YDAoE+w6GpVAKZSp8PqGQCgYAlU6lUKqE+JdOmVCqlSh/Sh7MBfUCbEQc0AgKEQ0DJVDJ9QKZSCQRCgT6fEhAkFJZKoJIJVAKNQJvNR7gRbjhAgHAoLJlKpRIIVCqVUKVSqWQqfUygUqlkKoFMplJo09mAPhzQhgQiEoWl0gf0AZVMINAHhCp9gCVQyVQCgUogEAi0+YBApBFoE9pwgADhkEgElUqlD6hUApiZSp8SqFQybUqmUslUKo2AIOFw8wEChENikQgymUCmT6lUApVKpZKpBBqVSiUQiNMBbUAjo9FY3JQ+JhAIWBIOSyBQ6VMCjUCgDUgFBAiHxKLxCCwJh6aSSQj6lD6gDgcEBAiHxKLxWASBSiWQCVQCgT6j0OaDRCKRxVWpZAKVTKDRB4REIpFIIQgEMoFCSCQSiTSCQshiEAA7'
@@ -105,23 +104,23 @@ class AutosarTree(ttk.Treeview, object):
 			openExpanded = True
 			openDepth -= 1
 		numRows=0
-		if hasattr(asr, 'DEFINITION_REF') and asr.DEFINITION_REF._dest is not None:
-			ref = asr.DEFINITION_REF._dest
-			conf = _model(asr).conf()
-			if asr._ContentTypeTag is asr._CT_ELEMENT_ONLY and hasattr(asr, 'SHORT_NAME'):
+		if hasattr(asr, 'DEFINITION_REF') and not asr.DEFINITION_REF.dest().isNone():
+			ref = asr.DEFINITION_REF.dest()
+			conf = asr.config()
+			if type(asr) is model_namedcontainer:
 				try:
-					s = _model(asr).conf().SymbolicName()
-					ny = self.insert(parent, "end", open=openExpanded, text=s[0], values=(s[1], _model(ref).abspath()), tags=('conf_cont',))
+					s = asr.config().SymbolicName()
+					ny = self.insert(parent, "end", open=openExpanded, text=s[0], values=(s[1], ref.abspath()), tags=('conf_cont',))
 				except:
-					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(ref).abspath()), tags=('conf_cont',))
+					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", ref.abspath()), tags=('conf_cont',))
 				self.xmlref[ny] = asr
 				numRows += 1
-			elif hasattr(ref, 'SYMBOLIC_NAME_VALUE') and _model(ref).SYMBOLIC_NAME_VALUE.value().toBool().default(False):
+			elif hasattr(ref, 'SYMBOLIC_NAME_VALUE') and ref.SYMBOLIC_NAME_VALUE.value().toBool().default(False):
 				# value showed together with symbolic name, hide this
 				return numRows
 			else:
 				try:
-					ny = self.insert(parent, "end", open=openExpanded, text=name, values=(str(_model(asr).conf().value()), _model(ref).abspath()), tags=('conf_param',))
+					ny = self.insert(parent, "end", open=openExpanded, text=name, values=(str(asr.config().value()), ref.abspath()), tags=('conf_param',))
 					self.xmlref[ny] = asr
 					numRows += 1
 				except:
@@ -179,22 +178,19 @@ class AutosarTree(ttk.Treeview, object):
 #					for idx,node in enumerate(nodes):
 #						numRows += self.nodeadder(ny, f'{ref.SHORT_NAME.value()}[{idx}]', node, openDepth)
 		else:
-			if asr._ContentTypeTag is asr._CT_ELEMENT_ONLY:
-				ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(asr).type_name()), tags=('container',))
-				self.xmlref[ny] = asr
-			elif _model(asr).name() == 'SHORT_NAME':
+			if isinstance(asr, model_container):
+				if isinstance(asr, model_mixed):
+					ny=self.insert(parent, "end", open=openExpanded, text=name, iid=id(asr), values=(asr.value(), asr.type_name()), tags=('parameter',))
+				else:
+					ny=self.insert(parent, "end", open=openExpanded, text=name, iid=id(asr), values=('', asr.type_name()), tags=('container',))
+			elif asr.type_name() == 'SHORT_NAME':
 				return numRows
 			else:
-				ny = self.insert(parent, "end", open=openExpanded, text=_model(asr).name(), values=(_model(asr).value().default(''), _model(asr).type_name()), tags=('parameter',))
-				self.xmlref[ny] = asr
+				ny=self.insert(parent, "end", open=openExpanded, text=asr.name(), iid=id(asr),values=(asr.value().default(''), asr.type_name()), tags=('parameter',))
 			numRows += 1
-			if asr._ContentTypeTag is not asr._CT_SIMPLE:
-				for idx,oc in enumerate(asr.orderedContent()):
-					if type(oc) is not pyxb.binding.basis.NonElementContent:
-						if hasattr(oc.value,'SHORT_NAME'):
-							numRows += self.nodeadder(ny,oc.value.SHORT_NAME.value(),oc.value,openDepth)
-						else:
-							numRows += self.nodeadder(ny,oc.elementDeclaration.id(),oc.value,openDepth)
+			self.xmlref[ny] = asr
+			for sibling in asr.siblings():
+				numRows += self.nodeadder(ny,sibling.name(),sibling,openDepth)
 		return numRows
 
 	def on_deletecb(self, xml):
@@ -204,17 +200,13 @@ class AutosarTree(ttk.Treeview, object):
 		self.see(parent)
 	
 	def on_setcb(self, xml):
-		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml.pyxb())]
-		parent = self.parent(iid)
-		#index = self.index(iid)
-		self.deltree(iid)
-		self.nodeadder(parent, xml.name(), xml.pyxb(), 0)
-		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml.pyxb())]
-		oc = next(x for x in xml.pyxb()._parent.orderedContent() if x.value == xml.pyxb())
-		index = xml.pyxb()._parent.orderedContent().index(oc)
-		self.move(iid, parent, index)
-		self.see(iid)
-		self.update()
+		#iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml.pyxb())]
+		iid=id(xml)
+		values=self.item(iid)['values']
+		values[0]=xml.value().default('')
+		self.item(iid,values=values)
+		#self.see(iid)
+		#self.update()
 		self.focus(iid)
 		self.selection_set(iid)
 
@@ -250,7 +242,7 @@ class AutosarTree(ttk.Treeview, object):
 		self.heading("Type", text="Type",anchor=tk.W, command=lambda c="Type": self.on_click_heading(c, False))
 		self.heading("file", text="file",anchor=tk.W, command=lambda c="file": self.on_click_heading(c, False))
 		
-		numRows = self.nodeadder('','AUTOSAR',model.pyxb(), openDepth)
+		numRows = self.nodeadder('','AUTOSAR',model, openDepth)
 		self.item(self.identify_row(0), open=True)
 		self['height']=numRows
 
@@ -482,30 +474,46 @@ class MainWindowTree(AutosarTree):
 		
 	def edit_property(self, obj,name,iid,value,obj_type, column):
 		# can get data element type for simple elements from: xml._element().typeDefinition()
-		if obj_type._ContentTypeTag is obj_type._CT_MIXED:
+		if isinstance(obj,model_mixed):
 			w=tk.Entry(self)
 			w.insert(0, value)
-		elif issubclass(obj_type._TypeDefinition, pyxb.binding.basis.enumeration_mixin): 
-			w=ttk.Combobox(self, values=obj_type._TypeDefinition.values(), state="readonly")
+		elif isinstance(obj,model_enum): 
+			w=ttk.Combobox(self, values=list(obj.values()), state="readonly")
 			w.set(value)
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
-		elif issubclass(obj_type._TypeDefinition, AUTOSAR.BOOLEAN__SIMPLE): 
+		elif isinstance(obj,model_boolean): 
 			w=ttk.Combobox(self, values=['true','false'], state="readonly")
-			if value.lower() in ['0','false']:
+			if obj.value() == False:
 				w.set('false')
 			else:
 				w.set('true')
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
-		elif issubclass(obj_type._TypeDefinition, AUTOSAR.REF__SIMPLE):
+		elif isinstance(obj,model_ref):
 			values = []
-			for t in _model(obj_type).dest_types():
+			for t in obj.dest_types():
 				for dest in AutoMAT.typedictionary[t]:
 					values.append(dest.abspath())
 			w=ttk.Combobox(self, values=values)
 			w.set(value)
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
 		else:
-			w=tk.Entry(self)
+			class EntryWidget(tk.Entry):
+				obj=None
+				def validate(self, action, index, value_if_allowed, prior_value, text, validation_type, trigger_type, widget_name):
+					if value_if_allowed:
+						try:
+							if not isinstance(self.obj, model_mixed):
+								self.obj._content.values().__iter__().__next__().elementDeclaration.elementBinding().compatibleValue(value_if_allowed)
+							return True
+						except Exception as e:
+							return False
+						#self.obj.
+					return False
+				def __init__(self,val,obj):
+					self.obj=obj
+					vcmd = (val.register(self.validate), '%d', '%i', '%P', '%s', '%S', '%v', '%V', '%W')
+					tk.Entry.__init__(self,val, validate = 'key', validatecommand = vcmd)
+			w=EntryWidget(self,obj)
 			w.insert(0, value)
 
 		w.bind("<MouseWheel>", lambda e : 'break')
@@ -532,15 +540,15 @@ class MainWindowTree(AutosarTree):
 			column = self.identify_column(event.x)
 			if column == '#0':
 				obj = self.xmlref[iid]
-				if not hasattr(obj,'SHORT_NAME'):
+				if not isinstance(obj,model_namedcontainer):
 					return
-				self.edit_property(_model(obj),None,iid,obj.SHORT_NAME.value(),type(obj.SHORT_NAME),column)
+				self.edit_property(obj,None,iid,obj.SHORT_NAME.value(),type(obj.SHORT_NAME),column)
 				return 'break'
 			elif column == '#1':
 				obj = self.xmlref[iid]
-				if obj._ContentTypeTag is obj._CT_ELEMENT_ONLY:
+				if not isinstance(obj,modelbase_value):
 					return
-				self.edit_property(_model(obj),None,iid,_model(obj).value(),type(obj),column)
+				self.edit_property(obj,None,iid,obj.value(),obj.type_name(),column)
 				return 'break'
 				
 			#w.configure(bbox=lambda x=iid, y=column : self.bbox(x, y))
@@ -566,7 +574,7 @@ class MainWindowTree(AutosarTree):
 					#self.item(event.widget.iid , text=event.widget.obj.SHORT_NAME.value())
 				elif event.widget.column == '#1':
 					if event.widget.name is None:
-						event.widget.obj.set(event.widget.get(), undo=undo)
+						event.widget.obj.edit(undo=undo).set(event.widget.get())
 						redo=[]
 					else:
 						event.widget.obj = event.widget.obj.create(event.widget.name, event.widget.get(), undo=undo)
