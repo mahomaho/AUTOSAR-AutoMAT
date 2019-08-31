@@ -105,70 +105,83 @@ class AutosarTree(ttk.Treeview, object):
 			openDepth -= 1
 		numRows=0
 		if hasattr(asr, 'DEFINITION_REF') and not asr.DEFINITION_REF.dest().isNone():
-			ref = asr.DEFINITION_REF.dest()
-			conf = asr.config()
+			conf = asr.conf()
+			ref=conf.definition()
 			if type(asr) is model_namedcontainer:
 				try:
-					s = asr.config().SymbolicName()
-					ny = self.insert(parent, "end", open=openExpanded, text=s[0], values=(s[1], ref.abspath()), tags=('conf_cont',))
+					s = conf.SymbolicName()
+					ny = self.insert(parent, "end", open=openExpanded, iid=hash(asr), text=s[0], values=(s[1], ref.abspath()), tags=('conf_cont',))
 				except:
-					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", ref.abspath()), tags=('conf_cont',))
+					ny = self.insert(parent, "end", open=openExpanded, iid=hash(asr), text=asr.name(), values=('', ref.abspath()), tags=('conf_cont',))
 				self.xmlref[ny] = asr
 				numRows += 1
-			elif hasattr(ref, 'SYMBOLIC_NAME_VALUE') and ref.SYMBOLIC_NAME_VALUE.value().toBool().default(False):
+			elif hasattr(ref, 'SYMBOLIC_NAME_VALUE') and ref.SYMBOLIC_NAME_VALUE.value().default(False):
 				# value showed together with symbolic name, hide this
 				return numRows
 			else:
 				try:
-					ny = self.insert(parent, "end", open=openExpanded, text=name, values=(str(asr.config().value()), ref.abspath()), tags=('conf_param',))
+					ny = self.insert(parent, "end", open=openExpanded, iid=hash(asr), text=conf.type_name(), values=(str(conf.value()), ref.abspath()), tags=('conf_param',))
 					self.xmlref[ny] = asr
 					numRows += 1
 				except:
 					return numRows
-					# ignore parameter if value not set
-			sortedsubs = OrderedDict()
-			sortedproperties = OrderedDict()
-			for name,val in conf.siblings().items():
-				try:
-					assert(val.config().SHORT_NAME.default(None) is not None)
-					sortedsubs[name] = val
-				except:
-					sortedproperties[name] = val
-			for name,sibling in sortedsubs.items():
-				if issubclass(type(sibling), ModelList):
-					nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_cont',))
-					numRows+=1
+
+			for sibling in conf.siblings():
+				if type(sibling) is ModelList:
+					nygroup = self.insert(ny, "end", open=openExpanded, text=sibling[0].type_name()+'s', values=('', ''), tags=('conf_cont','conf_group'))
 					for s in sibling:
-						numRows += self.nodeadder(nylist, s.name(), s._xml, openDepth)
+						numRows += self.nodeadder(nygroup,None,s.config(),openDepth)
 				else:
-					numRows += self.nodeadder(ny, sibling.config().SHORT_NAME.value(), sibling._xml, openDepth)
-			for name,sibling in sortedproperties.items():
-				if issubclass(type(sibling), ModelList):
-					if len(sibling) == 0:
-						try:
-							if conf.upperMultiplicity(name) == 1:
-								nylist = self.insert(ny, "end", open=openExpanded, text=name, values=('', ''), tags=('readonly','conf_param',))
-						except:
-							# probably an array named with 's'
-							nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_param',))								
-					else:
-						nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_param',))
-						numRows+=1
-						for idx,s in enumerate(sibling):
-							numRows += self.nodeadder(nylist, f'[{idx}]', s._xml, openDepth)
-				else:
-					numRows += self.nodeadder(ny, name, sibling._xml, openDepth)
+					numRows += self.nodeadder(ny,None,sibling.config(),openDepth)
+					
+				#if sibling.type_name() in ('DEFINITION_REF','VALUE','VALUE_REF'):
+				#	continue
+				#numRows += self.nodeadder(ny,sibling.name(),sibling,openDepth)
+					
+					# ignore parameter if value not set
+#			sortedsubs = OrderedDict()
+#			sortedproperties = OrderedDict()
+#			for name,val in conf.siblings().items():
+#				try:
+#					assert(type(val.config()) is model_namedcontainer)
+#					sortedsubs[name] = val
+#				except:
+#					sortedproperties[name] = val
+#			for name,sibling in sortedsubs.items():
+#				if issubclass(type(sibling), ModelList):
+#					nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_cont',))
+#					numRows+=1
+#					for s in sibling:
+#						numRows += self.nodeadder(nylist, s.name(), s._xml, openDepth)
+#				else:
+#					numRows += self.nodeadder(ny, sibling.config().SHORT_NAME.value(), sibling._xml, openDepth)
+#			for name,sibling in sortedproperties.items():
+#				if issubclass(type(sibling), ModelList):
+#					if len(sibling) == 0:
+#						try:
+#							if conf.upperMultiplicity(name) == 1:
+#								nylist = self.insert(ny, "end", open=openExpanded, text=name, values=('', ''), tags=('readonly','conf_param',))
+#						except:
+#							# probably an array named with 's'
+#							nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_param',))								
+#					else:
+#						nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_param',))
+#						numRows+=1
+#						for idx,s in enumerate(sibling):
+#							numRows += self.nodeadder(nylist, f'[{idx}]', s._xml, openDepth)
+#				else:
+#					numRows += self.nodeadder(ny, name, sibling._xml, openDepth)
 				
 		else:
 			if isinstance(asr, model_container):
 				if isinstance(asr, model_mixed):
-					ny=self.insert(parent, "end", open=openExpanded, text=name, iid=id(asr), values=(asr.value(), asr.type_name()), tags=('parameter',))
+					ny=self.insert(parent, "end", open=openExpanded, text=name, iid=hash(asr), values=(asr.value(), asr.type_name()), tags=('parameter',))
 				else:
-					ny=self.insert(parent, "end", open=openExpanded, text=name, iid=id(asr), values=('', asr.type_name()), tags=('container',))
+					ny=self.insert(parent, "end", open=openExpanded, text=name, iid=hash(asr), values=('', asr.type_name()), tags=('container',))
 			elif asr.type_name() == 'SHORT_NAME':
 				return numRows
 			else:
-				ny=self.insert(parent, "end", open=openExpanded, text=asr.name(), iid=id(asr),values=(asr.value().default(''), asr.type_name()), tags=('parameter',))
+				ny=self.insert(parent, "end", open=openExpanded, text=asr.name(), iid=hash(asr),values=(asr.value().default(''), asr.type_name()), tags=('parameter',))
 			numRows += 1
 			self.xmlref[ny] = asr
 			for sibling in asr.siblings():
@@ -178,8 +191,8 @@ class AutosarTree(ttk.Treeview, object):
 	def on_deletecb(self, xml):
 		if xml.type_name()=='SHORT_NAME':
 			return
-		iid=str(id(xml))
-		parent = id(xml.enclosing_container())
+		iid=str(hash(xml))
+		parent = hash(xml.enclosing_container())
 		del self.xmlref[iid]
 		self.delete(iid)
 		#self.deltree(iid)
@@ -187,10 +200,10 @@ class AutosarTree(ttk.Treeview, object):
 	
 	def on_setcb(self, xml):
 		if xml.type_name()=='SHORT_NAME':
-			iid=id(xml.enclosing_container())
+			iid=hash(xml.enclosing_container())
 			self.item(iid,text=xml.value())
 		else:
-			iid=id(xml)
+			iid=hash(xml)
 			values=self.item(iid)['values']
 			values[0]=xml.value().default('')
 			self.item(iid,values=values)
@@ -202,9 +215,9 @@ class AutosarTree(ttk.Treeview, object):
 	def on_createcb(self, xml):
 		if xml.type_name() == 'SHORT_NAME':
 			return
-		iid=id(xml)
+		iid=hash(xml)
 		parentxml=xml.enclosing_container()
-		iidparent=id(parentxml)
+		iidparent=hash(parentxml)
 		self.nodeadder(iidparent, xml.name(), xml, 1)
 		index=parentxml.siblings().index(xml)
 		self.move(iid,iidparent,index)
@@ -240,6 +253,7 @@ class AutosarTree(ttk.Treeview, object):
 		#self.tag_configure('', foreground='black')
 		self.tag_configure('conf_cont', background='#e0ffe0')
 		self.tag_configure('conf_param', background='#d0ffd0', font=('Calibri', 10,'bold'))
+		self.tag_configure('conf_group', font=('Calibri', 10,'italic'))
 		
 		self.bind('<Triple-Button-1>', self.on_expand_subtree)		
 		
@@ -436,25 +450,30 @@ class MainWindowTree(AutosarTree):
 
 	def show_help (self, iid):
 		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
-		obj = _model(self.xmlref[iid])
+		obj = self.xmlref[iid]
 		showtext = 'Element name: ' + self.item(iid,option='text')
 		showtext += '\n\nFull Path: ' + obj.abspath()
-		if obj.pyxb()._location() is None:
-			showtext += '\n\nSource files:\n\t' + '\n\t'.join(obj.pyxb()._file)
-		else:
-			showtext += f'\n\nSource file: {obj.pyxb()._location().locationBase}[{obj.pyxb()._location().lineNumber},{obj.pyxb()._location().columnNumber}]'
-		showtext += '\n\nObject type: ' + obj.pyxb()._diagnosticName()
-		if obj.pyxb().__doc__ is not None:
-			showtext += '\n\nObject type info:\n' + obj.pyxb().__doc__
-		if 'DEST' in obj.pyxb()._AttributeMap:
-			showtext += '\n\nValid destinations:\n\t' + '\n\t'.join(obj.pyxb()._AttributeMap['DEST'].dataType().values())
+		showtext += '\n\nSource files:'
+		for fileInfo, content in obj._content.items():
+			location=content.value._location()
+			if location is None:
+				showtext += '\n\t' + fileInfo.__str__()
+			else:
+				showtext += f'\n\t{location.locationBase}[{location.lineNumber},{location.columnNumber}]'
+		element=ModelList(obj.enclosing_container()._content.values().__iter__().__next__().value._ElementMap.values()).next(lambda e:e.id() == obj.type_name())
+		showtext += '\n\nElement details:\n' + element._description() 
+		showtext += '\n\nObject type: ' + obj.type_name()
+		if obj._xml_type().__doc__ is not None:
+			showtext += '\nObject type info:\n' + obj._xml_type().__doc__
+		if 'DEST' in obj._xml_type()._AttributeMap:
+			showtext += '\n\nValid destinations:\n\t' + '\n\t'.join(obj._xml_type()._AttributeMap['DEST'].dataType().values())
 		
 		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
 		tk.Label (wind, text = showtext, bg = "light yellow", relief = "ridge", borderwidth = 3, wraplength = 600, justify = "left").grid ()
 		
 	def edit_property(self,obj,value,column):
 		# can get data element type for simple elements from: xml._element().typeDefinition()
-		iid=id(obj)
+		iid=hash(obj)
 		if isinstance(obj,model_mixed):
 			w=tk.Entry(self)
 			w.insert(0, value)
