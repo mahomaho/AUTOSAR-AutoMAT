@@ -24,26 +24,25 @@ import signal
 
 def CreateModel(files):
 	import AutoMAT
-	AutoMAT.autosar=AutoMAT.model_rootcontainer(files)
-	return AutoMAT.autosar
-_unset_refs=[]
-_typedictionary=None
-def UpdateRefs(root):
-	import AutoMAT
-	global _typedictionary
-	_typedictionary=defaultdict(AutoMAT.ModelList)
-	def recursive(element):
-		_typedictionary[element.type_name()].append(element)
-		if issubclass(type(element), AutoMAT.model_ref):
-			element._dest=root.getRef(element.value())
-			if element._dest.isNone():
-				_unset_refs.append(element)
-			else:
-				element._dest._refs.append(element)
-		elif issubclass(type(element), AutoMAT.model_container):
-			for sub in element.siblings():
-				recursive(sub)
-	recursive(root)
+	return AutoMAT.model_rootcontainer(files)
+#_unset_refs=[]
+#_typedictionary=None
+#def UpdateRefs(root):
+#	import AutoMAT
+#	global _typedictionary
+#	_typedictionary=defaultdict(AutoMAT.ModelList)
+#	def recursive(element):
+#		_typedictionary[element.type_name()].append(element)
+#		if issubclass(type(element), AutoMAT.model_ref):
+#			element._dest=root.getRef(element.value())
+#			if element._dest.isNone():
+#				_unset_refs.append(element)
+#			else:
+#				element._dest._refs.append(element)
+#		elif issubclass(type(element), AutoMAT.model_container):
+#			for sub in element.siblings():
+#				recursive(sub)
+#	recursive(root)
 #must be top level function to make it picklable
 def _readFile(arg):
 	(name, validate) = arg
@@ -106,7 +105,7 @@ def _saveFile(content):
 class _ModelLoader(object):
 	model = None
 	files = None
-	typedictionary = None
+	#typedictionary = None
 	def __init__(self):
 		sys.setrecursionlimit(10000)
 		from AUTOSAR import Namespace as autosarnamespace
@@ -152,8 +151,8 @@ class _ModelLoader(object):
 			else:
 				y.append((x,file))
 		self.files = y
-		zz=CreateModel(y)
-		UpdateRefs(zz)
+		self.model=CreateModel(y)
+		#UpdateRefs(zz)
 #		zz.__dir__()
 #		k=zz.AR_PACKAGES
 #		zz.AR_PACKAGES.__dir__()
@@ -165,7 +164,6 @@ class _ModelLoader(object):
 #		yy=zz.ACBD_pkg.edit(file='qwerty.xml')
 #		yy.delete()
 #		zz.edit().AR_PACKAGES().delete()
-		self.model=zz
 		#if len(self.files) > 1:
 		#	self.model = self._mergeModel(self.files, None)
 		#	# set the element binding for the root object since it gets its binding when it is assigned to an element, which the root object will not be
@@ -176,7 +174,7 @@ class _ModelLoader(object):
 		#self.model._parent = None
 		print('create type dictionary\n')
 		import AutoMAT
-		self.typedictionary=AutoMAT.typedictionary
+		#self.typedictionary=AutoMAT.typedictionary
 		print('merge done\n')
 	
 	def configureAutoMAT(self,argv):
@@ -189,11 +187,10 @@ class _ModelLoader(object):
 				self._typedictionary = typedictionary
 			def __getitem__(self, key):
 				ret=AutoMAT.ModelList()
-				for e in self._typedictionary[key]:
-					ret.append(AutoMAT._model(e))
+				ret=self._typedictionary[key][:]
 				return ret
 		#global typedictionary
-		AutoMAT.typedictionary = self.typedictionary
+		#AutoMAT.typedictionary = self.typedictionary
 		AutoMAT.autosar = self.model
 		def _getRef(self,path):
 			from AutoMAT import autosar
@@ -216,16 +213,16 @@ class _ModelLoader(object):
 			current = current._subs[name]
 		return current
 	
-	def _createTypeDictionary(self, xml):
-		if xml._ContentTypeTag == xml._CT_ELEMENT_ONLY:
-			if 'UUID' in xml._AttributeMap:
-				self.typedictionary[xml._ExpandedName.localName()].append(xml)
-			for oc in xml.orderedContent():
-				self._createTypeDictionary(oc.value)
-		elif 'DEST' in xml._AttributeMap.keys():
-			dest = self.getRef(xml.value())
-			xml._dest = dest
-			if dest is not None: dest._refs.append(xml)
+#	def _createTypeDictionary(self, xml):
+#		if xml._ContentTypeTag == xml._CT_ELEMENT_ONLY:
+#			if 'UUID' in xml._AttributeMap:
+#				self.typedictionary[xml._ExpandedName.localName()].append(xml)
+#			for oc in xml.orderedContent():
+#				self._createTypeDictionary(oc.value)
+#		elif 'DEST' in xml._AttributeMap.keys():
+#			dest = self.getRef(xml.value())
+#			xml._dest = dest
+#			if dest is not None: dest._refs.append(xml)
 	
 #	@staticmethod
 #	def _mergeModel(xml, parent):

@@ -17,8 +17,13 @@
 
 from AutoMAT import *
 import AutoMAT
-import AUTOSAR
 from _collections import defaultdict
+try:
+    import tkinter as tk #python3
+    from tkinter import ttk
+except ImportError:
+    import Tkinter as tk #python2
+    import ttk
 
 loggo='R0lGODdhMQApANUAAP/////VZv+qZsyqZv+qmczVZszVmf/Vmcyqmf+qM8yAZsyqM8yAM5mAM8zVzMyAAJmAAP/VzJlVAJlVM2YrAGZVAMxVAJmqZv//zJmqM/+AM8wAAJkrAJkAAJmAZswrM8wrAJkrM8xVM8wAM5kAM/8rAP8rM2ZVM/8AAP8AM8xVZv9VM////////////////////////////////////////////////////////////////////////////////ywAAAAAMQApAAAG/0CAcEgsGo/IpHLJbDqf0KgyIBAMCAGBVDoUFAoFw2EQKAQOA4IUWggECgZEQRAoBAICQkAgbRqAgkIgcAgIEIPEYCAQBA4BAhAgHA4RCiKRSBQGBIHDoSAYDASJwWIgSCQGAgKBKBwMBoxho0EkEgcIQWEgGCwEi8FAQCQCFgugAwAADAYDBgAAQDAGQIBwSBQIBoiFIDEYJBILIpFIHAwQC8VwwGAQicJBYbEQLASDxWLBeBCJxCFiMBBAhJHB4EEkCoGCxWIxWAwEi8UgIQEChENiETAQDAYTiWAweBiHg0ZjIRgIEovBYJFYSIzGIWIwGAwQiMJAYkwsBAoFQ/8gGAgEgsFgAFwMKBUgQDgkEgeDwaAwGBAKg2JgsGg0LAzGQ7AYDASDhYLRmEiKxWFhMBggDIPLoAgILBgMCARCXAwWwAFjwVAoKpIFECAcEgeDgWAwUBCJGMYi05hMiEQGo8FQMBgVyWCxGAwWguFAgBAMBkSiUMNYNCREokCwYTQYDSBDwZFwNpxOpzMQDAaDAWIwAAKEQyJg4WEwigBB4gMCgUAMhcLjqUg2G06ns+kMBoIBwrAYJBKDgaAIYDCKA80HtAF9Qp8OgwFkMBqNCojT6WwEg4FgMBhwNptNZ7BIJD5AgHAoXIg2IE5n8/mEPptOx9NoKAYSCqSzGQz/BojBoNPhdDqdxWAB6hABjoRoRAJtQB3Q5rP5dIAcDojBYDA8HAikMRgIDINBp7PpcBIJEGgUAgKEwlJpMUgMEqHRZ7MBgTgczobjaTQ4lAoE0hAMEIMOZ8MRDAYg0GfzGQpBIFOpBBIMBILBAAT8gDqcDqfD4EgkFY6IIRoMEBxORzAAbTgf0OYDBAiFoBLoUwKVSqVPabEQCBILTqcjkUgknJNEMoFANpyFILH5gEabzeYzFIJKJZDpYyqZSiVTCVgqgQSLgUCQAEqEQ4nIslgsRqDNB/TZfDYfIEAoLIFKJlPJBAJ9TJ9SqWT6lEqf0kKQGAwWEwlnMBhsQKAN/wjU4YA+oKHQZAKVSqUSqFQymUrAEupTKplKJdOmVGIIFoPBYMQBgTYb0IYDAm1AQIBQaCqZPiVQyfQplVKgEqhkKpVKJRPIVPqAPqUSCAQCfTigz4YDAoE+w6GpVAKZSp8PqGQCgYAlU6lUKqE+JdOmVCqlSh/Sh7MBfUCbEQc0AgKEQ0DJVDJ9QKZSCQRCgT6fEhAkFJZKoJIJVAKNQJvNR7gRbjhAgHAoLJlKpRIIVCqVUKVSqWQqfUygUqlkKoFMplJo09mAPhzQhgQiEoWl0gf0AZVMINAHhCp9gCVQyVQCgUogEAi0+YBApBFoE9pwgADhkEgElUqlD6hUApiZSp8SqFQybUqmUslUKo2AIOFw8wEChENikQgymUCmT6lUApVKpZKpBBqVSiUQiNMBbUAjo9FY3JQ+JhAIWBIOSyBQ6VMCjUCgDUgFBAiHxKLxCCwJh6aSSQj6lD6gDgcEBAiHxKLxWASBSiWQCVQCgT6j0OaDRCKRxVWpZAKVTKDRB4REIpFIIQgEMoFCSCQSiTSCQshiEAA7'
 undo = []
@@ -36,12 +41,6 @@ mods = {
     0x0400: 'Mouse button 3'
 }
 
-try:
-    import tkinter as tk #python3
-    from tkinter import ttk
-except ImportError:
-    import Tkinter as tk #python2
-    import ttk
 
 class PopupWindow (tk.Toplevel):
 
@@ -128,7 +127,7 @@ class AutosarTree(ttk.Treeview, object):
 
 			for sibling in conf.siblings():
 				if type(sibling) is ModelList:
-					nygroup = self.insert(ny, "end", open=openExpanded, text=sibling[0].type_name()+'s', values=('', ''), tags=('conf_cont','conf_group'))
+					nygroup = self.insert(ny, "end", open=openExpanded,iid=hash(asr)+hash(sibling[0].type_name()), text=sibling[0].type_name()+'s', values=('', ''), tags=('conf_cont','conf_group'))
 					for s in sibling:
 						numRows += self.nodeadder(nygroup,None,s.config(),openDepth)
 				else:
@@ -213,17 +212,42 @@ class AutosarTree(ttk.Treeview, object):
 		self.selection_set(iid)
 
 	def on_createcb(self, xml):
-		if xml.type_name() == 'SHORT_NAME':
+		typename=xml.type_name()
+		if typename == 'SHORT_NAME':
 			return
-		iid=hash(xml)
-		parentxml=xml.enclosing_container()
-		iidparent=hash(parentxml)
-		self.nodeadder(iidparent, xml.name(), xml, 1)
-		index=parentxml.siblings().index(xml)
-		self.move(iid,iidparent,index)
-		self.see(iid)
-		self.focus(iid)
-		self.selection_set(iid)
+		elif typename == 'DEFINITION_REF':
+			xml=xml.enclosing_container()
+		elif hasattr(xml.enclosing_container(),'DEFINITION_REF'):
+			# this container is not modelled in conf
+			return
+		if hasattr(xml,'DEFINITION_REF'):
+			if xml.DEFINITION_REF.dest().isNone():
+				return
+			conf=xml.conf()
+			#parent=conf.parent()
+			#iidparent=hash(parent)
+			iidparent=hash(xml.parent())
+			if conf.upperMultiplicity() == 1:
+				self.nodeadder(iidparent, xml.name(), xml, 1)
+			else:
+				iidgroup=iidparent+hash(conf.type_name())
+				if not self.exists(iidgroup):
+					self.insert(iidparent, "end", open=True,iid=iidgroup, text=conf.type_name()+'s', values=('', ''), tags=('conf_cont','conf_group'))
+				self.nodeadder(iidgroup, xml.name(), xml, 1)
+				iid=hash(xml)
+				self.see(iid)
+				self.focus(iid)
+				self.selection_set(iid)
+		else:
+			iid=hash(xml)
+			parentxml=xml.enclosing_container()
+			iidparent=hash(parentxml)
+			self.nodeadder(iidparent, xml.name(), xml, 1)
+			index=parentxml.siblings().index(xml)
+			self.move(iid,iidparent,index)
+			self.see(iid)
+			self.focus(iid)
+			self.selection_set(iid)
 
 	def __init__(self, parent, model, openDepth=1, **kwargs):
 		
@@ -361,26 +385,35 @@ class MainWindowTree(AutosarTree):
 			obj = self.xmlref[iid]
 
 			popup_menu = tk.Menu(self, tearoff=0)
-			popup_menu.add_command(label="Info", command=lambda : self.show_help(iid))
-			add_menu = tk.Menu(self, tearoff=0)
-			for e in obj._xml_type()._ElementMap.values():
-				if e.elementBinding().typeDefinition()._ExpandedName is None and e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY':
-					# add subcontainer
-					add_submenu = tk.Menu(self, tearoff=0)
-					sobj = getattr(obj,e.id())
-					for se in e.elementBinding().typeDefinition()._ElementMap.values():
-						if se.isPlural() or se.id() not in dir(sobj):
-							add_submenu.add_command(label=se.id(), command=lambda id=iid, el=se, el1=e: self.on_add_container(id, el, el1))
-					if add_submenu.index(0) is not None:
-						add_menu.add_cascade(label=e.id(), menu=add_submenu)
-					continue
-				if not e.isPlural() and e.id() in obj.__dir__():
-					# already 
-					continue
-				elif e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY':
-					add_menu.add_command(label=e.id(), command=lambda id=iid, el=e: self.on_add_container(id, el, None))
-				else:
-					add_menu.add_command(label=e.id(), command=lambda id=iid, el=e: self.on_add_property(id, el))
+			if hasattr(obj,'DEFINITION_REF'):
+				conf=obj.conf()
+				popup_menu.add_command(label="Info", command=lambda : self.show_conf_help(conf))
+				add_menu = tk.Menu(self, tearoff=0)
+				for name in conf.sibling_type_names():
+					uppermult=conf.upperMultiplicity(name)
+					if uppermult > conf.count(name):
+						add_menu.add_command(label=name, command=lambda c=conf,n=name: self.on_add_conf(c, n))
+			else:
+				popup_menu.add_command(label="Info", command=lambda : self.show_help(obj))
+				add_menu = tk.Menu(self, tearoff=0)
+				for e in obj._xml_type()._ElementMap.values():
+					if e.elementBinding().typeDefinition()._ExpandedName is None and e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY':
+						# add subcontainer
+						add_submenu = tk.Menu(self, tearoff=0)
+						sobj = getattr(obj,e.id())
+						for se in e.elementBinding().typeDefinition()._ElementMap.values():
+							if se.isPlural() or se.id() not in dir(sobj):
+								add_submenu.add_command(label=se.id(), command=lambda id=iid, el=se, el1=e: self.on_add_container(id, el, el1))
+						if add_submenu.index(0) is not None:
+							add_menu.add_cascade(label=e.id(), menu=add_submenu)
+						continue
+					if not e.isPlural() and e.id() in obj.__dir__():
+						# already 
+						continue
+					elif e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY':
+						add_menu.add_command(label=e.id(), command=lambda id=iid, el=e: self.on_add_container(id, el, None))
+					else:
+						add_menu.add_command(label=e.id(), command=lambda id=iid, el=e: self.on_add_property(id, el))
 			if add_menu.index(0) is not None:
 				popup_menu.add_cascade(label="add", menu=add_menu)
 			popup_menu.add_command(label="delete", command=lambda id=iid: self.on_delete(id))
@@ -413,7 +446,24 @@ class MainWindowTree(AutosarTree):
 		parent = obj._parent
 		obj.edit(undo=undo).delete()
 		redo=[]
-	
+	def on_add_conf(self,parent,name):
+		edit=getattr(parent.edit(undo=undo),name)
+		subtype=parent.type(name)
+		parentconf=parent.config()
+		if issubclass(subtype, modelbase_conf_containerbase):
+			shortname=name
+			if shortname in parentconf.__dir__():
+				idx=0
+				while shortname+str(idx) in parentconf.__dir__():idx+=1
+				shortname+=str(idx)
+			edit(shortname)
+		else:
+			#todo not correct
+			if isinstance(parent,model_conf_ECUC_REFERENCE_DEF):
+				edit(parent.default_val(name),DEST=parent.dest_types()[0])
+			else:
+				edit(parent.default_val(name))
+			# this is a property
 	def on_add_property(self,iid,element):
 		obj = self.xmlref[iid]
 		name = element.id()
@@ -448,10 +498,30 @@ class MainWindowTree(AutosarTree):
 		ref.column("#0", width=300)
 		ref.pack()
 
-	def show_help (self, iid):
+	def show_conf_help (self, obj):
 		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
-		obj = self.xmlref[iid]
-		showtext = 'Element name: ' + self.item(iid,option='text')
+		showtext = 'Element name: ' + obj.name()
+		showtext += '\n\nFull Path: ' + obj.abspath()
+		showtext += '\n\nSource files:'
+		for fileInfo, content in obj.config()._content.items():
+			location=content.value._location()
+			if location is None:
+				showtext += '\n\t' + fileInfo.__str__()
+			else:
+				showtext += f'\n\t{location.locationBase}[{location.lineNumber},{location.columnNumber}]'
+		_def=obj.definition()
+		showtext += '\n\nObject type: ' + obj.type_name()
+		if not _def.DESC.L_2[0].value().isNone():
+			showtext += '\nObject type info:\n' + _def.DESC.L_2[0].value()
+		#if 'DEST' in obj._xml_type()._AttributeMap:
+		#	showtext += '\n\nValid destinations:\n\t' + '\n\t'.join(obj._xml_type()._AttributeMap['DEST'].dataType().values())
+		
+		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
+		tk.Label (wind, text = showtext, bg = "light yellow", relief = "ridge", borderwidth = 3, wraplength = 600, justify = "left").grid ()
+		
+	def show_help (self, obj):
+		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
+		showtext = 'Element name: ' + obj.name()
 		showtext += '\n\nFull Path: ' + obj.abspath()
 		showtext += '\n\nSource files:'
 		for fileInfo, content in obj._content.items():
