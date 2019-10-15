@@ -249,7 +249,7 @@ class modeleditor(object):
 		e=ModelList(firstcontent.value._ElementMap.values()).next(lambda e:e.id()==name)
 		if e == ModelList():
 			raise AttributeError
-		def on_call_container():
+		def on_call_container(container_type):
 			if e.isPlural():
 				if self._fileInfo is None:
 					if self._model._isMerged():
@@ -261,7 +261,7 @@ class modeleditor(object):
 				xml=e.elementBinding().typeDefinition()()
 				e.append(parent.value,xml)
 				oc = next(oc for oc in parent.value.orderedContent() if oc.value == xml)
-				sibling=model_container({fileInfo:oc}, self._model)
+				sibling=container_type({fileInfo:oc}, self._model)
 				if self._undo is not None:
 					class Undo():
 						_path=sibling.abspath()
@@ -295,7 +295,7 @@ class modeleditor(object):
 					e.set(parent.value,xml)
 					oc = next(oc for oc in parent.value.orderedContent() if oc.value == xml)
 					ocs[fileInfo]=oc
-				sibling=model_container(ocs, self._model)
+				sibling=container_type(ocs, self._model)
 				if self._undo is not None:
 					class Undo():
 						_path=sibling.abspath()
@@ -379,7 +379,7 @@ class modeleditor(object):
 				return on_call
 		elif e.elementBinding().typeDefinition()._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_MIXED:
 			def on_call(value=None):
-				ret=on_call_container()
+				ret=on_call_container(model_mixed)
 				if value != None:
 					ret.set(value)
 			return on_call
@@ -427,7 +427,9 @@ class modeleditor(object):
 			return on_call		
 		else:
 			#unnamed container
-			return on_call_container
+			def on_call():
+				return on_call_container(model_container)
+			return on_call
 
 	def save(self, filename=None):
 		pass
@@ -498,16 +500,16 @@ class modeleditor(object):
 						self._undo.append(Undo())
 						numUndos+=1
 				for fileInfo,oc in content:
-					for o in oc.value.orderedContent():
-						if type(o) is pyxb.binding.basis.NonElementContent:
-							if value is None:
-								oc.value.orderedContent().remove(o)
-							else:
-								o._Content__value=str(value)
-							break
-					else:
-						if value is not None:
-							oc.value.orderedContent().append(pyxb.binding.basis.NonElementContent(value))
+					if fileInfo in self._model._values:
+						if value is None:
+							oc.value.orderedContent().remove(self._model._values[fileInfo])
+							del self._model._values[fileInfo]
+						else:
+							self._model._values[fileInfo]._Content__value=str(value)
+					elif value is not None:
+						nec=pyxb.binding.basis.NonElementContent(value)
+						oc.value.orderedContent().append(nec)
+						self._model._values[fileInfo]=nec
 					fileInfo.modified=True
 			except Exception as e:
 				while numUndos > 0:
@@ -1028,7 +1030,7 @@ class model_mixed(model_container,modelbase_value):
 		return list(set(ret))
 	def value(self): # get mixed data
 		if len(self._values) == 0:
-			return pyxb.binding.datatypes.string('')
+			return ModelList()
 		return pyxb.binding.datatypes.string(next(iter(self._values.values())).value)
 	def default_val(self):
 		return pyxb.binding.datatypes.string('')
@@ -1085,9 +1087,9 @@ class modeleditor_conf(object):
 		confclass=eval('model_conf_'+_def.type_name())
 		if issubclass(confclass,modelbase_conf_containerbase):
 			def on_call(name):
-				subs=ModelList(x for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
+				subs=ModelList(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
 				if name in subs.name():
-					return modeleditor_conf(modeleditor(subs.next(lambda e:e.name()==name),undo=self._modeleditor._undo,file=self._modeleditor._fileItem))
+					return modeleditor_conf(modeleditor(subs.next(lambda e:e.name()==name),undo=self._modeleditor._undo,file=self._modeleditor._fileInfo))
 				elif uppermultiplicity <= len(subs):
 					raise AssertionError('Error: upper multiplicity already reached')
 				if mydef.type_name() == 'ECUC_MODULE_DEF':
@@ -1098,19 +1100,33 @@ class modeleditor_conf(object):
 				container.DEFINITION_REF(_def)
 				return modeleditor_conf(container)
 			return on_call
-		else:
+		elif issubclass(confclass,model_conf_referencebase):
 			def on_call(value,DEST=None):
-				subs=list(x for x in _def._refs if x._parent._parent._parent == self._modeleditor._xml)
+				subs=list(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
 				if uppermultiplicity <= len(subs):
 					if uppermultiplicity==1:
-						param=modeleditor(subs[0],undo=self._modeleditor._undo,file=self._modeleditor._fileItem)
-						getattr(param,confclass._value_name)(param._model.conf()._value2string(value),DEST)
+						param=modeleditor(subs[0],undo=self._modeleditor._undo,file=self._modeleditor._fileInfo)
+						getattr(param,confclass._value_name)(value,DEST)
 						return modeleditor_conf(param)
 					raise AssertionError('Error: upper multiplicity already reached')
 				group=getattr(self._modeleditor,confclass._confgroup)()
 				param=getattr(group,confclass._confcontainer)()
 				param.DEFINITION_REF(_def)
-				getattr(param,confclass._value_name)(param._model.conf()._value2string(value),DEST)
+				getattr(param,confclass._value_name)(value,DEST)
+				return modeleditor_conf(param)
+		else:
+			def on_call(value):
+				subs=list(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
+				if uppermultiplicity <= len(subs):
+					if uppermultiplicity==1:
+						param=modeleditor(subs[0],undo=self._modeleditor._undo,file=self._modeleditor._fileInfo)
+						getattr(param,confclass._value_name)(param._model.conf()._value2string(value))
+						return modeleditor_conf(param)
+					raise AssertionError('Error: upper multiplicity already reached')
+				group=getattr(self._modeleditor,confclass._confgroup)()
+				param=getattr(group,confclass._confcontainer)()
+				param.DEFINITION_REF(_def)
+				getattr(param,confclass._value_name)(param._model.conf()._value2string(value))
 				return modeleditor_conf(param)
 			return on_call
 					
@@ -1180,17 +1196,6 @@ class modelbase_conf():
 		if _str2bool(d.UPPER_MULTIPLICITY_INFINITE.value().default('false')):
 			return float("inf")
 		return int(d.UPPER_MULTIPLICITY.value().default('1'),0)
-	def default_val(self,name=None):
-		d= self.definition()
-		if name is not None:
-			d = getattr(d, name)
-		if hasattr(d,'DEFAULT_VALUE'):
-			return d.DEFAULT_VALUE.value().default(d.default_val('DEFAULT_VALUE'))
-		else:
-			return ''
-	def __dir__(self):
-		ret=(x for x in modelbase_conf.__dict__.keys() if x[0] != '_')
-		return ret
 	def siblings(self):
 		return ModelList()
 
@@ -1258,26 +1263,34 @@ class model_conf_parambase(modelbase_conf):
 	_value_name='VALUE'
 	def __repr__(self):
 		return f'{self.value().default("")}**<{self.definition().abspath()}>**'
+	def __dir__(self):
+		ret=list(set(x for x in itertools.chain(self.__dict__.keys(),model_conf_parambase.__dict__.keys(),modelbase_conf.__dict__.keys()) if x[0] != '_'))
+		return ret
 	def _value2string(self,value):
 		return str(value)
-	def _string2value(self,_string):
+	@staticmethod
+	def _string2value(_string):
 		return pyxb.binding.datatypes.string(_string)
 	def value(self):
-		return self._string2value(self.config().VALUE.value())
+		try:
+			return self._string2value(self.config().VALUE.value())
+		except Exception as e:
+			return ModelList()
 	def sibling_type_names(self):
 		return ModelList()
-
-	#def set(self, value, *argv, **kwargs):
-	#	self.config().VALUE.set(self._value2string(value), *argv, **kwargs)
+	def default_val(self):
+		d= self.definition()
+		return self._string2value(d.DEFAULT_VALUE.value().default(d.default_val('DEFAULT_VALUE')))
 	def __getattr__(self, name):
 		raise AttributeError
 
 class model_conf_ECUC_BOOLEAN_PARAM_DEF(model_conf_parambase):
 	_confcontainer='ECUC_NUMERICAL_PARAM_VALUE'
 	def _value2string(self,value: bool) -> str:
-		return str(int(value))
-	def _string2value(self, _string):
-		return pyxb.binding.datatypes.boolean(_str2bool(_string))
+		return str(_str2bool(str(value)))
+	@staticmethod
+	def _string2value(_string):
+		return model_boolean.bool_val(_string)
 	def isTrue(self):
 		return self.value().default(False)
 	def isFalse(self):
@@ -1285,7 +1298,8 @@ class model_conf_ECUC_BOOLEAN_PARAM_DEF(model_conf_parambase):
 
 class model_conf_ECUC_FLOAT_PARAM_DEF(model_conf_parambase):
 	_confcontainer='ECUC_NUMERICAL_PARAM_VALUE'
-	def _string2value(self, _string):
+	@staticmethod
+	def _string2value(_string):
 		return pyxb.binding.datatypes.float(float(_string))
 	def min(self):
 		return float(self.definition().MIN.value().default('-inf'))
@@ -1300,7 +1314,8 @@ class model_conf_ECUC_INTEGER_PARAM_DEF(model_conf_ECUC_FLOAT_PARAM_DEF):
 	def _value2string(self, value):
 		assert value >= self.min() and value <= self.max()
 		return str(int(value))
-	def _string2value(self,_string):
+	@staticmethod
+	def _string2value(_string):
 		return pyxb.binding.datatypes.int(int(_string,0))
 
 class model_conf_ECUC_ENUMERATION_PARAM_DEF(model_conf_parambase):
@@ -1314,9 +1329,8 @@ class model_conf_ECUC_ENUMERATION_PARAM_DEF(model_conf_parambase):
 		if value not in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.SHORT_NAME.value():
 			raise AssertionError('Trying to set enum with not supported value')
 		return value
-	def _string2value(self, _string):
-		if _string not in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.SHORT_NAME.value():
-			return ModelList()
+	@staticmethod
+	def _string2value(_string):
 		return pyxb.binding.datatypes.string(_string)
 	def __getattr__(self, name):
 		if name.startswith('is') and name[2:] in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.SHORT_NAME.value():
@@ -1327,37 +1341,47 @@ class model_conf_ECUC_ENUMERATION_PARAM_DEF(model_conf_parambase):
 					return False
 			return test_val
 		raise AttributeError
+	def values(self):
+		return self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name()
 
 
 class model_conf_ECUC_STRING_PARAM_DEF(model_conf_parambase):
 	_confcontainer='ECUC_TEXTUAL_PARAM_VALUE'
 
-class model_conf_ECUC_REFERENCE_DEF(model_conf_parambase):
+class model_conf_referencebase(modelbase_conf):
 	_confcontainer='ECUC_REFERENCE_VALUE'
 	_confgroup='REFERENCE_VALUES'
 	_value_name='VALUE_REF'
-#	def __dir__(self):
-#		ret=list(x for x in itertools.chain(type(self).__dict__.keys(),modelbase_conf.__dict__.keys()) if x[0] != '_')
-#		return ret
-	def _value2string(self,value):
-		return value
+	def __dir__(self):
+		ret=list(set(x for x in itertools.chain(self.__dict__.keys(),model_conf_referencebase.__dict__.keys(),modelbase_conf.__dict__.keys()) if x[0] != '_'))
+		return ret
 	def value(self):
 		return self.config().VALUE_REF.value()
 	def dest(self):
 		return self.config().VALUE_REF.dest().conf()
 	def dest_types(self):
 		return ModelList([self.definition().DESTINATION_REF.value()])
+	def __repr__(self):
+		return f'{self.value().default("")}**<{self.definition().abspath()}>**'
+	def value(self):
+		return self.config().VALUE_REF.value()
+	def sibling_type_names(self):
+		return ModelList()
+	def __getattr__(self, name):
+		raise AttributeError
 
-class model_conf_ECUC_FOREIGN_REFERENCE_DEF(model_conf_ECUC_REFERENCE_DEF):
+class model_conf_ECUC_REFERENCE_DEF(model_conf_referencebase):
+	pass
+class model_conf_ECUC_FOREIGN_REFERENCE_DEF(model_conf_referencebase):
 	def dest(self):
 		return self.config().VALUE_REF.dest()
 	def dest_types(self):
 		return ModelList([self.definition().DESTINATION_TYPE.value()])
-class model_conf_ECUC_CHOICE_REFERENCE_DEF(model_conf_ECUC_REFERENCE_DEF):
+class model_conf_ECUC_CHOICE_REFERENCE_DEF(model_conf_referencebase):
 	def dest_types(self):
 		return self.definition().DESTINATION_REFS.DESTINATION_REF.value()
-class model_conf_ECUC_SYMBOLIC_NAME_REFERENCE_DEF(model_conf_ECUC_REFERENCE_DEF):
+class model_conf_ECUC_SYMBOLIC_NAME_REFERENCE_DEF(model_conf_referencebase):
 	pass
-#class model_conf_ECUC_INSTANCE_REFERENCE_DEF(model_conf_ECUC_REFERENCE_DEF):
+#class model_conf_ECUC_INSTANCE_REFERENCE_DEF(model_conf_referencebase):
 #	def dest_types(self):
 #		return ModelList([self.definition().DESTINATION_TYPE.value()])
