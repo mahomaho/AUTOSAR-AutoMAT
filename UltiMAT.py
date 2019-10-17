@@ -66,25 +66,6 @@ class BswConfigTree(ttk.Treeview):
 	xmlref = None
 	frame=None
 	
-	def on_click_heading(self, col, reverse):
-		self.heading(col,command=lambda: self.on_click_heading(col, not reverse))
-		self.sort_column(col, reverse)
-		
-	def sort_column(self, col, reverse, parent=''):
-		if col == '#0':
-			l = [(self.item(k,option='text'), k) for k in self.get_children(parent)]
-		else:
-			l = [(self.set(k, col), k) for k in self.get_children(parent)]
-		if len(l) > 1:
-			l.sort(key=lambda t: t[0], reverse=reverse)
-		    #      ^^^^^^^^^^^^^^^^^^^^^^^
-		
-			for index, (val, k) in enumerate(l):
-				self.move(k, parent, index)
-				self.sort_column(col, reverse, k)
-		elif len(l) == 1:
-			self.sort_column(col, reverse, l[0][1])
-
 	def exand_row(self, item, expand=1):
 		self.item(item, open=expand)
 		for child in self.get_children(item):
@@ -118,16 +99,16 @@ class BswConfigTree(ttk.Treeview):
 			if type(asr) is model_namedcontainer:
 				try:
 					s = conf.SymbolicName()
-					ny = self.insert(parent, "end", open=openExpanded, iid=hash(asr), text=s[0], values=(s[1], ref.abspath()), tags=('conf_cont',))
+					ny = self.insert(parent, "end", open=openExpanded, iid=hash(asr), text=s[0]+':'+s[1], values=(ref.abspath(),), tags=('conf_cont',))
 				except:
-					ny = self.insert(parent, "end", open=openExpanded, iid=hash(asr), text=asr.name(), values=('', ref.abspath()), tags=('conf_cont',))
+					ny = self.insert(parent, "end", open=openExpanded, iid=hash(asr), text=asr.name(), values=(ref.abspath(),), tags=('conf_cont',))
 				self.xmlref[ny] = asr
 				numRows += 1
 			else:
 				return numRows
 			for sibling in conf.siblings():
 				if type(sibling) is ModelList:
-					nygroup = self.insert(ny, "end", open=openExpanded,iid=hash(asr)+hash(sibling[0].type_name()), text=sibling[0].type_name()+'s', values=('', ''), tags=('conf_cont','conf_group'))
+					nygroup = self.insert(ny, "end", open=openExpanded,iid=hash(asr)+hash(sibling[0].type_name()), text=sibling[0].type_name()+'s', tags=('conf_cont','conf_group'))
 					for s in sibling:
 						numRows += self.nodeadder(nygroup,None,s.config(),openDepth)
 				else:
@@ -360,16 +341,16 @@ class BswConfigTree(ttk.Treeview):
 		self.frame=ttk.Frame(parent, **kwargs)
 		ttk.Treeview.__init__(self, self.frame, **kwargs)
 		
-		self["columns"]=("value","Type")
+		self["columns"]=("Type",)
 		self.column("#0", width=500, minwidth=200)
-		self.column("value", width=300, minwidth=50)
-		self.column("Type", width=250, minwidth=50)
+		#self.column("value", width=300, minwidth=50)
+		self.column("Type", width=700, minwidth=50)
 		#self.column("file", width=600, minwidth=50, stretch=True)
-		self["displaycolumns"]=("value", "Type")
+		#self["displaycolumns"]=("value", "Type")
 		
-		self.heading("#0",text="Element",anchor=tk.W, command=lambda c="#0": self.on_click_heading(c, False))
-		self.heading("value", text="value",anchor=tk.W, command=lambda c="value": self.on_click_heading(c, False))
-		self.heading("Type", text="Type",anchor=tk.W, command=lambda c="Type": self.on_click_heading(c, False))
+		self.heading("#0",text="Element",anchor=tk.W)
+		#self.heading("value", text="value",anchor=tk.W, command=lambda c="value": self.on_click_heading(c, False))
+		self.heading("Type", text="Type",anchor=tk.W)
 		#self.heading("file", text="file",anchor=tk.W, command=lambda c="file": self.on_click_heading(c, False))
 		
 		numRows = self.nodeadder('',model.name(),model, openDepth)
@@ -404,11 +385,12 @@ class BswConfigParamsTree(ttk.Treeview):
 		self.frame.pack(*args, **kwargs)
 
 	def nodeadder(self,parents):
-		self.parents=parents
+		if isinstance(parents[0].config(),model_namedcontainer):
+			self.insert('', "end", open=True, text='SHORT_NAME', values=list(parents.name()), tags=('param',))
 		siblings=list(parent.siblings() for parent in parents)
 		for sname in parents[0].sibling_type_names().sort(lambda e:e):
 			stype=getattr(parents[0].definition(),sname)
-			if not stype.type_name().endswith('PARAM_DEF'):
+			if not stype.type_name().endswith('PARAM_DEF') and not stype.type_name().endswith('_REFERENCE_DEF'):
 				continue
 			uppermult=parents[0].upperMultiplicity(sname)
 			params=list(s.select(lambda e:e.type_name()==sname).value() for s in siblings)
@@ -424,7 +406,10 @@ class BswConfigParamsTree(ttk.Treeview):
 		try:
 			if event.type == tk.EventType.KeyPress and event.keysym == 'Escape':
 				raise Exception()
-			getattr(self.parents[0].edit(undo=undo),event.widget.typename)(event.widget.element_type._string2value(event.widget.get()))
+			if event.widget.typename=='SHORT_NAME':
+				self.parents[0].edit(undo=undo).rename(event.widget.get())
+			else:
+				getattr(self.parents[0].edit(undo=undo),event.widget.typename)(event.widget.element_type._string2value(event.widget.get()))
 			redo=[]
 		except Exception as e:
 			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{e}')
@@ -439,44 +424,45 @@ class BswConfigParamsTree(ttk.Treeview):
 			return
 		column = int(self.identify_column(event.x)[1:])
 		typename=self.item(iid,'text')
-		element_type=self.parents[0].type(typename)
-		if issubclass(element_type,model_conf_ECUC_ENUMERATION_PARAM_DEF):
-			literals=getattr(self.parents[0].definition(),typename).LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name()
-			w=ttk.Combobox(self, values=list(literals), state="readonly")
-			w.set(getattr(self.parents[0],typename).value().default(''))
-			w.bind('<<ComboboxSelected>>', self.on_closeedit)
-		elif issubclass(element_type,model_conf_ECUC_BOOLEAN_PARAM_DEF): 
-			w=ttk.Combobox(self, values=['True','False'], state="readonly")
-			w.set(getattr(self.parents[0],typename).value().default(''))
-			w.bind('<<ComboboxSelected>>', self.on_closeedit)
-		elif issubclass(element_type,model_conf_referencebase):
-			values = []
-			for t in obj.dest_types():
-				for dest in AutoMAT.typedictionary[t]:
-					values.append(dest.abspath())
-			w=ttk.Combobox(self, values=values)
-			w.set(value)
-			w.bind('<<ComboboxSelected>>', self.on_closeedit)
+		if typename=='SHORT_NAME':
+			w=tk.Entry(self)
+			w.insert(0,self.parents[0].name())
 		else:
-			class EntryWidget(tk.Entry):
-				def validate(self, action, index, value_if_allowed, prior_value, text, validation_type, trigger_type, widget_name):
-					if value_if_allowed:
-						try:
-							self.element_type._string2value(value_if_allowed)
-							return True
-						except Exception as e:
-							return False
-						#self.obj.
-					return True
-				def __init__(self,val,element_type):
-					vcmd = (val.register(self.validate), '%d', '%i', '%P', '%s', '%S', '%v', '%V', '%W')
-					tk.Entry.__init__(self,val, validate = 'key', validatecommand = vcmd)
-			w=EntryWidget(self,element_type)
-			w.insert(0, getattr(self.parents[0],typename).value().default(''))
+			element_type=self.parents[0].type(typename)
+			if issubclass(element_type,model_conf_ECUC_ENUMERATION_PARAM_DEF):
+				literals=getattr(self.parents[0].definition(),typename).LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name()
+				w=ttk.Combobox(self, values=list(literals), state="readonly")
+				w.set(getattr(self.parents[0],typename).value().default(''))
+				w.bind('<<ComboboxSelected>>', self.on_closeedit)
+			elif issubclass(element_type,model_conf_ECUC_BOOLEAN_PARAM_DEF): 
+				w=ttk.Combobox(self, values=['True','False'], state="readonly")
+				w.set(getattr(self.parents[0],typename).value().default(''))
+				w.bind('<<ComboboxSelected>>', self.on_closeedit)
+			elif issubclass(element_type,model_conf_referencebase):
+				literals=getattr(self.parents[0].definition(),typename).ecuc.values()
+				w=ttk.Combobox(self, values=list(literals.abspath()), state="readonly")
+				w.set(getattr(self.parents[0],typename).value().default(''))
+				w.bind('<<ComboboxSelected>>', self.on_closeedit)
+			else:
+				class EntryWidget(tk.Entry):
+					def validate(self, action, index, value_if_allowed, prior_value, text, validation_type, trigger_type, widget_name):
+						if value_if_allowed:
+							try:
+								self.element_type._string2value(value_if_allowed)
+								return True
+							except Exception as e:
+								return False
+							#self.obj.
+						return True
+					def __init__(self,val):
+						vcmd = (val.register(self.validate), '%d', '%i', '%P', '%s', '%S', '%v', '%V', '%W')
+						tk.Entry.__init__(self,val, validate = 'key', validatecommand = vcmd)
+				w=EntryWidget(self)
+				w.insert(0, getattr(self.parents[0],typename).value().default(''))
+			w.element_type=element_type
 
-		w.bind("<MouseWheel>", lambda e : 'break')
 		w.typename=typename
-		w.element_type=element_type
+		w.bind("<MouseWheel>", lambda e : 'break')
 		w.iid=iid
 		#todoensure that line is visible
 		x,y,width,height=self.bbox(iid, '#1')
@@ -502,25 +488,94 @@ class BswConfigParamsTree(ttk.Treeview):
 
 	def on_deletecb(self, xml):
 		#todo: handle if this container was deleted
-		self.set_container(self.parents)
+		self.update_content()
 	
 	def on_setcb(self, xml):
-		self.set_container(self.parents)
+		self.update_content()
 
 	def on_createcb(self, xml):
-		self.set_container(self.parents)
+		self.update_content()
+		
+	def on_click_heading(self,column):
+		pass
 
-	def set_container(self, container):
-		self.frame.pack_propagate(0)
+	def update_content(self):
+		# remove old content
 		children=self.get_children('')
 		for child in children:
 			self.delete(child)
+		for idx,name in enumerate(self.parents.name()):
+			self.heading('#'+str(idx+1), text=name,anchor=tk.W,command=lambda: self.on_click_heading(name))
+		self.nodeadder(self.parents)
+		
+	def set_container(self, container):
+		self.parents=container
+		self.frame.pack_propagate(0)
+		self.heading("#0",text=container[0].type_name())
 		self["columns"]=tuple(container.name())
 		self.column("#0", width=300, minwidth=20)
-		self.nodeadder(container)
+		self.update_content()
 		for name in container.name():
-			self.heading(name, text=name,anchor=tk.W)
 			self.column(name, width=200, minwidth=20)
+		
+	def on_right_click(self, event):
+		"""action in event of button 3 on tree view"""
+		# select row under mouse
+		iid = self.identify_row(event.y)
+		fiid = self.focus()
+		if iid and iid == fiid:
+			# mouse pointer over item
+			column = int(self.identify_column(event.x)[1:])
+			typename=self.item(iid,'text')
+			if typename=='SHORT_NAME':
+				return
+			element_type=self.parents[0].type(typename)
+
+			popup_menu = tk.Menu(self, tearoff=0)
+			conf=getattr(self.parents[0],typename)
+			popup_menu.add_command(label="Info", command=lambda : self.show_help(element_type,conf))
+			popup_menu.add_command(label="delete", command=lambda id=iid: self.on_delete(conf))
+
+			if isinstance(conf, model_conf_referencebase) and not obj.dest().isNone():
+				popup_menu.add_command(label="Show reference", command=lambda o=obj: self.on_show_ref(conf))
+			
+			if len(undo) > 0:
+				popup_menu.add_command(label="undo", command=self.on_undo)
+			if len(redo) > 0:
+				popup_menu.add_command(label="redo", command=self.on_redo)
+				
+			popup_menu.tk_popup(event.x_root, event.y_root, 0)
+
+	def show_help (self, element_type, obj):
+		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
+		showtext=''
+		if not obj.isNone():
+			showtext += f'''Element name: {obj.name()}
+Full Path: {obj.abspath()}
+
+Source files:'''
+			for fileInfo, content in obj.config()._content.items():
+				location=content.value._location()
+				if location is None:
+					showtext += '\n\t' + fileInfo.__str__()
+				else:
+					showtext += f'\n\t{location.locationBase}[{location.lineNumber},{location.columnNumber}]'
+			showtext+='\n\n'
+		showtext += f'''Object type: {element_type.type_name()}
+Full Path: {element_type.definition().abspath()}
+multiplicity: from {element_type.lowerMultiplicity()} to {element_type.upperMultiplicity()}'''
+		try:
+			if issubclass(element_type, model_conf_parambase) and not element_type.default_val().isNone():
+				showtext += f'\nDefault val: {element_type.default_val()}'
+		except:
+			pass
+		showtext += '\n\nObject type info:\n' + element_type.__doc__
+			
+		#if 'DEST' in obj._xml_type()._AttributeMap:
+		#	showtext += '\n\nValid destinations:\n\t' + '\n\t'.join(obj._xml_type()._AttributeMap['DEST'].dataType().values())
+		
+		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
+		tk.Label (wind, text = showtext, bg = "light yellow", relief = "ridge", borderwidth = 3, wraplength = 600, justify = "left").grid ()
 		
 
 	def __init__(self, parent, **kwargs):
@@ -536,7 +591,7 @@ class BswConfigParamsTree(ttk.Treeview):
 		self.tag_configure('group', font=('Calibri', 10,'italic'))
 
 		self.bind("<Double-Button-1>", self.on_double_click)
-		
+		self.bind("<ButtonRelease-3>", self.on_right_click)		
 		self.bind("<Configure>", self.on_resize)
 		self.w=None
 
@@ -561,6 +616,7 @@ class MainWindowConfigTree():
 	_BswConfigTree=None
 	_BswConfigParamsTree=None
 	_separator=None
+	_selectiontype=''
 	
 	def on_deletecb(self, xml):
 		self._BswConfigTree.on_deletecb(xml)
@@ -576,8 +632,23 @@ class MainWindowConfigTree():
 		
 	def on_selectcb(self,event):
 		selection=self._BswConfigTree.selection()
-		conf=ModelList(self._BswConfigTree.xmlref[sel] for sel in selection)
-		self._BswConfigParamsTree.set_container(conf.conf())
+		conf=ModelList(self._BswConfigTree.xmlref[sel] for sel in selection).conf()
+		selectiontype=conf[0].type_name()
+		for c in conf[1:]:
+			if c.type_name() != selectiontype:
+				# different types selexted, change back to previous selection
+				selectiontype=self._selectiontype
+				newselection=[]
+				newconf=ModelList()
+				for sel,c in zip(selection,conf):
+					if c.type_name() == selectiontype:
+						newselection.append(sel)
+						newconf.append(c)
+				conf=newconf
+				self._BswConfigTree.selection_set(newselection)
+				break
+		self._selectiontype=selectiontype
+		self._BswConfigParamsTree.set_container(conf)
 		
 	def __init__(self, master, path):
 		AutoMAT.delete_callback = self.on_deletecb

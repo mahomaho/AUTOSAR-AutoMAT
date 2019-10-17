@@ -128,6 +128,8 @@ class ModelList (list):
 		res.extend(other)
 		return res
 	def __getitem__(self, n):
+		if isinstance(n,slice):
+			return ModelList(super().__getitem__(n))
 		if n < len(self):
 			return super(ModelList, self).__getitem__(n)
 		return ModelList()
@@ -241,6 +243,11 @@ class modeleditor(object):
 						editor=getattr(editor,container.type_name())(container.name())			
 					else:
 						editor=getattr(editor,container.type_name())()			
+	def default(self, value):
+		# for handling of invalid values, if empty array, default will return value
+		return self
+	def isNone(self):
+		return False
 	def __dir__(self):
 		ret=[x for x in self.__dict__.keys() if not x.startswith('_')]
 		return ret+self._model.sibling_type_names()
@@ -541,8 +548,15 @@ class modeleditor(object):
 						_dest=None
 				self.set_attribute('DEST',DEST)
 				if self._model._dest is not None:
-					self._model._dest._refs.remove(self)
+					self._model._dest._refs.remove(self._model)
 					self._model._dest=None
+				else:
+					olddest=self._model.value()
+					if len(_missingDests[olddest]) > 1:
+						_missingDests[olddest].remove(self._model)
+					else:
+						del _missingDests[olddest]
+				
 			elif type(self._model) is model_boolean:
 				#todo: fix an assert that only boolean values are written #assert(isinstance())
 				value=str(value).lower()
@@ -587,9 +601,9 @@ class modeleditor(object):
 			elif type(self._model) is model_ref:
 				if _dest is not None:
 					self._model._dest=_dest 
-					self._model._dest._refs.append(self)
+					self._model._dest._refs.append(self._model)
 				else:
-					_missingDests[value].append(self)
+					_missingDests[value].append(self._model)
 		else:
 			raise AssertionError('Cannot set a value to this container')
 		if set_callback is not None:
@@ -628,6 +642,14 @@ class modelbase(object):
 		global typedictionary
 		typedictionary[self.type_name()].append(self)
 		if create_callback is not None: create_callback(self)
+	def __dir__(self):
+		ret=set()
+		for base in type(self).__mro__: # loop over all classes inherited to self
+			for name in base.__dict__.keys():
+				if not name.startswith('_'):
+					ret.add(name)
+		typename=self.type_name()
+		return tuple(ret)
 	def _isMerged(self):
 		return len(self._content) > 1
 	def _remove(self,fileInfo):
@@ -724,8 +746,6 @@ class modelbase(object):
 		return '/'+'/'.join(reversed(names))
 
 class modelbase_value():
-	def __dir__(self):
-		return [x for x in itertools.chain(modelbase_value.__dict__.keys(), modelbase.__dict__.keys()) if not x.startswith('_')]
 	def __repr__(self):
 		return f'"{str(self.value())}"**<{self.type_name()}@{self.abspath()}>**'
 	def _merge(self, oc,fileInfo):
@@ -738,7 +758,7 @@ class modelbase_value():
 
 class model_enum(modelbase,modelbase_value):
 	def __dir__(self):
-		return [x for x in itertools.chain(modelbase_value.__dict__.keys(), modelbase.__dict__.keys(),model_enum.__dict__.keys()) if not x.startswith('_')] + ['is'+re.sub(r'[^a-zA-Z0-9_]','_',x) for x in self.values()]
+		return super().__dir__() + tuple('is'+re.sub(r'[^a-zA-Z0-9_]','_',x) for x in self.values())
 	def __getattr__(self,name):
 		if name[0:2] == 'is':
 			return lambda : re.sub(r'[^a-zA-Z0-9_]','_',self.value()) == name[2:]
@@ -793,8 +813,6 @@ class model_ref(modelbase,modelbase_value):
 			_missingDests[value].append(self)
 		finally:
 			super().__init__(oc,parent)
-	def __dir__(self):
-		return [x for x in itertools.chain(type(self).__dict__.keys(), modelbase_value.__dict__.keys(), modelbase.__dict__.keys()) if not x.startswith('_')]
 	def dest(self):
 		if self._dest is None:
 			return ModelList()
@@ -920,12 +938,13 @@ class model_container(modelbase):
 	def siblings(self):
 		return ModelList(self._siblings)
 	def __dir__(self):
-		ret=set(x for x in itertools.chain(model_container.__dict__.keys(), modelbase.__dict__.keys()) if not x.startswith('_'))
-		ret.update(ModelList(self._siblings).type_name())
-		
-		if not hasattr(next(iter(self._content.values())).value, 'DEFINITION_REF'):
-			ret.discard('conf')
-		return list(ret)
+		ret = super().__dir__() + tuple(s.type_name() for s in self._siblings)
+		if 'DEFINITION_REF' not in ret:
+			ret=list(ret)
+			ret.remove('conf')
+			ret=tuple(ret)
+		return ret
+
 	def __getattr__(self,name):
 		ret=ModelList(self._siblings).select(lambda e:e.type_name()==name)
 		if len(ret) > 0:
@@ -958,13 +977,27 @@ class model_namedcontainer(model_container):
 			
 	def references(self):
 		return self._refs
+	@property
+	def ecuc(self):
+		if hasattr(self,'_ecuc'):
+			return self._ecuc
+		name=self.type_name()
+		if name in modelbase_conf._supported_parap_types:
+			self._ecuc=type(self.name(),(eval('model_conf_'+name),),{'__module__':'autosar_ecuc'+self.parent().abspath().replace('/','.'),'_def':self,'__doc__':self.DESC.L_2[0].value()+'\n\n'+self.INTRODUCTION.P.L_1[0].value()})
+			return self._ecuc
+		raise AssertionError('conf type '+name+' not supported')
 	def name(self):
 		return next(iter(self._content.values())).value.SHORT_NAME.value()
 	#def getRef(self,path):
 	#	AssertionError('Error: relative paths not implemented')
 	def __dir__(self):
-		ret=super().__dir__() + list(x for x in self.__dict__ if not x.startswith('_')) + list(self._subs.keys())
-		return list(set(ret))
+		ret = super().__dir__()+tuple(self._subs)
+		typename=self.type_name()
+		if not typename.startswith('ECUC_') or not typename.endswith('_DEF'):
+			ret=list(ret)
+			ret.remove('ecuc')
+			ret=tuple(ret)
+		return ret
 	def __getattr__(self,name):
 		if name in self._subs:
 			return self._subs[name]
@@ -1025,9 +1058,6 @@ class model_mixed(model_container,modelbase_value):
 				return
 			self._values[fileInfo]=oc
 		super()._merge(oc,fileInfo)
-	def __dir__(self):
-		ret=super().__dir__() + list(x for x in model_mixed.__dict__ if not x.startswith('_'))
-		return list(set(ret))
 	def value(self): # get mixed data
 		if len(self._values) == 0:
 			return ModelList()
@@ -1062,23 +1092,25 @@ def _isNone(self):
 pyxb.binding.basis.simpleTypeDefinition.isNone = _isNone
 
 def model_conf(model):
-	#todo typecheck
-#	if hasattr(AUTOSAR.ECUC_DEFINITION_ELEMENT__SUBTYPES_ENUM, type(_def).__name__):
-	_def = model.DEFINITION_REF.dest()
-	if _def.isNone():
-		raise AssertionError('Definition not available in model')
-	name=_def.type_name()
-	if name in modelbase_conf._supported_parap_types:
-		return globals()['model_conf_'+name](model,_def)
-	raise AssertionError('conf type '+name+' not supported')
+	return model.DEFINITION_REF.dest().ecuc(model)
 
 class modeleditor_conf(object):
 	_modeleditor=None
 	def __init__(self,editor):
 		self._modeleditor=editor
+	def default(self, value):
+		# for handling of invalid values, if empty array, default will return value
+		return self
+	def isNone(self):
+		return False
 	def __dir__(self):
-		ret=[x for x in self.__dict__.keys() if not x.startswith('_')]
+		ret=[x for x in modeleditor_conf.__dict__.keys() if not x.startswith('_')]
+		if not hasattr(self._modeleditor,'SHORT_NAME'):
+			ret.remove('rename')
 		return ret+list(self._modeleditor._model.DEFINITION_REF.dest()._subs.keys())
+	def rename(self,name):
+		self._modeleditor.SHORT_NAME(name)
+		return self
 	def __getattr__(self, type_name):
 		mydef=self._modeleditor._model.DEFINITION_REF.dest()
 		conf=self._modeleditor._model.conf()
@@ -1099,10 +1131,12 @@ class modeleditor_conf(object):
 				container=getattr(group,confclass._confcontainer)(name)
 				container.DEFINITION_REF(_def)
 				return modeleditor_conf(container)
-			return on_call
 		elif issubclass(confclass,model_conf_referencebase):
 			def on_call(value,DEST=None):
 				subs=list(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
+				if DEST is None:
+					if issubclass(confclass,model_conf_ECUC_REFERENCE_DEF):
+						value=value.config()
 				if uppermultiplicity <= len(subs):
 					if uppermultiplicity==1:
 						param=modeleditor(subs[0],undo=self._modeleditor._undo,file=self._modeleditor._fileInfo)
@@ -1128,7 +1162,7 @@ class modeleditor_conf(object):
 				param.DEFINITION_REF(_def)
 				getattr(param,confclass._value_name)(param._model.conf()._value2string(value))
 				return modeleditor_conf(param)
-			return on_call
+		return on_call
 					
 	def save(self, filename=None):
 		self._modeleditor.save(filename)
@@ -1146,12 +1180,19 @@ class modeleditor_conf(object):
 	
 class modelbase_conf():
 	_supported_parap_types = ['ECUC_SYMBOLIC_NAME_REFERENCE_DEF','ECUC_CHOICE_REFERENCE_DEF','ECUC_BOOLEAN_PARAM_DEF','ECUC_INTEGER_PARAM_DEF','ECUC_FLOAT_PARAM_DEF','ECUC_ENUMERATION_PARAM_DEF','ECUC_PARAM_CONF_CONTAINER_DEF','ECUC_CHOICE_CONTAINER_DEF','ECUC_MODULE_DEF','ECUC_REFERENCE_DEF','ECUC_FOREIGN_REFERENCE_DEF','ECUC_STRING_PARAM_DEF']
+	_def=ModelList()
 	_confcontainer=None
-	_def = None
 	_xml=None
-	def __init__(self,model,_def):
-		self._def = _def
+	def __init__(self,model):
 		self._xml= model
+	@classmethod
+	def __dir__(cls):
+		ret=set()
+		for base in cls.__mro__: # loop over all classes inherited to self
+			for name in base.__dict__.keys():
+				if not name.startswith('_'):
+					ret.add(name)
+		return tuple(ret)
 	def __hash__(self):
 		return self._xml.__hash__() ^ 0x55555555
 	def abspath(self):
@@ -1161,36 +1202,42 @@ class modelbase_conf():
 		if hasattr(p,'DEFINITION_REF'):
 			return p.conf()
 		return ModelList()
-	def definition(self):
-		return self._def
+	@classmethod
+	def definition(cls):
+		return cls._def
 	def default(self, value):
 		return self
+	def isNone(self):
+		return False
 	def _get_module(self):
 		conf = self._xml
-		from AUTOSAR import ECUC_MODULE_CONFIGURATION_VALUES
-		while type(conf) is not ECUC_MODULE_CONFIGURATION_VALUES:
+		while conf.type_name() is not 'ECUC_MODULE_CONFIGURATION_VALUES':
 			conf = conf._parent
-		return model_conf(conf, conf.DEFINITION_REF._dest)
+		return conf.conf()
 	def config(self):
 		return self._xml
-	def type_name(self):
-		return self.definition().name()
-	def type(self,name=None):
+	@classmethod
+	def type_name(cls):
+		return cls.__name__
+	@classmethod
+	def type(cls,name=None):
 		if name is None:
-			return type(self)
+			return cls
 		else:
-			return eval('model_conf_' + self.definition()._subs[name].type_name())
+			return getattr(cls.definition(),name).ecuc
 	def name(self):
 		return self._xml.name() if isinstance(self._xml,model_namedcontainer) else self.type_name()
 	def edit(self,undo=None,file=None):
 		return modeleditor_conf(self._xml.edit(undo=undo,file=file))
-	def lowerMultiplicity(self,name=None):
-		d= self.definition()
+	@classmethod
+	def lowerMultiplicity(cls,name=None):
+		d= cls.definition()
 		if name is not None:
 			d = getattr(d, name)
 		return int(d.LOWER_MULTIPLICITY.value().default('0'),0)
-	def upperMultiplicity(self,name=None):
-		d= self.definition()
+	@classmethod
+	def upperMultiplicity(cls,name=None):
+		d= cls.definition()
 		if name is not None:
 			d = getattr(d, name)
 		if _str2bool(d.UPPER_MULTIPLICITY_INFINITE.value().default('false')):
@@ -1199,11 +1246,20 @@ class modelbase_conf():
 	def siblings(self):
 		return ModelList()
 
-class modelbase_conf_containerbase(modelbase_conf):
+class _modelbase_conf_containerbase_metaclass(type):
+	def __dir__(cls):
+		ret=set()
+		for base in cls.__mro__: # loop over all classes inherited to self
+			for name in base.__dict__.keys():
+				if not name.startswith('_'):
+					ret.add(name)
+		return tuple(ret)+tuple(cls.definition()._subs.keys())
+	def __getattr__(cls, name):
+		return getattr(cls.definition(),name).ecuc
+
+class modelbase_conf_containerbase(modelbase_conf,metaclass=_modelbase_conf_containerbase_metaclass):
 	def __dir__(self):
-		ret=list(set(x for x in itertools.chain(modelbase_conf_containerbase.__dict__.keys(),modelbase_conf.__dict__.keys(),) if x[0] != '_'))
-		ret+=list(set(self._xml.siblings().siblings().select(lambda e,_def:e.DEFINITION_REF.dest().parent() == _def,self._def).conf().type_name()))
-		return ret
+		return super().__dir__() + tuple(set(self._xml.siblings().siblings().select(lambda e,_def:e.DEFINITION_REF.dest().parent() == _def,self._def).conf().type_name()))
 	def __getattr__(self, name):
 		if name in self._def._subs and self.upperMultiplicity(name) == 1:
 			p = self._def._subs[name]
@@ -1223,14 +1279,10 @@ class modelbase_conf_containerbase(modelbase_conf):
 	def __repr__(self):
 		return f'{self.abspath()}**<{self.definition().abspath()}>**'
 	def siblings(self):
-		#temp=defaultdict(ModelList)
-		#for sibling in self._xml.siblings().siblings().select(lambda e,_def:e.DEFINITION_REF.dest().parent() == _def,self._def):
-		#	s=sibling.conf()
-		#	temp[s.type_name()].append(s)
-		#return tuple(x if len(x)>1 or x[0].upperMultiplicity() > 1 else x[0] for x in temp.values())
 		return self._xml.siblings().siblings().select(lambda e,_def:e.DEFINITION_REF.dest().parent() == _def,self._def).conf()
-	def sibling_type_names(self):
-		return ModelList(self.definition()._subs.keys())
+	@classmethod
+	def sibling_type_names(cls):
+		return ModelList(cls.definition()._subs.keys())
 	def count(self,name):
 		p = self.definition()._subs[name]
 		# found
@@ -1263,10 +1315,8 @@ class model_conf_parambase(modelbase_conf):
 	_value_name='VALUE'
 	def __repr__(self):
 		return f'{self.value().default("")}**<{self.definition().abspath()}>**'
-	def __dir__(self):
-		ret=list(set(x for x in itertools.chain(self.__dict__.keys(),model_conf_parambase.__dict__.keys(),modelbase_conf.__dict__.keys()) if x[0] != '_'))
-		return ret
-	def _value2string(self,value):
+	@classmethod
+	def _value2string(cls,value):
 		return str(value)
 	@staticmethod
 	def _string2value(_string):
@@ -1276,17 +1326,20 @@ class model_conf_parambase(modelbase_conf):
 			return self._string2value(self.config().VALUE.value())
 		except Exception as e:
 			return ModelList()
-	def sibling_type_names(self):
+	@classmethod
+	def sibling_type_names(cls):
 		return ModelList()
-	def default_val(self):
-		d= self.definition()
-		return self._string2value(d.DEFAULT_VALUE.value().default(d.default_val('DEFAULT_VALUE')))
+	@classmethod
+	def default_val(cls):
+		d= cls.definition()
+		return cls._string2value(d.DEFAULT_VALUE.value().default(d.default_val('DEFAULT_VALUE')))
 	def __getattr__(self, name):
 		raise AttributeError
 
 class model_conf_ECUC_BOOLEAN_PARAM_DEF(model_conf_parambase):
 	_confcontainer='ECUC_NUMERICAL_PARAM_VALUE'
-	def _value2string(self,value: bool) -> str:
+	@classmethod
+	def _value2string(cls,value: bool) -> str:
 		return str(_str2bool(str(value)))
 	@staticmethod
 	def _string2value(_string):
@@ -1301,18 +1354,22 @@ class model_conf_ECUC_FLOAT_PARAM_DEF(model_conf_parambase):
 	@staticmethod
 	def _string2value(_string):
 		return pyxb.binding.datatypes.float(float(_string))
-	def min(self):
-		return float(self.definition().MIN.value().default('-inf'))
-	def max(self):
-		return float(self.definition().MAX.value().default('inf'))
-	def _value2string(self, value):
-		assert value >= self.min() and value <= self.max()
+	@classmethod
+	def min(cls):
+		return float(cls.definition().MIN.value().default('-inf'))
+	@classmethod
+	def max(cls):
+		return float(cls.definition().MAX.value().default('inf'))
+	@classmethod
+	def _value2string(cls, value):
+		assert value >= cls.min() and value <= cls.max()
 		return float(value)
 
 class model_conf_ECUC_INTEGER_PARAM_DEF(model_conf_ECUC_FLOAT_PARAM_DEF):
 	_confcontainer='ECUC_NUMERICAL_PARAM_VALUE'
-	def _value2string(self, value):
-		assert value >= self.min() and value <= self.max()
+	@classmethod
+	def _value2string(cls, value):
+		assert value >= cls.min() and value <= cls.max()
 		return str(int(value))
 	@staticmethod
 	def _string2value(_string):
@@ -1320,13 +1377,12 @@ class model_conf_ECUC_INTEGER_PARAM_DEF(model_conf_ECUC_FLOAT_PARAM_DEF):
 
 class model_conf_ECUC_ENUMERATION_PARAM_DEF(model_conf_parambase):
 	_confcontainer='ECUC_TEXTUAL_PARAM_VALUE'
-	def __dir__(self):
-		ret=model_conf_parambase.__dir__(self)
-		#ret=list(x for x in itertools.chain(type(self).__dict__.keys(),modelbase_conf.__dict__.keys()) if x[0] != '_')
-		ret.extend('is' + x for x in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name())
-		return ret
-	def _value2string(self, value):
-		if value not in self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.SHORT_NAME.value():
+	@classmethod
+	def __dir__(cls):
+		return super().__dir__() + tuple('is' + x for x in cls.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name())
+	@classmethod
+	def _value2string(cls, value):
+		if value not in cls.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.SHORT_NAME.value():
 			raise AssertionError('Trying to set enum with not supported value')
 		return value
 	@staticmethod
@@ -1341,8 +1397,9 @@ class model_conf_ECUC_ENUMERATION_PARAM_DEF(model_conf_parambase):
 					return False
 			return test_val
 		raise AttributeError
-	def values(self):
-		return self.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name()
+	@classmethod
+	def values(cls):
+		return cls.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name()
 
 
 class model_conf_ECUC_STRING_PARAM_DEF(model_conf_parambase):
@@ -1352,34 +1409,48 @@ class model_conf_referencebase(modelbase_conf):
 	_confcontainer='ECUC_REFERENCE_VALUE'
 	_confgroup='REFERENCE_VALUES'
 	_value_name='VALUE_REF'
-	def __dir__(self):
-		ret=list(set(x for x in itertools.chain(self.__dict__.keys(),model_conf_referencebase.__dict__.keys(),modelbase_conf.__dict__.keys()) if x[0] != '_'))
-		return ret
 	def value(self):
 		return self.config().VALUE_REF.value()
 	def dest(self):
 		return self.config().VALUE_REF.dest().conf()
-	def dest_types(self):
-		return ModelList([self.definition().DESTINATION_REF.value()])
+	@classmethod
+	def dest_types(cls):
+		return ModelList([cls.definition().DESTINATION_REF.value()])
 	def __repr__(self):
 		return f'{self.value().default("")}**<{self.definition().abspath()}>**'
 	def value(self):
 		return self.config().VALUE_REF.value()
-	def sibling_type_names(self):
+	@classmethod
+	def sibling_type_names(cls):
 		return ModelList()
 	def __getattr__(self, name):
 		raise AttributeError
 
 class model_conf_ECUC_REFERENCE_DEF(model_conf_referencebase):
-	pass
+	@classmethod
+	def values(cls):
+		dest = cls.definition().DESTINATION_REF.dest()
+		dest_mod=dest
+		while dest_mod.type_name() != 'ECUC_MODULE_DEF':
+			dest_mod = dest_mod._parent
+		mods=dest_mod.references().select(lambda e:e.type_name()=='REFINED_MODULE_DEF_REF').enclosing_container()
+		relpath=dest.abspath()[len(dest_mod.abspath()):].replace('/','.')
+		dests=mods.foreach(lambda e:eval('e'+relpath))
+		dests.append(dest)
+		return dests.references().select(lambda e:e.type_name()=='DEFINITION_REF').enclosing_container().conf()
+	@classmethod
+	def _string2value(cls,_string):
+		return eval('autosar'+_string.replace('/','.')).conf()
 class model_conf_ECUC_FOREIGN_REFERENCE_DEF(model_conf_referencebase):
 	def dest(self):
 		return self.config().VALUE_REF.dest()
-	def dest_types(self):
-		return ModelList([self.definition().DESTINATION_TYPE.value()])
+	@classmethod
+	def dest_types(cls):
+		return ModelList([cls.definition().DESTINATION_TYPE.value()])
 class model_conf_ECUC_CHOICE_REFERENCE_DEF(model_conf_referencebase):
-	def dest_types(self):
-		return self.definition().DESTINATION_REFS.DESTINATION_REF.value()
+	@classmethod
+	def dest_types(cls):
+		return cls.definition().DESTINATION_REFS.DESTINATION_REF.value()
 class model_conf_ECUC_SYMBOLIC_NAME_REFERENCE_DEF(model_conf_referencebase):
 	pass
 #class model_conf_ECUC_INSTANCE_REFERENCE_DEF(model_conf_referencebase):
