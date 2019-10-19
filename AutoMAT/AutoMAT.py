@@ -267,7 +267,7 @@ class modeleditor(object):
 					parent=self._model._content[fileInfo]
 				xml=e.elementBinding().typeDefinition()()
 				e.append(parent.value,xml)
-				oc = next(oc for oc in parent.value.orderedContent() if oc.value == xml)
+				oc = next(oc for oc in parent.value.orderedContent() if oc.value is xml)
 				sibling=container_type({fileInfo:oc}, self._model)
 				if self._undo is not None:
 					class Undo():
@@ -442,7 +442,7 @@ class modeleditor(object):
 		pass
 	def delete(self):
 		if self._fileInfo is None:
-			content=list(self._model._content.items())
+			content=self._model._content.items()
 		else:
 			content=((self._fileInfo,self._model._content[self._fileInfo]),)
 		for fileInfo,oc in content:
@@ -938,7 +938,7 @@ class model_container(modelbase):
 	def siblings(self):
 		return ModelList(self._siblings)
 	def __dir__(self):
-		ret = super().__dir__() + tuple(s.type_name() for s in self._siblings)
+		ret = super().__dir__() + tuple(set(s.type_name() for s in self._siblings))
 		if 'DEFINITION_REF' not in ret:
 			ret=list(ret)
 			ret.remove('conf')
@@ -983,7 +983,7 @@ class model_namedcontainer(model_container):
 			return self._ecuc
 		name=self.type_name()
 		if name in modelbase_conf._supported_parap_types:
-			self._ecuc=type(self.name(),(eval('model_conf_'+name),),{'__module__':'autosar_ecuc'+self.parent().abspath().replace('/','.'),'_def':self,'__doc__':self.DESC.L_2[0].value()+'\n\n'+self.INTRODUCTION.P.L_1[0].value()})
+			self._ecuc=type(self.name(),(eval('model_conf_'+name),),{'__module__':'autosar_ecuc'+self.parent().abspath().replace('/','.'),'_def':self,'__doc__':self.DESC.L_2[0].value().default('')+'\n\n'+self.INTRODUCTION.P.L_1[0].value().default('')})
 			return self._ecuc
 		raise AssertionError('conf type '+name+' not supported')
 	def name(self):
@@ -1170,9 +1170,10 @@ class modeleditor_conf(object):
 	def delete(self):
 		self._modeleditor.delete()
 	def set(self,value,DEST=None):
-		confclass=eval('model_conf_'+self._modeleditor_model.DEFINITION_REF.dest().type_name())
-		getattr(self._modeleditor,confclass._value_name)(value,DEST)
-		self._modeleditor.set(value,DEST)
+		if DEST is not None:
+			getattr(self._modeleditor,self._modeleditor._model.DEFINITION_REF.dest().ecuc._value_name)(value,DEST)
+		else:
+			getattr(self._modeleditor,self._modeleditor._model.DEFINITION_REF.dest().ecuc._value_name)(value)
 		return self
 	def copy(self,from_path):
 		self._modeleditor.copy(from_path)
@@ -1331,8 +1332,12 @@ class model_conf_parambase(modelbase_conf):
 		return ModelList()
 	@classmethod
 	def default_val(cls):
-		d= cls.definition()
-		return cls._string2value(d.DEFAULT_VALUE.value().default(d.default_val('DEFAULT_VALUE')))
+		try:
+			d= cls.definition()
+			return cls._string2value(d.DEFAULT_VALUE.value().default(d.default_val('DEFAULT_VALUE')))
+		except:
+			# e.g. ECUC_STRING_PARAM_DEF has no property DEFAULT_VALUE, just return an none in those cases
+			return ModelList()
 	def __getattr__(self, name):
 		raise AttributeError
 

@@ -60,6 +60,15 @@ class PopupWindow (tk.Toplevel):
         self.update ()
         self.bind ("<Leave>", lambda event: self.destroy ())
 
+def on_undo():
+	if len(undo) > 0:
+		u = undo.pop()
+		u.redo(undo=redo)
+def on_redo():
+	if len(redo) > 0:
+		u = redo.pop()
+		u.redo(undo=undo)
+
 class BswConfigTree(ttk.Treeview):
 	popup_menu = None
 	scroll_y = None
@@ -120,6 +129,8 @@ class BswConfigTree(ttk.Treeview):
 		if xml.type_name()=='SHORT_NAME':
 			return
 		iid=str(hash(xml))
+		if not self.exists(iid):
+			return
 		parent = hash(xml.enclosing_container())
 		del self.xmlref[iid]
 		self.delete(iid)
@@ -154,9 +165,13 @@ class BswConfigTree(ttk.Treeview):
 			if xml.DEFINITION_REF.dest().isNone():
 				return
 			conf=xml.conf()
+			if isinstance(conf,AutoMAT.model_conf_parambase) or isinstance(conf,AutoMAT.model_conf_referencebase):
+				return
 			#parent=conf.parent()
 			#iidparent=hash(parent)
 			iidparent=hash(xml.parent())
+			if not self.exists(iidparent):
+				return
 			if conf.upperMultiplicity() == 1:
 				self.nodeadder(iidparent, xml.name(), xml, 1)
 			else:
@@ -168,16 +183,6 @@ class BswConfigTree(ttk.Treeview):
 				self.see(iid)
 				self.focus(iid)
 				self.selection_set(iid)
-		else:
-			iid=hash(xml)
-			parentxml=xml.enclosing_container()
-			iidparent=hash(parentxml)
-			self.nodeadder(iidparent, xml.name(), xml, 1)
-			index=parentxml.siblings().index(xml)
-			self.move(iid,iidparent,index)
-			self.see(iid)
-			self.focus(iid)
-			self.selection_set(iid)
 
 	left_press_timer = None
 	left_press_window = None
@@ -268,23 +273,12 @@ class BswConfigTree(ttk.Treeview):
 				popup_menu.add_cascade(label="add", menu=add_menu)
 			popup_menu.add_command(label="delete", command=lambda id=iid: self.on_delete(id))
 
-			if hasattr(obj, 'dest') and obj.dest().default(None) is not None:
-				popup_menu.add_command(label="Show reference", command=lambda o=obj: self.on_show_ref(o))
-			
 			if len(undo) > 0:
-				popup_menu.add_command(label="undo", command=self.on_undo)
+				popup_menu.add_command(label="undo", command=on_undo)
 			if len(redo) > 0:
-				popup_menu.add_command(label="redo", command=self.on_redo)
+				popup_menu.add_command(label="redo", command=on_redo)
 				
 			popup_menu.tk_popup(event.x_root, event.y_root, 0)
-	def on_undo(self):
-		if len(undo) > 0:
-			u = undo.pop()
-			u.redo(undo=redo)
-	def on_redo(self):
-		if len(redo) > 0:
-			u = redo.pop()
-			u.redo(undo=undo)
 	def on_delete(self,iid):
 		obj = self.xmlref[iid]
 		parent = obj._parent
@@ -307,12 +301,6 @@ class BswConfigTree(ttk.Treeview):
 				edit(parent.default_val(name),DEST=parent.dest_types()[0])
 			else:
 				edit(parent.default_val(name))
-
-	def on_show_ref(self, obj):
-		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
-		ref = BswConfigTree(wind, obj.dest(), openDepth=-1)
-		ref.column("#0", width=300)
-		ref.pack()
 
 	def show_conf_help (self, obj):
 		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
@@ -365,8 +353,8 @@ class BswConfigTree(ttk.Treeview):
 		
 		self.bind('<Triple-Button-1>', self.on_expand_subtree)		
 		self.bind("<ButtonRelease-3>", self.on_right_click)
-		self.bind("<Control-z>", lambda event: self.on_undo())
-		self.bind("<Control-y>", lambda event: self.on_redo())
+		self.bind("<Control-z>", lambda event: on_undo())
+		self.bind("<Control-y>", lambda event: on_redo())
 		self.bind("<Delete>", lambda event: self.on_delete(self.focus()))
 		scroll_y = tk.Scrollbar(self.frame, orient="vertical", command=self.yview)
 		self.configure(yscrollcommand=scroll_y.set)
@@ -409,7 +397,10 @@ class BswConfigParamsTree(ttk.Treeview):
 			if event.widget.typename=='SHORT_NAME':
 				self.parents[0].edit(undo=undo).rename(event.widget.get())
 			else:
-				getattr(self.parents[0].edit(undo=undo),event.widget.typename)(event.widget.element_type._string2value(event.widget.get()))
+				if event.widget.index is not None:
+					getattr(self.parents[0],event.widget.typename)[event.widget.index].edit(undo=undo).set(event.widget.element_type._string2value(event.widget.get()))
+				else:
+					getattr(self.parents[0].edit(undo=undo),event.widget.typename)(event.widget.element_type._string2value(event.widget.get()))
 			redo=[]
 		except Exception as e:
 			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{e}')
@@ -424,24 +415,36 @@ class BswConfigParamsTree(ttk.Treeview):
 			return
 		column = int(self.identify_column(event.x)[1:])
 		typename=self.item(iid,'text')
+		index=None
 		if typename=='SHORT_NAME':
 			w=tk.Entry(self)
 			w.insert(0,self.parents[0].name())
 		else:
-			element_type=self.parents[0].type(typename)
+			if not hasattr(self.parents[0],typename):
+				# this is the group line for upper mult > 1 parameters, create new object, remove the plural s
+				typename=typename[:-1]
+				element_type=self.parents[0].type(typename)
+				oldval=element_type.default_val()
+			else:
+				element_type=self.parents[0].type(typename)
+				if element_type.upperMultiplicity() > 1:
+					index=self.index(iid)
+					oldval=getattr(self.parents[0],typename)[index].value().default('')
+				else:
+					oldval=getattr(self.parents[0],typename).value().default('')
 			if issubclass(element_type,model_conf_ECUC_ENUMERATION_PARAM_DEF):
 				literals=getattr(self.parents[0].definition(),typename).LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name()
 				w=ttk.Combobox(self, values=list(literals), state="readonly")
-				w.set(getattr(self.parents[0],typename).value().default(''))
+				w.set(oldval)
 				w.bind('<<ComboboxSelected>>', self.on_closeedit)
 			elif issubclass(element_type,model_conf_ECUC_BOOLEAN_PARAM_DEF): 
 				w=ttk.Combobox(self, values=['True','False'], state="readonly")
-				w.set(getattr(self.parents[0],typename).value().default(''))
+				w.set(oldval)
 				w.bind('<<ComboboxSelected>>', self.on_closeedit)
 			elif issubclass(element_type,model_conf_referencebase):
 				literals=getattr(self.parents[0].definition(),typename).ecuc.values()
 				w=ttk.Combobox(self, values=list(literals.abspath()), state="readonly")
-				w.set(getattr(self.parents[0],typename).value().default(''))
+				w.set(oldval)
 				w.bind('<<ComboboxSelected>>', self.on_closeedit)
 			else:
 				class EntryWidget(tk.Entry):
@@ -458,10 +461,11 @@ class BswConfigParamsTree(ttk.Treeview):
 						vcmd = (val.register(self.validate), '%d', '%i', '%P', '%s', '%S', '%v', '%V', '%W')
 						tk.Entry.__init__(self,val, validate = 'key', validatecommand = vcmd)
 				w=EntryWidget(self)
-				w.insert(0, getattr(self.parents[0],typename).value().default(''))
+				w.insert(0, oldval)
 			w.element_type=element_type
 
 		w.typename=typename
+		w.index=index
 		w.bind("<MouseWheel>", lambda e : 'break')
 		w.iid=iid
 		#todoensure that line is visible
@@ -516,7 +520,7 @@ class BswConfigParamsTree(ttk.Treeview):
 		self.column("#0", width=300, minwidth=20)
 		self.update_content()
 		for name in container.name():
-			self.column(name, width=200, minwidth=20)
+			self.column(name, minwidth=20)
 		
 	def on_right_click(self, event):
 		"""action in event of button 3 on tree view"""
@@ -533,18 +537,32 @@ class BswConfigParamsTree(ttk.Treeview):
 
 			popup_menu = tk.Menu(self, tearoff=0)
 			conf=getattr(self.parents[0],typename)
+			if element_type.upperMultiplicity() > 1:
+				index=self.index(iid)
+				conf=conf[index]
 			popup_menu.add_command(label="Info", command=lambda : self.show_help(element_type,conf))
 			popup_menu.add_command(label="delete", command=lambda id=iid: self.on_delete(conf))
 
-			if isinstance(conf, model_conf_referencebase) and not obj.dest().isNone():
-				popup_menu.add_command(label="Show reference", command=lambda o=obj: self.on_show_ref(conf))
+			if isinstance(conf, model_conf_referencebase) and not conf.dest().isNone():
+				popup_menu.add_command(label="Show reference", command=lambda o=conf: self.on_show_ref(conf))
 			
 			if len(undo) > 0:
-				popup_menu.add_command(label="undo", command=self.on_undo)
+				popup_menu.add_command(label="undo", command=on_undo)
 			if len(redo) > 0:
-				popup_menu.add_command(label="redo", command=self.on_redo)
+				popup_menu.add_command(label="redo", command=on_redo)
 				
 			popup_menu.tk_popup(event.x_root, event.y_root, 0)
+
+	def on_show_ref(self, conf):
+		print('todo')
+		#wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
+		#ref = BswConfigTree(wind, obj.dest(), openDepth=-1)
+		#ref.column("#0", width=300)
+		#ref.pack()
+
+	def on_delete(self,conf):
+		conf.edit(undo=undo).delete()
+		redo=[]
 
 	def show_help (self, element_type, obj):
 		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
@@ -649,36 +667,42 @@ class MainWindowConfigTree():
 				break
 		self._selectiontype=selectiontype
 		self._BswConfigParamsTree.set_container(conf)
+	
+	def on_separator_pressed(self,event):
+		#print(f'[{event.x},{event.y}]\n')
+		if event.y != 0:
+			newh=event.y_root - self._BswConfigTree.winfo_rooty()
+			oldh=self._BswConfigTree.frame.winfo_height()
+			#self._BswConfigTree.frame.configure(height=self._BswConfigTree.frame.winfo_height()+event.y,width=self._BswConfigTree.frame.winfo_width())
+			self._BswConfigTree.frame.configure(height=newh,width=self._BswConfigTree.frame.winfo_width())
+			self._BswConfigTree.frame.pack_propagate(0)
+			self._BswConfigParamsTree.frame.configure(height=self._BswConfigParamsTree.frame.winfo_height()-newh+oldh)
+			self._BswConfigParamsTree.frame.pack_propagate(0)
 		
 	def __init__(self, master, path):
 		AutoMAT.delete_callback = self.on_deletecb
 		AutoMAT.create_callback = self.on_createcb
 		AutoMAT.set_callback = self.on_setcb
 		
-		pan=tk.PanedWindow(master,orient="horizontal",borderwidth=0)#,sashcursor='size_ns')
-		pan.pack(fill=tk.BOTH,expand=1)
-
 		style = ttk.Style()
 		style.configure("mystyle.Treeview", highlightthickness=0, bd=0, font=('Calibri', 11)) # Modify the font of the body
 		style.configure("mystyle.Treeview.Heading", font=('Calibri', 13,'bold')) # Modify the font of the headings
 		style.layout("mystyle.Treeview", [('mystyle.Treeview.treearea', {'sticky': 'nsew'})]) # Remove the borders
 		
-		self._BswConfigTree=BswConfigTree(pan, path, openDepth=2, style="mystyle.Treeview", height=30)
-		pan.add(self._BswConfigTree.frame)
-		#self._separator=ttk.Separator(master,orient='horizontal',cursor='size_ns')
-		#self._separator.bind("<B1-Motion>", self.on_separator_pressed)
+		self._BswConfigTree=BswConfigTree(master, path, openDepth=2, style="mystyle.Treeview", height=30)
+		self._separator=ttk.Separator(master,orient='horizontal',cursor='size_ns')
+		self._separator.bind("<B1-Motion>", self.on_separator_pressed)
 
 		
 		style.configure("myconfstyle.Treeview", highlightthickness=0, bd=0, font=('Calibri', 11)) # Modify the font of the body
 		style.configure("myconfstyle.Treeview.Heading", font=('Calibri', 9,'bold')) # Modify the font of the headings
 		style.layout("myconfstyle.Treeview", [('myconfstyle.Treeview.treearea', {'sticky': 'nsew'})]) # Remove the borders
-		self._BswConfigParamsTree=BswConfigParamsTree(pan, style="myconfstyle.Treeview")
-		pan.add(self._BswConfigParamsTree.frame)
+		self._BswConfigParamsTree=BswConfigParamsTree(master, style="myconfstyle.Treeview")
 
 		self._BswConfigTree.bind("<<TreeviewSelect>>", self.on_selectcb)
 		
 		self._BswConfigTree.pack(fill=tk.BOTH,expand=1)
-		#self._separator.pack(fill=tk.BOTH)
+		self._separator.pack(fill=tk.BOTH)
 		self._BswConfigParamsTree.pack(fill=tk.BOTH,expand=1)
 
 
