@@ -64,8 +64,8 @@ class ModelList (list):
 		list.__init__(self, *args)
 		if self.__len__() > 0:
 			first=self.__iter__().__next__()
-			if hasattr(first,'__iter__') and not issubclass(type(first), str):
-				if type(first) is ModelList:
+			if hasattr(first,'__iter__') and not isinstance(first, str):
+				if isinstance(first, ModelList):
 					ret=self.foreach(lambda e: e)
 				else:
 					ret=self.foreach(lambda e: ModelList(e))
@@ -108,7 +108,7 @@ class ModelList (list):
 				res = function(x,*args, **kwargs)
 #				if hasattr(res,'__iter__'):
 #				if type(res) == type(self):
-				if hasattr(res,'__iter__') and not issubclass(type(res), str):
+				if hasattr(res,'__iter__') and not isinstance(res, str):
 					ret.extend(res)
 				else:
 					ret.append(res)
@@ -139,13 +139,13 @@ class ModelList (list):
 			return ModelList()
 		try:
 			attr = getattr(self[0],name)
-			if not issubclass(type(attr), ModelList) and callable(attr):
+			if not isinstance(attr, ModelList) and callable(attr):
 				def on_all(*args, **kwargs):
 					ret = ModelList()
 					for obj in self:
 						try:
 							res = getattr(obj, name)(*args, **kwargs)
-							if hasattr(res,'__iter__') and not issubclass(type(res), str):
+							if hasattr(res,'__iter__') and not isinstance(res, str):
 #							if issubclass(type(res), ModelList):
 								ret.extend(res)
 							else:
@@ -239,7 +239,7 @@ class modeleditor(object):
 			if model != _model:
 				editor=modeleditor(model,undo,self._fileInfo)
 				for container in containers.__reversed__():
-					if issubclass(type(container),model_namedcontainer):
+					if isinstance(container,model_namedcontainer):
 						editor=getattr(editor,container.type_name())(container.name())			
 					else:
 						editor=getattr(editor,container.type_name())()			
@@ -253,10 +253,9 @@ class modeleditor(object):
 		return ret+self._model.sibling_type_names()
 	def __getattr__(self, name):
 		firstFileInfo,firstcontent=next(iter(self._model._content.items()))
+		sibling_type=getattr(type(self._model),name)
 		e=ModelList(firstcontent.value._ElementMap.values()).next(lambda e:e.id()==name)
-		if e == ModelList():
-			raise AttributeError
-		def on_call_container(container_type):
+		def on_call_container():
 			if e.isPlural():
 				if self._fileInfo is None:
 					if self._model._isMerged():
@@ -265,10 +264,10 @@ class modeleditor(object):
 				else:
 					fileInfo=self._fileInfo
 					parent=self._model._content[fileInfo]
-				xml=e.elementBinding().typeDefinition()()
+				xml=sibling_type._pyxb()
 				e.append(parent.value,xml)
 				oc = next(oc for oc in parent.value.orderedContent() if oc.value is xml)
-				sibling=container_type({fileInfo:oc}, self._model)
+				sibling=sibling_type({fileInfo:oc}, self._model)
 				if self._undo is not None:
 					class Undo():
 						_path=sibling.abspath()
@@ -302,7 +301,7 @@ class modeleditor(object):
 					e.set(parent.value,xml)
 					oc = next(oc for oc in parent.value.orderedContent() if oc.value == xml)
 					ocs[fileInfo]=oc
-				sibling=container_type(ocs, self._model)
+				sibling=sibling_type(ocs, self._model)
 				if self._undo is not None:
 					class Undo():
 						_path=sibling.abspath()
@@ -386,20 +385,20 @@ class modeleditor(object):
 				return on_call
 		elif e.elementBinding().typeDefinition()._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_MIXED:
 			def on_call(value=None):
-				ret=on_call_container(model_mixed)
+				ret=on_call_container()
 				if value != None:
 					ret.set(value)
 			return on_call
 		elif 'UUID' in e.elementBinding().typeDefinition()._AttributeMap:
-			def on_call(name):
+			def on_call(short_name):
 				parent=self._model
-				while not issubclass(type(parent), model_namedcontainer):
+				while not isinstance(parent, model_namedcontainer):
 					parent=parent._parent
-				if name in parent._subs:
-					sibling=parent._subs[name]
+				if short_name in parent._subs:
+					sibling=parent._subs[short_name]
 					if self._fileInfo is None or self._fileInfo in sibling._content:
 						return modeleditor(sibling,undo=self._undo,file=None)
-					xml=e.elementBinding().compatibleValue(name)
+					xml=e.elementBinding().compatibleValue(short_name)
 					parent=self._model._content[self._fileInfo]
 					e.append(parent.value,xml)
 					oc = next(oc for oc in parent.value.orderedContent() if oc.value == xml)
@@ -418,12 +417,12 @@ class modeleditor(object):
 						content=((self._fileInfo,self._model._content[self._fileInfo]),)
 					ocs={}
 					for fileInfo,parent_ in content:
-						xml=e.elementBinding().compatibleValue(str(name))
+						xml=e.elementBinding().compatibleValue(str(short_name))
 						e.append(parent_.value,xml)
 						oc = next(oc for oc in parent_.value.orderedContent() if oc.value == xml)
 						ocs[fileInfo]=oc
-					sibling=model_namedcontainer(ocs, self._model)
-					parent._subs[name]=sibling
+					sibling=getattr(type(self._model),name)(ocs, self._model)
+					parent._subs[short_name]=sibling
 					if self._undo is not None:
 						class Undo():
 							_path=sibling.abspath()
@@ -434,9 +433,7 @@ class modeleditor(object):
 			return on_call		
 		else:
 			#unnamed container
-			def on_call():
-				return on_call_container(model_container)
-			return on_call
+			return on_call_container
 
 	def save(self, filename=None):
 		pass
@@ -482,9 +479,9 @@ class modeleditor(object):
 			else:
 				setattr(parent,oc.elementDeclaration.id(),None)
 	def set(self,value,DEST=None):
-		if DEST is not None and type(self._model) is not model_ref:
+		if DEST is not None and isinstance(self._model, model_ref):
 			raise AssertionError('Error: Cannot set DEST when type is not a reference')
-		if issubclass(type(self._model),model_mixed):
+		if isinstance(self._model,model_mixed):
 			if self._fileInfo is not None:
 				if len(self._model._values) > 1 and self._fileInfo not in self._model._values and value!=None and self._model.value() != value:
 					raise AssertionError('Error: cannot set value content without writing same value to all files with value written')
@@ -524,7 +521,7 @@ class modeleditor(object):
 					undo.redo()
 					numUndos-=1
 				raise e
-		elif issubclass(type(self._model),modelbase_value):
+		elif isinstance(self._model,modelbase_value):
 			global _missingDests
 			if self._model.type_name()=='SHORT_NAME':
 				oldVal=self._model.value()
@@ -536,7 +533,7 @@ class modeleditor(object):
 					for ref in parent._refs:
 						ref._dest=None
 					parent._refs=[]
-			elif type(self._model) is model_ref:
+			elif isinstance(self._model, model_ref):
 				if DEST is None:
 					DEST=value.type_name()
 					_dest=value
@@ -557,15 +554,15 @@ class modeleditor(object):
 					else:
 						del _missingDests[olddest]
 				
-			elif type(self._model) is model_boolean:
+			elif isinstance(self._model, model_boolean):
 				#todo: fix an assert that only boolean values are written #assert(isinstance())
 				value=str(value).lower()
 				if value not in ('true','false'):
 					raise AssertionError('Error: boolean parameters must be set with boolean value')
-			elif type(self._model) is model_integer:
+			elif isinstance(self._model, model_integer):
 				value=str(value)
 				int(value,0)
-			elif type(self._model) is model_real:
+			elif isinstance(self._model, model_real):
 				float(value)
 				value=str(value)
 			if self._undo is not None:
@@ -598,7 +595,7 @@ class modeleditor(object):
 					del _missingDests[path]
 					for ref in parent._refs:
 						ref._dest=parent
-			elif type(self._model) is model_ref:
+			elif isinstance(self._model, model_ref):
 				if _dest is not None:
 					self._model._dest=_dest 
 					self._model._dest._refs.append(self._model)
@@ -630,6 +627,7 @@ class modeleditor(object):
 			setattr(oc.value,attribute, val.replace('_', '-'))
 			fileInfo.modified=True
 locked=False
+
 class modelbase(object):
 	_content=None
 	_parent=None
@@ -666,15 +664,15 @@ class modelbase(object):
 			types.remove(self)
 			if len(types) == 0:
 				del typedictionary[self.type_name()]
-			if type(self) is model_ref:
+			if isinstance(self, model_ref):
 				if self._dest is not None:
 					self._dest._refs.remove(self)
-			elif issubclass(type(self),model_namedcontainer):
+			elif isinstance(self,model_namedcontainer):
 				global _missingDests
 				_missingDests[self.abspath()]=self._refs
 				for ref in self._refs:
 					ref._dest=None
-				if type(self) is model_namedcontainer:
+				if isinstance(self, model_namedcontainer):
 					del self.parent()._subs[self.name()]
 			self._parent._siblings.remove(self)
 			self._parent=None
@@ -698,7 +696,7 @@ class modelbase(object):
 	def parent(self):
 		parent=self._parent
 		while parent is not None:
-			if issubclass(type(parent),model_namedcontainer):
+			if isinstance(parent,model_namedcontainer):
 				return parent
 			parent=parent._parent
 		return ModelList()
@@ -827,36 +825,19 @@ class model_ref(modelbase,modelbase_value):
 class model_container(modelbase):
 	_siblings=None
 	def _set_sibling(self,oc):
-		contenttype=next(iter(oc.values())).value.__class__
-		if contenttype._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_SIMPLE:
-			from AUTOSAR import REF__SIMPLE
-			if contenttype._TypeDefinition is REF__SIMPLE:
-				model_ref(oc,self)
-			elif issubclass(contenttype._TypeDefinition, pyxb.binding.basis.enumeration_mixin):
-				model_enum(oc,self)
-			elif issubclass(contenttype._TypeDefinition, pyxb.binding.datatypes._fp):
-				model_real(oc,self)
-			elif contenttype._TypeDefinition in (AUTOSAR.INTEGER__SIMPLE,AUTOSAR.POSITIVE_INTEGER__SIMPLE) or issubclass(contenttype._TypeDefinition, pyxb.binding.datatypes.integer):
-				model_integer(oc,self)
-			elif contenttype._TypeDefinition is AUTOSAR.BOOLEAN__SIMPLE:
-				model_boolean(oc,self)
-			else:
-				model_string(oc,self)
-		elif contenttype._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_ELEMENT_ONLY:
-			model_container(oc,self)
-		elif contenttype._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_MIXED:
-			model_mixed(oc,self)
+		name=oc.values().__iter__().__next__().elementDeclaration.id()
+		getattr(type(self),name)(oc,self)
 	
 	def _merge_or_set_sibling(self,o,fileInfo):
 		if hasattr(o.value,'UUID'):
 			parent=self
-			while not issubclass(type(parent), model_namedcontainer):
+			while not isinstance(parent, model_namedcontainer):
 				parent=parent._parent
 			name=o.value.SHORT_NAME.value()
 			if name in parent._siblings:
 				parent._subs[name]._merge(o,fileInfo)
 			else:
-				model_namedcontainer(o,self)
+				getattr(type(self),o.elementDeclaration.id())(o,self)
 		elif o.elementDeclaration.isPlural():
 			self._set_sibling(ModelList(o,))
 		else:
@@ -887,7 +868,9 @@ class model_container(modelbase):
 					for file,o in os.items():
 						sortedByName[o.value.SHORT_NAME.value()][file]=o
 					for os in sortedByName.values():
-						model_namedcontainer(os,self)
+						getattr(type(self),os.values().__iter__().__next__().elementDeclaration.id())(os,self)
+
+						#model_namedcontainer(os,self)
 				elif len(os)>1:
 					if next(iter(os.values())).elementDeclaration.isPlural():
 						for file,o in os.items():
@@ -902,7 +885,8 @@ class model_container(modelbase):
 				if type(o) is pyxb.binding.basis.NonElementContent:
 					continue
 				elif hasattr(o.value,'UUID'):
-					model_namedcontainer({file:o},self)
+					getattr(type(self),o.elementDeclaration.id())({file:o},self)
+					#model_namedcontainer({file:o},self)
 				else:
 					self._set_sibling({file:o})
 	def default_val(self,property):
@@ -1082,6 +1066,83 @@ class model_mixed_integer(model_mixed):
 		return model_integer.int_val(model_mixed.value(self),0)
 	def default_val(self):
 		return model_integer.int_val('1')
+
+class autosar_r4p0(type):
+	import AUTOSAR
+	def __dir__(cls):
+		ret=set()
+		for base in cls.__mro__: # loop over all classes inherited to self
+			for name in base.__dict__.keys():
+				if not name.startswith('_'):
+					ret.add(name)
+		for name in cls._pyxb.__dict__.keys():
+			if not name.startswith('_'):
+				ret.add(name)
+		return tuple(ret)
+	def __getattr__(cls,name):
+		asr_class=getattr(cls._pyxb,f'_{cls._pyxb.__name__}__{name}').elementBinding().typeDefinition()
+		if asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_SIMPLE:
+			if asr_class._TypeDefinition is AUTOSAR.REF__SIMPLE:
+				base_class=model_ref
+			elif issubclass(asr_class._TypeDefinition, pyxb.binding.basis.enumeration_mixin):
+				base_class=model_enum
+			elif issubclass(asr_class._TypeDefinition, pyxb.binding.datatypes._fp):
+				base_class=model_real
+			elif asr_class._TypeDefinition in (AUTOSAR.INTEGER__SIMPLE,AUTOSAR.POSITIVE_INTEGER__SIMPLE) or issubclass(asr_class._TypeDefinition, pyxb.binding.datatypes.integer):
+				base_class=model_integer
+			elif asr_class._TypeDefinition is AUTOSAR.BOOLEAN__SIMPLE:
+				base_class=model_boolean
+			else:
+				base_class=model_string
+			if asr_class._ExpandedName is not None:
+				if name!=asr_class.__name__:
+					if asr_class.__name__ in autosar_r4p0.__dict__:
+						ret=autosar_r4p0.__dict__[asr_class.__name__]
+					else:
+						ret=autosar_r4p0(asr_class.__name__,(base_class,),{'__module__':'autosar_r4p0','__doc__':asr_class.__doc__,'_pyxb':asr_class})
+						setattr(autosar_r4p0, asr_class.__name__, ret)
+					namespace=type(cls)
+					setattr(namespace, name, ret)
+				else:
+					ret=autosar_r4p0(asr_class.__name__,(base_class,),{'__module__':'autosar_r4p0','__doc__':asr_class.__doc__,'_pyxb':asr_class})
+					setattr(autosar_r4p0, asr_class.__name__, ret)
+			else:
+				namespace=type(cls)
+				ret=type(name,(base_class,),{'__module__':cls.__module__+'.'+cls.__name__,'__doc__':asr_class.__doc__,'_pyxb':asr_class})
+				setattr(namespace, name, ret)
+		else:
+			if asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_ELEMENT_ONLY:
+				if hasattr(asr_class,'UUID'):
+					base_class=model_namedcontainer
+				else:
+					base_class=model_container
+			elif asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_MIXED:
+				base_class=model_mixed
+			else:
+				raise AssertionError('Not supported content')
+			if asr_class._ExpandedName is not None:
+				metaclass=type(name,(autosar_r4p0,),{'__module__':'autosar_r4p0_metaclass'})
+				if name!=asr_class.__name__:
+					namespace=type(cls)
+					if asr_class.__name__ in autosar_r4p0.__dict__:
+						ret=autosar_r4p0.__dict__[asr_class.__name__]
+					else:
+						ret=metaclass(asr_class.__name__,(base_class,),{'__module__':'autosar_r4p0','__doc__':asr_class.__doc__,'_pyxb':asr_class})
+						setattr(autosar_r4p0, asr_class.__name__, ret)
+					setattr(namespace, name, ret)
+				else:
+					ret=metaclass(asr_class.__name__,(base_class,),{'__module__':'autosar_r4p0','__doc__':asr_class.__doc__,'_pyxb':asr_class})
+					setattr(autosar_r4p0, asr_class.__name__, ret)
+			else:
+				namespace=type(cls)
+				metaclass=type(name,(autosar_r4p0,),{'__module__':'autosar_r4p0_metaclass.'+cls.__module__+'.'+cls.__name__})
+				ret=metaclass(name,(base_class,),{'__module__':cls.__module__+'.'+cls.__name__,'__doc__':asr_class.__doc__,'_pyxb':asr_class})
+				setattr(namespace, name, ret)
+		return ret
+
+_metaclass=type('AUTOSAR',(autosar_r4p0,),{'__module__':'autosar_r4p0_metaclass'})
+autosar_r4p0.AUTOSAR=_metaclass('AUTOSAR',(model_rootcontainer,),{'__module__':'autosar_r4p0','_pyxb':AUTOSAR.AUTOSAR_})
+
 
 # add an operator default to pyxb.binding.basis.simpleTypeDefinition returning the object unmodified for fault handling
 def _default(self, val):
@@ -1418,9 +1479,6 @@ class model_conf_referencebase(modelbase_conf):
 		return self.config().VALUE_REF.value()
 	def dest(self):
 		return self.config().VALUE_REF.dest().conf()
-	@classmethod
-	def dest_types(cls):
-		return ModelList([cls.definition().DESTINATION_REF.value()])
 	def __repr__(self):
 		return f'{self.value().default("")}**<{self.definition().abspath()}>**'
 	def value(self):
@@ -1430,8 +1488,14 @@ class model_conf_referencebase(modelbase_conf):
 		return ModelList()
 	def __getattr__(self, name):
 		raise AttributeError
+	@classmethod
+	def _string2value(cls,_string):
+		return eval('autosar'+_string.replace('/','.')).conf()
 
 class model_conf_ECUC_REFERENCE_DEF(model_conf_referencebase):
+	@classmethod
+	def dest_types(cls):
+		return ModelList([cls.definition().DESTINATION_REF.value()])
 	@classmethod
 	def values(cls):
 		dest = cls.definition().DESTINATION_REF.dest()
@@ -1443,21 +1507,51 @@ class model_conf_ECUC_REFERENCE_DEF(model_conf_referencebase):
 		dests=mods.foreach(lambda e:eval('e'+relpath))
 		dests.append(dest)
 		return dests.references().select(lambda e:e.type_name()=='DEFINITION_REF').enclosing_container().conf()
-	@classmethod
-	def _string2value(cls,_string):
-		return eval('autosar'+_string.replace('/','.')).conf()
 class model_conf_ECUC_FOREIGN_REFERENCE_DEF(model_conf_referencebase):
 	def dest(self):
 		return self.config().VALUE_REF.dest()
 	@classmethod
 	def dest_types(cls):
-		return ModelList([cls.definition().DESTINATION_TYPE.value()])
+		#todo return types
+		import AUTOSAR
+		return ModelList(getattr(AUTOSAR,f"{cls.definition().DESTINATION_TYPE.value().replace('-','_')}__SUBTYPES_ENUM").items()).value().replace('-','_')
+	@classmethod
+	def values(cls):
+		ret=ModelList()
+		for t in cls.dest_types():
+			ret.extend(typedictionary[t])
+		return ret
 class model_conf_ECUC_CHOICE_REFERENCE_DEF(model_conf_referencebase):
 	@classmethod
 	def dest_types(cls):
 		return cls.definition().DESTINATION_REFS.DESTINATION_REF.value()
+	@classmethod
+	def values(cls):
+		dests=ModelList()
+		for dest in cls.definition().DESTINATION_REFS.DESTINATION_REF.dest():
+			dest_mod=dest
+			while dest_mod.type_name() != 'ECUC_MODULE_DEF':
+				dest_mod = dest_mod._parent
+			mods=dest_mod.references().select(lambda e:e.type_name()=='REFINED_MODULE_DEF_REF').enclosing_container()
+			relpath=dest.abspath()[len(dest_mod.abspath()):].replace('/','.')
+			dests.extend(mods.foreach(lambda e:eval('e'+relpath)))
+			dests.append(dest)
+		return dests.references().select(lambda e:e.type_name()=='DEFINITION_REF').enclosing_container().conf()
 class model_conf_ECUC_SYMBOLIC_NAME_REFERENCE_DEF(model_conf_referencebase):
-	pass
+	@classmethod
+	def dest_types(cls):
+		return ModelList([cls.definition().DESTINATION_REF.value()])
+	@classmethod
+	def values(cls):
+		dest = cls.definition().DESTINATION_REF.dest()
+		dest_mod=dest
+		while dest_mod.type_name() != 'ECUC_MODULE_DEF':
+			dest_mod = dest_mod._parent
+		mods=dest_mod.references().select(lambda e:e.type_name()=='REFINED_MODULE_DEF_REF').enclosing_container()
+		relpath=dest.abspath()[len(dest_mod.abspath()):].replace('/','.')
+		dests=mods.foreach(lambda e:eval('e'+relpath))
+		dests.append(dest)
+		return dests.references().select(lambda e:e.type_name()=='DEFINITION_REF').enclosing_container().conf()
 #class model_conf_ECUC_INSTANCE_REFERENCE_DEF(model_conf_referencebase):
 #	def dest_types(self):
 #		return ModelList([self.definition().DESTINATION_TYPE.value()])

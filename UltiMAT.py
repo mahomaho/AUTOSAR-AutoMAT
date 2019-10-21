@@ -105,7 +105,7 @@ class BswConfigTree(ttk.Treeview):
 		if hasattr(asr, 'DEFINITION_REF') and not asr.DEFINITION_REF.dest().isNone():
 			conf = asr.conf()
 			ref=conf.definition()
-			if type(asr) is model_namedcontainer:
+			if isinstance(asr,model_namedcontainer):
 				try:
 					s = conf.SymbolicName()
 					ny = self.insert(parent, "end", open=openExpanded, iid=hash(asr), text=s[0]+':'+s[1], values=(ref.abspath(),), tags=('conf_cont',))
@@ -116,7 +116,7 @@ class BswConfigTree(ttk.Treeview):
 			else:
 				return numRows
 			for sibling in conf.siblings():
-				if type(sibling) is ModelList:
+				if isinstance(sibling,ModelList):
 					nygroup = self.insert(ny, "end", open=openExpanded,iid=hash(asr)+hash(sibling[0].type_name()), text=sibling[0].type_name()+'s', tags=('conf_cont','conf_group'))
 					for s in sibling:
 						numRows += self.nodeadder(nygroup,None,s.config(),openDepth)

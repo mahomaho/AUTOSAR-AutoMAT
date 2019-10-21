@@ -24,7 +24,7 @@ import signal
 
 def CreateModel(files):
 	import AutoMAT
-	return AutoMAT.model_rootcontainer(files)
+	return AutoMAT.autosar_r4p0.AUTOSAR(files)
 #_unset_refs=[]
 #_typedictionary=None
 #def UpdateRefs(root):
