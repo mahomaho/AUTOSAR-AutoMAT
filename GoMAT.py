@@ -103,88 +103,19 @@ class AutosarTree(ttk.Treeview, object):
 			openExpanded = True
 			openDepth -= 1
 		numRows=0
-		if hasattr(asr, 'DEFINITION_REF') and not asr.DEFINITION_REF.dest().isNone():
-			conf = asr.conf()
-			ref=conf.definition()
-			if type(asr) is model_namedcontainer:
-				try:
-					s = conf.SymbolicName()
-					ny = self.insert(parent, "end", open=openExpanded, iid=hash(asr), text=s[0], values=(s[1], ref.abspath()), tags=('conf_cont',))
-				except:
-					ny = self.insert(parent, "end", open=openExpanded, iid=hash(asr), text=asr.name(), values=('', ref.abspath()), tags=('conf_cont',))
-				self.xmlref[ny] = asr
-				numRows += 1
-			elif hasattr(ref, 'SYMBOLIC_NAME_VALUE') and ref.SYMBOLIC_NAME_VALUE.value().default(False):
-				# value showed together with symbolic name, hide this
-				return numRows
+		if isinstance(asr, model_container):
+			if isinstance(asr, model_mixed):
+				ny=self.insert(parent, "end", open=openExpanded, text=name, iid=hash(asr), values=(asr.value(), asr.type_name()), tags=('parameter',))
 			else:
-				try:
-					ny = self.insert(parent, "end", open=openExpanded, iid=hash(asr), text=conf.type_name(), values=(str(conf.value()), ref.abspath()), tags=('conf_param',))
-					self.xmlref[ny] = asr
-					numRows += 1
-				except:
-					return numRows
-
-			for sibling in conf.siblings():
-				if type(sibling) is ModelList:
-					nygroup = self.insert(ny, "end", open=openExpanded,iid=hash(asr)+hash(sibling[0].type_name()), text=sibling[0].type_name()+'s', values=('', ''), tags=('conf_cont','conf_group'))
-					for s in sibling:
-						numRows += self.nodeadder(nygroup,None,s.config(),openDepth)
-				else:
-					numRows += self.nodeadder(ny,None,sibling.config(),openDepth)
-					
-				#if sibling.type_name() in ('DEFINITION_REF','VALUE','VALUE_REF'):
-				#	continue
-				#numRows += self.nodeadder(ny,sibling.name(),sibling,openDepth)
-					
-					# ignore parameter if value not set
-#			sortedsubs = OrderedDict()
-#			sortedproperties = OrderedDict()
-#			for name,val in conf.siblings().items():
-#				try:
-#					assert(type(val.config()) is model_namedcontainer)
-#					sortedsubs[name] = val
-#				except:
-#					sortedproperties[name] = val
-#			for name,sibling in sortedsubs.items():
-#				if issubclass(type(sibling), ModelList):
-#					nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_cont',))
-#					numRows+=1
-#					for s in sibling:
-#						numRows += self.nodeadder(nylist, s.name(), s._xml, openDepth)
-#				else:
-#					numRows += self.nodeadder(ny, sibling.config().SHORT_NAME.value(), sibling._xml, openDepth)
-#			for name,sibling in sortedproperties.items():
-#				if issubclass(type(sibling), ModelList):
-#					if len(sibling) == 0:
-#						try:
-#							if conf.upperMultiplicity(name) == 1:
-#								nylist = self.insert(ny, "end", open=openExpanded, text=name, values=('', ''), tags=('readonly','conf_param',))
-#						except:
-#							# probably an array named with 's'
-#							nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_param',))								
-#					else:
-#						nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_param',))
-#						numRows+=1
-#						for idx,s in enumerate(sibling):
-#							numRows += self.nodeadder(nylist, f'[{idx}]', s._xml, openDepth)
-#				else:
-#					numRows += self.nodeadder(ny, name, sibling._xml, openDepth)
-				
+				ny=self.insert(parent, "end", open=openExpanded, text=name, iid=hash(asr), values=('', asr.type_name()), tags=('container',))
+		elif asr.type_name() == 'SHORT_NAME':
+			return numRows
 		else:
-			if isinstance(asr, model_container):
-				if isinstance(asr, model_mixed):
-					ny=self.insert(parent, "end", open=openExpanded, text=name, iid=hash(asr), values=(asr.value(), asr.type_name()), tags=('parameter',))
-				else:
-					ny=self.insert(parent, "end", open=openExpanded, text=name, iid=hash(asr), values=('', asr.type_name()), tags=('container',))
-			elif asr.type_name() == 'SHORT_NAME':
-				return numRows
-			else:
-				ny=self.insert(parent, "end", open=openExpanded, text=asr.name(), iid=hash(asr),values=(asr.value().default(''), asr.type_name()), tags=('parameter',))
-			numRows += 1
-			self.xmlref[ny] = asr
-			for sibling in asr.siblings():
-				numRows += self.nodeadder(ny,sibling.name(),sibling,openDepth)
+			ny=self.insert(parent, "end", open=openExpanded, text=asr.name(), iid=hash(asr),values=(asr.value().default(''), asr.type_name()), tags=('parameter',))
+		numRows += 1
+		self.xmlref[ny] = asr
+		for sibling in asr.siblings():
+			numRows += self.nodeadder(ny,sibling.name(),sibling,openDepth)
 		return numRows
 
 	def on_deletecb(self, xml):
@@ -215,29 +146,6 @@ class AutosarTree(ttk.Treeview, object):
 		typename=xml.type_name()
 		if typename == 'SHORT_NAME':
 			return
-		elif typename == 'DEFINITION_REF':
-			xml=xml.enclosing_container()
-		elif hasattr(xml.enclosing_container(),'DEFINITION_REF'):
-			# this container is not modelled in conf
-			return
-		if hasattr(xml,'DEFINITION_REF'):
-			if xml.DEFINITION_REF.dest().isNone():
-				return
-			conf=xml.conf()
-			#parent=conf.parent()
-			#iidparent=hash(parent)
-			iidparent=hash(xml.parent())
-			if conf.upperMultiplicity() == 1:
-				self.nodeadder(iidparent, xml.name(), xml, 1)
-			else:
-				iidgroup=iidparent+hash(conf.type_name())
-				if not self.exists(iidgroup):
-					self.insert(iidparent, "end", open=True,iid=iidgroup, text=conf.type_name()+'s', values=('', ''), tags=('conf_cont','conf_group'))
-				self.nodeadder(iidgroup, xml.name(), xml, 1)
-				iid=hash(xml)
-				self.see(iid)
-				self.focus(iid)
-				self.selection_set(iid)
 		else:
 			iid=hash(xml)
 			parentxml=xml.enclosing_container()
@@ -275,19 +183,23 @@ class AutosarTree(ttk.Treeview, object):
 		self.tag_configure('parameter', background='#DFDFDF', font=('Calibri', 10,'bold'))
 		self.tag_configure('readonly', foreground='dim grey')
 		#self.tag_configure('', foreground='black')
-		self.tag_configure('conf_cont', background='#e0ffe0')
-		self.tag_configure('conf_param', background='#d0ffd0', font=('Calibri', 10,'bold'))
-		self.tag_configure('conf_group', font=('Calibri', 10,'italic'))
 		
 		self.bind('<Triple-Button-1>', self.on_expand_subtree)		
 		
 class MainWindowTree(AutosarTree):
 	popup_menu = None
 
+	def quit(self):
+		while self.on_deletecb in AutoMAT.delete_callbacks: AutoMAT.delete_callbacks.remove(self.on_deletecb)
+		while self.on_createcb in AutoMAT.create_callbacks: AutoMAT.create_callbacks.remove(self.on_createcb)
+		while self.on_setcb in AutoMAT.set_callbacks: AutoMAT.set_callbacks.remove(self.on_setcb)
+		self._root().destroy()
+		
 	def __init__(self, parent, *args, **kwargs):
-		AutoMAT.delete_callback = self.on_deletecb
-		AutoMAT.create_callback = self.on_createcb
-		AutoMAT.set_callback = self.on_setcb
+		AutoMAT.delete_callbacks.append(self.on_deletecb)
+		AutoMAT.create_callbacks.append(self.on_createcb)
+		AutoMAT.set_callbacks.append(self.on_setcb)
+		parent.protocol("WM_DELETE_WINDOW", self.quit)
 
 		style = ttk.Style()
 		style.configure("mystyle.Treeview", highlightthickness=0, bd=0, font=('Calibri', 11)) # Modify the font of the body
@@ -374,6 +286,13 @@ class MainWindowTree(AutosarTree):
 
 	def pack(self, *args, **kwargs):
 		ttk.Treeview.pack(self, *args, side=tk.LEFT,fill=tk.BOTH, expand=True, **kwargs)
+	
+	def on_view_in_UltiMAT(self,obj):
+		from importlib.machinery import SourceFileLoader
+		UltiMAT = SourceFileLoader('UltiMAT', 'UltiMAT.py').load_module()
+		#wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
+		wind=tk.Toplevel(self)
+		ref = UltiMAT.MainWindowConfigTree(wind, obj)
 
 	def on_right_click(self, event):
 		"""action in event of button 3 on tree view"""
@@ -385,35 +304,28 @@ class MainWindowTree(AutosarTree):
 			obj = self.xmlref[iid]
 
 			popup_menu = tk.Menu(self, tearoff=0)
-			if hasattr(obj,'DEFINITION_REF'):
-				conf=obj.conf()
-				popup_menu.add_command(label="Info", command=lambda : self.show_conf_help(conf))
-				add_menu = tk.Menu(self, tearoff=0)
-				for name in conf.sibling_type_names():
-					uppermult=conf.upperMultiplicity(name)
-					if uppermult > conf.count(name):
-						add_menu.add_command(label=name, command=lambda c=conf,n=name: self.on_add_conf(c, n))
-			else:
-				popup_menu.add_command(label="Info", command=lambda : self.show_help(obj))
-				add_menu = tk.Menu(self, tearoff=0)
-				for e in obj._xml_type()._ElementMap.values():
-					if e.elementBinding().typeDefinition()._ExpandedName is None and e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY':
-						# add subcontainer
-						add_submenu = tk.Menu(self, tearoff=0)
-						sobj = getattr(obj,e.id())
-						for se in e.elementBinding().typeDefinition()._ElementMap.values():
-							if se.isPlural() or se.id() not in dir(sobj):
-								add_submenu.add_command(label=se.id(), command=lambda id=iid, el=se, el1=e: self.on_add_container(id, el, el1))
-						if add_submenu.index(0) is not None:
-							add_menu.add_cascade(label=e.id(), menu=add_submenu)
-						continue
-					if not e.isPlural() and e.id() in obj.__dir__():
-						# already 
-						continue
-					elif e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY':
-						add_menu.add_command(label=e.id(), command=lambda id=iid, el=e: self.on_add_container(id, el, None))
-					else:
-						add_menu.add_command(label=e.id(), command=lambda id=iid, el=e: self.on_add_property(id, el))
+			popup_menu.add_command(label="Info", command=lambda : self.show_help(obj))
+			if hasattr(obj,'DEFINITION_REF'): 
+				popup_menu.add_command(label="view in UltiMAT", command=lambda : self.on_view_in_UltiMAT(obj))
+			add_menu = tk.Menu(self, tearoff=0)
+			for e in obj._xml_type()._ElementMap.values():
+				if e.elementBinding().typeDefinition()._ExpandedName is None and e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY':
+					# add subcontainer
+					add_submenu = tk.Menu(self, tearoff=0)
+					sobj = getattr(obj,e.id())
+					for se in e.elementBinding().typeDefinition()._ElementMap.values():
+						if se.isPlural() or se.id() not in dir(sobj):
+							add_submenu.add_command(label=se.id(), command=lambda id=iid, el=se, el1=e: self.on_add_container(id, el, el1))
+					if add_submenu.index(0) is not None:
+						add_menu.add_cascade(label=e.id(), menu=add_submenu)
+					continue
+				if not e.isPlural() and e.id() in obj.__dir__():
+					# already 
+					continue
+				elif e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY':
+					add_menu.add_command(label=e.id(), command=lambda id=iid, el=e: self.on_add_container(id, el, None))
+				else:
+					add_menu.add_command(label=e.id(), command=lambda id=iid, el=e: self.on_add_property(id, el))
 			if add_menu.index(0) is not None:
 				popup_menu.add_cascade(label="add", menu=add_menu)
 			popup_menu.add_command(label="delete", command=lambda id=iid: self.on_delete(id))
@@ -446,24 +358,6 @@ class MainWindowTree(AutosarTree):
 		parent = obj._parent
 		obj.edit(undo=undo).delete()
 		redo=[]
-	def on_add_conf(self,parent,name):
-		edit=getattr(parent.edit(undo=undo),name)
-		subtype=parent.type(name)
-		parentconf=parent.config()
-		if issubclass(subtype, modelbase_conf_containerbase):
-			shortname=name
-			if shortname in parentconf.__dir__():
-				idx=0
-				while shortname+str(idx) in parentconf.__dir__():idx+=1
-				shortname+=str(idx)
-			edit(shortname)
-		else:
-			#todo not correct
-			if isinstance(parent,model_conf_ECUC_REFERENCE_DEF):
-				edit(parent.default_val(name),DEST=parent.dest_types()[0])
-			else:
-				edit(parent.default_val(name))
-			# this is a property
 	def on_add_property(self,iid,element):
 		obj = self.xmlref[iid]
 		name = element.id()
@@ -498,27 +392,6 @@ class MainWindowTree(AutosarTree):
 		ref.column("#0", width=300)
 		ref.pack()
 
-	def show_conf_help (self, obj):
-		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
-		showtext = 'Element name: ' + obj.name()
-		showtext += '\n\nFull Path: ' + obj.abspath()
-		showtext += '\n\nSource files:'
-		for fileInfo, content in obj.config()._content.items():
-			location=content.value._location()
-			if location is None:
-				showtext += '\n\t' + fileInfo.__str__()
-			else:
-				showtext += f'\n\t{location.locationBase}[{location.lineNumber},{location.columnNumber}]'
-		_def=obj.definition()
-		showtext += '\n\nObject type: ' + obj.type_name()
-		if not _def.DESC.L_2[0].value().isNone():
-			showtext += '\nObject type info:\n' + _def.DESC.L_2[0].value()
-		#if 'DEST' in obj._xml_type()._AttributeMap:
-		#	showtext += '\n\nValid destinations:\n\t' + '\n\t'.join(obj._xml_type()._AttributeMap['DEST'].dataType().values())
-		
-		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
-		tk.Label (wind, text = showtext, bg = "light yellow", relief = "ridge", borderwidth = 3, wraplength = 600, justify = "left").grid ()
-		
 	def show_help (self, obj):
 		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
 		showtext = 'Element name: ' + obj.name()
@@ -560,10 +433,7 @@ class MainWindowTree(AutosarTree):
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
 		elif isinstance(obj,model_ref):
 			values = []
-			for t in obj.dest_types():
-				for dest in AutoMAT.typedictionary[t]:
-					values.append(dest.abspath())
-			w=ttk.Combobox(self, values=values)
+			w=ttk.Combobox(self, values=obj.values().abspath())
 			w.set(value)
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
 		else:

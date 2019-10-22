@@ -679,10 +679,17 @@ class MainWindowConfigTree():
 			self._BswConfigParamsTree.frame.configure(height=self._BswConfigParamsTree.frame.winfo_height()-newh+oldh)
 			self._BswConfigParamsTree.frame.pack_propagate(0)
 		
+	def quit(self,master):
+		while self.on_deletecb in AutoMAT.delete_callbacks: AutoMAT.delete_callbacks.remove(self.on_deletecb)
+		while self.on_createcb in AutoMAT.create_callbacks: AutoMAT.create_callbacks.remove(self.on_createcb)
+		while self.on_setcb in AutoMAT.set_callbacks: AutoMAT.set_callbacks.remove(self.on_setcb)
+		master.destroy()
+
 	def __init__(self, master, path):
-		AutoMAT.delete_callback = self.on_deletecb
-		AutoMAT.create_callback = self.on_createcb
-		AutoMAT.set_callback = self.on_setcb
+		AutoMAT.delete_callbacks.append(self.on_deletecb)
+		AutoMAT.create_callbacks.append(self.on_createcb)
+		AutoMAT.set_callbacks.append(self.on_setcb)
+		master.protocol("WM_DELETE_WINDOW", lambda : self.quit(master))
 		
 		style = ttk.Style()
 		style.configure("mystyle.Treeview", highlightthickness=0, bd=0, font=('Calibri', 11)) # Modify the font of the body
@@ -706,20 +713,21 @@ class MainWindowConfigTree():
 		self._BswConfigParamsTree.pack(fill=tk.BOTH,expand=1)
 
 
-_window = tk.Tk()
-_parser = argparse.ArgumentParser(description='BSW Configuration editor from AutoMAT')
-_parser.add_argument('-c', '--config_path', help='AUTOSAR path to the BSW Configuration')
-_args = _parser.parse_args(argv)
-try:
-
-	_tree = MainWindowConfigTree(_window,eval('autosar'+_args.config_path.replace('/','.')))
-	_window.title('UltiMAT: A AUTOSAR BSW Configuration viewer from AutoMAT')
+def main(argv):
+	_window = tk.Tk()
+	_parser = argparse.ArgumentParser(description='BSW Configuration editor from AutoMAT')
+	_parser.add_argument('-c', '--config_path', help='AUTOSAR path to the BSW Configuration')
+	_args = _parser.parse_args(argv)
 	try:
-		import base64
-		_imgicon = tk.PhotoImage(data=base64.b64decode(loggo))
-		_window.tk.call('wm', 'iconphoto', _window._w, _imgicon)
-	except:pass		
-	# Code to add widgets will go here...
-	_window.mainloop()
-finally:
-	_window.quit()
+	
+		_tree = MainWindowConfigTree(_window,eval('autosar'+_args.config_path.replace('/','.')))
+		_window.title('UltiMAT: A AUTOSAR BSW Configuration viewer from AutoMAT')
+		try:
+			import base64
+			_imgicon = tk.PhotoImage(data=base64.b64decode(loggo))
+			_window.tk.call('wm', 'iconphoto', _window._w, _imgicon)
+		except:pass		
+		# Code to add widgets will go here...
+		_window.mainloop()
+	finally:
+		_window.quit()

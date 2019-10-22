@@ -22,27 +22,6 @@ import xml
 from pyxb.exceptions_ import ValidationError
 import signal
 
-def CreateModel(files):
-	import AutoMAT
-	return AutoMAT.autosar_r4p0.AUTOSAR(files)
-#_unset_refs=[]
-#_typedictionary=None
-#def UpdateRefs(root):
-#	import AutoMAT
-#	global _typedictionary
-#	_typedictionary=defaultdict(AutoMAT.ModelList)
-#	def recursive(element):
-#		_typedictionary[element.type_name()].append(element)
-#		if issubclass(type(element), AutoMAT.model_ref):
-#			element._dest=root.getRef(element.value())
-#			if element._dest.isNone():
-#				_unset_refs.append(element)
-#			else:
-#				element._dest._refs.append(element)
-#		elif issubclass(type(element), AutoMAT.model_container):
-#			for sub in element.siblings():
-#				recursive(sub)
-#	recursive(root)
 #must be top level function to make it picklable
 def _readFile(arg):
 	(name, validate) = arg
@@ -55,20 +34,12 @@ def _readFile(arg):
 		#from AUTOSAR import Namespace as autosarnamespace
 		#pyxb.utils.domutils.BindingDOMSupport.SetDefaultNamespace(autosarnamespace)
 		pyxb.RequireValidWhenParsing(validate)
-		#pyxb._SetXMLStyle(pyxb.XMLStyle_minidom)
 		from AUTOSAR import CreateFromDocument
 		#from AutoMAT import FileInfo
 		txt = open(name).read()
 		if txt.startswith('\xef\xbb\xbf'):
 			txt=txt[3:] #remove BOM
 		root = CreateFromDocument(txt,location_base=name)
-		#root._fileInfo=FileInfo(name,root)
-		#root._file = [name]
-		#root._refs = []
-		#root._parent = None
-		#root._subs = OrderedDict()
-		#for oc in root.orderedContent():
-		#	_ModelLoader._setRoot([name], oc, root)
 		return root
 	except (pyxb.SimpleFacetValueError, pyxb.MissingAttributeError, pyxb.MixedContentError, pyxb.SimpleContentAbsentError) as e:
 		if e.location is not None:
@@ -105,7 +76,6 @@ def _saveFile(content):
 class _ModelLoader(object):
 	model = None
 	files = None
-	#typedictionary = None
 	def __init__(self):
 		sys.setrecursionlimit(10000)
 		from AUTOSAR import Namespace as autosarnamespace
@@ -131,6 +101,7 @@ class _ModelLoader(object):
 				from time import sleep
 				sleep(0.1)
 				self.files = res.get(1)
+				self.filenames=files
 				break
 			except (KeyboardInterrupt, SystemExit):
 				print('Cntrl-C pressed')
@@ -141,192 +112,26 @@ class _ModelLoader(object):
 		pool.close()
 		pool.join()
 		
+		
+	def merge(self):
 		print('merge model\n')
 		y=[]
-		for x,file in zip(self.files,files):
+		for x,file in zip(self.files,self.filenames):
 			if type(x) == str:
 				print('Failed to convert file:' + x + '\n')
-				#self.files.remove(x)
-				#files.remove(file)
 			else:
 				y.append((x,file))
-		self.files = y
-		self.model=CreateModel(y)
-		#UpdateRefs(zz)
-#		zz.__dir__()
-#		k=zz.AR_PACKAGES
-#		zz.AR_PACKAGES.__dir__()
-#		zz.AR_PACKAGES.AR_PACKAGE
-#		xx=zz.ACBD_pkg.ACBD_dt.COMPU_Boolean
-#		yy=xx.edit(file='qwerty.xml').SHORT_NAME_PATTERN('ssdfdd')
-#		yy.set('asdfgh')
-#		yy.delete()
-#		yy=zz.ACBD_pkg.edit(file='qwerty.xml')
-#		yy.delete()
-#		zz.edit().AR_PACKAGES().delete()
-		#if len(self.files) > 1:
-		#	self.model = self._mergeModel(self.files, None)
-		#	# set the element binding for the root object since it gets its binding when it is assigned to an element, which the root object will not be
-		#	bindning = self.files[0]._ElementBindingDeclForName(self.files[0]._element().name())
-		#	self.model._setElement(bindning[0])
-		#else:
-		#	self.model = self.files[0]
-		#self.model._parent = None
-		print('create type dictionary\n')
+		#self.files = y
 		import AutoMAT
-		#self.typedictionary=AutoMAT.typedictionary
+		self.model=AutoMAT.autosar_r4p0.AUTOSAR(y)
 		print('merge done\n')
 	
-	def configureAutoMAT(self,argv):
-		#from AutoMAT import typedictionary,autosar
-		#global autosar
+	def configureAutoMAT(self):
 		import AutoMAT
-		class TypeDictionaryT:
-			_typedictionary = None
-			def __init__(self, typedictionary):
-				self._typedictionary = typedictionary
-			def __getitem__(self, key):
-				ret=AutoMAT.ModelList()
-				ret=self._typedictionary[key][:]
-				return ret
-		#global typedictionary
-		#AutoMAT.typedictionary = self.typedictionary
 		AutoMAT.autosar = self.model
-		def _getRef(self,path):
-			from AutoMAT import autosar
-			try:
-				return eval('autosar'+path.replace('/','.'))
-			except:
-				return None
-		AutoMAT.autosar.getRef = _getRef.__get__(AutoMAT.autosar)
-		AutoMAT.argv = argv
-		AutoMAT.delete_callback = None
-		AutoMAT.create_callback = None
-		AutoMAT.set_callback = None
-		
-	def getRef(self,path):
-		path = path.strip('/').split('/')
-		current = self.model
-		for name in path:
-			if name not in current._subs.keys():
-				return None
-			current = current._subs[name]
-		return current
-	
-#	def _createTypeDictionary(self, xml):
-#		if xml._ContentTypeTag == xml._CT_ELEMENT_ONLY:
-#			if 'UUID' in xml._AttributeMap:
-#				self.typedictionary[xml._ExpandedName.localName()].append(xml)
-#			for oc in xml.orderedContent():
-#				self._createTypeDictionary(oc.value)
-#		elif 'DEST' in xml._AttributeMap.keys():
-#			dest = self.getRef(xml.value())
-#			xml._dest = dest
-#			if dest is not None: dest._refs.append(xml)
-	
-#	@staticmethod
-#	def _mergeModel(xml, parent):
-#		if len(xml) == 1 and ('UUID' in xml[0]._AttributeMap is not None or xml[0]._ContentTypeTag == xml[0]._CT_SIMPLE):
-#			# append to subs if has name or is simple content
-#			xml[0]._parent = parent
-#			return xml[0]
-#		elif xml[0]._ContentTypeTag == xml[0]._CT_SIMPLE:
-#			if len([x for x in xml if x.value() != xml[0].value()]) > 0:
-#				from AutoMAT import _model
-#				print('error: cannot merge container ' + _model(xml[0]).abspath() + ' since data is different: ')
-#				print('\tvalues: ' + str([x.value() for x in xml]))
-#				print('\tfrom files:' + str([x._file[0] for x in xml]))
-#				print('\tWill use ' + xml[0].value())
-#			ret = xml[0].Factory(xml[0].value())
-#		else:
-#			ret = xml[0].Factory()
-#			if xml[0]._ContentTypeTag is xml[0]._CT_MIXED:
-#				data = []
-#				for x in xml:
-#					content = list(oc.value for oc in x.orderedContent() if type(oc) is pyxb.binding.basis.NonElementContent)
-#					if len(content) > 0:
-#						data.append((content[0],xml))
-#				if len(data) > 0:
-#					if len([x for x in data[1:] if x[0] != data[0][0]]) > 1:
-#						from AutoMAT import _model
-#						print('error: cannot merge container ' + _model(xml[0]).abspath() + ' since data is different: ')
-#						print('\tvalues: ' + str([x[0] for x in data[1:] if x[0] != data[0][0]]))
-#						print('\tfrom files:' + str([x[1]._file[0] for x in data[1:] if x[0] != data[0][0]]))
-#						print('\tWill use ' + data[0][0])
-#					ret.orderedContent().append(pyxb.binding.basis.NonElementContent(data[0][0]))
-#			elif 'UUID' in xml[0]._AttributeMap:
-#				ret._refs = []
-#		ret._file = []
-#		for f in xml: ret._file.extend(f._file)
-#		ret._parent = parent
-#		ret._subs = OrderedDict()
-#		for e in ret._ElementMap.values():
-#			if 'UUID' in e.elementBinding().typeDefinition()._AttributeMap:
-#				splitted = defaultdict(list)
-#				for x in xml:
-#					for n in getattr(x,e.id()):
-#						splitted[n.SHORT_NAME.value()].append(n)
-#				for x in sorted(splitted.keys()):
-#					merged = _ModelLoader._mergeModel(splitted[x], ret)
-#					e.append(ret, merged)
-#					prevref = _parent(ret)
-#					if merged.SHORT_NAME.value() in prevref._subs:
-#						print(f'Error: element with name {merged.SHORT_NAME.value()} already exists')
-#					prevref._subs[merged.SHORT_NAME.value()] = merged
-#			elif e.isPlural():
-#				mergelist = []
-#				for x in xml:
-#					if len(getattr(x,e.id())) > 0:
-#						mergelist.append(x)
-#				if len(mergelist) > 0:
-#					if len(mergelist) > 1:
-#						from AutoMAT import _model
-#						print('error: merging unsplittable content, element ' + e.id() + ' of container ' + _model(xml[0]).abspath() + ' from files:\n\t' + '\n\t'.join(x._file[0] for x in mergelist))
-#						print('\tWill use content from file' + mergelist[0]._file[0])
-#					for n in getattr(mergelist[0],e.id()):
-#						n._parent = ret
-#						e.append(ret, n)
-#			else:
-#				tbm = []
-#				for f in xml:
-#					x = getattr(f, e.id())
-#					if x is not None: tbm.append(x)
-#				if len(tbm) > 0:
-#					try:
-#						merged = _ModelLoader._mergeModel(tbm, ret)
-#						e.set(ret, merged)
-#					except Exception as ex:
-#						from AutoMAT import _model
-#						print('error: cannot merge container ' + _model(tbm[0]).abspath())
-#						print('\tfrom files:' + str([x._file[0] for x in tbm]))
-#						print('\tData will be removed')					
-#		return ret
-#	
-#	@staticmethod
-#	def _xml2name(xml):
-#		if 'UUID' in xml._AttributeMap:
-#			return xml.SHORT_NAME.value()
-#		#return xml._element().name().localName().replace('-', '_')
-#		return xml._diagnosticName().split('}')[1].replace('-', '_')
-#	@staticmethod
-#	def _setRoot(file, orderedContent, parent):
-#		xml = orderedContent.value
-#		xml._file = file[:]
-#		#xml._fileInfo=parent._fileInfo
-#		xml._parent = parent
-#		xml._subs = OrderedDict()
-#		if xml._ContentTypeTag is xml._CT_SIMPLE:
-#			return
-#		elif 'UUID' in xml._AttributeMap:
-#			xml._refs = []
-#			name = xml.SHORT_NAME.value()
-#			prevref = _parent(parent)
-#			if name in prevref._subs:
-#				print('Model error: SHORT_NAME is not unique:' + name)
-#			prevref._subs[name] = xml
-#		for oc in xml.orderedContent():
-#			if type(oc) != pyxb.binding.basis.NonElementContent:
-#				_ModelLoader._setRoot(file, oc, xml)
+		AutoMAT.delete_callbacks = []
+		AutoMAT.create_callbacks = []
+		AutoMAT.set_callbacks = []
 
 def SetupServer():
 	try:
@@ -412,28 +217,33 @@ if __name__ == '__main__':
 	
 	loader = _ModelLoader()
 	loader.load(args.arxml[:], processes=args.processes,disablevalidation=args.no_validation)
+	#loader.merge()
 	from importlib.machinery import SourceFileLoader
 	import traceback
 	server = None
 	numerrs=0
 	while(True):
-		for script in args.scripts:
-			import gc
-			gc.collect()
-			print('execute :' + script)
-			script = script.split()
-			loader.configureAutoMAT(script[1:])
-			if server is None:
-				server = SetupServer()
-			try:
+		try:
+			if 'AutoMAT' in sys.modules:
+				from importlib import reload
+				import AutoMAT
+				reload(AutoMAT)
+			for script in args.scripts:
+				loader.merge()
+				import gc
+				gc.collect()
+				print('execute :' + script)
+				script = script.split()
+				loader.configureAutoMAT()
+				if server is None:
+					server = SetupServer()
 				mymodule = SourceFileLoader('script', script[0]).load_module()
-			except:
-				print(traceback.format_exc())
-				numerrs+=1
+				if hasattr(mymodule,'main'):
+					mymodule.main(script[1:])
+		except:
+			print(traceback.format_exc())
+			numerrs+=1
 		if args.debug:
-			from importlib import reload
-			import AutoMAT
-			#reload(AutoMAT)
 			continue
 		break
 	if args.update:

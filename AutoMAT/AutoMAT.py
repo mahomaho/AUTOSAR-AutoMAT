@@ -23,12 +23,10 @@ import AUTOSAR
 import re
 
 autosar=None
-typedictionary=defaultdict(list)
 _missingDests=defaultdict(list)
-argv=None
-delete_callback = None
-create_callback = None
-set_callback = None
+delete_callbacks = []
+create_callbacks = []
+set_callbacks = []
 
 def _str2bool(v):
 	v = v.lower()
@@ -37,17 +35,6 @@ def _str2bool(v):
 	elif v in ('false', '0'):
 		return False
 	raise ValueError
-
-#def _toBool(self):
-#	try:
-#		return pyxb.binding.datatypes.boolean(_str2bool(self))
-#	except:
-#		return ModelList()
-#pyxb.binding.datatypes.string.toBool = _toBool
-
-#pyxb.binding.basis.enumeration_mixin.__dir__ = xxx
-#pyxb.binding.basis.enumeration_mixin.__getattr__ = xxx
-# can get data element type for simple elements from: xml._element().typeDefinition()
 
 class GroupedUndo(list):
 	def __init__(self,undo):
@@ -603,8 +590,7 @@ class modeleditor(object):
 					_missingDests[value].append(self._model)
 		else:
 			raise AssertionError('Cannot set a value to this container')
-		if set_callback is not None:
-			set_callback(self._model)
+		for s in set_callback:s(self._model)
 		return self
 	def copy(self,from_path):
 		pass
@@ -637,9 +623,8 @@ class modelbase(object):
 		self._parent=parent
 		if parent is not None:
 			parent._siblings.append(self)
-		global typedictionary
-		typedictionary[self.type_name()].append(self)
-		if create_callback is not None: create_callback(self)
+		self._instances.append(self)			
+		for c in delete_callbacks:c(self)
 	def __dir__(self):
 		ret=set()
 		for base in type(self).__mro__: # loop over all classes inherited to self
@@ -657,13 +642,8 @@ class modelbase(object):
 					del self._values[fileInfo]
 			del self._content[fileInfo]
 		else:
-			if delete_callback is not None:
-				delete_callback(self)
-			global typedictionary
-			types=typedictionary[self.type_name()]
-			types.remove(self)
-			if len(types) == 0:
-				del typedictionary[self.type_name()]
+			for d in delete_callbacks:d(self)
+			self._instances.remove(self)
 			if isinstance(self, model_ref):
 				if self._dest is not None:
 					self._dest._refs.remove(self)
@@ -691,8 +671,9 @@ class modelbase(object):
 			locked=False
 			return f'got exception when trying to get repr of type {type(self)} id {id(self)}'
 		return ret
-	def _xml_type(self):
-		return type(next(iter(self._content.values())).value)
+	@classmethod
+	def _xml_type(cls):
+		return cls._pyxb
 	def parent(self):
 		parent=self._parent
 		while parent is not None:
@@ -815,8 +796,15 @@ class model_ref(modelbase,modelbase_value):
 		if self._dest is None:
 			return ModelList()
 		return self._dest
-	def dest_types(self):
-		return ModelList(re.sub(r'[^a-zA-Z0-9_]','_',t) for t in self._xml_type()._AttributeMap['DEST'].dataType().values())
+	@classmethod
+	def dest_types(cls):
+		return ModelList(re.sub(r'[^a-zA-Z0-9_]','_',t) for t in cls._xml_type()._AttributeMap['DEST'].dataType().values())
+	@classmethod
+	def values(cls):
+		ret=ModelList()
+		for t in cls.dest_types().foreach(lambda e:getattr(autosar_r4p0,e)):
+			ret.extend(t.instances)
+		return ret
 	def dest_name(self):
 		return self.value().rsplit('/',1)[-1]
 	def dest_type_name(self):
@@ -1067,7 +1055,18 @@ class model_mixed_integer(model_mixed):
 	def default_val(self):
 		return model_integer.int_val('1')
 
-class autosar_r4p0(type):
+class autosar_typebase(type):
+	_instances=None
+	def __init__(cls,*vargs,**kwargs):
+		cls._instances=ModelList()
+	def __dir__(cls):
+		return ['instances']
+	def __getattr__(cls,name):
+		if name=='instances':
+			return ModelList(cls._instances)
+		raise AttributeError(f'missing attribute {name}')
+	
+class autosar_r4p0(autosar_typebase):
 	import AUTOSAR
 	def __dir__(cls):
 		ret=set()
@@ -1078,8 +1077,11 @@ class autosar_r4p0(type):
 		for name in cls._pyxb.__dict__.keys():
 			if not name.startswith('_'):
 				ret.add(name)
+		ret.add(instances)
 		return tuple(ret)
 	def __getattr__(cls,name):
+		if name=='instances':
+			return ModelList(cls._instances)
 		asr_class=getattr(cls._pyxb,f'_{cls._pyxb.__name__}__{name}').elementBinding().typeDefinition()
 		if asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_SIMPLE:
 			if asr_class._TypeDefinition is AUTOSAR.REF__SIMPLE:
@@ -1108,7 +1110,7 @@ class autosar_r4p0(type):
 					setattr(autosar_r4p0, asr_class.__name__, ret)
 			else:
 				namespace=type(cls)
-				ret=type(name,(base_class,),{'__module__':cls.__module__+'.'+cls.__name__,'__doc__':asr_class.__doc__,'_pyxb':asr_class})
+				ret=autosar_typebase(name,(base_class,),{'__module__':cls.__module__+'.'+cls.__name__,'__doc__':asr_class.__doc__,'_pyxb':asr_class})
 				setattr(namespace, name, ret)
 		else:
 			if asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_ELEMENT_ONLY:
@@ -1518,8 +1520,8 @@ class model_conf_ECUC_FOREIGN_REFERENCE_DEF(model_conf_referencebase):
 	@classmethod
 	def values(cls):
 		ret=ModelList()
-		for t in cls.dest_types():
-			ret.extend(typedictionary[t])
+		for t in cls.dest_types().foreach(lambda e:getattr(autosar_r4p0,e)):
+			ret.extend(t.instances)
 		return ret
 class model_conf_ECUC_CHOICE_REFERENCE_DEF(model_conf_referencebase):
 	@classmethod
