@@ -23,7 +23,6 @@ import AUTOSAR
 import re
 
 autosar=None
-_missingDests=defaultdict(list)
 delete_callbacks = []
 create_callbacks = []
 set_callbacks = []
@@ -192,7 +191,7 @@ class FileInfo():
 	def __str__(self):
 		return self.fileName
 
-class modeleditor(object):
+class modeleditor():
 	_model=None
 	_fileInfo=None
 	_undo=None
@@ -509,14 +508,13 @@ class modeleditor(object):
 					numUndos-=1
 				raise e
 		elif isinstance(self._model,modelbase_value):
-			global _missingDests
 			if self._model.type_name()=='SHORT_NAME':
 				oldVal=self._model.value()
 				parent=self._model._parent.parent()
 				if value in parent._subs and value != oldVal:
 					raise AssertionError(f'Error: Container with name {value} already exists')
 				if len(parent._refs) > 0:
-					_missingDests[parent.abspath()]=parent._refs
+					parent._missingDests[parent.abspath()]=ModelList(parent._refs)
 					for ref in parent._refs:
 						ref._dest=None
 					parent._refs=[]
@@ -536,10 +534,11 @@ class modeleditor(object):
 					self._model._dest=None
 				else:
 					olddest=self._model.value()
-					if len(_missingDests[olddest]) > 1:
-						_missingDests[olddest].remove(self._model)
+					olddesttype=getattr(autosar_r4p0,self._model._content.values().__iter__().__next().value.DEST.replace('-','_'))
+					if len(olddesttype._missingDests[olddest]) > 1:
+						olddesttype._missingDests[olddest].remove(self._model)
 					else:
-						del _missingDests[olddest]
+						del olddesttype._missingDests[olddest]
 				
 			elif isinstance(self._model, model_boolean):
 				#todo: fix an assert that only boolean values are written #assert(isinstance())
@@ -577,9 +576,8 @@ class modeleditor(object):
 				del parent._subs[oldVal]
 				parent._subs[value]=self._model._parent
 				path=parent.abspath()
-				if path in _missingDests:
-					parent._refs=_missingDests[path]
-					del _missingDests[path]
+				if path in parent._missingDests:
+					parent._refs=parent._missingDests.pop(path)
 					for ref in parent._refs:
 						ref._dest=parent
 			elif isinstance(self._model, model_ref):
@@ -587,7 +585,7 @@ class modeleditor(object):
 					self._model._dest=_dest 
 					self._model._dest._refs.append(self._model)
 				else:
-					_missingDests[value].append(self._model)
+					getattr(autosar_r4p0,DEST.replace('-','_'))._missingDests[value].append(self._model)
 		else:
 			raise AssertionError('Cannot set a value to this container')
 		for s in set_callback:s(self._model)
@@ -614,7 +612,7 @@ class modeleditor(object):
 			fileInfo.modified=True
 locked=False
 
-class modelbase(object):
+class modelbase():
 	_content=None
 	_parent=None
 	#isPlural=False
@@ -648,8 +646,7 @@ class modelbase(object):
 				if self._dest is not None:
 					self._dest._refs.remove(self)
 			elif isinstance(self,model_namedcontainer):
-				global _missingDests
-				_missingDests[self.abspath()]=self._refs
+				self._missingDests[self.abspath()]=ModelList(self._refs)
 				for ref in self._refs:
 					ref._dest=None
 				if isinstance(self, model_namedcontainer):
@@ -693,6 +690,9 @@ class modelbase(object):
 		return self.type_name()
 	def type_name(self):
 		return next(iter(self._content.values())).elementDeclaration.id()
+	@classmethod
+	def type(cls):
+		return cls
 	def edit(self,undo=None,file=None):
 		return modeleditor(self,undo,file)
 	def default(self, value):
@@ -788,8 +788,10 @@ class model_ref(modelbase,modelbase_value):
 			self._dest=_dest
 			_dest._refs.append(self)
 		except:
-			global _missingDests
-			_missingDests[value].append(self)
+			try:
+				getattr(autosar_r4p0,next(iter(oc.values())).value.DEST.replace('-','_'))._missingDests[value].append(self)
+			except:
+				raise Exception
 		finally:
 			super().__init__(oc,parent)
 	def dest(self):
@@ -877,6 +879,11 @@ class model_container(modelbase):
 					#model_namedcontainer({file:o},self)
 				else:
 					self._set_sibling({file:o})
+	@classmethod
+	def type(cls,name=None):
+		if name is None:
+			return cls
+		return getattr(cls,name)
 	def default_val(self,property):
 		e=next(x for x in self._xml_type()._ElementMap.values() if x.id()==property)
 		contenttype=e.elementBinding().typeDefinition()
@@ -927,7 +934,7 @@ class model_container(modelbase):
 		else:
 			if name in self.sibling_type_names():
 				return ModelList()
-		raise AttributeError
+		raise AttributeError(f'No argument named {name}')
 
 class model_namedcontainer(model_container):
 	_subs=None
@@ -938,14 +945,9 @@ class model_namedcontainer(model_container):
 		self.parent()._subs[next(iter(oc.values())).value.SHORT_NAME.value()]=self
 		super().__init__(oc,parent)
 		path=self.abspath()
-		global _missingDests
-		if path in _missingDests:
-			self._refs=ModelList(_missingDests[path])
-			del _missingDests[path]
-			for d in self._refs:
-				d._dest=self
-		else:
-			self._refs=ModelList()
+		self._refs=self._missingDests.pop(path,ModelList())
+		for ref in self._refs:
+			ref._dest=self
 			
 	def references(self):
 		return self._refs
@@ -971,9 +973,10 @@ class model_namedcontainer(model_container):
 			ret=tuple(ret)
 		return ret
 	def __getattr__(self,name):
-		if name in self._subs:
-			return self._subs[name]
-		return super().__getattr__(name)
+		ret=self._subs.get(name,None)
+		if ret is None:
+			ret=super().__getattr__(name)
+		return ret
 
 class model_rootcontainer(model_namedcontainer):
 	class _orderedContentSim():
@@ -1055,34 +1058,71 @@ class model_mixed_integer(model_mixed):
 	def default_val(self):
 		return model_integer.int_val('1')
 
-class autosar_typebase(type):
+class _autosar_typebase(type):
 	_instances=None
 	def __init__(cls,*vargs,**kwargs):
 		cls._instances=ModelList()
-	def __dir__(cls):
-		return ['instances']
-	def __getattr__(cls,name):
-		if name=='instances':
-			return ModelList(cls._instances)
-		raise AttributeError(f'missing attribute {name}')
-	
-class autosar_r4p0(autosar_typebase):
-	import AUTOSAR
+		if issubclass(cls,model_namedcontainer):
+			cls._missingDests=defaultdict(ModelList)
 	def __dir__(cls):
 		ret=set()
 		for base in cls.__mro__: # loop over all classes inherited to self
 			for name in base.__dict__.keys():
 				if not name.startswith('_'):
 					ret.add(name)
-		for name in cls._pyxb.__dict__.keys():
-			if not name.startswith('_'):
-				ret.add(name)
-		ret.add(instances)
+		for e in cls._pyxb._ElementMap.values():
+			ret.add(e.id())
+		ret.add('instances')
 		return tuple(ret)
 	def __getattr__(cls,name):
 		if name=='instances':
 			return ModelList(cls._instances)
+		#raise AttributeError(f'missing attribute {name}')
 		asr_class=getattr(cls._pyxb,f'_{cls._pyxb.__name__}__{name}').elementBinding().typeDefinition()
+		namespace=type(cls)
+		if asr_class._ExpandedName is not None:
+			ret=getattr(autosar_r4p0,asr_class.__name__)
+		else:
+
+			if asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_SIMPLE:
+				if asr_class._TypeDefinition is AUTOSAR.REF__SIMPLE:
+					base_class=model_ref
+				elif issubclass(asr_class._TypeDefinition, pyxb.binding.basis.enumeration_mixin):
+					base_class=model_enum
+				elif issubclass(asr_class._TypeDefinition, pyxb.binding.datatypes._fp):
+					base_class=model_real
+				elif asr_class._TypeDefinition in (AUTOSAR.INTEGER__SIMPLE,AUTOSAR.POSITIVE_INTEGER__SIMPLE) or issubclass(asr_class._TypeDefinition, pyxb.binding.datatypes.integer):
+					base_class=model_integer
+				elif asr_class._TypeDefinition is AUTOSAR.BOOLEAN__SIMPLE:
+					base_class=model_boolean
+				else:
+					base_class=model_string
+			else:
+				if asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_ELEMENT_ONLY:
+					if hasattr(asr_class,'UUID'):
+						base_class=model_namedcontainer
+					else:
+						base_class=model_container
+				elif asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_MIXED:
+					base_class=model_mixed
+				else:
+					raise AssertionError('Not supported content')
+			#ret=autosar_typebase(name,(base_class,),{'__module__':cls.__module__+'.'+cls.__name__,'__doc__':asr_class.__doc__,'_pyxb':asr_class})
+			#setattr(namespace, name, ret)
+
+			metaclass=type(name,(_autosar_typebase,),{'__module__':'autosar_r4p0_metaclass.'+cls.__module__+'.'+cls.__name__})
+			ret=metaclass(name,(base_class,),{'__module__':cls.__module__+'.'+cls.__name__,'__doc__':asr_class.__doc__,'_pyxb':asr_class})
+		setattr(namespace, name, ret)
+		return ret
+	
+class _autosar_r4p0():
+	import AUTOSAR
+	def __getattr__(self,name):
+		if name=='instances':
+			return ModelList(cls._instances)
+		asr_class=getattr(AUTOSAR,name)
+		if asr_class._ExpandedName is None:
+			raise AttributeError(f'Classname {name} is invalid')
 		if asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_SIMPLE:
 			if asr_class._TypeDefinition is AUTOSAR.REF__SIMPLE:
 				base_class=model_ref
@@ -1096,22 +1136,6 @@ class autosar_r4p0(autosar_typebase):
 				base_class=model_boolean
 			else:
 				base_class=model_string
-			if asr_class._ExpandedName is not None:
-				if name!=asr_class.__name__:
-					if asr_class.__name__ in autosar_r4p0.__dict__:
-						ret=autosar_r4p0.__dict__[asr_class.__name__]
-					else:
-						ret=autosar_r4p0(asr_class.__name__,(base_class,),{'__module__':'autosar_r4p0','__doc__':asr_class.__doc__,'_pyxb':asr_class})
-						setattr(autosar_r4p0, asr_class.__name__, ret)
-					namespace=type(cls)
-					setattr(namespace, name, ret)
-				else:
-					ret=autosar_r4p0(asr_class.__name__,(base_class,),{'__module__':'autosar_r4p0','__doc__':asr_class.__doc__,'_pyxb':asr_class})
-					setattr(autosar_r4p0, asr_class.__name__, ret)
-			else:
-				namespace=type(cls)
-				ret=autosar_typebase(name,(base_class,),{'__module__':cls.__module__+'.'+cls.__name__,'__doc__':asr_class.__doc__,'_pyxb':asr_class})
-				setattr(namespace, name, ret)
 		else:
 			if asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_ELEMENT_ONLY:
 				if hasattr(asr_class,'UUID'):
@@ -1122,27 +1146,16 @@ class autosar_r4p0(autosar_typebase):
 				base_class=model_mixed
 			else:
 				raise AssertionError('Not supported content')
-			if asr_class._ExpandedName is not None:
-				metaclass=type(name,(autosar_r4p0,),{'__module__':'autosar_r4p0_metaclass'})
-				if name!=asr_class.__name__:
-					namespace=type(cls)
-					if asr_class.__name__ in autosar_r4p0.__dict__:
-						ret=autosar_r4p0.__dict__[asr_class.__name__]
-					else:
-						ret=metaclass(asr_class.__name__,(base_class,),{'__module__':'autosar_r4p0','__doc__':asr_class.__doc__,'_pyxb':asr_class})
-						setattr(autosar_r4p0, asr_class.__name__, ret)
-					setattr(namespace, name, ret)
-				else:
-					ret=metaclass(asr_class.__name__,(base_class,),{'__module__':'autosar_r4p0','__doc__':asr_class.__doc__,'_pyxb':asr_class})
-					setattr(autosar_r4p0, asr_class.__name__, ret)
-			else:
-				namespace=type(cls)
-				metaclass=type(name,(autosar_r4p0,),{'__module__':'autosar_r4p0_metaclass.'+cls.__module__+'.'+cls.__name__})
-				ret=metaclass(name,(base_class,),{'__module__':cls.__module__+'.'+cls.__name__,'__doc__':asr_class.__doc__,'_pyxb':asr_class})
-				setattr(namespace, name, ret)
+			
+
+		namespace=self
+		metaclass=type(name,(_autosar_typebase,),{'__module__':'autosar_r4p0_metaclass'})
+		ret=metaclass(name,(base_class,),{'__module__':'autosar_r4p0','__doc__':asr_class.__doc__,'_pyxb':asr_class})
+		setattr(namespace, name, ret)
 		return ret
 
-_metaclass=type('AUTOSAR',(autosar_r4p0,),{'__module__':'autosar_r4p0_metaclass'})
+_metaclass=type('AUTOSAR',(_autosar_typebase,),{'__module__':'autosar_r4p0_metaclass'})
+autosar_r4p0=_autosar_r4p0()
 autosar_r4p0.AUTOSAR=_metaclass('AUTOSAR',(model_rootcontainer,),{'__module__':'autosar_r4p0','_pyxb':AUTOSAR.AUTOSAR_})
 
 
@@ -1157,7 +1170,7 @@ pyxb.binding.basis.simpleTypeDefinition.isNone = _isNone
 def model_conf(model):
 	return model.DEFINITION_REF.dest().ecuc(model)
 
-class modeleditor_conf(object):
+class modeleditor_conf():
 	_modeleditor=None
 	def __init__(self,editor):
 		self._modeleditor=editor

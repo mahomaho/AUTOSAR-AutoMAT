@@ -1,5 +1,6 @@
+from AutoMAT import *
+
 def main(argv):
-	from AutoMAT import *
 	import enum
 	import argparse
 	
@@ -17,7 +18,7 @@ def main(argv):
 	sys = autosar.AR_PACKAGES.create_AR_PACKAGE(SHORT_NAME='system').create_ELEMENTS().create_SYSTEM(SHORT_NAME='system')
 	
 	# set the root composition reference
-	sys.create_ROOT_SOFTWARE_COMPOSITIONS().create_ROOT_SW_COMPOSITION_PROTOTYPE(SHORT_NAME='RootSwComposition').create_SOFTWARE_COMPOSITION_TREF('/ecu/RootComposition')
+	sys.ROOT_SOFTWARE_COMPOSITIONS().create_ROOT_SW_COMPOSITION_PROTOTYPE(SHORT_NAME='RootSwComposition').create_SOFTWARE_COMPOSITION_TREF('/ecu/RootComposition')
 	
 	sys.create_CATEGORY('ECU_EXTRACT')
 	sys.create_SYSTEM_VERSION('1.0.0')
