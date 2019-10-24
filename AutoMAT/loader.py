@@ -228,8 +228,8 @@ if __name__ == '__main__':
 				from importlib import reload
 				import AutoMAT
 				reload(AutoMAT)
+			loader.merge()
 			for script in args.scripts:
-				loader.merge()
 				import gc
 				gc.collect()
 				print('execute :' + script)

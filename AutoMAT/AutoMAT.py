@@ -372,7 +372,8 @@ class modeleditor():
 		elif e.elementBinding().typeDefinition()._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_MIXED:
 			def on_call(value=None):
 				ret=on_call_container()
-				if value != None:
+				ret._values={}
+				if value is not None:
 					ret.set(value)
 			return on_call
 		elif 'UUID' in e.elementBinding().typeDefinition()._AttributeMap:
@@ -670,7 +671,7 @@ class modelbase():
 		if parent is not None:
 			parent._siblings.append(self)
 		self._instances.append(self)			
-		for c in delete_callbacks:c(self)
+		for c in create_callbacks:c(self)
 	def __dir__(self):
 		ret=set()
 		for base in type(self).__mro__: # loop over all classes inherited to self
@@ -1060,7 +1061,6 @@ class model_rootcontainer(model_namedcontainer):
 class model_mixed(model_container,modelbase_value):
 	_values=None
 	def __init__(self,ocs,parent):
-		model_container.__init__(self,ocs,parent)
 		self._values={}
 		for fileInfo,oc in ocs.items():
 			val=next((o for o in oc.value.orderedContent() if type(o) == pyxb.binding.basis.NonElementContent), None)
@@ -1072,6 +1072,7 @@ class model_mixed(model_container,modelbase_value):
 						continue
 				self._values[fileInfo]=val
 				continue
+		model_container.__init__(self,ocs,parent)
 		
 	def _merge(self, oc,fileInfo):
 		val=next((o for o in oc.value.orderedContent() if type(o) == pyxb.binding.basis.NonElementContent), None)
@@ -1492,7 +1493,7 @@ class model_conf_ECUC_FLOAT_PARAM_DEF(model_conf_parambase):
 	@classmethod
 	def _value2string(cls, value):
 		assert value >= cls.min() and value <= cls.max()
-		return float(value)
+		return str(value)
 
 class model_conf_ECUC_INTEGER_PARAM_DEF(model_conf_ECUC_FLOAT_PARAM_DEF):
 	_confcontainer='ECUC_NUMERICAL_PARAM_VALUE'

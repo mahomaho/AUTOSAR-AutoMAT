@@ -393,15 +393,16 @@ class BswConfigParamsTree(ttk.Treeview):
 	def on_closeedit(self,event):
 		try:
 			if event.type == tk.EventType.KeyPress and event.keysym == 'Escape':
-				raise Exception()
-			if event.widget.typename=='SHORT_NAME':
-				self.parents[0].edit(undo=undo).rename(event.widget.get())
+				#do nothing
 			else:
-				if event.widget.index is not None:
-					getattr(self.parents[0],event.widget.typename)[event.widget.index].edit(undo=undo).set(event.widget.element_type._string2value(event.widget.get()))
+				if event.widget.typename=='SHORT_NAME':
+					self.parents[0].edit(undo=undo).rename(event.widget.get())
 				else:
-					getattr(self.parents[0].edit(undo=undo),event.widget.typename)(event.widget.element_type._string2value(event.widget.get()))
-			redo=[]
+					if event.widget.index is not None:
+						getattr(self.parents[0],event.widget.typename)[event.widget.index].edit(undo=undo).set(event.widget.element_type._string2value(event.widget.get()))
+					else:
+						getattr(self.parents[0].edit(undo=undo),event.widget.typename)(event.widget.element_type._string2value(event.widget.get()))
+				redo=[]
 		except Exception as e:
 			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{e}')
 		finally:
@@ -636,13 +637,17 @@ class MainWindowConfigTree():
 	_separator=None
 	_selectiontype=''
 	_rootelement=None
+	_master=None
 	
 	def on_deletecb(self, xml):
 		self._BswConfigTree.on_deletecb(xml)
 		self._BswConfigParamsTree.on_deletecb(xml)
 	
 	def on_save(self):
+		#self._master.config(cursor="wait")
+		#self._master.update()
 		self._rootelement.edit().save()
+		#self._master.config(cursor="")
 
 	def on_setcb(self, xml):
 		self._BswConfigTree.on_setcb(xml)
@@ -690,6 +695,7 @@ class MainWindowConfigTree():
 		master.destroy()
 		
 	def __init__(self, master, path):
+		self._master=master
 		self._rootelement=path
 		
 		AutoMAT.delete_callbacks.append(self.on_deletecb)
