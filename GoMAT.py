@@ -140,7 +140,7 @@ class AutosarTree(ttk.Treeview, object):
 		#self.see(iid)
 		#self.update()
 		self.focus(iid)
-		self.selection_set(iid)
+		#self.selection_set(iid)
 
 	def on_createcb(self, xml):
 		typename=xml.type_name()

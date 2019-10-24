@@ -421,8 +421,56 @@ class modeleditor():
 			#unnamed container
 			return on_call_container
 
-	def save(self, filename=None):
-		pass
+	def save(self):
+		'''Save all files of current object'''
+		fileInfos=self._model._content.keys() if self._fileInfo is None else (self._fileInfo,)
+		bds=pyxb.utils.domutils.BindingDOMSupport()
+		from pyxb.namespace.builtin import XMLSchema_instance as xsi
+		from pyxb.namespace import XMLNamespaces as xmlns
+		bds.declareNamespace(xsi)
+		for fileInfo in fileInfos:
+			if fileInfo.modified and fileInfo.fileName != None:
+				print(f'Saving content to file {fileInfo._abspath}')
+				root=autosar._content[fileInfo].value
+				dom=root.toDOM(bds,None,'AUTOSAR')
+				dom.documentElement.setAttributeNS(xmlns.uri(), 'xmlns:xsi', xsi.uri())
+				bds.addAttribute(dom.documentElement, xsi.createExpandedName('schemaLocation'), "http://autosar.org/schema/r4.0 AUTOSAR_4-2-2.xsd")
+				xml=dom.toprettyxml('  ', '\n', encoding="utf-8")
+				import re
+				xml = re.sub(b'\<([a-zA-Z0-9]+)\s*/\>',b'<\g<1>></\g<1>>',xml)
+				with open(fileInfo.fileName,"wb") as f:
+					f.write(xml)
+				fileInfo.modified=False
+				
+	def export(self,tofile):
+		''' Export the merged object and all its siblings to the specified file'''
+		source = self._xml
+		res = source
+		depth = 0
+		while source._parent is not None:
+			mod = source._parent.Factory()
+			oc=next(x for x in source._parent.orderedContent() if x.value == source)
+			eb = next(x for x in mod._ElementMap.values() if x.id() == oc.elementDeclaration.id())
+			eb.setOrAppend(mod,res)
+			try:
+				eb = next(x for x in mod._ElementMap.values() if x.id() == 'SHORT_NAME')
+				eb.setOrAppend(mod,source._parent.SHORT_NAME.value())
+			except: pass
+			res = mod
+			source = source._parent				
+		bds=pyxb.utils.domutils.BindingDOMSupport()
+		from pyxb.namespace.builtin import XMLSchema_instance as xsi
+		from pyxb.namespace import XMLNamespaces as xmlns
+		bds.declareNamespace(xsi)
+		
+		dom= res.toDOM(bds,None,'AUTOSAR')
+		bds.addAttribute(dom.documentElement, xsi.createExpandedName('schemaLocation'), "http://autosar.org/schema/r4.0 AUTOSAR_4-2-2.xsd")
+		dom.documentElement.setAttributeNS(xmlns.uri(), 'xmlns:xsi', xsi.uri())
+		xml=dom.toprettyxml('  ', '\n', encoding="utf-8")
+		import re
+		xml = re.sub(b'\<([a-zA-Z0-9]+)\s*/\>',b'<\g<1>></\g<1>>',xml)
+		with open(filename,"wb") as f:
+			f.write(xml)
 	def delete(self):
 		if self._fileInfo is None:
 			content=self._model._content.items()
@@ -588,7 +636,7 @@ class modeleditor():
 					getattr(autosar_r4p0,DEST.replace('-','_'))._missingDests[value].append(self._model)
 		else:
 			raise AssertionError('Cannot set a value to this container')
-		for s in set_callback:s(self._model)
+		for s in set_callbacks:s(self._model)
 		return self
 	def copy(self,from_path):
 		pass

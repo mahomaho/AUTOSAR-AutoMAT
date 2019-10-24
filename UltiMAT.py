@@ -635,11 +635,15 @@ class MainWindowConfigTree():
 	_BswConfigParamsTree=None
 	_separator=None
 	_selectiontype=''
+	_rootelement=None
 	
 	def on_deletecb(self, xml):
 		self._BswConfigTree.on_deletecb(xml)
 		self._BswConfigParamsTree.on_deletecb(xml)
 	
+	def on_save(self):
+		self._rootelement.edit().save()
+
 	def on_setcb(self, xml):
 		self._BswConfigTree.on_setcb(xml)
 		self._BswConfigParamsTree.on_setcb(xml)
@@ -684,13 +688,25 @@ class MainWindowConfigTree():
 		while self.on_createcb in AutoMAT.create_callbacks: AutoMAT.create_callbacks.remove(self.on_createcb)
 		while self.on_setcb in AutoMAT.set_callbacks: AutoMAT.set_callbacks.remove(self.on_setcb)
 		master.destroy()
-
+		
 	def __init__(self, master, path):
+		self._rootelement=path
+		
 		AutoMAT.delete_callbacks.append(self.on_deletecb)
 		AutoMAT.create_callbacks.append(self.on_createcb)
 		AutoMAT.set_callbacks.append(self.on_setcb)
 		master.protocol("WM_DELETE_WINDOW", lambda : self.quit(master))
 		
+		menubar = tk.Menu(master)
+		filemenu = tk.Menu(menubar, tearoff=0)
+		#filemenu.add_command(label="New", command=donothing)
+		#filemenu.add_command(label="Open", command=donothing)
+		filemenu.add_command(label="Save", command=self.on_save)
+		filemenu.add_separator()
+		filemenu.add_command(label="Exit", command=master.quit)
+		menubar.add_cascade(label="File", menu=filemenu)
+		master.config(menu=menubar)
+
 		style = ttk.Style()
 		style.configure("mystyle.Treeview", highlightthickness=0, bd=0, font=('Calibri', 11)) # Modify the font of the body
 		style.configure("mystyle.Treeview.Heading", font=('Calibri', 13,'bold')) # Modify the font of the headings
