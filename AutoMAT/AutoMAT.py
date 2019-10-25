@@ -35,16 +35,6 @@ def _str2bool(v):
 		return False
 	raise ValueError
 
-class GroupedUndo(list):
-	def __init__(self,undo):
-		list.__init__(self)
-		undo.append(self)
-	def redo(self,undo=None):
-		if undo is not None:
-			undo = GroupedUndo(undo)
-		for _redo in self:
-			_redo.redo(undo=undo)
-
 class ModelList (list):
 	def __init__(self,*args):
 		list.__init__(self, *args)
@@ -791,8 +781,12 @@ class model_enum(modelbase,modelbase_value):
 		if name[0:2] == 'is':
 			return lambda : re.sub(r'[^a-zA-Z0-9_]','_',self.value()) == name[2:]
 		raise AttributeError
-	def values(self):
-		return ModelList(self._xml_type()._TypeDefinition.values())
+	@classmethod
+	def values(cls):
+		return ModelList(cls._pyxb._TypeDefinition.values())
+	@classmethod
+	def default_val(cls):
+		return cls.values[0]
 	
 class model_boolean(modelbase,modelbase_value):
 	class bool_val():
@@ -809,10 +803,15 @@ class model_boolean(modelbase,modelbase_value):
 			return False
 	def value(self):
 		return model_boolean.bool_val(modelbase_value.value(self))
+	@classmethod
+	def default_val(cls):
+		return model_boolean.bool_val(False)
 
 class model_real(modelbase,modelbase_value):
 	#_TypeDefinition inherits pyxb.binding.datatypes._fp
-	pass
+	@classmethod
+	def default_val(cls):
+		return pyxb.binding.datatypes._fp(0)
 
 class model_integer(modelbase,modelbase_value):
 	#_TypeDefinition inherits pyxb.binding.datatypes.integer or is AUTOSAR.BOOLEAN__SIMPLE
@@ -823,9 +822,14 @@ class model_integer(modelbase,modelbase_value):
 			return False		
 	def value(self):
 		return model_integer.int_val(modelbase_value.value(self),0)
+	@classmethod
+	def default_val(cls):
+		return model_integer.int_val(0)
 	
 class model_string(modelbase,modelbase_value):
-	pass
+	@classmethod
+	def default_val(cls):
+		return pyxb.binding.datatypes.string('')
 	
 class model_ref(modelbase,modelbase_value):
 	_dest=None
@@ -856,6 +860,9 @@ class model_ref(modelbase,modelbase_value):
 		for t in cls.dest_types().foreach(lambda e:getattr(autosar_r4p0,e)):
 			ret.extend(t.instances)
 		return ret
+	@classmethod
+	def default_val(cls):
+		return cls.values[0]
 	def dest_name(self):
 		return self.value().rsplit('/',1)[-1]
 	def dest_type_name(self):
@@ -933,33 +940,9 @@ class model_container(modelbase):
 		if name is None:
 			return cls
 		return getattr(cls,name)
-	def default_val(self,property):
-		e=next(x for x in self._xml_type()._ElementMap.values() if x.id()==property)
-		contenttype=e.elementBinding().typeDefinition()
-		if contenttype._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_SIMPLE:
-			from AUTOSAR import REF__SIMPLE
-			if contenttype._TypeDefinition is REF__SIMPLE:
-				return property
-			elif issubclass(contenttype._TypeDefinition, pyxb.binding.basis.enumeration_mixin):
-				return contenttype._TypeDefinition.values()[0]
-			elif issubclass(contenttype._TypeDefinition, pyxb.binding.datatypes._fp):
-				return 0.0
-			elif contenttype._TypeDefinition is AUTOSAR.POSITIVE_INTEGER__SIMPLE:
-				return 1
-			elif contenttype._TypeDefinition in (AUTOSAR.INTEGER__SIMPLE,) or issubclass(contenttype._TypeDefinition, pyxb.binding.datatypes.integer):
-				return 0
-			elif contenttype._TypeDefinition is AUTOSAR.BOOLEAN__SIMPLE:
-				return False
-			else:
-				return property
-		elif contenttype._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_ELEMENT_ONLY:
-			if hasattr(contenttype,'UUID'):
-				return property
-			else:
-				raise AssertionError('Error: Container does not have a default value')
-		elif contenttype._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_MIXED:
-			return property
-		
+	@classmethod
+	def default_val(cls,property):
+		return getattr(cls,property).default_val()		
 
 	def conf(self):
 		return model_conf(self)
@@ -1086,25 +1069,29 @@ class model_mixed(model_container,modelbase_value):
 		if len(self._values) == 0:
 			return ModelList()
 		return pyxb.binding.datatypes.string(next(iter(self._values.values())).value)
-	def default_val(self):
+	@classmethod
+	def default_val(cls):
 		return pyxb.binding.datatypes.string('')
 
 class model_mixed_boolean(model_mixed):
 	def value(self):
 		return model_boolean.bool_val(model_mixed.value(self))
-	def default_val(self):
+	@classmethod
+	def default_val(cls):
 		return model_boolean.bool_val('true')
 
 class model_mixed_real(model_mixed):
 	def value(self):
 		return pyxb.binding.datatypes._fp(model_mixed.value(self))
-	def default_val(self):
+	@classmethod
+	def default_val(cls):
 		return pyxb.binding.datatypes._fp(0.0)
 
 class model_mixed_integer(model_mixed):
 	def value(self):
 		return model_integer.int_val(model_mixed.value(self),0)
-	def default_val(self):
+	@classmethod
+	def default_val(cls):
 		return model_integer.int_val('1')
 
 class _autosar_typebase(type):
@@ -1515,6 +1502,9 @@ class model_conf_ECUC_ENUMERATION_PARAM_DEF(model_conf_parambase):
 		if value not in cls.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.SHORT_NAME.value():
 			raise AssertionError('Trying to set enum with not supported value')
 		return value
+	@classmethod
+	def default_val(cls):
+		return cls.definition().DEFAULT_VALUE.value().default(cls.values()[0])
 	@staticmethod
 	def _string2value(_string):
 		return pyxb.binding.datatypes.string(_string)
@@ -1545,8 +1535,9 @@ class model_conf_referencebase(modelbase_conf):
 		return self.config().VALUE_REF.dest().conf()
 	def __repr__(self):
 		return f'{self.value().default("")}**<{self.definition().abspath()}>**'
-	def value(self):
-		return self.config().VALUE_REF.value()
+	@classmethod
+	def default_val(cls):
+		return cls.values()[0]
 	@classmethod
 	def sibling_type_names(cls):
 		return ModelList()
@@ -1563,6 +1554,8 @@ class model_conf_ECUC_REFERENCE_DEF(model_conf_referencebase):
 	@classmethod
 	def values(cls):
 		dest = cls.definition().DESTINATION_REF.dest()
+		if dest.isNone():
+			return ModelList()
 		dest_mod=dest
 		while dest_mod.type_name() != 'ECUC_MODULE_DEF':
 			dest_mod = dest_mod._parent

@@ -147,10 +147,10 @@ class BswConfigTree(ttk.Treeview):
 			values=self.item(iid)['values']
 			values[0]=xml.value().default('')
 			self.item(iid,values=values)
-		#self.see(iid)
+		self.see(iid)
 		#self.update()
 		self.focus(iid)
-		self.selection_set(iid)
+		#self.selection_set(iid)
 
 	def on_createcb(self, xml):
 		typename=xml.type_name()
@@ -393,15 +393,21 @@ class BswConfigParamsTree(ttk.Treeview):
 	def on_closeedit(self,event):
 		try:
 			if event.type == tk.EventType.KeyPress and event.keysym == 'Escape':
-				#do nothing
+				pass
 			else:
 				if event.widget.typename=='SHORT_NAME':
-					self.parents[0].edit(undo=undo).rename(event.widget.get())
+					self.parents[event.widget.column-1].edit(undo=undo).rename(event.widget.get())
 				else:
-					if event.widget.index is not None:
-						getattr(self.parents[0],event.widget.typename)[event.widget.index].edit(undo=undo).set(event.widget.element_type._string2value(event.widget.get()))
+					if event.widget.column==0:
+						cols=range(0,len(self.parents))
 					else:
-						getattr(self.parents[0].edit(undo=undo),event.widget.typename)(event.widget.element_type._string2value(event.widget.get()))
+						cols=range(event.widget.column-1,event.widget.column)
+					if event.widget.index is not None:
+						for col in cols:
+							getattr(self.parents[col],event.widget.typename)[event.widget.index].edit(undo=undo).set(event.widget.element_type._string2value(event.widget.get()))
+					else:
+						for col in cols:
+							getattr(self.parents[col].edit(undo=undo),event.widget.typename)(event.widget.element_type._string2value(event.widget.get()))
 				redo=[]
 		except Exception as e:
 			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{e}')
@@ -418,6 +424,8 @@ class BswConfigParamsTree(ttk.Treeview):
 		typename=self.item(iid,'text')
 		index=None
 		if typename=='SHORT_NAME':
+			if column==0:
+				return
 			w=tk.Entry(self)
 			w.insert(0,self.parents[0].name())
 		else:
@@ -430,9 +438,9 @@ class BswConfigParamsTree(ttk.Treeview):
 				element_type=self.parents[0].type(typename)
 				if element_type.upperMultiplicity() > 1:
 					index=self.index(iid)
-					oldval=getattr(self.parents[0],typename)[index].value().default('')
+					oldval=element_type.default_val() if column == 0 else getattr(self.parents[column-1],typename)[index].value().default('')
 				else:
-					oldval=getattr(self.parents[0],typename).value().default('')
+					oldval=element_type.default_val() if column == 0 else getattr(self.parents[column-1],typename).value().default('')
 			if issubclass(element_type,model_conf_ECUC_ENUMERATION_PARAM_DEF):
 				literals=getattr(self.parents[0].definition(),typename).LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name()
 				w=ttk.Combobox(self, values=list(literals), state="readonly")
@@ -467,10 +475,18 @@ class BswConfigParamsTree(ttk.Treeview):
 
 		w.typename=typename
 		w.index=index
+		w.column=column
 		w.bind("<MouseWheel>", lambda e : 'break')
 		w.iid=iid
 		#todoensure that line is visible
-		x,y,width,height=self.bbox(iid, '#1')
+		if column==0:
+			x,y,width,height=self.bbox(iid)
+			x0,y0,width0,height0=self.bbox(iid,'#0')
+			x+=width0
+			width-=width0
+			width=min(width,self.winfo_width()-x)
+		else:
+			x,y,width,height=self.bbox(iid, f'#{column}')
 		w.place(x=x, y=y, width=width, height=height)
 		self.w=w
 		w.grab_set()
@@ -488,7 +504,14 @@ class BswConfigParamsTree(ttk.Treeview):
 		if self.w is None:
 			return
 		self.update()
-		x,y,width,height=self.bbox(self.w.iid, '#1')
+		if self.w.column==0:
+			x,y,width,height=self.bbox(self.w.iid)
+			x0,y0,width0,height0=self.bbox(self.w.iid,'#0')
+			x+=width0
+			width-=width0
+			width=min(width,self.winfo_width()-x)
+		else:
+			x,y,width,height=self.bbox(self.iid, f'#{self.w.column}')
 		self.w.place(x=x, y=y, width=width, height=height)		
 
 	def on_deletecb(self, xml):
