@@ -33,7 +33,9 @@ def _str2bool(v):
 		return True
 	elif v in ('false', '0'):
 		return False
-	raise ValueError
+	else:
+		print(f'Error: Invalid boolean value "{v}"')
+		return False
 
 class ModelList (list):
 	def __init__(self,*args):
@@ -844,7 +846,8 @@ class model_ref(modelbase,modelbase_value):
 			try:
 				getattr(autosar_r4p0,next(iter(oc.values())).value.DEST.replace('-','_'))._missingDests[value].append(self)
 			except:
-				raise Exception
+				#invalid DEST value, ignore dest
+				print(f'Error: invalid DEST value {next(iter(oc.values())).value.DEST}')
 		finally:
 			super().__init__(oc,parent)
 	def dest(self):
@@ -1292,7 +1295,7 @@ class modeleditor_conf():
 		return self
 	
 class modelbase_conf():
-	_supported_parap_types = ['ECUC_SYMBOLIC_NAME_REFERENCE_DEF','ECUC_CHOICE_REFERENCE_DEF','ECUC_BOOLEAN_PARAM_DEF','ECUC_INTEGER_PARAM_DEF','ECUC_FLOAT_PARAM_DEF','ECUC_ENUMERATION_PARAM_DEF','ECUC_PARAM_CONF_CONTAINER_DEF','ECUC_CHOICE_CONTAINER_DEF','ECUC_MODULE_DEF','ECUC_REFERENCE_DEF','ECUC_FOREIGN_REFERENCE_DEF','ECUC_STRING_PARAM_DEF']
+	_supported_parap_types = ['ECUC_SYMBOLIC_NAME_REFERENCE_DEF','ECUC_CHOICE_REFERENCE_DEF','ECUC_BOOLEAN_PARAM_DEF','ECUC_INTEGER_PARAM_DEF','ECUC_FLOAT_PARAM_DEF','ECUC_ENUMERATION_PARAM_DEF','ECUC_PARAM_CONF_CONTAINER_DEF','ECUC_CHOICE_CONTAINER_DEF','ECUC_MODULE_DEF','ECUC_REFERENCE_DEF','ECUC_FOREIGN_REFERENCE_DEF','ECUC_STRING_PARAM_DEF','ECUC_FUNCTION_NAME_DEF']
 	_def=ModelList()
 	_confcontainer=None
 	_xml=None
@@ -1523,6 +1526,8 @@ class model_conf_ECUC_ENUMERATION_PARAM_DEF(model_conf_parambase):
 
 
 class model_conf_ECUC_STRING_PARAM_DEF(model_conf_parambase):
+	_confcontainer='ECUC_TEXTUAL_PARAM_VALUE'
+class model_conf_ECUC_FUNCTION_NAME_DEF(model_conf_parambase):
 	_confcontainer='ECUC_TEXTUAL_PARAM_VALUE'
 
 class model_conf_referencebase(modelbase_conf):

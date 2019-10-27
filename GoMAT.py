@@ -503,7 +503,6 @@ class MainWindowTree(AutosarTree):
 			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{e}')
 		finally:
 			event.widget.destroy()
-		
 
 window = tk.Tk()
 try:

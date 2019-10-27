@@ -115,14 +115,19 @@ class BswConfigTree(ttk.Treeview):
 				numRows += 1
 			else:
 				return numRows
+			sorted=defaultdict(ModelList)
 			for sibling in conf.siblings():
-				if isinstance(sibling,ModelList):
-					nygroup = self.insert(ny, "end", open=openExpanded,iid=hash(asr)+hash(sibling[0].type_name()), text=sibling[0].type_name()+'s', tags=('conf_cont','conf_group'))
-					for s in sibling:
-						numRows += self.nodeadder(nygroup,None,s.config(),openDepth)
-				else:
-					numRows += self.nodeadder(ny,None,sibling.config(),openDepth)
-					
+				sorted[sibling.type_name()].append(sibling)
+			sorted=list(sorted.items())
+			sorted.sort(key=lambda e:e[0])
+			for type_name,l in sorted:
+				if issubclass(conf.type(type_name),modelbase_conf_containerbase):
+					if conf.upperMultiplicity(type_name) > 1:
+						nygroup = self.insert(ny, "end", open=openExpanded,iid=hash(asr)+hash(type_name), text=str(type_name)+'s', tags=('conf_cont','conf_group'))
+						for s in l.sort(lambda e:e.name()):
+							numRows += self.nodeadder(nygroup,None,s.config(),openDepth)
+					else:
+						numRows += self.nodeadder(ny,None,l[0].config(),openDepth)
 		return numRows
 
 	def on_deletecb(self, xml):
