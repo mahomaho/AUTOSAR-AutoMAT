@@ -118,9 +118,11 @@ class BswConfigTree(ttk.Treeview):
 			sorted=defaultdict(ModelList)
 			for sibling in conf.siblings():
 				sorted[sibling.type_name()].append(sibling)
-			sorted=list(sorted.items())
-			sorted.sort(key=lambda e:e[0])
-			for type_name,l in sorted:
+			#sorted=list(sorted.items())
+			#sorted.sort(key=lambda e:e[0])
+			for type_name in conf.sibling_type_names().sort(lambda e:e):
+				l=sorted[str(type_name)]
+#			for type_name,l in sorted:
 				if issubclass(conf.type(type_name),modelbase_conf_containerbase):
 					if conf.upperMultiplicity(type_name) > 1:
 						nygroup = self.insert(ny, "end", open=openExpanded,iid=hash(asr)+hash(type_name), text=str(type_name)+'s', tags=('conf_cont','conf_group'))
