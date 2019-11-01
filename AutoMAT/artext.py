@@ -547,7 +547,6 @@ def LoadArtext(filename):
 					raise e
 	print('done')
 	
-	AutoMAT._typedictionary={}
 	
 	base=AUTOSAR_.Factory()
 	base._subs={}

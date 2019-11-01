@@ -17,9 +17,13 @@
 
 from AutoMAT import *
 import AutoMAT
-import AUTOSAR
-from AutoMAT import _model
 from _collections import defaultdict
+try:
+    import tkinter as tk #python3
+    from tkinter import ttk
+except ImportError:
+    import Tkinter as tk #python2
+    import ttk
 
 loggo='R0lGODdhMQApANUAAP/////VZv+qZsyqZv+qmczVZszVmf/Vmcyqmf+qM8yAZsyqM8yAM5mAM8zVzMyAAJmAAP/VzJlVAJlVM2YrAGZVAMxVAJmqZv//zJmqM/+AM8wAAJkrAJkAAJmAZswrM8wrAJkrM8xVM8wAM5kAM/8rAP8rM2ZVM/8AAP8AM8xVZv9VM////////////////////////////////////////////////////////////////////////////////ywAAAAAMQApAAAG/0CAcEgsGo/IpHLJbDqf0KgyIBAMCAGBVDoUFAoFw2EQKAQOA4IUWggECgZEQRAoBAICQkAgbRqAgkIgcAgIEIPEYCAQBA4BAhAgHA4RCiKRSBQGBIHDoSAYDASJwWIgSCQGAgKBKBwMBoxho0EkEgcIQWEgGCwEi8FAQCQCFgugAwAADAYDBgAAQDAGQIBwSBQIBoiFIDEYJBILIpFIHAwQC8VwwGAQicJBYbEQLASDxWLBeBCJxCFiMBBAhJHB4EEkCoGCxWIxWAwEi8UgIQEChENiETAQDAYTiWAweBiHg0ZjIRgIEovBYJFYSIzGIWIwGAwQiMJAYkwsBAoFQ/8gGAgEgsFgAFwMKBUgQDgkEgeDwaAwGBAKg2JgsGg0LAzGQ7AYDASDhYLRmEiKxWFhMBggDIPLoAgILBgMCARCXAwWwAFjwVAoKpIFECAcEgeDgWAwUBCJGMYi05hMiEQGo8FQMBgVyWCxGAwWguFAgBAMBkSiUMNYNCREokCwYTQYDSBDwZFwNpxOpzMQDAaDAWIwAAKEQyJg4WEwigBB4gMCgUAMhcLjqUg2G06ns+kMBoIBwrAYJBKDgaAIYDCKA80HtAF9Qp8OgwFkMBqNCojT6WwEg4FgMBhwNptNZ7BIJD5AgHAoXIg2IE5n8/mEPptOx9NoKAYSCqSzGQz/BojBoNPhdDqdxWAB6hABjoRoRAJtQB3Q5rP5dIAcDojBYDA8HAikMRgIDINBp7PpcBIJEGgUAgKEwlJpMUgMEqHRZ7MBgTgczobjaTQ4lAoE0hAMEIMOZ8MRDAYg0GfzGQpBIFOpBBIMBILBAAT8gDqcDqfD4EgkFY6IIRoMEBxORzAAbTgf0OYDBAiFoBLoUwKVSqVPabEQCBILTqcjkUgknJNEMoFANpyFILH5gEabzeYzFIJKJZDpYyqZSiVTCVgqgQSLgUCQAEqEQ4nIslgsRqDNB/TZfDYfIEAoLIFKJlPJBAJ9TJ9SqWT6lEqf0kKQGAwWEwlnMBhsQKAN/wjU4YA+oKHQZAKVSqUSqFQymUrAEupTKplKJdOmVGIIFoPBYMQBgTYb0IYDAm1AQIBQaCqZPiVQyfQplVKgEqhkKpVKJRPIVPqAPqUSCAQCfTigz4YDAoE+w6GpVAKZSp8PqGQCgYAlU6lUKqE+JdOmVCqlSh/Sh7MBfUCbEQc0AgKEQ0DJVDJ9QKZSCQRCgT6fEhAkFJZKoJIJVAKNQJvNR7gRbjhAgHAoLJlKpRIIVCqVUKVSqWQqfUygUqlkKoFMplJo09mAPhzQhgQiEoWl0gf0AZVMINAHhCp9gCVQyVQCgUogEAi0+YBApBFoE9pwgADhkEgElUqlD6hUApiZSp8SqFQybUqmUslUKo2AIOFw8wEChENikQgymUCmT6lUApVKpZKpBBqVSiUQiNMBbUAjo9FY3JQ+JhAIWBIOSyBQ6VMCjUCgDUgFBAiHxKLxCCwJh6aSSQj6lD6gDgcEBAiHxKLxWASBSiWQCVQCgT6j0OaDRCKRxVWpZAKVTKDRB4REIpFIIQgEMoFCSCQSiTSCQshiEAA7'
 undo = []
@@ -37,12 +41,6 @@ mods = {
     0x0400: 'Mouse button 3'
 }
 
-try:
-    import tkinter as tk #python3
-    from tkinter import ttk
-except ImportError:
-    import Tkinter as tk #python2
-    import ttk
 
 class PopupWindow (tk.Toplevel):
 
@@ -105,133 +103,59 @@ class AutosarTree(ttk.Treeview, object):
 			openExpanded = True
 			openDepth -= 1
 		numRows=0
-		if hasattr(asr, 'DEFINITION_REF') and asr.DEFINITION_REF._dest is not None:
-			ref = asr.DEFINITION_REF._dest
-			conf = _model(asr).conf()
-			if asr._ContentTypeTag is asr._CT_ELEMENT_ONLY and hasattr(asr, 'SHORT_NAME'):
-				try:
-					s = _model(asr).conf().SymbolicName()
-					ny = self.insert(parent, "end", open=openExpanded, text=s[0], values=(s[1], _model(ref).abspath()), tags=('conf_cont',))
-				except:
-					ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(ref).abspath()), tags=('conf_cont',))
-				self.xmlref[ny] = asr
-				numRows += 1
-			elif hasattr(ref, 'SYMBOLIC_NAME_VALUE') and _model(ref).SYMBOLIC_NAME_VALUE.value().toBool().default(False):
-				# value showed together with symbolic name, hide this
-				return numRows
+		if isinstance(asr, model_container):
+			if isinstance(asr, model_mixed):
+				ny=self.insert(parent, "end", open=openExpanded, text=name, iid=hash(asr), values=(asr.value(), asr.type_name()), tags=('parameter',))
 			else:
-				try:
-					ny = self.insert(parent, "end", open=openExpanded, text=name, values=(str(_model(asr).conf().value()), _model(ref).abspath()), tags=('conf_param',))
-					self.xmlref[ny] = asr
-					numRows += 1
-				except:
-					return numRows
-					# ignore parameter if value not set
-			sortedsubs = OrderedDict()
-			sortedproperties = OrderedDict()
-			for name,val in conf.siblings().items():
-				try:
-					assert(val.config().SHORT_NAME.default(None) is not None)
-					sortedsubs[name] = val
-				except:
-					sortedproperties[name] = val
-			for name,sibling in sortedsubs.items():
-				if issubclass(type(sibling), ModelList):
-					nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_cont',))
-					numRows+=1
-					for s in sibling:
-						numRows += self.nodeadder(nylist, s.name(), s._xml, openDepth)
-				else:
-					numRows += self.nodeadder(ny, sibling.config().SHORT_NAME.value(), sibling._xml, openDepth)
-			for name,sibling in sortedproperties.items():
-				if issubclass(type(sibling), ModelList):
-					if len(sibling) == 0:
-						try:
-							if conf.upperMultiplicity(name) == 1:
-								nylist = self.insert(ny, "end", open=openExpanded, text=name, values=('', ''), tags=('readonly','conf_param',))
-						except:
-							# probably an array named with 's'
-							nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_param',))								
-					else:
-						nylist = self.insert(ny, "end", open=openExpanded, text=name+'[]', values=('', ''), tags=('readonly','conf_param',))
-						numRows+=1
-						for idx,s in enumerate(sibling):
-							numRows += self.nodeadder(nylist, f'[{idx}]', s._xml, openDepth)
-				else:
-					numRows += self.nodeadder(ny, name, sibling._xml, openDepth)
-				
-			
-#			for name,node in asr._subs.items():
-#				if type(node) is pyxb.binding.content._PluralBinding or not hasattr(node, 'DEFINITION_REF'):
-#					continue
-#				ref = node.DEFINITION_REF._dest
-#				if hasattr(node, 'SHORT_NAME'):
-#					sortedsubs[ref].append((name,node))
-#				else:
-#					sortedproperties[ref].append(node)
-#			for nodes in sortedsubs.values():
-#				for name,node in nodes:
-#					numRows += self.nodeadder(ny, name, node, openDepth)
-#			for ref, nodes in sortedproperties.items():
-#				if AutoMAT._modelbase_conf._upperMultiplicity(ref) == 1:
-#					numRows += self.nodeadder(ny, ref.SHORT_NAME.value(), nodes[0], openDepth)
-#				else:
-#					for idx,node in enumerate(nodes):
-#						numRows += self.nodeadder(ny, f'{ref.SHORT_NAME.value()}[{idx}]', node, openDepth)
+				ny=self.insert(parent, "end", open=openExpanded, text=name, iid=hash(asr), values=('', asr.type_name()), tags=('container',))
+		elif asr.type_name() == 'SHORT_NAME':
+			return numRows
 		else:
-			if asr._ContentTypeTag is asr._CT_ELEMENT_ONLY:
-				ny = self.insert(parent, "end", open=openExpanded, text=name, values=("", _model(asr).type_name()), tags=('container',))
-				self.xmlref[ny] = asr
-			elif _model(asr).name() == 'SHORT_NAME':
-				return numRows
-			else:
-				ny = self.insert(parent, "end", open=openExpanded, text=_model(asr).name(), values=(_model(asr).value().default(''), _model(asr).type_name()), tags=('parameter',))
-				self.xmlref[ny] = asr
-			numRows += 1
-			if asr._ContentTypeTag is not asr._CT_SIMPLE:
-				for idx,oc in enumerate(asr.orderedContent()):
-					if type(oc) is not pyxb.binding.basis.NonElementContent:
-						if hasattr(oc.value,'SHORT_NAME'):
-							numRows += self.nodeadder(ny,oc.value.SHORT_NAME.value(),oc.value,openDepth)
-						else:
-							numRows += self.nodeadder(ny,oc.elementDeclaration.id(),oc.value,openDepth)
+			ny=self.insert(parent, "end", open=openExpanded, text=asr.name(), iid=hash(asr),values=(asr.value().default(''), asr.type_name()), tags=('parameter',))
+		numRows += 1
+		self.xmlref[ny] = asr
+		for sibling in asr.siblings():
+			numRows += self.nodeadder(ny,sibling.name(),sibling,openDepth)
 		return numRows
 
 	def on_deletecb(self, xml):
-		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml.pyxb())]
-		parent = self.parent(iid)
-		self.deltree(iid)
+		if xml.type_name()=='SHORT_NAME':
+			return
+		iid=str(hash(xml))
+		parent = hash(xml.enclosing_container())
+		del self.xmlref[iid]
+		self.delete(iid)
+		#self.deltree(iid)
 		self.see(parent)
 	
 	def on_setcb(self, xml):
-		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml.pyxb())]
-		parent = self.parent(iid)
-		#index = self.index(iid)
-		self.deltree(iid)
-		self.nodeadder(parent, xml.name(), xml.pyxb(), 0)
-		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml.pyxb())]
-		oc = next(x for x in xml.pyxb()._parent.orderedContent() if x.value == xml.pyxb())
-		index = xml.pyxb()._parent.orderedContent().index(oc)
-		self.move(iid, parent, index)
-		self.see(iid)
-		self.update()
+		if xml.type_name()=='SHORT_NAME':
+			iid=hash(xml.enclosing_container())
+			self.item(iid,text=xml.value())
+		else:
+			iid=hash(xml)
+			values=self.item(iid)['values']
+			values[0]=xml.value().default('')
+			self.item(iid,values=values)
+		#self.see(iid)
+		#self.update()
 		self.focus(iid)
-		self.selection_set(iid)
+		#self.selection_set(iid)
 
 	def on_createcb(self, xml):
-		parentxml=xml.parent()
-		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(parentxml.pyxb())]
-		parent = self.parent(iid)
-		index = self.index(iid)
-		self.deltree(iid)
-		self.nodeadder(parent, parentxml.name(), parentxml.pyxb(), 1)
-		iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(parentxml.pyxb())]
-		self.move(iid, parent, index)
-		iidnew = list(self.xmlref.keys())[list(self.xmlref.values()).index(xml.pyxb())]
-		self.see(iidnew)
-		self.update()
-		self.focus(iidnew)
-		self.selection_set(iidnew)
+		typename=xml.type_name()
+		if typename == 'SHORT_NAME':
+			return
+		else:
+			iid=hash(xml)
+			parentxml=xml.enclosing_container()
+			iidparent=hash(parentxml)
+			self.nodeadder(iidparent, xml.name(), xml, 1)
+			index=parentxml.siblings().index(xml)
+			self.move(iid,iidparent,index)
+			self.see(iid)
+			self.focus(iid)
+			self.selection_set(iid)
 
 	def __init__(self, parent, model, openDepth=1, **kwargs):
 		
@@ -250,7 +174,7 @@ class AutosarTree(ttk.Treeview, object):
 		self.heading("Type", text="Type",anchor=tk.W, command=lambda c="Type": self.on_click_heading(c, False))
 		self.heading("file", text="file",anchor=tk.W, command=lambda c="file": self.on_click_heading(c, False))
 		
-		numRows = self.nodeadder('','AUTOSAR',model.pyxb(), openDepth)
+		numRows = self.nodeadder('','AUTOSAR',model, openDepth)
 		self.item(self.identify_row(0), open=True)
 		self['height']=numRows
 
@@ -259,18 +183,23 @@ class AutosarTree(ttk.Treeview, object):
 		self.tag_configure('parameter', background='#DFDFDF', font=('Calibri', 10,'bold'))
 		self.tag_configure('readonly', foreground='dim grey')
 		#self.tag_configure('', foreground='black')
-		self.tag_configure('conf_cont', background='#e0ffe0')
-		self.tag_configure('conf_param', background='#d0ffd0', font=('Calibri', 10,'bold'))
 		
 		self.bind('<Triple-Button-1>', self.on_expand_subtree)		
 		
 class MainWindowTree(AutosarTree):
 	popup_menu = None
 
+	def quit(self):
+		while self.on_deletecb in AutoMAT.delete_callbacks: AutoMAT.delete_callbacks.remove(self.on_deletecb)
+		while self.on_createcb in AutoMAT.create_callbacks: AutoMAT.create_callbacks.remove(self.on_createcb)
+		while self.on_setcb in AutoMAT.set_callbacks: AutoMAT.set_callbacks.remove(self.on_setcb)
+		self._root().destroy()
+		
 	def __init__(self, parent, *args, **kwargs):
-		AutoMAT.delete_callback = self.on_deletecb
-		AutoMAT.create_callback = self.on_createcb
-		AutoMAT.set_callback = self.on_setcb
+		AutoMAT.delete_callbacks.append(self.on_deletecb)
+		AutoMAT.create_callbacks.append(self.on_createcb)
+		AutoMAT.set_callbacks.append(self.on_setcb)
+		parent.protocol("WM_DELETE_WINDOW", self.quit)
 
 		style = ttk.Style()
 		style.configure("mystyle.Treeview", highlightthickness=0, bd=0, font=('Calibri', 11)) # Modify the font of the body
@@ -357,6 +286,13 @@ class MainWindowTree(AutosarTree):
 
 	def pack(self, *args, **kwargs):
 		ttk.Treeview.pack(self, *args, side=tk.LEFT,fill=tk.BOTH, expand=True, **kwargs)
+	
+	def on_view_in_UltiMAT(self,obj):
+		from importlib.machinery import SourceFileLoader
+		UltiMAT = SourceFileLoader('UltiMAT', 'UltiMAT.py').load_module()
+		#wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
+		wind=tk.Toplevel(self)
+		ref = UltiMAT.MainWindowConfigTree(wind, obj)
 
 	def on_right_click(self, event):
 		"""action in event of button 3 on tree view"""
@@ -365,12 +301,14 @@ class MainWindowTree(AutosarTree):
 		fiid = self.focus()
 		if iid and iid == fiid:
 			# mouse pointer over item
-			obj = _model(self.xmlref[iid])
+			obj = self.xmlref[iid]
 
 			popup_menu = tk.Menu(self, tearoff=0)
-			popup_menu.add_command(label="Info", command=lambda : self.show_help(iid))
+			popup_menu.add_command(label="Info", command=lambda : self.show_help(obj))
+			if hasattr(obj,'DEFINITION_REF'): 
+				popup_menu.add_command(label="view in UltiMAT", command=lambda : self.on_view_in_UltiMAT(obj))
 			add_menu = tk.Menu(self, tearoff=0)
-			for e in obj.pyxb()._ElementMap.values():
+			for e in obj._xml_type()._ElementMap.values():
 				if e.elementBinding().typeDefinition()._ExpandedName is None and e.elementBinding().typeDefinition()._ContentTypeTag == 'ELEMENT_ONLY':
 					# add subcontainer
 					add_submenu = tk.Menu(self, tearoff=0)
@@ -418,43 +356,35 @@ class MainWindowTree(AutosarTree):
 	def on_delete(self,iid):
 		obj = self.xmlref[iid]
 		parent = obj._parent
-		_model(obj).delete(undo=undo)
+		obj.edit(undo=undo).delete()
 		redo=[]
-	
 	def on_add_property(self,iid,element):
 		obj = self.xmlref[iid]
 		name = element.id()
-		ny = self.insert(iid, "end", text=element.id(), values=('', element.elementBinding().name().localName()), tags=('parameter',))
-		self.see(ny)
-		self.update()
-		w = self.edit_property(_model(obj),name,ny,'',element.elementBinding().typeDefinition(),'#1')
-		w.add_property = True
+		editor=obj.edit(undo=undo)
+		getattr(editor, name)(obj.default_val(name))
 
 	def on_add_container(self,iid,element,pluralelement):
 		obj = self.xmlref[iid]
 		name = element.id()
+		editor=obj.edit(undo=undo)
 		if pluralelement is not None:
-			if getattr(obj, pluralelement.id()) is not None:
-				obj = getattr(obj,pluralelement.id())
-				iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(obj)]
-			else:
-				obj = _model(obj).create(pluralelement.id()).pyxb()
-				iid = list(self.xmlref.keys())[list(self.xmlref.values()).index(obj)]
-			self.see(iid)
-			self.update()
+			editor=getattr(editor,pluralelement.id())()
 		if not hasattr(element.elementBinding().typeDefinition(), 'SHORT_NAME'):
 			# do not need to set a short name on container, just add it
-			newobj = _model(obj).create(name)
-			ny = self.insert(iid, "end", text=newobj.name(), values=('', newobj.type_name()), tags=('container',))
-			self.see(ny)
-			self.update()
-			self.xmlref[ny] = newobj.pyxb()
+			getattr(editor, name)()
+			redo=[]
 		else:
-			ny = self.insert(iid, "end", text=name, values=('', element.elementBinding().typeDefinition().__name__), tags=('container',))
-			self.see(ny)
-			self.update()
-			w = self.edit_property(_model(obj),name,ny,element.id(),AUTOSAR.IDENTIFIER,'#0')
-			w.add_container = True
+			parent=obj
+			while not isinstance(parent, model_namedcontainer):
+				parent=parent.enclosing_container()
+			shortname=name
+			if shortname in parent.__dir__():
+				idx=0
+				while shortname+str(idx) in parent.__dir__():idx+=1
+				shortname+=str(idx)
+			getattr(editor, name)(shortname)
+			redo=[]
 
 	def on_show_ref(self, obj):
 		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
@@ -462,57 +392,72 @@ class MainWindowTree(AutosarTree):
 		ref.column("#0", width=300)
 		ref.pack()
 
-	def show_help (self, iid):
+	def show_help (self, obj):
 		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
-		obj = _model(self.xmlref[iid])
-		showtext = 'Element name: ' + self.item(iid,option='text')
+		showtext = 'Element name: ' + obj.name()
 		showtext += '\n\nFull Path: ' + obj.abspath()
-		if obj.pyxb()._location() is None:
-			showtext += '\n\nSource files:\n\t' + '\n\t'.join(obj.pyxb()._file)
-		else:
-			showtext += f'\n\nSource file: {obj.pyxb()._location().locationBase}[{obj.pyxb()._location().lineNumber},{obj.pyxb()._location().columnNumber}]'
-		showtext += '\n\nObject type: ' + obj.pyxb()._diagnosticName()
-		if obj.pyxb().__doc__ is not None:
-			showtext += '\n\nObject type info:\n' + obj.pyxb().__doc__
-		if 'DEST' in obj.pyxb()._AttributeMap:
-			showtext += '\n\nValid destinations:\n\t' + '\n\t'.join(obj.pyxb()._AttributeMap['DEST'].dataType().values())
+		showtext += '\n\nSource files:'
+		for fileInfo, content in obj._content.items():
+			location=content.value._location()
+			if location is None:
+				showtext += '\n\t' + fileInfo.__str__()
+			else:
+				showtext += f'\n\t{location.locationBase}[{location.lineNumber},{location.columnNumber}]'
+		element=ModelList(obj.enclosing_container()._content.values().__iter__().__next__().value._ElementMap.values()).next(lambda e:e.id() == obj.type_name())
+		showtext += '\n\nElement details:\n' + element._description() 
+		showtext += '\n\nObject type: ' + obj.type_name()
+		if obj._xml_type().__doc__ is not None:
+			showtext += '\nObject type info:\n' + obj._xml_type().__doc__
+		if 'DEST' in obj._xml_type()._AttributeMap:
+			showtext += '\n\nValid destinations:\n\t' + '\n\t'.join(obj._xml_type()._AttributeMap['DEST'].dataType().values())
 		
 		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
 		tk.Label (wind, text = showtext, bg = "light yellow", relief = "ridge", borderwidth = 3, wraplength = 600, justify = "left").grid ()
 		
-	def edit_property(self, obj,name,iid,value,obj_type, column):
+	def edit_property(self,obj,value,column):
 		# can get data element type for simple elements from: xml._element().typeDefinition()
-		if obj_type._ContentTypeTag is obj_type._CT_MIXED:
+		iid=hash(obj)
+		if isinstance(obj,model_mixed):
 			w=tk.Entry(self)
 			w.insert(0, value)
-		elif issubclass(obj_type._TypeDefinition, pyxb.binding.basis.enumeration_mixin): 
-			w=ttk.Combobox(self, values=obj_type._TypeDefinition.values(), state="readonly")
+		elif isinstance(obj,model_enum): 
+			w=ttk.Combobox(self, values=list(obj.values()), state="readonly")
 			w.set(value)
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
-		elif issubclass(obj_type._TypeDefinition, AUTOSAR.BOOLEAN__SIMPLE): 
-			w=ttk.Combobox(self, values=['true','false'], state="readonly")
-			if value.lower() in ['0','false']:
-				w.set('false')
+		elif isinstance(obj,model_boolean): 
+			w=ttk.Combobox(self, values=['True','False'], state="readonly")
+			if obj.value() == False:
+				w.set('False')
 			else:
-				w.set('true')
+				w.set('True')
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
-		elif issubclass(obj_type._TypeDefinition, AUTOSAR.REF__SIMPLE):
+		elif isinstance(obj,model_ref):
 			values = []
-			for t in _model(obj_type).dest_types():
-				for dest in AutoMAT.typedictionary[t]:
-					values.append(dest.abspath())
-			w=ttk.Combobox(self, values=values)
+			w=ttk.Combobox(self, values=obj.values().abspath())
 			w.set(value)
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
 		else:
-			w=tk.Entry(self)
+			class EntryWidget(tk.Entry):
+				obj=None
+				def validate(self, action, index, value_if_allowed, prior_value, text, validation_type, trigger_type, widget_name):
+					if value_if_allowed:
+						try:
+							if not isinstance(self.obj, model_mixed):
+								self.obj._content.values().__iter__().__next__().elementDeclaration.elementBinding().compatibleValue(value_if_allowed)
+							return True
+						except Exception as e:
+							return False
+						#self.obj.
+					return True
+				def __init__(self,val,obj):
+					self.obj=obj
+					vcmd = (val.register(self.validate), '%d', '%i', '%P', '%s', '%S', '%v', '%V', '%W')
+					tk.Entry.__init__(self,val, validate = 'key', validatecommand = vcmd)
+			w=EntryWidget(self,obj)
 			w.insert(0, value)
 
 		w.bind("<MouseWheel>", lambda e : 'break')
 		w.obj = obj
-		w.name = name
-		w.iid = iid
-		w.column = column
 		#todoensure that line is visible
 		x,y,width,height=self.bbox(iid, column)
 		w.place(x=x, y=y, width=width, height=height)
@@ -532,66 +477,441 @@ class MainWindowTree(AutosarTree):
 			column = self.identify_column(event.x)
 			if column == '#0':
 				obj = self.xmlref[iid]
-				if not hasattr(obj,'SHORT_NAME'):
+				if not isinstance(obj,model_namedcontainer):
 					return
-				self.edit_property(_model(obj),None,iid,obj.SHORT_NAME.value(),type(obj.SHORT_NAME),column)
+				self.edit_property(obj,obj.SHORT_NAME.value(),column)
 				return 'break'
 			elif column == '#1':
 				obj = self.xmlref[iid]
-				if obj._ContentTypeTag is obj._CT_ELEMENT_ONLY:
+				if not isinstance(obj,modelbase_value):
 					return
-				self.edit_property(_model(obj),None,iid,_model(obj).value(),type(obj),column)
+				self.edit_property(obj,obj.value(),column)
 				return 'break'
 				
 			#w.configure(bbox=lambda x=iid, y=column : self.bbox(x, y))
 	def on_closeedit(self,event):
-		#print(f'Selected value:{event.widget.get()}')
-		if hasattr(event.widget, 'add_property'):
-			# remove the line
-			self.delete(event.widget.iid)
-		elif hasattr(event.widget, 'add_container'):
-			# remove the line
-			self.delete(event.widget.iid)
-			# ensure that element exists
 		try:
-			if event.type != tk.EventType.KeyPress or event.keysym != 'Escape':
-				if event.widget.column == '#0':
-					if event.widget.name is not None:
-						event.widget.obj = event.widget.obj.create(event.widget.name,undo=undo,**{'SHORT_NAME':event.widget.get()})
-						redo=[]
-						#self.xmlref[event.widget.iid] = event.widget.obj.pyxb()
-					else:
-						event.widget.obj.set(SHORT_NAME=event.widget.get(),undo=undo)
-						redo=[]
-					#self.item(event.widget.iid , text=event.widget.obj.SHORT_NAME.value())
-				elif event.widget.column == '#1':
-					if event.widget.name is None:
-						event.widget.obj.set(event.widget.get(), undo=undo)
-						redo=[]
-					else:
-						event.widget.obj = event.widget.obj.create(event.widget.name, event.widget.get(), undo=undo)
-						redo=[]
-						#self.xmlref[event.widget.iid] = event.widget.obj.pyxb()
-					#self.set(event.widget.iid,'value',event.widget.obj.value())
+			if event.type == tk.EventType.KeyPress and event.keysym == 'Escape':
+				raise Exception()
+			if type(event.widget.obj) is model_namedcontainer:
+				event.widget.obj.SHORT_NAME.edit(undo=undo).set(event.widget.get())
+				redo=[]
+			else:
+				event.widget.obj.edit(undo=undo).set(event.widget.get())
+				redo=[]
 		except Exception as e:
 			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{e}')
 		finally:
 			event.widget.destroy()
+
+class ModelParamsTree(ttk.Treeview):
+	scroll_y = None
+	scroll_x = None
+	frame=None
+	parents=None
+	
+	def pack(self, *args, **kwargs):
+		self.frame.pack(*args, **kwargs)
+
+	def nodeadder(self,parents):
+		if isinstance(parents[0].config(),model_namedcontainer):
+			self.insert('', "end", open=True, text='SHORT_NAME', values=list(parents.name()), tags=('param',))
+		siblings=list(parent.siblings() for parent in parents)
+		for sname in parents[0].sibling_type_names().sort(lambda e:e):
+			stype=getattr(parents[0].definition(),sname)
+			if not stype.type_name().endswith('PARAM_DEF') and not stype.type_name().endswith('_REFERENCE_DEF'):
+				continue
+			uppermult=parents[0].upperMultiplicity(sname)
+			params=list(s.select(lambda e:e.type_name()==sname).value() for s in siblings)
+			if uppermult > 1:
+				#loopcnt=max((len(p) for p in params))
+				iid=self.insert('', "end", open=True, text=sname+'s', values=('',), tags=('group',))
+				for sibling in itertools.zip_longest(*params, fillvalue='-'):
+					self.insert(iid, "end", open=True, text=sname, values=sibling, tags=('param',))
+			else:
+				self.insert('', "end", open=True, text=sname, values=list(p[0].default('-') for p in params), tags=('param',))
+
+	def on_closeedit(self,event):
+		try:
+			if event.type == tk.EventType.KeyPress and event.keysym == 'Escape':
+				pass
+			else:
+				if event.widget.typename=='SHORT_NAME':
+					self.parents[event.widget.column-1].edit(undo=undo).rename(event.widget.get())
+				else:
+					if event.widget.column==0:
+						cols=range(0,len(self.parents))
+					else:
+						cols=range(event.widget.column-1,event.widget.column)
+					if event.widget.index is not None:
+						for col in cols:
+							getattr(self.parents[col],event.widget.typename)[event.widget.index].edit(undo=undo).set(event.widget.element_type._string2value(event.widget.get()))
+					else:
+						for col in cols:
+							getattr(self.parents[col].edit(undo=undo),event.widget.typename)(event.widget.element_type._string2value(event.widget.get()))
+				redo=[]
+		except Exception as e:
+			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{e}')
+		finally:
+			event.widget.destroy()
+			self.w=None
+		
+	def on_double_click(self,event):
+		iid = self.identify_row(event.y)
+		fiid = self.focus()
+		if not iid or iid != fiid:
+			return
+		column = int(self.identify_column(event.x)[1:])
+		typename=self.item(iid,'text')
+		index=None
+		if typename=='SHORT_NAME':
+			if column==0:
+				return
+			w=tk.Entry(self)
+			w.insert(0,self.parents[0].name())
+		else:
+			if not hasattr(self.parents[0],typename):
+				# this is the group line for upper mult > 1 parameters, create new object, remove the plural s
+				typename=typename[:-1]
+				element_type=self.parents[0].type(typename)
+				oldval=element_type.default_val()
+			else:
+				element_type=self.parents[0].type(typename)
+				if element_type.upperMultiplicity() > 1:
+					index=self.index(iid)
+					oldval=element_type.default_val() if column == 0 else getattr(self.parents[column-1],typename)[index].value().default('')
+				else:
+					oldval=element_type.default_val() if column == 0 else getattr(self.parents[column-1],typename).value().default('')
+			if issubclass(element_type,model_conf_ECUC_ENUMERATION_PARAM_DEF):
+				literals=getattr(self.parents[0].definition(),typename).LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name()
+				w=ttk.Combobox(self, values=list(literals), state="readonly")
+				w.set(oldval)
+				w.bind('<<ComboboxSelected>>', self.on_closeedit)
+			elif issubclass(element_type,model_conf_ECUC_BOOLEAN_PARAM_DEF): 
+				w=ttk.Combobox(self, values=['True','False'], state="readonly")
+				w.set(oldval)
+				w.bind('<<ComboboxSelected>>', self.on_closeedit)
+			elif issubclass(element_type,model_conf_referencebase):
+				literals=getattr(self.parents[0].definition(),typename).ecuc.values()
+				w=ttk.Combobox(self, values=list(literals.abspath()), state="readonly")
+				w.set(oldval)
+				w.bind('<<ComboboxSelected>>', self.on_closeedit)
+			else:
+				class EntryWidget(tk.Entry):
+					def validate(self, action, index, value_if_allowed, prior_value, text, validation_type, trigger_type, widget_name):
+						if value_if_allowed:
+							try:
+								self.element_type._string2value(value_if_allowed)
+								return True
+							except Exception as e:
+								return False
+							#self.obj.
+						return True
+					def __init__(self,val):
+						vcmd = (val.register(self.validate), '%d', '%i', '%P', '%s', '%S', '%v', '%V', '%W')
+						tk.Entry.__init__(self,val, validate = 'key', validatecommand = vcmd)
+				w=EntryWidget(self)
+				w.insert(0, oldval)
+			w.element_type=element_type
+
+		w.typename=typename
+		w.index=index
+		w.column=column
+		w.bind("<MouseWheel>", lambda e : 'break')
+		w.iid=iid
+		#todoensure that line is visible
+		if column==0:
+			x,y,width,height=self.bbox(iid)
+			x0,y0,width0,height0=self.bbox(iid,'#0')
+			x+=width0
+			width-=width0
+			width=min(width,self.winfo_width()-x)
+		else:
+			x,y,width,height=self.bbox(iid, f'#{column}')
+		w.place(x=x, y=y, width=width, height=height)
+		self.w=w
+		w.grab_set()
+		w.update()
+		w.focus()
+		w.bind('<Escape>', self.on_closeedit)
+		w.bind('<Return>', self.on_closeedit)
+		#w.bind('<FocusOut>', self.on_closeedit)
+		w.bind('<Double-Button-1>', self.on_closeedit)
+		#w.grab_set()
+		return 'break'
+		#event.widget.obj._element().compatibleValue('1.2')
+		
+	def on_resize(self,event):
+		if self.w is None:
+			return
+		self.update()
+		if self.w.column==0:
+			x,y,width,height=self.bbox(self.w.iid)
+			x0,y0,width0,height0=self.bbox(self.w.iid,'#0')
+			x+=width0
+			width-=width0
+			width=min(width,self.winfo_width()-x)
+		else:
+			x,y,width,height=self.bbox(self.iid, f'#{self.w.column}')
+		self.w.place(x=x, y=y, width=width, height=height)		
+
+	def on_deletecb(self, xml):
+		#todo: handle if this container was deleted
+		self.update_content()
+	
+	def on_setcb(self, xml):
+		self.update_content()
+
+	def on_createcb(self, xml):
+		self.update_content()
+		
+	def on_click_heading(self,column):
+		pass
+
+	def update_content(self):
+		# remove old content
+		children=self.get_children('')
+		for child in children:
+			self.delete(child)
+		for idx,name in enumerate(self.parents.name()):
+			self.heading('#'+str(idx+1), text=name,anchor=tk.W,command=lambda: self.on_click_heading(name))
+		self.nodeadder(self.parents)
+		
+	def set_container(self, container):
+		self.parents=container
+		self.frame.pack_propagate(0)
+		self.heading("#0",text=container[0].type_name())
+		self["columns"]=tuple(container.name())
+		self.column("#0", width=300, minwidth=20)
+		self.update_content()
+		for name in container.name():
+			self.column(name, minwidth=20)
+		
+	def on_right_click(self, event):
+		"""action in event of button 3 on tree view"""
+		# select row under mouse
+		iid = self.identify_row(event.y)
+		fiid = self.focus()
+		if iid and iid == fiid:
+			# mouse pointer over item
+			column = int(self.identify_column(event.x)[1:])
+			typename=self.item(iid,'text')
+			if typename=='SHORT_NAME':
+				return
+			element_type=self.parents[0].type(typename)
+
+			popup_menu = tk.Menu(self, tearoff=0)
+			conf=getattr(self.parents[0],typename)
+			if element_type.upperMultiplicity() > 1:
+				index=self.index(iid)
+				conf=conf[index]
+			popup_menu.add_command(label="Info", command=lambda : self.show_help(element_type,conf))
+			popup_menu.add_command(label="delete", command=lambda id=iid: self.on_delete(conf))
+
+			if isinstance(conf, model_conf_referencebase) and not conf.dest().isNone():
+				popup_menu.add_command(label="Show reference", command=lambda o=conf: self.on_show_ref(conf))
+			
+			if len(undo) > 0:
+				popup_menu.add_command(label="undo", command=on_undo)
+			if len(redo) > 0:
+				popup_menu.add_command(label="redo", command=on_redo)
+				
+			popup_menu.tk_popup(event.x_root, event.y_root, 0)
+
+	def on_show_ref(self, conf):
+		print('todo')
+		#wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
+		#ref = BswConfigTree(wind, obj.dest(), openDepth=-1)
+		#ref.column("#0", width=300)
+		#ref.pack()
+
+	def on_delete(self,conf):
+		conf.edit(undo=undo).delete()
+		redo=[]
+
+	def show_help (self, element_type, obj):
+		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
+		showtext=''
+		if not obj.isNone():
+			showtext += f'''Element name: {obj.name()}
+Full Path: {obj.abspath()}
+
+Source files:'''
+			for fileInfo, content in obj.config()._content.items():
+				location=content.value._location()
+				if location is None:
+					showtext += '\n\t' + fileInfo.__str__()
+				else:
+					showtext += f'\n\t{location.locationBase}[{location.lineNumber},{location.columnNumber}]'
+			showtext+='\n\n'
+		showtext += f'''Object type: {element_type.type_name()}
+Full Path: {element_type.definition().abspath()}
+multiplicity: from {element_type.lowerMultiplicity()} to {element_type.upperMultiplicity()}'''
+		try:
+			if issubclass(element_type, model_conf_parambase) and not element_type.default_val().isNone():
+				showtext += f'\nDefault val: {element_type.default_val()}'
+		except:
+			pass
+		showtext += '\n\nObject type info:\n' + element_type.__doc__
+			
+		#if 'DEST' in obj._xml_type()._AttributeMap:
+		#	showtext += '\n\nValid destinations:\n\t' + '\n\t'.join(obj._xml_type()._AttributeMap['DEST'].dataType().values())
+		
+		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
+		tk.Label (wind, text = showtext, bg = "light yellow", relief = "ridge", borderwidth = 3, wraplength = 600, justify = "left").grid ()
 		
 
-window = tk.Tk()
-try:
+	def __init__(self, parent, **kwargs):
+		self.frame=ttk.Frame(parent, **kwargs)
+		ttk.Treeview.__init__(self, self.frame, **kwargs)
+		
+		self.heading("#0",text="Parameter",anchor=tk.W)
+		self['height']=10
 
-	tree = MainWindowTree(window)
+		self.tag_configure('unset', foreground='dim grey')
+		#self.tag_configure('', foreground='black')
+		self.tag_configure('param', background='#d0ffd0', font=('Calibri', 10,'bold'))
+		self.tag_configure('group', font=('Calibri', 10,'italic'))
+
+		self.bind("<Double-Button-1>", self.on_double_click)
+		self.bind("<ButtonRelease-3>", self.on_right_click)		
+		self.bind("<Configure>", self.on_resize)
+		self.w=None
+
+		scroll_y = tk.Scrollbar(self.frame, orient="vertical", command=self.yview)
+		self.configure(yscrollcommand=scroll_y.set)
+		
+		scroll_x = tk.Scrollbar(self.frame, orient="horizontal", command=self.xview)
+		self.configure(xscrollcommand=scroll_x.set)
+		scroll_x.pack(side=tk.BOTTOM, fill=tk.X)
+		scroll_y.pack(side=tk.RIGHT, fill=tk.Y)
+		ttk.Treeview.pack(self,side=tk.LEFT,fill=tk.BOTH, expand=1)
+
+class MainWindowTree_():
+	_modelTree=None
+	_modelParamsTree=None
+	_separator=None
+	_selectiontype=''
+	_rootelement=None
+	_master=None
 	
-	window.title('GoMAT: An AUTOSAR model viewer from AutoMAT')
+	def on_deletecb(self, xml):
+		self._modelTree.on_deletecb(xml)
+		self._modelParamsTree.on_deletecb(xml)
+	
+	def on_save(self):
+		#self._master.config(cursor="wait")
+		#self._master.update()
+		self._rootelement.edit().save()
+		#self._master.config(cursor="")
+
+	def on_setcb(self, xml):
+		self._modelTree.on_setcb(xml)
+		self._modelParamsTree.on_setcb(xml)
+
+	def on_createcb(self, xml):
+		self._modelTree.on_createcb(xml)
+		self._modelParamsTree.on_createcb(xml)
+		
+	def on_selectcb(self,event):
+		selection=self._modelTree.selection()
+		conf=ModelList(self._modelTree.xmlref[sel] for sel in selection).conf()
+		selectiontype=conf[0].type_name()
+		for c in conf[1:]:
+			if c.type_name() != selectiontype:
+				# different types selexted, change back to previous selection
+				selectiontype=self._selectiontype
+				newselection=[]
+				newconf=ModelList()
+				for sel,c in zip(selection,conf):
+					if c.type_name() == selectiontype:
+						newselection.append(sel)
+						newconf.append(c)
+				conf=newconf
+				self._modelTree.selection_set(newselection)
+				break
+		self._selectiontype=selectiontype
+		self._modelParamsTree.set_container(conf)
+	
+	def on_separator_pressed(self,event):
+		#print(f'[{event.x},{event.y}]\n')
+		if event.y != 0:
+			newh=event.y_root - self._modelTree.winfo_rooty()
+			oldh=self._modelTree.frame.winfo_height()
+			#self._modelTree.frame.configure(height=self._modelTree.frame.winfo_height()+event.y,width=self._modelTree.frame.winfo_width())
+			self._modelTree.frame.configure(height=newh,width=self._modelTree.frame.winfo_width())
+			self._modelTree.frame.pack_propagate(0)
+			self._modelParamsTree.frame.configure(height=self._modelParamsTree.frame.winfo_height()-newh+oldh)
+			self._modelParamsTree.frame.pack_propagate(0)
+		
+	def quit(self,master):
+		while self.on_deletecb in AutoMAT.delete_callbacks: AutoMAT.delete_callbacks.remove(self.on_deletecb)
+		while self.on_createcb in AutoMAT.create_callbacks: AutoMAT.create_callbacks.remove(self.on_createcb)
+		while self.on_setcb in AutoMAT.set_callbacks: AutoMAT.set_callbacks.remove(self.on_setcb)
+		master.destroy()
+		
+	def __init__(self, master, path):
+		self._master=master
+		self._rootelement=path
+		
+		AutoMAT.delete_callbacks.append(self.on_deletecb)
+		AutoMAT.create_callbacks.append(self.on_createcb)
+		AutoMAT.set_callbacks.append(self.on_setcb)
+		master.protocol("WM_DELETE_WINDOW", lambda : self.quit(master))
+		
+		menubar = tk.Menu(master)
+		filemenu = tk.Menu(menubar, tearoff=0)
+		#filemenu.add_command(label="New", command=donothing)
+		#filemenu.add_command(label="Open", command=donothing)
+		filemenu.add_command(label="Save", command=self.on_save)
+		filemenu.add_separator()
+		filemenu.add_command(label="Exit", command=master.quit)
+		menubar.add_cascade(label="File", menu=filemenu)
+		master.config(menu=menubar)
+
+		style = ttk.Style()
+		style.configure("mystyle.Treeview", highlightthickness=0, bd=0, font=('Calibri', 11)) # Modify the font of the body
+		style.configure("mystyle.Treeview.Heading", font=('Calibri', 13,'bold')) # Modify the font of the headings
+		style.layout("mystyle.Treeview", [('mystyle.Treeview.treearea', {'sticky': 'nsew'})]) # Remove the borders
+		
+		self._modelTree=AutosarTree(master, path, openDepth=2, style="mystyle.Treeview", height=30)
+		self._separator=ttk.Separator(master,orient='horizontal',cursor='size_ns')
+		self._separator.bind("<B1-Motion>", self.on_separator_pressed)
+
+		
+		style.configure("myconfstyle.Treeview", highlightthickness=0, bd=0, font=('Calibri', 11)) # Modify the font of the body
+		style.configure("myconfstyle.Treeview.Heading", font=('Calibri', 9,'bold')) # Modify the font of the headings
+		style.layout("myconfstyle.Treeview", [('myconfstyle.Treeview.treearea', {'sticky': 'nsew'})]) # Remove the borders
+		self._modelParamsTree=AutosarParamsTree(master, style="myconfstyle.Treeview")
+
+		self._modelTree.bind("<<TreeviewSelect>>", self.on_selectcb)
+		
+		self._modelTree.pack(fill=tk.BOTH,expand=1)
+		self._separator.pack(fill=tk.BOTH)
+		self._modelParamsTree.pack(fill=tk.BOTH,expand=1)
+		master.title('UltiMAT: A AUTOSAR BSW Configuration viewer from AutoMAT')
+		try:
+			import base64
+			_imgicon = tk.PhotoImage(data=base64.b64decode(loggo))
+			master.tk.call('wm', 'iconphoto', master._w, _imgicon)
+		except:pass		
+
+
+
+def main(argv):
+	window = tk.Tk()
 	try:
-		import base64
-		imgicon = tk.PhotoImage(data=base64.b64decode(loggo))
-		tree.pack()
-		window.tk.call('wm', 'iconphoto', window._w, imgicon)
-	except:pass		
-	# Code to add widgets will go here...
-	window.mainloop()
-finally:
-	window.quit()
+	
+		tree = MainWindowTree(window)
+		
+		window.title('GoMAT: An AUTOSAR model viewer from AutoMAT')
+		try:
+			import base64
+			imgicon = tk.PhotoImage(data=base64.b64decode(loggo))
+			tree.pack()
+			window.tk.call('wm', 'iconphoto', window._w, imgicon)
+		except:pass		
+		# Code to add widgets will go here...
+		window.mainloop()
+	finally:
+		window.quit()

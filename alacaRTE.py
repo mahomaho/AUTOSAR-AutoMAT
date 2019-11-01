@@ -73,7 +73,7 @@ class _Rte_type_h():
 		self._pimtypes = ''
 	
 		impltypes = {}
-		for impltype in typedictionary['IMPLEMENTATION-DATA-TYPE']:
+		for impltype in getattr(autosar_r4p0,'IMPLEMENTATION-DATA-TYPE').instances:
 			impltypes[impltype.name()] = impltype
 		
 		for name,impltype in impltypes.items():
@@ -571,7 +571,7 @@ class CSV():
 		reftypes.extend(interfaces.OPERATIONS.siblings().ARGUMENTS.ARGUMENT_DATA_PROTOTYPE.TYPE_TREF.dest())
 		for pimtype in set(self._internal_behavior.PER_INSTANCE_MEMORYS.PER_INSTANCE_MEMORY.TYPE_DEFINITION.value()):
 			try:
-				reftypes.append(typedictionary['IMPLEMENTATION-DATA-TYPE'].next(lambda e:e.name() == pimtype.__str__()))
+				reftypes.append(getattr(autosar_r4p0,'IMPLEMENTATION-DATA-TYPE').instances.next(lambda e:e.name() == pimtype.__str__()))
 			except:
 				pass
 		# explicit and implicit irvs, rtyped pims etc
