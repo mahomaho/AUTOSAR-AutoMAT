@@ -95,7 +95,7 @@ class BswConfigTree(ttk.Treeview):
 			pass
 		return 'break'
 		
-	def nodeadder(self,parent,name,asr,openDepth):
+	def nodeadder(self,parent,asr,openDepth):
 		if openDepth == 0:
 			openExpanded = False
 		else:
@@ -127,14 +127,12 @@ class BswConfigTree(ttk.Treeview):
 					if conf.upperMultiplicity(type_name) > 1:
 						nygroup = self.insert(ny, "end", open=openExpanded,iid=hash(asr)+hash(type_name), text=str(type_name)+'s', tags=('conf_cont','conf_group'))
 						for s in l.sort(lambda e:e.name()):
-							numRows += self.nodeadder(nygroup,None,s.config(),openDepth)
+							numRows += self.nodeadder(nygroup,s.config(),openDepth)
 					else:
-						numRows += self.nodeadder(ny,None,l[0].config(),openDepth)
+						numRows += self.nodeadder(ny,l[0].config(),openDepth)
 		return numRows
 
 	def on_deletecb(self, xml):
-		if xml.type_name()=='SHORT_NAME':
-			return
 		iid=str(hash(xml))
 		if not self.exists(iid):
 			return
@@ -144,7 +142,7 @@ class BswConfigTree(ttk.Treeview):
 		self.see(parent)
 	
 	def on_setcb(self, xml):
-		if xml.type_name()=='SHORT_NAME':
+		if xml.type_name()=='':
 			iid=hash(xml.enclosing_container())
 			self.item(iid,text=xml.value())
 		else:
@@ -330,7 +328,7 @@ class BswConfigTree(ttk.Treeview):
 		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
 		tk.Label (wind, text = showtext, bg = "light yellow", relief = "ridge", borderwidth = 3, wraplength = 600, justify = "left").grid ()
 		
-	def __init__(self, parent, model, openDepth=1, **kwargs):
+	def __init__(self, parent, rootelement, openDepth=1, **kwargs):
 		
 		self.xmlref = {}
 		self.frame=ttk.Frame(parent, **kwargs)
@@ -348,7 +346,7 @@ class BswConfigTree(ttk.Treeview):
 		self.heading("Type", text="Type",anchor=tk.W)
 		#self.heading("file", text="file",anchor=tk.W, command=lambda c="file": self.on_click_heading(c, False))
 		
-		numRows = self.nodeadder('',model.name(),model, openDepth)
+		numRows = self.nodeadder('',rootelement, openDepth)
 		self.item(self.identify_row(0), open=True)
 		self['height']=30#numRows
 
@@ -653,13 +651,13 @@ multiplicity: from {element_type.lowerMultiplicity()} to {element_type.upperMult
 		scroll_y.pack(side=tk.RIGHT, fill=tk.Y)
 		ttk.Treeview.pack(self,side=tk.LEFT,fill=tk.BOTH, expand=1)
 		
-		import tkinter.font
-		self.headingfont=tkinter.font.Font(parent,'Calibri')
-		self.headingfont.configure(size=9,weight='bold')
-		self.paramfont=tkinter.font.Font(parent,'Calibri')
-		self.paramfont.configure(size=10,weight='bold')
-		self.groupfont=tkinter.font.Font(parent,'Calibri')
-		self.groupfont.configure(size=10,slant='italic')
+		#import tkinter.font
+		#self.headingfont=tkinter.font.Font(parent,'Calibri')
+		#self.headingfont.configure(size=9,weight='bold')
+		#self.paramfont=tkinter.font.Font(parent,'Calibri')
+		#self.paramfont.configure(size=10,weight='bold')
+		#self.groupfont=tkinter.font.Font(parent,'Calibri')
+		#self.groupfont.configure(size=10,slant='italic')
 
 class MainWindowConfigTree():
 	_BswConfigTree=None
@@ -689,7 +687,15 @@ class MainWindowConfigTree():
 		
 	def on_selectcb(self,event):
 		selection=self._BswConfigTree.selection()
-		conf=ModelList(self._BswConfigTree.xmlref[sel] for sel in selection).conf()
+		try:
+			conf=ModelList(self._BswConfigTree.xmlref[sel] for sel in selection).conf()
+		except Exception as e:
+			if len(selection) is 1:
+				containertype=self._BswConfigTree.item(selection[0],'text')[:-1]
+				parent=self._BswConfigTree.xmlref[self._BswConfigTree.parent(selection[0])]
+				conf=getattr(parent.conf(),containertype)
+			else:
+				raise e
 		selectiontype=conf[0].type_name()
 		for c in conf[1:]:
 			if c.type_name() != selectiontype:
@@ -724,9 +730,9 @@ class MainWindowConfigTree():
 		while self.on_setcb in AutoMAT.set_callbacks: AutoMAT.set_callbacks.remove(self.on_setcb)
 		master.destroy()
 		
-	def __init__(self, master, path):
+	def __init__(self, master, rootelement):
 		self._master=master
-		self._rootelement=path
+		self._rootelement=rootelement
 		
 		AutoMAT.delete_callbacks.append(self.on_deletecb)
 		AutoMAT.create_callbacks.append(self.on_createcb)
@@ -748,7 +754,7 @@ class MainWindowConfigTree():
 		style.configure("mystyle.Treeview.Heading", font=('Calibri', 13,'bold')) # Modify the font of the headings
 		style.layout("mystyle.Treeview", [('mystyle.Treeview.treearea', {'sticky': 'nsew'})]) # Remove the borders
 		
-		self._BswConfigTree=BswConfigTree(master, path, openDepth=2, style="mystyle.Treeview", height=30)
+		self._BswConfigTree=BswConfigTree(master, rootelement, openDepth=2, style="mystyle.Treeview", height=30)
 		self._separator=ttk.Separator(master,orient='horizontal',cursor='size_ns')
 		self._separator.bind("<B1-Motion>", self.on_separator_pressed)
 
@@ -763,6 +769,12 @@ class MainWindowConfigTree():
 		self._BswConfigTree.pack(fill=tk.BOTH,expand=1)
 		self._separator.pack(fill=tk.BOTH)
 		self._BswConfigParamsTree.pack(fill=tk.BOTH,expand=1)
+		master.title('UltiMAT: A AUTOSAR BSW Configuration viewer from AutoMAT')
+		try:
+			import base64
+			_imgicon = tk.PhotoImage(data=base64.b64decode(loggo))
+			master.tk.call('wm', 'iconphoto', master._w, _imgicon)
+		except:pass		
 
 
 def main(argv):
@@ -773,12 +785,6 @@ def main(argv):
 	try:
 	
 		_tree = MainWindowConfigTree(_window,eval('autosar'+_args.config_path.replace('/','.')))
-		_window.title('UltiMAT: A AUTOSAR BSW Configuration viewer from AutoMAT')
-		try:
-			import base64
-			_imgicon = tk.PhotoImage(data=base64.b64decode(loggo))
-			_window.tk.call('wm', 'iconphoto', _window._w, _imgicon)
-		except:pass		
 		# Code to add widgets will go here...
 		_window.mainloop()
 	finally:
