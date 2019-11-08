@@ -183,7 +183,7 @@ class BswConfigTree(ttk.Treeview):
 				iidgroup=iidparent+hash(conf.type_name())
 				if not self.exists(iidgroup):
 					self.insert(iidparent, "end", open=True,iid=iidgroup, text=conf.type_name()+'s', values=('', ''), tags=('conf_cont','conf_group'))
-				self.nodeadder(iidgroup, xml.name(), xml, 1)
+				self.nodeadder(iidgroup, xml, 1)
 				iid=hash(xml)
 				self.see(iid)
 				self.focus(iid)
@@ -612,8 +612,14 @@ Source files:'''
 Full Path: {element_type.definition().abspath()}
 multiplicity: from {element_type.lowerMultiplicity()} to {element_type.upperMultiplicity()}'''
 		try:
-			if issubclass(element_type, model_conf_parambase) and not element_type.default_val().isNone():
-				showtext += f'\nDefault val: {element_type.default_val()}'
+			if issubclass(element_type, model_conf_parambase):
+				if not element_type.default_val().isNone():
+					showtext += f'\nDefault val: {element_type.default_val()}'
+			if issubclass(element_type, model_conf_ECUC_FLOAT_PARAM_DEF):
+				if not element_type.min().isNone():
+					showtext += f'\nmin: {element_type.min()}'
+				if not element_type.max().isNone():
+					showtext += f'\nmax: {element_type.max()}'
 		except:
 			pass
 		showtext += '\n\nObject type info:\n' + element_type.__doc__

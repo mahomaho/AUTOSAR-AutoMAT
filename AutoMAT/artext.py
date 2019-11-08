@@ -65,19 +65,25 @@ class WordIterator():
 			return nextword
 					
 				
-_shortName=re.compile('[a-zA-Z]\w*')
+_shortName=re.compile('\^?([a-zA-Z]\w*)')
 def shortName(key):
 	m=_shortName.match(key)
 	if not m or m.end() != len(key):
 		raise AssertionError(f'Invalid shortName {key}')
-	return key
+	return m.group(1)
 
-_ref=re.compile('[a-zA-Z]\w*(\.[a-zA-Z]\w*)*(\.\*)?')
-def ref(key):
-	m=_ref.match(key)
-	if not m or m.end() != len(key):
-		raise AssertionError(f'Invalid reference format {key}')
-	return key
+_ref=re.compile('\^?[a-zA-Z]\w*(\.\^?[a-zA-Z]\w*)*(\.\*)?')
+def ref(key,depth=None):
+	if depth is None:
+		m=_ref.match(key)
+		if not m or m.end() != len(key):
+			raise AssertionError(f'Invalid reference format {key}')
+		return key
+	else:
+		m=re.match(f'\^?[a-zA-Z]\w*(\.\^?[a-zA-Z]\w*){depth}')
+		if not m or m.end() != len(key):
+			raise AssertionError(f'Invalid reference format {key}')
+		return key
 
 def floatval(key):
 	try:
@@ -457,4 +463,57 @@ def LoadArtext(filename):
 				
 	print('done')
 	
-LoadArtext('../../Application_Code_files/SWU_EPOS_GTM/src/EPOS_swc.swcd')	
+LoadArtext('../../Application_Code_files/SWU_EPOS_GTM/src/EPOS_swc.swcd')
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#a=autosar.edit(file='apa.arxml')
+
+#a.AR_PACKAGES.AR_PACKAGE['theShortName'].ELEMENTS.SENDER_RECEIVER_INTERFACE['ifname'].DATA_ELEMENTS.VARIABLE_DATA_PROTOTYPE['varname'].SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[1].DISPLAY_FORMAT
+
+
+

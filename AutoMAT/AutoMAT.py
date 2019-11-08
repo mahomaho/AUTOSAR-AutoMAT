@@ -1469,13 +1469,13 @@ class model_conf_ECUC_FLOAT_PARAM_DEF(model_conf_parambase):
 	_confcontainer='ECUC_NUMERICAL_PARAM_VALUE'
 	@staticmethod
 	def _string2value(_string):
-		return pyxb.binding.datatypes.float(float(_string))
+		return pyxb.binding.datatypes.float(_string)
 	@classmethod
 	def min(cls):
-		return float(cls.definition().MIN.value().default('-inf'))
+		return pyxb.binding.datatypes.float(cls.definition().MIN.value().default('-inf'))
 	@classmethod
 	def max(cls):
-		return float(cls.definition().MAX.value().default('inf'))
+		return pyxb.binding.datatypes.float(cls.definition().MAX.value().default('inf'))
 	@classmethod
 	def _value2string(cls, value):
 		assert value >= cls.min() and value <= cls.max()
