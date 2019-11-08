@@ -176,7 +176,7 @@ class AutosarTree(ttk.Treeview, object):
 		
 		numRows = self.nodeadder('','AUTOSAR',model, openDepth)
 		self.item(self.identify_row(0), open=True)
-		self['height']=numRows
+		self['height']=min(numRows,30)
 
 		
 		self.tag_configure('container', background='#F0F0F0')

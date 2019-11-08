@@ -113,27 +113,30 @@ class _ModelLoader():
 	def load(self, files, processes=None, disablevalidation=False):
 		# disable sigint, ctrl-c, before pool is created to block sigint in the threads
 		original_sigint_handler = signal.signal(signal.SIGINT, signal.SIG_IGN)
-		pool = _ThreadPool(processes=processes)
-		from itertools import repeat
-		res = pool.map_async(_readFile, zip(files,repeat(not disablevalidation)))
-		#restore sigint handler
-		signal.signal(signal.SIGINT, original_sigint_handler)
-		while(True):
-			try:
-				from time import sleep
-				sleep(0.1)
-				self.files = res.get(1)
-				self.filenames=files
-				break
-			except (KeyboardInterrupt, SystemExit):
-				print('Cntrl-C pressed')
-				pool.terminate()
-				sys.exit(-1)
-			except TimeoutError:
-				pass
-		pool.close()
-		pool.join()
-		
+		if processes > 1:
+			pool = _ThreadPool(processes=processes)
+			from itertools import repeat
+			res = pool.map_async(_readFile, zip(files,repeat(not disablevalidation)))
+			#restore sigint handler
+			signal.signal(signal.SIGINT, original_sigint_handler)
+			while(True):
+				try:
+					self.files = res.get(1)
+					self.filenames=files
+					break
+				except (KeyboardInterrupt, SystemExit):
+					print('Cntrl-C pressed')
+					pool.terminate()
+					sys.exit(-1)
+				except TimeoutError:
+					pass
+			pool.close()
+			pool.join()
+		else:
+			self.files=[]
+			for file in files:
+				self.files.append(_readFile((file, not disablevalidation)))
+			self.filenames=files
 		
 	def merge(self):
 		print('merge model\n')

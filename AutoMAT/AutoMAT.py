@@ -888,7 +888,7 @@ class model_container(modelbase):
 			else:
 				getattr(type(self),o.elementDeclaration.id())(o,self)
 		elif o.elementDeclaration.isPlural():
-			self._set_sibling(ModelList(o,))
+			self._set_sibling({fileInfo:o})
 		else:
 			sibling=ModelList(self._siblings).next(lambda e:e.type_name() == o.elementDeclaration.id())
 			if sibling == ModelList():
@@ -905,39 +905,35 @@ class model_container(modelbase):
 		self._siblings=list()
 		modelbase.__init__(self,oc,parent)
 		if len(oc) > 1:
-			sorted=defaultdict(dict)
+			sorted=defaultdict(list)
 			for file,content in oc.items():
 				for o in content.value.orderedContent():
 					if type(o) is pyxb.binding.basis.NonElementContent:
 						continue
-					sorted[o.elementDeclaration.id()][file]=o
-			for os in sorted.values():
-				if hasattr(next(iter(os.values())).value,'UUID'):
+					sorted[o.elementDeclaration.id()].append((file,o))
+			for name,os in sorted.items():
+				if hasattr(os[0][1].value,'UUID'):
 					sortedByName=defaultdict(dict)
-					for file,o in os.items():
+					for file,o in os:
 						sortedByName[o.value.SHORT_NAME.value()][file]=o
-					for os in sortedByName.values():
-						getattr(type(self),os.values().__iter__().__next__().elementDeclaration.id())(os,self)
-
-						#model_namedcontainer(os,self)
-				elif len(os)>1:
-					if next(iter(os.values())).elementDeclaration.isPlural():
-						for file,o in os.items():
-							self._set_sibling({file:o})
-					else:
-						self._set_sibling(os)
+					for oss in sortedByName.values():
+						getattr(type(self),name)(oss,self)
+				elif os[0][1].elementDeclaration.isPlural():
+					for file,o in os:
+						getattr(type(self),name)({file:o},self)
 				else:
-					self._set_sibling(os)
+					#merge
+					merged={}
+					for file,o in os:
+						merged[file]=o
+					getattr(type(self),name)(merged,self)
 		else:
 			file,content=next(iter(oc.items()))
 			for o in content.value.orderedContent():
 				if type(o) is pyxb.binding.basis.NonElementContent:
 					continue
-				elif hasattr(o.value,'UUID'):
-					getattr(type(self),o.elementDeclaration.id())({file:o},self)
-					#model_namedcontainer({file:o},self)
 				else:
-					self._set_sibling({file:o})
+					getattr(type(self),o.elementDeclaration.id())({file:o},self)
 	@classmethod
 	def type(cls,name=None):
 		if name is None:
