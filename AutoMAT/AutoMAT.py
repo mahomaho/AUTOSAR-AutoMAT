@@ -109,7 +109,7 @@ class ModelList (list):
 		if isinstance(n,slice):
 			return ModelList(super().__getitem__(n))
 		if n < len(self):
-			return super(ModelList, self).__getitem__(n)
+			return super().__getitem__(n)
 		return ModelList()
 	
 	def __getattr__(self, name):
@@ -147,6 +147,10 @@ class ModelList (list):
 		for x in self:
 			ret.extend(dir(x))
 		return list(set(ret))
+
+class NamedContainerList(ModelList):
+	def __getitem__(self, name):
+		return self.next(lambda e:e.name()==name)
 
 class FileInfo():
 	fileName=None
@@ -956,9 +960,11 @@ class model_container(modelbase):
 		return ret
 
 	def __getattr__(self,name):
-		ret=ModelList(self._siblings).select(lambda e:e.type_name()==name)
+		ret=ModelList(x for x in self._siblings if x.type_name()==name)
 		if len(ret) > 0:
 			if next(iter(ret[0]._content.values())).elementDeclaration.isPlural():
+				if isinstance(ret[0],model_namedcontainer):
+					return NamedContainerList(ret)
 				return ret
 			else:
 				return ret[0]
@@ -1147,7 +1153,8 @@ class _autosar_typebase(type):
 
 			metaclass=type(name,(_autosar_typebase,),{'__module__':'autosar_r4p0_metaclass.'+cls.__module__+'.'+cls.__name__})
 			ret=metaclass(name,(base_class,),{'__module__':cls.__module__+'.'+cls.__name__,'__doc__':asr_class.__doc__,'_pyxb':asr_class})
-		setattr(namespace, name, ret)
+		p=property(lambda x:ret,None,None,getattr(cls._pyxb,name).__doc__)
+		setattr(namespace, name, p)
 		return ret
 	
 class _autosar_r4p0():
