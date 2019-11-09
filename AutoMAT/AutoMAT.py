@@ -150,7 +150,9 @@ class ModelList (list):
 
 class NamedContainerList(ModelList):
 	def __getitem__(self, name):
-		return self.next(lambda e:e.name()==name)
+		if isinstance(name, int):
+			return super().__getitem__(name)
+		return self.next(lambda e:e.name()==name)		
 
 class FileInfo():
 	fileName=None
@@ -723,16 +725,10 @@ class modelbase():
 				return parent
 			parent=parent._parent
 		return ModelList()
-	def siblings(self):
-		return ModelList()
-	def sibling_type_names(self):
-		return ModelList([x.id() for x in self._xml_type()._ElementMap.values()])
 	def enclosing_container(self):
 		if self._parent is None:
 			return ModelList()
 		return self._parent
-	def name(self):
-		return self.type_name()
 	def type_name(self):
 		return next(iter(self._content.values())).elementDeclaration.id()
 	@classmethod
@@ -748,8 +744,13 @@ class modelbase():
 	def abspath(self):
 		names=[]
 		model=self
-		parent=self._parent
 		while not isinstance(model,model_namedcontainer):
+			parent=model._parent
+			if parent is None:
+				# missing parent, root after the model type name
+				names.append(model.type_name())
+				model=ModelList()
+				break
 			firsted=next(iter(model._content.values())).elementDeclaration
 			if not firsted.isPlural():
 				names.append(firsted.id())
@@ -763,11 +764,13 @@ class modelbase():
 				names.append(f'{firsted.id()}[{idx}]')
 			assert(isinstance(parent,modelbase))
 			model=parent
-			parent=model._parent
-		while model._parent is not None:
+		while not model.isNone():
+			if isinstance(model,model_rootcontainer):
+				names.append('')
+				break
 			names.append(model.name())
 			model=model.parent()
-		return '/'+'/'.join(reversed(names))
+		return '/'.join(reversed(names))
 
 class modelbase_value():
 	def __repr__(self):
@@ -951,6 +954,8 @@ class model_container(modelbase):
 		return model_conf(self)
 	def siblings(self):
 		return ModelList(self._siblings)
+	def sibling_type_names(self):
+		return ModelList([x.id() for x in self._xml_type()._ElementMap.values()])
 	def __dir__(self):
 		ret = super().__dir__() + tuple(set(s.type_name() for s in self._siblings))
 		if 'DEFINITION_REF' not in ret:
