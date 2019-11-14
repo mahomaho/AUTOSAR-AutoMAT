@@ -29,11 +29,22 @@ class WordIterator():
 	def __iter__(self):
 		return self
 	def __init__(self, obj):
+		if obj is None:
+			return
 		if isinstance(obj,str):
 			self._lineiter=iter(obj.splitlines())
 		else:
 			self._lineiter=iter(obj)
 		self._buf=next(self._lineiter)
+	def split(self):
+		import itertools
+		ret=WordIterator(None)
+		self._lineiter,ret._lineiter=itertools.tee(self._lineiter,2)
+		ret._buf=self._buf
+		ret._lineidx=self._lineidx
+		ret._curpos=self._curpos
+		ret._idx=self._idx
+		return ret
 	def __next__(self):
 		while(True):
 			m=self._wordsearch.match(self._buf, self._idx)
@@ -64,6 +75,42 @@ class WordIterator():
 				continue
 			return nextword
 					
+class Bases():
+	def __init__(self,bases):
+		self.bases=ModelList()
+		self.namedbases={}
+		for base in bases:
+			if base.endswith('.*'):
+				try:
+					b=eval('autosar.'+base[:-2])
+					if b is None:
+						raise AssertionError()
+				except Exception as e:
+					raise AssertionError(f'imported namespace {base} does not exist')
+				self.bases.append(b)
+			else:
+				try:
+					splitted=base.rsplit('.',1)
+					b=eval('autosar.'+base)
+				except Exception as e:
+					raise AssertionError(f'imported namespace {base} does not exist')
+				if splitted[1] in self.namedbases:
+					raise AssertionError(f'imported namespace {base} imported twize')
+				self.namedbases[splitted[1]]=b
+	def get(self,relref):
+		basename=relref.split('.',1)
+		if basename[0] in self.namedbases:
+			try:
+				return eval('autosar.'+self.namedbases[basename[0]]+('.'+basename[1] if basename[1]!='' else ''))
+			except Exception as e:
+				raise AssertionError(f'relative path {relref} does not exist')
+		else:
+			res=eval('self.bases.'+relref)
+			if res.isNone():
+				raise AssertionError(f'relative path {relref} does not exist')
+			elif len(res) > 1:
+				raise AssertionError(f'multiple hits for relative path {relref}: {res.abspath()}')
+			return res[0]
 				
 _shortName=re.compile('\^?([a-zA-Z]\w*)')
 def shortName(key):
@@ -121,6 +168,12 @@ class Port():
 					self.comspecs.append((operation,length))
 					nextkey=next(keyiter)
 				nextkey=next(keyiter)
+		elif nextkey == 'client':
+			self.path=package.PORTS().R_PORT_PROTOTYPE(next(keyiter))
+			if next(keyiter) != 'requires':
+				raise AssertionError(f'Receiver requires an interface, not {nextkey}')
+			self.ifref=next(keyiter)
+			nextkey=next(keyiter)
 		elif nextkey == 'sender':
 			self.path=package.PORTS().P_PORT_PROTOTYPE(next(keyiter))
 			if next(keyiter) != 'provides':
@@ -215,45 +268,40 @@ class Component():
 			port.complete(referencebases)
 
 class Runnable():
-	name=None
-	symbolname=None
-	concurrent=False
-	minseparation=None
+	path=None
 	def __init__(self):
-		self.withinExclareas=[]
-		self.usedExclareas=[]
+		self.refs2set=[]
+
 		self.waitpoints=[]
-		self.paramaccess=[]
-		self.dataSendPoint=[]
-		self.dataWriteAccess=[]
-		self.dataReceivePoint=[]
-		self.dataReadAccess=[]
 		self.modeAccessPoint=[]
 		self.modeSwitchPoint=[]
-		self.serverCallPoint=[]
-	def interpret(self,package,keyiter):
+	def interpret(self,intbeh,keyiter,bases):
+		swc=intbeh._model.parent()
 		nextkey=next(keyiter)
+		concurrent=False
 		if nextkey == 'concurrent':
-			self.concurrent=True
+			concurrent=True
 			nextkey=next(keyiter)
-		self.name=shortName(nextkey)
-		self.symbolname=self.name
+		name=shortName(nextkey)
+		self.path=intbeh.RUNNABLES().RUNNABLE_ENTITY(name)
+		self.path.CAN_BE_INVOKED_CONCURRENTLY(concurrent)
+		self.path.SYMBOL(name)
 		if next(keyiter) != '[':
 			raise AssertionError(f'Invalid runnable, unexpected {nextkey}')
-		self.minseparation=float(next(keyiter))
+		self.path.MINIMUM_START_INTERVAL(floatval(next(keyiter)))
 		if next(keyiter) != ']':
 			raise AssertionError(f'Invalid runnable, unexpected {nextkey}')
 		nextkey=next(keyiter)
 		while nextkey != '{':
 			if nextkey == 'in':
 				while True:
-					self.withinExclareas.append(shortName(next(keyiter)))
+					self.refs2set.append((self.path,'RUNS_INSIDE_EXCLUSIVE_AREA_REFS',shortName(next(keyiter))))
 					nextkey=next(keyiter)
 					if nextkey!=',':
 						break
 			elif nextkey == 'uses':
 				while True:
-					self.usedExclareas.append(shortName(next(keyiter)))
+					self.refs2set.append((self.path,'CAN_ENTER_EXCLUSIVE_AREA_REFS',shortName(next(keyiter))))
 					nextkey=next(keyiter)
 					if nextkey!=',':
 						break
@@ -262,6 +310,31 @@ class Runnable():
 			nextkey=next(keyiter)
 		nextkey=next(keyiter)
 		while nextkey != '}':
+			def SetAccess(self,keyiter,accesstype,interfaceref):
+				access=ref(next(keyiter))
+				nextkey=next(keyiter)
+				if access.endswith('.*'):
+					port=getattr(swc,access[:-2])
+					dataelements=getattr(port,interfaceref).dest().DATA_ELEMENTS
+					if dataelements.isNone():
+						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
+					for pref in dataelements.VARIABLE_DATA_PROTOTYPE:
+						iref=getattr(self.path,accesstype)().VARIABLE_ACCESS(access[:-2]+'_'+pref.name()).ACCESSED_VARIABLE().AUTOSAR_VARIABLE_IREF()
+						iref.PORT_PROTOTYPE_REF(port)
+						iref.TARGET_DATA_PROTOTYPE_REF(pref)
+				else:
+					access=access.split('.',1)
+					port=getattr(swc,access[0])
+					pref=getattr(getattr(port,interfaceref).dest(),access[1])
+					if nextkey=='as':
+						name=shortName(next(keyiter))
+						nextkey=next(keyiter)
+					else:
+						name=access[0]+'_'+access[1]
+					iref=getattr(self.path,accesstype)().VARIABLE_ACCESS(name).ACCESSED_VARIABLE().AUTOSAR_VARIABLE_IREF()
+					iref.PORT_PROTOTYPE_REF(port)
+					iref.TARGET_DATA_PROTOTYPE_REF(pref)
+				return nextkey
 			class NamedAccess():
 				name=None
 				shortName=None
@@ -269,7 +342,7 @@ class Runnable():
 				nextkey=next(keyiter)
 				if nextkey[0]!='"' or nextkey[-1]!='"':
 					raise AssertionError(f'expecting "[symbolname]", not {nextkey}')
-				self.symbolname=shortName(nextkey[1:-1])
+				self.path.SYMBOL(shortName(nextkey[1:-1]))
 				nextkey=next(keyiter)
 			elif nextkey=='waitPoint':
 				class Waitpoint():
@@ -290,25 +363,22 @@ class Runnable():
 					if nextkey!=',':
 						break
 			elif nextkey=='paramAccess':
-				paramaccess=NamedAccess()
-				self.paramaccess.append(paramaccess)
-				paramaccess.name=next(keyiter)
+				param=shortName(next(keyiter))
+				name=param
 				nextkey=next(keyiter)
 				if nextkey == 'as':
-					paramaccess.shortName=shortName(next(keyiter))
+					name=shortName(next(keyiter))
 					nextkey=next(keyiter)
+				access=self.path.PARAMETER_ACCESSS().PARAMETER_ACCESS(name)
+				self.refs2set.append((access,'LOCAL_PARAMETER_REF',param))
 			elif nextkey=='dataSendPoint':
-				self.dataSendPoint.append(ref(next(keyiter)))
-				nextkey=next(keyiter)
+				nextkey=SetAccess(self,keyiter,'DATA_SEND_POINTS','PROVIDED_INTERFACE_TREF')
 			elif nextkey=='dataWriteAccess':
-				self.dataWriteAccess.append(ref(next(keyiter)))
-				nextkey=next(keyiter)
+				nextkey=SetAccess(self,keyiter,'DATA_WRITE_ACCESSS','PROVIDED_INTERFACE_TREF')
 			elif nextkey=='dataReceivePoint':
-				self.dataReceivePoint.append(ref(next(keyiter)))
-				nextkey=next(keyiter)
+				nextkey=SetAccess(self,keyiter,'DATA_RECEIVE_POINT_BY_ARGUMENTS','REQUIRED_INTERFACE_TREF')
 			elif nextkey=='dataReadAccess':
-				self.dataReadAccess.append(ref(next(keyiter)))
-				nextkey=next(keyiter)
+				nextkey=SetAccess(self,keyiter,'DATA_READ_ACCESSS','REQUIRED_INTERFACE_TREF')
 			elif nextkey=='modeAccessPoint':
 				self.modeAccessPoint.append(ref(next(keyiter)))
 				nextkey=next(keyiter)
@@ -316,8 +386,37 @@ class Runnable():
 				self.modeSwitchPoint.append(ref(next(keyiter)))
 				nextkey=next(keyiter)
 			elif nextkey=='serverCallPoint':
-				self.serverCallPoint.append(ref(next(keyiter)))
 				nextkey=next(keyiter)
+				if nextkey=='asynchronous':
+					accesstype='ASYNCHRONOUS_SERVER_CALL_POINT'
+					nextkey=next(keyiter)
+				else:
+					if nextkey=='synchronous':
+						nextkey=next(keyiter)
+					accesstype='SYNCHRONOUS_SERVER_CALL_POINT'
+				access=ref(nextkey)
+				nextkey=next(keyiter)
+				if access.endswith('.*'):
+					port=getattr(swc,access[:-2])
+					operations=port.REQUIRED_INTERFACE_TREF.dest().OPERATIONS
+					if operations.isNone():
+						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
+					for opref in operations.CLIENT_SERVER_OPERATION:
+						acc=getattr(self.path.SERVER_CALL_POINTS(),accesstype)(access[:-2]+'_'+opref.name()).OPERATION_IREF()
+						acc.CONTEXT_R_PORT_REF(port)
+						acc.TARGET_REQUIRED_OPERATION_REF(opref)
+				else:
+					access=access.split('.',1)
+					port=getattr(swc,access[0])
+					opref=getattr(port.REQUIRED_INTERFACE_TREF.dest(),access[1])
+					if nextkey=='as':
+						name=shortName(next(keyiter))
+						nextkey=next(keyiter)
+					else:
+						name=access[0]+'_'+access[1]
+					acc=getattr(self.path.SERVER_CALL_POINTS(),accesstype)(name).OPERATION_IREF()
+					acc.CONTEXT_R_PORT_REF(port)
+					acc.TARGET_REQUIRED_OPERATION_REF(opref)
 			elif nextkey=='asynchronousServerCallReturnsEvent':
 				shortName(next(keyiter)) # on event
 				nextkey=next(keyiter)
@@ -358,13 +457,20 @@ class Runnable():
 					shortName(nextkey)
 					nextkey=next(keyiter)
 			elif nextkey=='operationInvokedEvent':
-				nextkey=next(keyiter)
-				ref(nextkey)
+				op=ref(next(keyiter)).split('.',1)
+				port=getattr(swc,op[0])
+				opref=getattr(port.PROVIDED_INTERFACE_TREF.dest(),op[1])
 				nextkey=next(keyiter)
 				if nextkey == 'as':
+					name=shortName(next(keyiter))
 					nextkey=next(keyiter)
-					shortName(nextkey)
-					nextkey=next(keyiter)
+				else:
+					name='Ev_'+op[0]+'_'+op[1]
+				ev=intbeh.EVENTS().OPERATION_INVOKED_EVENT(name)
+				iref=ev.OPERATION_IREF()
+				iref.CONTEXT_P_PORT_REF(port)
+				iref.TARGET_PROVIDED_OPERATION_REF(opref)
+				ev.START_ON_EVENT_REF(self.path._model)
 			elif nextkey=='modeSwitchEvent':
 				nextkey=next(keyiter)
 				if nextkey=='entry':
@@ -378,13 +484,16 @@ class Runnable():
 					shortName(nextkey)
 					nextkey=next(keyiter)
 			elif nextkey=='timingEvent':
-				nextkey=next(keyiter)
-				floatval(nextkey)
+				period=floatval(next(keyiter))
 				nextkey=next(keyiter)
 				if nextkey == 'as':
+					name=shortName(next(keyiter))
 					nextkey=next(keyiter)
-					shortName(nextkey)
-					nextkey=next(keyiter)
+				else:
+					name='Event_'+self.path._model.name()
+				ev=intbeh.EVENTS().TIMING_EVENT(name)
+				ev.PERIOD(period)
+				ev.START_ON_EVENT_REF(self.path._model)
 			else:
 				raise AssertionError(f'Unexpected property {nextkey}')
 		return next(keyiter)
@@ -394,11 +503,27 @@ class InternalBehavior():
 	name=None
 	def __init__(self):
 		self.runnables=[]
-	def interpret(self,package,keyiter):
-		self.name=shortName(next(keyiter))
+	def skip(self,keyiter):
+		shortName(next(keyiter))
 		if next(keyiter) != 'for':
 			raise AssertionError(f'Invalid behavior structure, expected for not {nextkey}')
-		self.path=ref(next(keyiter))
+		ref(next(keyiter))
+		nextkey=next(keyiter,None)
+		if nextkey is None or nextkey != '{':
+			return nextkey
+		count=1
+		while count>0:
+			nextkey=next(keyiter)
+			if nextkey == '}':
+				count-=1
+			elif nextkey=='{':
+				count+=1
+		return next(keyiter,None)
+	def interpret(self,package,keyiter,bases):
+		name=shortName(next(keyiter))
+		if next(keyiter) != 'for':
+			raise AssertionError(f'Invalid behavior structure, expected for not {nextkey}')
+		self.path=modeleditor(getattr(package._model,shortName(next(keyiter))),file=package._fileInfo,undo=package._undo).INTERNAL_BEHAVIORS().SWC_INTERNAL_BEHAVIOR(name) # fix this when new api is there
 		nextkey=next(keyiter,None)
 		if nextkey is None or nextkey != '{':
 			return nextkey
@@ -407,7 +532,7 @@ class InternalBehavior():
 			if nextkey == 'runnable':
 				runnable=Runnable()
 				self.runnables.append(runnable)
-				nextkey=runnable.interpret(self.path, keyiter)
+				nextkey=runnable.interpret(self.path, keyiter,bases)
 			elif nextkey=='sharedParam':
 				nextkey=next(keyiter)
 				ref(nextkey)
@@ -528,8 +653,6 @@ class ArrayType():
 		if next(keyiter) != ']':
 			raise AssertionError('Invalid array, expected ]')
 		return arraylen
-	def _createAppl(self):
-		pass
 	def interpret(self,package,keyiter):
 		nextkey=next(keyiter)
 		if nextkey=='impl':
@@ -568,6 +691,14 @@ class ArrayType():
 
 		return next(keyiter,None)
 
+	def complete(self, bases):
+		if self.typeoftype=='app':
+			pass
+		elif self.typeoftype=='impl':
+			pass
+		else:
+			pass
+		
 class Type():
 	path=None
 	base=None
@@ -765,7 +896,8 @@ class ArPackage():
 				elif nextkey == 'internalBehavior':
 					intbeh=InternalBehavior()
 					self.intbehaviors.append(intbeh)
-					nextkey=intbeh.interpret(self.path, keyiter)
+					intbeh.keyiter=keyiter.split()
+					nextkey=intbeh.skip(keyiter)
 				elif nextkey == 'interface':
 					interface=Interface()
 					self.interfaces.append(interface)
@@ -781,50 +913,13 @@ class ArPackage():
 				#elif typeclass=='record':
 				elif nextkey == 'dataConstraint':
 					dataConstraint=DataConstraint()
-					#self.dataConstraints.append(dataConstraint)
 					nextkey=dataConstraint.interpret(self.path, keyiter)
 				else:
 					return nextkey
+	def create_bases(self):
+		self.bases=Bases(self.referencebases)		
 	def complete(self):
-		class Bases():
-			def __init__(self,bases):
-				self.bases=ModelList()
-				self.namedbases={}
-				for base in bases:
-					if base.endswith('.*'):
-						try:
-							b=eval('autosar.'+base[:-2])
-							if b is None:
-								raise AssertionError()
-						except Exception as e:
-							raise AssertionError(f'imported namespace {base} does not exist')
-						self.bases.append(b)
-					else:
-						try:
-							splitted=base.rsplit('.',1)
-							b=eval('autosar.'+base)
-						except Exception as e:
-							raise AssertionError(f'imported namespace {base} does not exist')
-						if splitted[1] in self.namedbases:
-							raise AssertionError(f'imported namespace {base} imported twize')
-						self.namedbases[splitted[1]]=b
-			def get(self,relref):
-				basename=relref.split('.',1)
-				if basename[0] in self.namedbases:
-					try:
-						return eval('autosar.'+self.namedbases[basename[0]]+('.'+basename[1] if basename[1]!='' else ''))
-					except Exception as e:
-						raise AssertionError(f'relative path {relref} does not exist')
-				else:
-					res=eval('self.bases.'+relref)
-					if res.isNone():
-						raise AssertionError(f'relative path {relref} does not exist')
-					elif len(res) > 1:
-						raise AssertionError(f'multiple hits for relative path {relref}: {res.abspath()}')
-					return res[0]
-		bases=Bases(self.referencebases)
-		for component in self.components:
-			component.complete(bases)
+		pass
 
 packagelist=ModelList()
 def LoadArtext(filename):
@@ -848,13 +943,35 @@ def LoadArtext(filename):
 			raise AssertionError('Invalid end of file')
 		except AssertionError as e:
 			raise AssertionError(f'Error: {e.args[0]} in file {filename} line {keyiter._lineidx} col {keyiter._curpos} {keyiter._buf}')
-				
-	print('done')
 	
-LoadArtext('../../Application_Code_files/SWU_EPOS_GTM/src/EPOS_swc.swcd')
+		for package in packagelist:
+			package.create_bases()
+			for component in package.components:
+				component.complete(package.bases)
+			for typeref in package.types:
+				typeref.complete(package.bases)
+			package.components=None
+			for intbeh in package.intbehaviors:
+				keyiter=intbeh.keyiter
+				try:
+					intbeh.interpret(package.path,keyiter,package.bases)
+				except StopIteration as e:
+					raise AssertionError('Invalid end of file')
+				except AssertionError as e:
+					raise AssertionError(f'Error: {e.args[0]} in file {filename} line {keyiter._lineidx} col {keyiter._curpos} {keyiter._buf}')
+			package.complete()
+
+	print('done')
+
+	try:
+		for package in packagelist:
+			package.complete()
+	except AssertionError as e:
+		raise AssertionError(f'Error: {e.args[0]}')
 
 try:
-	for package in packagelist:
-		package.complete()
-except AssertionError as e:
-	raise AssertionError(f'Error: {e.args[0]}')
+	autosar.EPOS_pkg.edit().delete()
+except:
+	pass
+LoadArtext('../../Application_Code_files/SWU_EPOS_GTM/src/EPOS_swc.swcd')
+
