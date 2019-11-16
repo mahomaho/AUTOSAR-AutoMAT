@@ -77,7 +77,7 @@ class WordIterator():
 					
 class Bases():
 	def __init__(self,bases):
-		self.bases=ModelList()
+		self.bases=ModelList((autosar,))
 		self.namedbases={}
 		for base in bases:
 			if base.endswith('.*'):
@@ -119,18 +119,21 @@ def shortName(key):
 		raise AssertionError(f'Invalid shortName {key}')
 	return m.group(1)
 
+def ASSERT(val):
+	if not val:
+		raise AssertionError('Unexpected content')
+
 _ref=re.compile('\^?[a-zA-Z]\w*(\.\^?[a-zA-Z]\w*)*(\.\*)?')
 def ref(key,depth=None):
 	if depth is None:
 		m=_ref.match(key)
 		if not m or m.end() != len(key):
 			raise AssertionError(f'Invalid reference format {key}')
-		return key
 	else:
 		m=re.match(f'\^?[a-zA-Z]\w*(\.\^?[a-zA-Z]\w*){depth}')
 		if not m or m.end() != len(key):
 			raise AssertionError(f'Invalid reference format {key}')
-		return key
+	return key.replace('^','')
 
 def floatval(key):
 	try:
@@ -270,12 +273,10 @@ class Component():
 class Runnable():
 	path=None
 	def __init__(self):
-		self.refs2set=[]
-
 		self.waitpoints=[]
 		self.modeAccessPoint=[]
 		self.modeSwitchPoint=[]
-	def interpret(self,intbeh,keyiter,bases):
+	def interpret(self,intbeh,keyiter,package):
 		swc=intbeh._model.parent()
 		nextkey=next(keyiter)
 		concurrent=False
@@ -295,13 +296,13 @@ class Runnable():
 		while nextkey != '{':
 			if nextkey == 'in':
 				while True:
-					self.refs2set.append((self.path,'RUNS_INSIDE_EXCLUSIVE_AREA_REFS',shortName(next(keyiter))))
+					package.refs2set.append((self.path,'RUNS_INSIDE_EXCLUSIVE_AREA_REFS',shortName(next(keyiter))))
 					nextkey=next(keyiter)
 					if nextkey!=',':
 						break
 			elif nextkey == 'uses':
 				while True:
-					self.refs2set.append((self.path,'CAN_ENTER_EXCLUSIVE_AREA_REFS',shortName(next(keyiter))))
+					package.refs2set.append((self.path,'CAN_ENTER_EXCLUSIVE_AREA_REFS',shortName(next(keyiter))))
 					nextkey=next(keyiter)
 					if nextkey!=',':
 						break
@@ -369,8 +370,9 @@ class Runnable():
 				if nextkey == 'as':
 					name=shortName(next(keyiter))
 					nextkey=next(keyiter)
-				access=self.path.PARAMETER_ACCESSS().PARAMETER_ACCESS(name)
-				self.refs2set.append((access,'LOCAL_PARAMETER_REF',param))
+				
+				access=self.path.PARAMETER_ACCESSS().PARAMETER_ACCESS(name).ACCESSED_PARAMETER() #.LOCAL_PARAMETER_REF(intbeh._model.abspath()+'/'+param,DEST='PARAMETER-DATA-PROTOTYPE')
+				package.refs2set.append((access,'LOCAL_PARAMETER_REF',intbeh._model.abspath()[1:].replace('/','.')+'.'+param))
 			elif nextkey=='dataSendPoint':
 				nextkey=SetAccess(self,keyiter,'DATA_SEND_POINTS','PROVIDED_INTERFACE_TREF')
 			elif nextkey=='dataWriteAccess':
@@ -519,11 +521,11 @@ class InternalBehavior():
 			elif nextkey=='{':
 				count+=1
 		return next(keyiter,None)
-	def interpret(self,package,keyiter,bases):
+	def interpret(self,package,keyiter):
 		name=shortName(next(keyiter))
 		if next(keyiter) != 'for':
 			raise AssertionError(f'Invalid behavior structure, expected for not {nextkey}')
-		self.path=modeleditor(getattr(package._model,shortName(next(keyiter))),file=package._fileInfo,undo=package._undo).INTERNAL_BEHAVIORS().SWC_INTERNAL_BEHAVIOR(name) # fix this when new api is there
+		self.path=modeleditor(getattr(package.path._model,shortName(next(keyiter))),file=package.path._fileInfo,undo=package.path._undo).INTERNAL_BEHAVIORS().SWC_INTERNAL_BEHAVIOR(name) # fix this when new api is there
 		nextkey=next(keyiter,None)
 		if nextkey is None or nextkey != '{':
 			return nextkey
@@ -532,12 +534,11 @@ class InternalBehavior():
 			if nextkey == 'runnable':
 				runnable=Runnable()
 				self.runnables.append(runnable)
-				nextkey=runnable.interpret(self.path, keyiter,bases)
+				nextkey=runnable.interpret(self.path, keyiter,package)
 			elif nextkey=='sharedParam':
-				nextkey=next(keyiter)
-				ref(nextkey)
-				nextkey=next(keyiter)
-				shortName(nextkey)
+				typeref=ref(next(keyiter))
+				param=self.path.SHARED_PARAMETERS().PARAMETER_DATA_PROTOTYPE(shortName(next(keyiter)))
+				package.refs2set.append((param,'TYPE_TREF',typeref))
 				nextkey=next(keyiter)
 				if nextkey == 'initValue':
 					nextkey=next(keyiter)
@@ -569,8 +570,6 @@ class InternalBehavior():
 
 class Interface():
 	path=None
-	def __init__(self):
-		self.refs2set=[]
 	def interpret(self,package,keyiter):
 		nextkey=next(keyiter)
 		service=False
@@ -579,7 +578,7 @@ class Interface():
 			if nextkey == 'service':
 				service=True
 				nextkey=next(keyiter)
-			self.path=package.ELEMENTS().CLIENT_SERVER_INTERFACE(shortName(nextkey))
+			self.path=package.path.ELEMENTS().CLIENT_SERVER_INTERFACE(shortName(nextkey))
 			if next(keyiter) != '{':
 				raise AssertionError('Expected start if group, {')
 			nextkey=next(keyiter)
@@ -612,7 +611,7 @@ class Interface():
 							typename=ref(next(keyiter))
 							arg=op.ARGUMENTS().ARGUMENT_DATA_PROTOTYPE(shortName(next(keyiter)))
 							arg.DIRECTION(dir)
-							self.refs2set.append((arg,'TYPE_TREF',typename))
+							package.refs2set.append((arg,'TYPE_TREF',typename))
 							nextkey=next(keyiter)
 						nextkey=next(keyiter)
 				else:
@@ -622,7 +621,7 @@ class Interface():
 			if nextkey == 'service':
 				service=True
 				nextkey=next(keyiter)
-			self.path=package.ELEMENTS().SENDER_RECEIVER_INTERFACE(shortName(nextkey))
+			self.path=package.path.ELEMENTS().SENDER_RECEIVER_INTERFACE(shortName(nextkey))
 			if next(keyiter) != '{':
 				raise AssertionError('Expected start if group, {')
 			nextkey=next(keyiter)
@@ -630,7 +629,7 @@ class Interface():
 				if nextkey=='data':
 					typename=ref(next(keyiter))
 					data=self.path.DATA_ELEMENTS().VARIABLE_DATA_PROTOTYPE(shortName(next(keyiter)))
-					self.refs2set.append((data,'TYPE_TREF',typename))
+					package.refs2set.append((data,'TYPE_TREF',typename))
 					nextkey=next(keyiter)
 				else:
 					raise AssertionError(f'Invalid specification {nextkey}')
@@ -657,13 +656,12 @@ class ArrayType():
 		nextkey=next(keyiter)
 		if nextkey=='impl':
 			self.typeoftype=nextkey
-			nextkey=next(keyiter)
-			self.elementtype=ref(nextkey)
+			self.elementtype=ref(next(keyiter))
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
 			self.path=package.ELEMENTS().IMPLEMENTATION_DATA_TYPE(name)
-			self.path.CATEGORY('ARRAY')
 			self.element=self.path.SUB_ELEMENTS().IMPLEMENTATION_DATA_TYPE_ELEMENT(name)
+			self.path.CATEGORY('ARRAY')
 			self.element.ARRAY_SIZE(len)
 			self.element.ARRAY_SIZE_SEMANTICS('FIXED-SIZE')
 		elif nextkey=='app':
@@ -673,8 +671,8 @@ class ArrayType():
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
 			self.path=package.ELEMENTS().APPLICATION_ARRAY_DATA_TYPE(name)
-			self.path.CATEGORY('ARRAY')
 			self.element=self.path.ELEMENT(name)
+			self.path.CATEGORY('ARRAY')
 			self.element.ARRAY_SIZE_SEMANTICS('FIXED-SIZE')
 			self.element.MAX_NUMBER_OF_ELEMENTS(len)
 		else:
@@ -684,23 +682,45 @@ class ArrayType():
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
 			self.path=package.ELEMENTS().APPLICATION_ARRAY_DATA_TYPE(name)
+			self.element=self.path.ELEMENT(name)
 			self.path.CATEGORY('ARRAY')
-			element=self.path.ELEMENT(name)
-			element.ARRAY_SIZE_SEMANTICS('FIXED-SIZE')
-			element.MAX_NUMBER_OF_ELEMENTS(len)
+			self.element.ARRAY_SIZE_SEMANTICS('FIXED-SIZE')
+			self.element.MAX_NUMBER_OF_ELEMENTS(len)
+			self.implpath=package.ELEMENTS().IMPLEMENTATION_DATA_TYPE(name+'Impl')
+			self.implelement=self.implpath.SUB_ELEMENTS().IMPLEMENTATION_DATA_TYPE_ELEMENT(name+'Impl')
+			self.implpath.CATEGORY('ARRAY')
+			self.implelement.ARRAY_SIZE(len)
+			self.implelement.ARRAY_SIZE_SEMANTICS('FIXED-SIZE')
+			map=selp.path.parent().DATA_TYPE_MAPPING_SET('dataTypeMappingSet').DATA_TYPE_MAPS().DATA_TYPE_MAP()
+			map.APPLICATION_DATA_TYPE_REF(self.path._model)
+			map.IMPLEMENTATION_DATA_TYPE_REF(self.implpath._model)
 
 		return next(keyiter,None)
-
-	def complete(self, bases):
-		if self.typeoftype=='app':
-			pass
-		elif self.typeoftype=='impl':
-			pass
+	def complete(self,referencebases):
+		reftype=referencebases.get(self.elementtype)
+		if self.typeoftype == 'impl':
+			if reftype.type_name()=='IMPLEMENTATION_DATA_TYPE':
+				self.element.CATEGORY('TYPE_REFERENCE')
+				self.element.SW_DATA_DEF_PROPS().SW_DATA_DEF_PROPS_VARIANTS().SW_DATA_DEF_PROPS_CONDITIONAL().IMPLEMENTATION_DATA_TYPE_REF(reftype)
+			else:
+				self.element.CATEGORY('VALUE')
+				self.element.SW_DATA_DEF_PROPS().SW_DATA_DEF_PROPS_VARIANTS().SW_DATA_DEF_PROPS_CONDITIONAL().BASE_TYPE_REF(reftype)
+		elif self.typeoftype == 'app':
+			self.element.CATEGORY('VALUE')
+			self.element.TYPE(reftype)
 		else:
-			pass
+			self.element.CATEGORY('VALUE')
+			self.element.TYPE(reftype)
+			reftype=referencebases.get(self.elementtype+'Impl')
+			self.implelement.CATEGORY('TYPE_REFERENCE')
+			self.implelement.SW_DATA_DEF_PROPS().SW_DATA_DEF_PROPS_VARIANTS().SW_DATA_DEF_PROPS_CONDITIONAL().IMPLEMENTATION_DATA_TYPE_REF(reftype)
+		
 		
 class Type():
+	package=None
 	path=None
+	implpath=None
+	extend=None
 	base=None
 	typeclass=None
 	typeoftype='default'
@@ -709,6 +729,7 @@ class Type():
 	encoding=None
 	allowNaN=False
 	def interpret(self,package,keyiter,typeclass):
+		self.package=package
 		if typeclass=='boolean':
 			self.min=0
 			self.max=1
@@ -724,12 +745,25 @@ class Type():
 			nextkey=next(keyiter)
 			if typeclass=='fixed':
 				raise AssertionError('Only allowed to have a compu method with a physical representation on application datatypes')
+			name=shortName(nextkey)
+			self.path=package.ELEMENTS().IMPLEMENTATION_DATA_TYPE(name)
+			self.implpath=self.path			
 		elif nextkey=='app':
 			self.typeoftype=nextkey
 			nextkey=next(keyiter)
-		elif nextkey=='default':
-			nextkey=next(keyiter)
-		name=shortName(nextkey)
+			name=shortName(nextkey)
+			self.path=package.ELEMENTS().APPLICATION_PRIMITIVE_DATA_TYPE(name)
+			self.implpath=None
+		else:
+			if nextkey=='default':
+				nextkey=next(keyiter)
+			name=shortName(nextkey)
+			self.path=package.ELEMENTS().APPLICATION_PRIMITIVE_DATA_TYPE(name)
+			self.implpath=package.ELEMENTS().IMPLEMENTATION_DATA_TYPE(name+'Impl')
+			map=package.ELEMENTS().DATA_TYPE_MAPPING_SET('dataTypeMappingSet').DATA_TYPE_MAPS().DATA_TYPE_MAP()
+			map.APPLICATION_DATA_TYPE_REF(self.path._model)
+			map.IMPLEMENTATION_DATA_TYPE_REF(self.implpath._model)
+		
 		nextkey=next(keyiter,None)
 		compu=None
 		slope=1.0
@@ -799,7 +833,6 @@ class Type():
 				break
 		dc=None
 		if self.typeoftype=='impl':
-			self.path=package.ELEMENTS().IMPLEMENTATION_DATA_TYPE(name)
 			if min is not None or max is not None:
 				dc=package.ELEMENTS().DATA_CONSTR('DC_'+name)
 				ic=dc.DATA_CONSTR_RULES().DATA_CONSTR_RULE().INTERNAL_CONSTRS()
@@ -808,14 +841,13 @@ class Type():
 				if max is not None:
 					ic.UPPER_LIMIT(max).set_attribute('INTERVAL-TYPE',maxtype.upper())		
 		else:
-			self.path=package.ELEMENTS().APPLICATION_PRIMITIVE_DATA_TYPE(name)
 			if min is not None or max is not None:
 				dc=package.ELEMENTS().DATA_CONSTR('DC_'+name)
 				pc=dc.DATA_CONSTR_RULES().DATA_CONSTR_RULE().PHYSICAL_CONSTRS()
 				if min is not None:
-					pc.LOWER_LIMIT(min).set_attribute('INTERVAL-TYPE',mintype)
+					pc.LOWER_LIMIT(min).set_attribute('INTERVAL-TYPE',mintype.upper())
 				if max is not None:
-					pc.UPPER_LIMIT(max).set_attribute('INTERVAL-TYPE',maxtype)
+					pc.UPPER_LIMIT(max).set_attribute('INTERVAL-TYPE',maxtype.upper())
 		if typeclass=='fixed':
 			compu=package.ELEMENTS().COMPU_METHOD('COMPU_'+name)
 			compu.CATEGORY('LINEAR')
@@ -833,6 +865,20 @@ class Type():
 		if dc is not None:
 			self.props.DATA_CONSTR_REF(dc._model)
 		return nextkey
+	def complete(self,referencebases):
+		if self.extend is not None:
+			reftype=referencebases.get(self.extend)
+			if self.implpath is None:
+				#typeref must be an impl type
+				map=self.package.ELEMENTS().DATA_TYPE_MAPPING_SET('dataTypeMappingSet').DATA_TYPE_MAPS().DATA_TYPE_MAP()
+				map.APPLICATION_DATA_TYPE_REF(self.path._model)
+				map.IMPLEMENTATION_DATA_TYPE_REF(reftype)
+			elif reftype.type_name()=='IMPLEMENTATION_DATA_TYPE':
+				self.implpath.CATEGORY('TYPE_REFERENCE')
+				self.props.IMPLEMENTATION_DATA_TYPE_REF(reftype)
+			else:
+				self.props.BASE_TYPE_REF(reftype)
+				
 
 class DataConstraint():
 	def interpret(self,package,keyiter):
@@ -867,18 +913,64 @@ class DataConstraint():
 				break
 		return next(keyiter,None)
 				
-				
+class Implementation():
+	def interpret(self,package,keyiter):
+		implementation=package.path.ELEMENTS().SWC_IMPLEMENTATION(shortName(next(keyiter)))
+		ASSERT(next(keyiter)=='for')
+		package.refs2set.append((implementation,'BEHAVIOR_REF',ref(next(keyiter))))
+		nextkey=next(keyiter)
+		if nextkey=='compiler':
+			compiler=implementation.COMPILERS().COMPILER(shortName(next(keyiter)))
+			ASSERT(next(keyiter)=='vendor')
+			nextkey=next(keyiter)
+			ASSERT(nextkey[0]=='"' and nextkey[-1]=='"')
+			compiler.VENDOR(nextkey[1:-1])
+			ASSERT(next(keyiter)=='version')
+			nextkey=next(keyiter)
+			ASSERT(nextkey[0]=='"' and nextkey[-1]=='"')
+			compiler.VERSION(nextkey[1:-1])
+			nextkey=next(keyiter)
+		ASSERT(nextkey=='{')
+		nextkey=next(keyiter)
+		while nextkey != '}':
+			if nextkey=='language':
+				nextkey=next(keyiter)
+				ASSERT(nextkey in ('c','cpp','java'))
+				implementation.PROGRAMMING_LANGUAGE(nextkey.upper())
+			elif nextkey=='codeDescriptor':
+				nextkey=next(keyiter)
+				ASSERT(nextkey[0]=='"' and nextkey[-1]=='"')
+				implementation.CODE_DESCRIPTORS().CODE(nextkey[1:-1])
+			elif nextkey=='requiredRTEVendor':
+				nextkey=next(keyiter)
+				ASSERT(nextkey[0]=='"' and nextkey[-1]=='"')
+				implementation.REQUIRED_RTE_VENDOR(nextkey[1:-1])
+			elif nextkey=='codeGenerator':
+				nextkey=next(keyiter)
+				ASSERT(nextkey[0]=='"' and nextkey[-1]=='"')
+				implementation.USED_CODE_GENERATOR(nextkey[1:-1])
+			elif nextkey=='swVersion':
+				nextkey=next(keyiter)
+				ASSERT(nextkey[0]=='"' and nextkey[-1]=='"')
+				implementation.SW_VERSION(nextkey[1:-1])
+			elif nextkey=='vendorId':
+				implementation.VENDOR_ID(next(keyiter))
+			else:
+				ASSERT(0)
+			nextkey=next(keyiter)
+		return 	next(keyiter,None)
+
 
 class ArPackage():
 	path=None
 	def __init__(self):
+		self.refs2set=[]
 		self.referencebases=[]
 		self.components=ModelList()
 		self.types=[]
 		self.intbehaviors=[]
 		self.dataTypeMappingSets=[]
 		self.implementations=[]
-		self.interfaces=[]
 		self.modeGroup=[]
 	def interpret(self,package,keyiter):
 			for name in next(keyiter).split('.'):
@@ -900,8 +992,7 @@ class ArPackage():
 					nextkey=intbeh.skip(keyiter)
 				elif nextkey == 'interface':
 					interface=Interface()
-					self.interfaces.append(interface)
-					nextkey=interface.interpret(self.path, keyiter)
+					nextkey=interface.interpret(self, keyiter)
 				elif nextkey == 'array':
 					datatype=ArrayType()
 					self.types.append(datatype)
@@ -914,16 +1005,21 @@ class ArPackage():
 				elif nextkey == 'dataConstraint':
 					dataConstraint=DataConstraint()
 					nextkey=dataConstraint.interpret(self.path, keyiter)
+				elif nextkey=='implementation':
+					implementation=Implementation()
+					nextkey=implementation.interpret(self, keyiter)
 				else:
 					return nextkey
 	def create_bases(self):
 		self.bases=Bases(self.referencebases)		
 	def complete(self):
-		pass
+		for to,name,val in self.refs2set:
+			getattr(to,name)(self.bases.get(val))
 
 packagelist=ModelList()
 def LoadArtext(filename):
 	outfilename=filename[:-4]+'arxml'
+	global editor
 	editor=autosar.edit(file=outfilename)
 	with open(filename) as file:
 		keyiter=WordIterator(file)
@@ -946,20 +1042,21 @@ def LoadArtext(filename):
 	
 		for package in packagelist:
 			package.create_bases()
-			for component in package.components:
-				component.complete(package.bases)
 			for typeref in package.types:
 				typeref.complete(package.bases)
+			package.types=None
+			for component in package.components:
+				component.complete(package.bases)
 			package.components=None
 			for intbeh in package.intbehaviors:
 				keyiter=intbeh.keyiter
 				try:
-					intbeh.interpret(package.path,keyiter,package.bases)
+					intbeh.interpret(package,keyiter)
 				except StopIteration as e:
 					raise AssertionError('Invalid end of file')
 				except AssertionError as e:
 					raise AssertionError(f'Error: {e.args[0]} in file {filename} line {keyiter._lineidx} col {keyiter._curpos} {keyiter._buf}')
-			package.complete()
+			package.intbehaviors=None
 
 	print('done')
 
@@ -974,4 +1071,4 @@ try:
 except:
 	pass
 LoadArtext('../../Application_Code_files/SWU_EPOS_GTM/src/EPOS_swc.swcd')
-
+editor.save()
