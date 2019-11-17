@@ -17,6 +17,8 @@
 import re
 from AutoMAT import *
 import itertools
+import os
+import argparse
 
 
 class WordIterator():
@@ -34,7 +36,7 @@ class WordIterator():
 		if isinstance(obj,str):
 			self._lineiter=iter(obj.splitlines())
 		else:
-			self._lineiter=iter(obj)
+			self._lineiter=iter(obj.readlines())
 		self._buf=next(self._lineiter)
 	def split(self):
 		import itertools
@@ -119,9 +121,13 @@ def shortName(key):
 		raise AssertionError(f'Invalid shortName {key}')
 	return m.group(1)
 
-def ASSERT(val):
-	if not val:
-		raise AssertionError('Unexpected content')
+def ASSERT_EQ(tested,expected):
+	if tested!=expected:
+		raise AssertionError(f'Unexpected content, expected {expected} but received {tested}.')
+
+def ASSERT_IN(tested,expected):
+	if tested not in expected:
+		raise AssertionError(f'Unexpected content, expected one of {expected} but received {tested}.')
 
 _ref=re.compile('\^?[a-zA-Z]\w*(\.\^?[a-zA-Z]\w*)*(\.\*)?')
 def ref(key,depth=None):
@@ -149,15 +155,14 @@ def intval(key):
 
 class Port():
 	path=None
-	ifref=None
 	def __init__(self):
 		self.comspecs=[]
-	def interpret(self,package,keyiter,nextkey):
+	def interpret(self,package,component,keyiter,nextkey):
 		if nextkey == 'server':
-			self.path=package.PORTS().P_PORT_PROTOTYPE(next(keyiter))
+			self.path=component.PORTS().P_PORT_PROTOTYPE(next(keyiter))
 			if next(keyiter) != 'provides':
 				raise AssertionError(f'Server must provide an interface, not {nextkey}')
-			self.ifref=next(keyiter)
+			package.refs2set_1.append((self.path,'PROVIDED_INTERFACE_TREF',ref(next(keyiter))))
 			nextkey=next(keyiter)
 			if nextkey == '{':
 				nextkey=next(keyiter)
@@ -172,16 +177,16 @@ class Port():
 					nextkey=next(keyiter)
 				nextkey=next(keyiter)
 		elif nextkey == 'client':
-			self.path=package.PORTS().R_PORT_PROTOTYPE(next(keyiter))
+			self.path=component.PORTS().R_PORT_PROTOTYPE(next(keyiter))
 			if next(keyiter) != 'requires':
 				raise AssertionError(f'Receiver requires an interface, not {nextkey}')
-			self.ifref=next(keyiter)
+			package.refs2set_1.append((self.path,'REQUIRED_INTERFACE_TREF',ref(next(keyiter))))
 			nextkey=next(keyiter)
 		elif nextkey == 'sender':
-			self.path=package.PORTS().P_PORT_PROTOTYPE(next(keyiter))
+			self.path=component.PORTS().P_PORT_PROTOTYPE(next(keyiter))
 			if next(keyiter) != 'provides':
 				raise AssertionError(f'Sender must provide an interface, not {nextkey}')
-			self.ifref=next(keyiter)
+			package.refs2set_1.append((self.path,'PROVIDED_INTERFACE_TREF',ref(next(keyiter))))
 			nextkey=next(keyiter)
 			if nextkey == '{':
 				nextkey=next(keyiter)
@@ -201,33 +206,29 @@ class Port():
 						raise AssertionError(f'Expected queuedComSpec or unqueuedComSpec, not {nextkey}')
 				nextkey=next(keyiter)
 		elif nextkey == 'receiver':
-			self.path=package.PORTS().R_PORT_PROTOTYPE(next(keyiter))
+			self.path=component.PORTS().R_PORT_PROTOTYPE(next(keyiter))
 			if next(keyiter) != 'requires':
 				raise AssertionError(f'Receiver requires an interface, not {nextkey}')
-			self.ifref=next(keyiter)
+			package.refs2set_1.append((self.path,'REQUIRED_INTERFACE_TREF',ref(next(keyiter))))
 			nextkey=next(keyiter)
 		elif nextkey == 'param':
 			name=next(keyiter)
 			nextkey=next(keyiter)
 			if nextkey=='provides':
-				self.path=package.PORTS().R_PORT_PROTOTYPE(name)
+				self.path=component.PORTS().R_PORT_PROTOTYPE(name)
+				package.refs2set_1.append((self.path,'PROVIDED_INTERFACE_TREF',ref(next(keyiter))))
 			elif nextkey=='requires':
-				self.path=package.PORTS().R_PORT_PROTOTYPE(name)
+				self.path=component.PORTS().R_PORT_PROTOTYPE(name)
+				package.refs2set_1.append((self.path,'REQUIRED_INTERFACE_TREF',ref(next(keyiter))))
 			elif nextkey=='requiresAndProvides':
-				self.path=package.PORTS().PR_PORT_PROTOTYPE(name)
+				self.path=component.PORTS().PR_PORT_PROTOTYPE(name)
+				package.refs2set_1.append((self.path,'PROVIDED_REQUIRED_INTERFACE_TREF',ref(next(keyiter))))
 			else:
 				raise AssertionError(f'Parameter port requires,provides or both, an interface, not {nextkey}')
-			self.ifref=next(keyiter)
 			nextkey=next(keyiter)
 		else:
 			raise AssertionError(f'Invalid port specification {nextkey}')
 		return nextkey
-	def complete(self,referencebases):
-		ifref=referencebases.get(self.ifref)
-		if self.path._model.type() is autosar_r4p0.P_PORT_PROTOTYPE:
-			self.path.PROVIDED_INTERFACE_TREF(ifref)
-		else:
-			self.path.REQUIRED_INTERFACE_TREF(ifref)
 
 class Component():
 	path=None
@@ -236,17 +237,17 @@ class Component():
 	def interpret(self,package,keyiter):
 		nextkey=next(keyiter)
 		if nextkey=='service':
-			self.path=package.ELEMENTS().SERVICE_SW_COMPONENT_TYPE(next(keyiter))
+			self.path=package.path.ELEMENTS().SERVICE_SW_COMPONENT_TYPE(next(keyiter))
 		elif nextkey=='sensorActuator':
-			self.path=package.ELEMENTS().SENSOR_ACTUATOR_SW_COMPONENT_TYPE(next(keyiter))
+			self.path=package.path.ELEMENTS().SENSOR_ACTUATOR_SW_COMPONENT_TYPE(next(keyiter))
 		elif nextkey=='param':
-			self.path=package.ELEMENTS().PARAMETER_SW_COMPONENT_TYPE(next(keyiter))
+			self.path=package.path.ELEMENTS().PARAMETER_SW_COMPONENT_TYPE(next(keyiter))
 		elif nextkey=='ecuAbstraction':
-			self.path=package.ELEMENTS().ECU_ABSTRACTION_SW_COMPONENT_TYPE(next(keyiter))
+			self.path=package.path.ELEMENTS().ECU_ABSTRACTION_SW_COMPONENT_TYPE(next(keyiter))
 		elif nextkey=='application':
-			self.path=package.ELEMENTS().APPLICATION_SW_COMPONENT_TYPE(next(keyiter))
+			self.path=package.path.ELEMENTS().APPLICATION_SW_COMPONENT_TYPE(next(keyiter))
 		elif nextkey=='complexDeviceDriver':
-			self.path=package.ELEMENTS().COMPLEX_DEVICE_DRIVER_SW_COMPONENT_TYPE(next(keyiter))
+			self.path=package.path.ELEMENTS().COMPLEX_DEVICE_DRIVER_SW_COMPONENT_TYPE(next(keyiter))
 		else:
 			raise AssertionError('Invalid component specification')
 		nextkey=next(keyiter,None)
@@ -261,14 +262,11 @@ class Component():
 			while nextkey != '}':
 				port=Port()
 				self.ports.append(port)
-				nextkey=port.interpret(self.path,keyiter,nextkey)
+				nextkey=port.interpret(package,self.path,keyiter,nextkey)
 		nextkey=next(keyiter)
 		if nextkey != '}':
 			raise AssertionError('missing end for component group')
 		return next(keyiter,None)
-	def complete(self,referencebases):
-		for port in self.ports:
-			port.complete(referencebases)
 
 class Runnable():
 	path=None
@@ -477,14 +475,28 @@ class Runnable():
 				nextkey=next(keyiter)
 				if nextkey=='entry':
 					nextkey=next(keyiter)
+					activation='ON-ENTRY'
 				elif nextkey=='exit':
 					nextkey=next(keyiter)
-				ref(nextkey)
+					activation='ON-EXIT'
+				else:
+					activation='ON-ACCESS'					
+				mode=ref(nextkey).split('.',2)
+				port=getattr(swc,mode[0])
 				nextkey=next(keyiter)
 				if nextkey == 'as':
+					name=shortName(next(keyiter))
 					nextkey=next(keyiter)
-					shortName(nextkey)
-					nextkey=next(keyiter)
+				else:
+					name='Ev_'+mode[0]+'_'+mode[1]+'_'+mode[2]
+				ev=intbeh.EVENTS().SWC_MODE_SWITCH_EVENT(name)
+				ev.ACTIVATION(activation)
+				iref=ev.MODE_IREFS().MODE_IREF()
+				iref.CONTEXT_PORT_REF(port)
+				modedeclgroup=getattr(port.REQUIRED_INTERFACE_TREF.dest(),mode[1])
+				iref.CONTEXT_MODE_DECLARATION_GROUP_PROTOTYPE_REF(modedeclgroup)
+				iref.TARGET_MODE_DECLARATION_REF(getattr(modedeclgroup.TYPE_TREF.dest(),mode[2]))
+				ev.START_ON_EVENT_REF(self.path._model)
 			elif nextkey=='timingEvent':
 				period=floatval(next(keyiter))
 				nextkey=next(keyiter)
@@ -563,7 +575,28 @@ class InternalBehavior():
 							nextkey=next(keyiter)
 					else:
 						pass
-				
+			elif nextkey=='portAPIOption':
+				portAPIOption=self.path.PORT_API_OPTIONS().PORT_API_OPTION()
+				portAPIOption.PORT_REF(getattr(self.path._model.parent(),shortName(next(keyiter))))
+				nextkey=next(keyiter)
+				if nextkey=='{':
+					while True:
+						val=portAPIOption.PORT_ARG_VALUES().PORT_DEFINED_ARGUMENT_VALUE()
+						val.VALUE_TYPE_TREF(package.bases.get(next(keyiter)))
+						val.VALUE().NUMERICAL_VALUE_SPECIFICATION().VALUE(next(keyiter))
+						nextkey=next(keyiter)
+						if nextkey == ',':
+							continue
+						break
+					ASSERT_EQ(nextkey,'}')
+					nextkey=next(keyiter)
+			elif nextkey=='dataTypeMappings':
+				ASSERT_EQ(next(keyiter),'{')
+				nextkey=next(keyiter)
+				while nextkey!='}':
+					self.path.DATA_TYPE_MAPPING_REFS().DATA_TYPE_MAPPING_REF(package.bases.get(ref(nextkey)))
+					nextkey=next(keyiter)
+				nextkey=next(keyiter)
 			else:
 				raise AssertionError(f'Unexpected property {nextkey}')
 		return next(keyiter,None)
@@ -611,7 +644,7 @@ class Interface():
 							typename=ref(next(keyiter))
 							arg=op.ARGUMENTS().ARGUMENT_DATA_PROTOTYPE(shortName(next(keyiter)))
 							arg.DIRECTION(dir)
-							package.refs2set.append((arg,'TYPE_TREF',typename))
+							package.refs2set_1.append((arg,'TYPE_TREF',typename))
 							nextkey=next(keyiter)
 						nextkey=next(keyiter)
 				else:
@@ -629,10 +662,22 @@ class Interface():
 				if nextkey=='data':
 					typename=ref(next(keyiter))
 					data=self.path.DATA_ELEMENTS().VARIABLE_DATA_PROTOTYPE(shortName(next(keyiter)))
-					package.refs2set.append((data,'TYPE_TREF',typename))
+					package.refs2set_1.append((data,'TYPE_TREF',typename))
 					nextkey=next(keyiter)
 				else:
 					raise AssertionError(f'Invalid specification {nextkey}')
+		elif nextkey=='modeSwitch':
+			nextkey=next(keyiter)
+			if nextkey == 'service':
+				service=True
+				nextkey=next(keyiter)
+			self.path=package.path.ELEMENTS().MODE_SWITCH_INTERFACE(shortName(nextkey))
+			ASSERT_EQ(next(keyiter),'{')
+			ASSERT_EQ(next(keyiter),'mode')
+			modedecl=ref(next(keyiter))
+			mode=self.path.MODE_GROUP(shortName(next(keyiter)))
+			package.refs2set_1.append((mode,'TYPE_TREF',modedecl))
+			ASSERT_EQ(next(keyiter),'}')
 		else:
 			raise AssertionError(f'Unsupported interface type {nextkey}')
 		self.path.IS_SERVICE(service)
@@ -643,8 +688,6 @@ class ArrayType():
 	element=None
 	typeoftype='default'
 	elementtype=None
-	def __init__(self):
-		self.refs2set=[]
 	def _getlen(self,keyiter):
 		if next(keyiter) != '[':
 			raise AssertionError('Invalid array, expected [')
@@ -691,7 +734,7 @@ class ArrayType():
 			self.implpath.CATEGORY('ARRAY')
 			self.implelement.ARRAY_SIZE(len)
 			self.implelement.ARRAY_SIZE_SEMANTICS('FIXED-SIZE')
-			map=selp.path.parent().DATA_TYPE_MAPPING_SET('dataTypeMappingSet').DATA_TYPE_MAPS().DATA_TYPE_MAP()
+			map=self.path.parent().DATA_TYPE_MAPPING_SET('dataTypeMappingSet').DATA_TYPE_MAPS().DATA_TYPE_MAP()
 			map.APPLICATION_DATA_TYPE_REF(self.path._model)
 			map.IMPLEMENTATION_DATA_TYPE_REF(self.implpath._model)
 
@@ -916,47 +959,53 @@ class DataConstraint():
 class Implementation():
 	def interpret(self,package,keyiter):
 		implementation=package.path.ELEMENTS().SWC_IMPLEMENTATION(shortName(next(keyiter)))
-		ASSERT(next(keyiter)=='for')
+		ASSERT_EQ(next(keyiter),'for')
 		package.refs2set.append((implementation,'BEHAVIOR_REF',ref(next(keyiter))))
 		nextkey=next(keyiter)
 		if nextkey=='compiler':
 			compiler=implementation.COMPILERS().COMPILER(shortName(next(keyiter)))
-			ASSERT(next(keyiter)=='vendor')
+			ASSERT_EQ(next(keyiter),'vendor')
 			nextkey=next(keyiter)
-			ASSERT(nextkey[0]=='"' and nextkey[-1]=='"')
+			ASSERT_EQ(nextkey[0],'"')
+			ASSERT_EQ(nextkey[-1],'"')
 			compiler.VENDOR(nextkey[1:-1])
-			ASSERT(next(keyiter)=='version')
+			ASSERT_EQ(next(keyiter),'version')
 			nextkey=next(keyiter)
-			ASSERT(nextkey[0]=='"' and nextkey[-1]=='"')
+			ASSERT_EQ(nextkey[0],'"')
+			ASSERT_EQ(nextkey[-1],'"')
 			compiler.VERSION(nextkey[1:-1])
 			nextkey=next(keyiter)
-		ASSERT(nextkey=='{')
+		ASSERT_EQ(nextkey,'{')
 		nextkey=next(keyiter)
 		while nextkey != '}':
 			if nextkey=='language':
 				nextkey=next(keyiter)
-				ASSERT(nextkey in ('c','cpp','java'))
+				ASSERT_IN(nextkey,('c','cpp','java'))
 				implementation.PROGRAMMING_LANGUAGE(nextkey.upper())
 			elif nextkey=='codeDescriptor':
 				nextkey=next(keyiter)
-				ASSERT(nextkey[0]=='"' and nextkey[-1]=='"')
+				ASSERT_EQ(nextkey[0],'"')
+				ASSERT_EQ(nextkey[-1],'"')
 				implementation.CODE_DESCRIPTORS().CODE(nextkey[1:-1])
 			elif nextkey=='requiredRTEVendor':
 				nextkey=next(keyiter)
-				ASSERT(nextkey[0]=='"' and nextkey[-1]=='"')
+				ASSERT_EQ(nextkey[0],'"')
+				ASSERT_EQ(nextkey[-1],'"')
 				implementation.REQUIRED_RTE_VENDOR(nextkey[1:-1])
 			elif nextkey=='codeGenerator':
 				nextkey=next(keyiter)
-				ASSERT(nextkey[0]=='"' and nextkey[-1]=='"')
+				ASSERT_EQ(nextkey[0],'"')
+				ASSERT_EQ(nextkey[-1],'"')
 				implementation.USED_CODE_GENERATOR(nextkey[1:-1])
 			elif nextkey=='swVersion':
 				nextkey=next(keyiter)
-				ASSERT(nextkey[0]=='"' and nextkey[-1]=='"')
+				ASSERT_EQ(nextkey[0],'"')
+				ASSERT_EQ(nextkey[-1],'"')
 				implementation.SW_VERSION(nextkey[1:-1])
 			elif nextkey=='vendorId':
 				implementation.VENDOR_ID(next(keyiter))
 			else:
-				ASSERT(0)
+				ASSERT_EQ(0,1)
 			nextkey=next(keyiter)
 		return 	next(keyiter,None)
 
@@ -965,62 +1014,81 @@ class ArPackage():
 	path=None
 	def __init__(self):
 		self.refs2set=[]
+		self.refs2set_1=[]
 		self.referencebases=[]
-		self.components=ModelList()
 		self.types=[]
 		self.intbehaviors=[]
 		self.dataTypeMappingSets=[]
 		self.implementations=[]
-		self.modeGroup=[]
 	def interpret(self,package,keyiter):
-			for name in next(keyiter).split('.'):
-				package=package.AR_PACKAGES().AR_PACKAGE(name)
-			self.path=package
-			nextkey=next(keyiter,None)
-			while nextkey is not None:
-				if nextkey == 'import':
-					self.referencebases.append(next(keyiter))
-					nextkey=next(keyiter,None)
-				elif nextkey == 'component':
-					component=Component()
-					self.components.append(component)
-					nextkey=component.interpret(self.path,keyiter)
-				elif nextkey == 'internalBehavior':
-					intbeh=InternalBehavior()
-					self.intbehaviors.append(intbeh)
-					intbeh.keyiter=keyiter.split()
-					nextkey=intbeh.skip(keyiter)
-				elif nextkey == 'interface':
-					interface=Interface()
-					nextkey=interface.interpret(self, keyiter)
-				elif nextkey == 'array':
-					datatype=ArrayType()
-					self.types.append(datatype)
-					nextkey=datatype.interpret(self.path, keyiter)
-				elif nextkey in ('int','real','boolean','fixed','enum'):
-					datatype=Type()
-					self.types.append(datatype)
-					nextkey=datatype.interpret(self.path, keyiter,nextkey)
-				#elif typeclass=='record':
-				elif nextkey == 'dataConstraint':
-					dataConstraint=DataConstraint()
-					nextkey=dataConstraint.interpret(self.path, keyiter)
-				elif nextkey=='implementation':
-					implementation=Implementation()
-					nextkey=implementation.interpret(self, keyiter)
-				else:
-					return nextkey
+		nextkey=ref(next(keyiter))
+		self.referencebases.append(nextkey+'.*')
+		for name in nextkey.split('.'):
+			package=package.AR_PACKAGES().AR_PACKAGE(name)
+		self.path=package
+		nextkey=next(keyiter,None)
+		while nextkey is not None:
+			if nextkey == 'import':
+				self.referencebases.append(ref(next(keyiter)))
+				nextkey=next(keyiter,None)
+			elif nextkey == 'component':
+				component=Component()
+				nextkey=component.interpret(self,keyiter)
+			elif nextkey == 'internalBehavior':
+				intbeh=InternalBehavior()
+				self.intbehaviors.append(intbeh)
+				intbeh.keyiter=keyiter.split()
+				nextkey=intbeh.skip(keyiter)
+			elif nextkey == 'interface':
+				interface=Interface()
+				nextkey=interface.interpret(self, keyiter)
+			elif nextkey == 'array':
+				datatype=ArrayType()
+				self.types.append(datatype)
+				nextkey=datatype.interpret(self.path, keyiter)
+			elif nextkey in ('int','real','boolean','fixed','enum'):
+				datatype=Type()
+				self.types.append(datatype)
+				nextkey=datatype.interpret(self.path, keyiter,nextkey)
+			#elif typeclass=='record':
+			elif nextkey=='modeGroup':
+				modeGroup=self.path.ELEMENTS().MODE_DECLARATION_GROUP(shortName(next(keyiter)))
+				nextkey=next(keyiter)
+				initial=None
+				if nextkey=='initial':
+					initial=shortName(next(keyiter))
+					nextkey=next(keyiter)
+				ASSERT_EQ(nextkey,'{')
+				nextkey=next(keyiter)
+				while True:
+					mode=modeGroup.MODE_DECLARATIONS().MODE_DECLARATION(shortName(nextkey))
+					nextkey=next(keyiter)
+					if nextkey=='=':
+						mode.VALUE(intval(next(keyiter)))
+						nextkey=next(keyiter)
+					if nextkey!=',':
+						break
+					nextkey=next(keyiter)
+				ASSERT_EQ(nextkey,'}')
+				if initial is not None:
+					modeGroup.INITIAL_MODE_REF(getattr(modeGroup._model,initial))
+				nextkey=next(keyiter)
+			elif nextkey == 'dataConstraint':
+				dataConstraint=DataConstraint()
+				nextkey=dataConstraint.interpret(self.path, keyiter)
+			elif nextkey=='implementation':
+				implementation=Implementation()
+				nextkey=implementation.interpret(self, keyiter)
+			else:
+				return nextkey
 	def create_bases(self):
 		self.bases=Bases(self.referencebases)		
 	def complete(self):
 		for to,name,val in self.refs2set:
 			getattr(to,name)(self.bases.get(val))
 
-packagelist=ModelList()
-def LoadArtext(filename):
-	outfilename=filename[:-4]+'arxml'
-	global editor
-	editor=autosar.edit(file=outfilename)
+def LoadArtext(packagelist,filename,outfile):
+	editor=autosar.edit(file=outfile)
 	with open(filename) as file:
 		keyiter=WordIterator(file)
 		nextkey=next(keyiter,None)
@@ -1040,35 +1108,58 @@ def LoadArtext(filename):
 		except AssertionError as e:
 			raise AssertionError(f'Error: {e.args[0]} in file {filename} line {keyiter._lineidx} col {keyiter._curpos} {keyiter._buf}')
 	
-		for package in packagelist:
-			package.create_bases()
-			for typeref in package.types:
-				typeref.complete(package.bases)
-			package.types=None
-			for component in package.components:
-				component.complete(package.bases)
-			package.components=None
-			for intbeh in package.intbehaviors:
-				keyiter=intbeh.keyiter
-				try:
-					intbeh.interpret(package,keyiter)
-				except StopIteration as e:
-					raise AssertionError('Invalid end of file')
-				except AssertionError as e:
-					raise AssertionError(f'Error: {e.args[0]} in file {filename} line {keyiter._lineidx} col {keyiter._curpos} {keyiter._buf}')
-			package.intbehaviors=None
-
-	print('done')
+def FinishArtext(packagelist):
+	for package in packagelist:
+		package.create_bases()
+		for typeref in package.types:
+			typeref.complete(package.bases)
+		package.types=None
+		try:
+			for to,name,val in package.refs2set_1:
+				getattr(to,name)(package.bases.get(val))
+		except Exception as e:
+			package.bases.get(val)
+			raise AssertionError(f'Error: Failed to set {val} in parameter {name} of {to.abspath}.')
+		package.refs2set_1=None
+		for intbeh in package.intbehaviors:
+			try:
+				intbeh.interpret(package,intbeh.keyiter)
+			except StopIteration as e:
+				raise AssertionError('Error: Invalid end of file')
+			except AssertionError as e:
+				raise AssertionError(f'Error: {e.args[0]} in file {filename} line {intbeh.keyiter._lineidx} col {intbeh.keyiter._curpos} {intbeh.keyiter._buf}')
+		package.intbehaviors=None
 
 	try:
 		for package in packagelist:
 			package.complete()
+		package=None
 	except AssertionError as e:
 		raise AssertionError(f'Error: {e.args[0]}')
 
-try:
-	autosar.EPOS_pkg.edit().delete()
-except:
-	pass
-LoadArtext('../../Application_Code_files/SWU_EPOS_GTM/src/EPOS_swc.swcd')
-editor.save()
+
+def main(argv):
+	_parser = argparse.ArgumentParser(description='ARTEXT compiler from AutoMAT')
+	_parser.add_argument('-o', '--outputFile', nargs='?', help='file to save merged model to, default files with extension replaced to arxml are created', default=None)
+	_parser.add_argument('-d', '--outputDir', nargs='?', help='directory for saved files. Ignored if ouputFile set', default=None)
+	_parser.add_argument('files', nargs=argparse.REMAINDER, help='artext files to load', default=[]) # , type=argparse.FileType('r')
+	_args = _parser.parse_args(argv)
+
+
+	try:
+		autosar.EPOS_pkg.edit().delete()
+	except:
+		pass
+	packagelist=ModelList()
+	for file in _args.files:
+		if _args.outputFile is None:
+			if _args.outputDir is not None:
+				outfile=_args.outputDir+'/'+os.path.basename(file).rsplit('.',1)[0]+'.arxml'
+			else:
+				outfile=file.rsplit('.',1)[0]+'.arxml'
+		else:
+			outfile=_args.files
+		LoadArtext(packagelist,file,outfile)
+	FinishArtext(packagelist)
+	autosar.edit().save()
+	print('done')

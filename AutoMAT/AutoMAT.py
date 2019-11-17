@@ -350,7 +350,7 @@ class modeleditor():
 				def on_call_ref(value,DEST=None):
 					nonlocal e
 					if DEST is None:
-						DEST=value.type_name()
+						DEST=value.type().__name__
 						val=value.abspath()
 					else:
 						val=value
