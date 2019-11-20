@@ -679,34 +679,113 @@ class modeleditorlist():
 	_undo=None
 	_arg=None
 	def __init__(self,model,arg,undo,fileInfo):
-		self._model=model
-		self._arg=arg
-		self._undo=undo
-		self._fileInfo=fileInfo
+		self.__dict__['_model']=model
+		self.__dict__['_arg']=arg
+		self.__dict__['_undo']=undo
+		self.__dict__['_fileInfo']=fileInfo
+	def __getattr__(self,name):
+		siblings=getattr(self._model,self._arg)
+		if siblings.isNone():
+			return ModelList()
+		getattr(siblings,name)
+		siblingtype=getattr(siblings[0].type(),name)
+		if callable(siblingtype) or not issubclass(siblingtype,modelbase):
+			return getattr(siblings,name)
+		return siblings.foreach(lambda e:getattr(modeleditor(e,file=self._fileInfo,undo=self._undo),name))
+	def __setattr__(self,name,val):
+		siblings=getattr(self._model,self._arg)
+		if hasattr(name,__iter__):
+			self.__delattr__(name)
+			for idx,n in enumerate(val):
+				self[idx]=n
+		else:
+			for e in siblings:
+				setattr(modeleditor(e,file=self._fileInfo,undo=self._undo),name,val)
+	def __delattr__(self,name):
+		siblings=getattr(self._model,self._arg)
+		for e in siblings:
+			delattr(modeleditor(e,file=self._fileInfo,undo=self._undo),name)
+	def insert(self,index,val):
+		partype=self._model.type(self._arg)
+		if partype is type(val):
+			raise AssertionError('Not implemented yet')
+		
 	def __getitem__(self,key):
-		pass
+		siblings=getattr(self._model,self._arg)
+		if isinstance(key,int):
+			if key < len(siblings):
+				if key > -len(siblings):
+					return modeleditor(siblings[key],file=self._fileInfo,undo=self._undo)
+				elif key==-len(siblings):
+					# add new container first in list
+					pass
+				else:
+					raise ValueError('Index out of range')
+			elif key==len(siblings):
+				# add new container first in list
+				pass
+			else:
+				raise ValueError('Index out of range')
+		elif not issubclass(self._model.type(self._arg),model_namedcontainer):
+			raise AttributeError('this is not a list of named containers, index must be integer')
+		else:
+			res=siblings[key]
+			if res.isNone():
+				# create namedContainer with name key
+				if self._fileInfo is None:
+					content=self._model._content.items()
+				else:
+					content=((self._fileInfo,self._model._content[self._fileInfo]),)
+				ocs={}
+				ed=self._model._ed(self._arg)
+				for fileInfo,parent_ in content:
+					xml=ed.elementBinding().compatibleValue(str(key))
+					ed.setOrAppend(parent_.value,xml)
+					oc = next(oc for oc in parent_.value.orderedContent() if oc.value == xml)
+					ocs[fileInfo]=oc
+				sibling=self._model.type(self._arg)(ocs, self._model)
+				if self._undo is not None:
+					class Undo():
+						_path=sibling.abspath()
+						def redo(self,undo=None):
+							modeleditor(autosar.getRef(self._path),undo=undo).delete()
+					self._undo.append(Undo())
+				return modeleditor(sibling,self._undo,self._fileInfo)
+			else:
+				modeleditor(res,file=self._fileInfo,undo=self._undo)
+
 	def __setitem__(self,key,val):
-		pass
+		siblings=getattr(self._model,self._arg)
+		if not isinstance(key,int) or key < len(siblings) and key > -len(siblings):
+			modeleditor(siblings[key],file=self._fileInfo,undo=self._undo).set(val)
+		elif key==len(siblings):
+			pass
+		elif key==-len(siblings):
+			pass
+		else:
+			raise ValueError('index out of range')
 	def __delitem__(self,key):
-		pass
+		siblings=getattr(self._model,self._arg)
+		siblings[key].delete()
 	def __iter__(self):
-		pass
+		siblings=getattr(self._model,self._arg)
+		return siblings.foreach(lambda e:modeleditor(e,file=self._fileInfo,undo=self._undo)).__iter__()
 
 class modeleditor_():
 	_model=None
 	_fileInfo=None
 	_undo=None
 	def __dir__(self):
-		ret=self._model.type().__dir__()
+		ret=dir(self._model.type())
 		if isinstance(self._model, model_namedcontainer):
-			ret+=tuple(self._model._subs.keys())
+			ret+=list(x for x in self._model._subs.keys() if not x.startswith('_'))
 	def __init__(self,_model,undo=None,file=None):
-		self._model=_model
-		self._undo=undo
+		self.__dict__['_model']=_model
+		self.__dict__['_undo']=undo
 		if file is not None:
 			if not isinstance(file,FileInfo):
 				file=FileInfo.get(file)
-			self._fileInfo=file
+			self.__dict__['_fileInfo']=file
 			if self._fileInfo not in _model._content:
 				if isinstance(_model,model_rootcontainer):
 					if undo is not None:
@@ -721,8 +800,120 @@ class modeleditor_():
 					autosar._merge(newroot,self._fileInfo)
 				else:
 					path=model.abspath().replace('/','.')
-					root=autosar.edit(file=self._fileInfo,undo=undo)
+					root=modeleditor(autosar,file=self._fileInfo,undo=undo)
 					eval('root'+path)
+	def set(self,val):
+		partype=self._model.type(name)
+		if partype is type(val):
+			raise AssertionError('Not implemented yet')
+		if partype._pyxb._IsSimpleTypeContent():
+			if val==self._model.value():
+				# already correct value, return
+				return
+			if len(self._model._content) > 1:
+				# merged container
+				raise ValueError('Cannot change value to merged container when file is specified')
+			if issubclass(partype,model_ref):
+				partype._ed('DEST')(par,val.type().__name__)
+				val=val.abspath()
+			else:
+				val=self._model._val2string(val)
+			if self._undo is not None:
+				class Undo():
+					_path=self._model.abspath()
+					_val=self._model.value()
+					def redo(self,undo=None):
+						autosar.getRef(self._path).edit(undo=undo).set(self._val)
+				self._undo.append(Undo())
+			xml=self._model._content.values().__iter__().__next__().value
+			# ensure that value is ok
+			xml._CompatibleValue(val)
+			# clear old content
+			xml.reset()
+			# set the new value
+			xml.append(val)
+			# todo, call set callback
+		elif partype._pyxb._IsMixed():
+			oldval=self._model.value()
+			changeval=val!=oldval
+			if self.fileInfo is not None:
+				if changeval and len(self._model._values) > 1 or (len(self._model._values) > 0 and self._fileInfo not in self._model._values):
+					# merged container
+					raise ValueError('Cannot change value to merged container when file is specified')
+				content=((self.fileInfo,self._model._content[self.fileInfo]),)
+			else:
+				content=self._model._content.items()
+			val=self._model._val2string(val)
+			for fileInfo,oc in content:
+				if fileInfo not in self._model.values:
+					nec=pyxb.binding.basis.NonElementContent(val)
+					oc.value.orderedContent().append(nec)
+					self._model.values[fileInfo]=nec
+					if self._undo is not None:
+						class Undo():
+							_path=self._model.abspath()
+							_file=fileInfo.filename
+							def redo(self,undo=None):
+								model=autosar.getRef(self._path)
+								model.edit(undo=undo,file=self._file).delete()
+						self._undo.append(Undo())
+				elif changeval:
+					self._model.values[fileInfo].value=val
+					if self._undo is not None:
+						class Undo():
+							_path=self._model.abspath()
+							_file=fileInfo.filename
+							_value=oldval
+							def redo(self,undo=None):
+								model=autosar.getRef(self._path)
+								model.edit(undo=undo,file=self._file).set(self._value)
+						self._undo.append(Undo())
+			if changeval:
+				#todo: call set cb
+				pass
+		else:
+			raise AssertionError('Not implemented yet')
+	def delete(self):
+		if self._fileInfo is None:
+			content=self._model._content.items()
+		else:
+			content=((self._fileInfo,self._model._content[self._fileInfo]),)
+		for fileInfo,oc in content:
+			parent=self._model._parent._content[fileInfo].value
+			if self._undo is not None:
+				class Undo():
+					_pos = parent.orderedContent().index(oc)
+					_path = self._model.enclosing_container().abspath()
+					_name = oc.elementDeclaration.id()
+					_dom = oc.value.toDOM() #todo: convert to xml instead
+					_file=fileInfo.__str__()
+					def redo(self, undo=None):
+						model = autosar.getRef(self._path)
+						fileInfo=FileInfo.get(self._file)
+						xml=model._content[fileInfo].value
+						e = next(x for x in xml._ElementMap.values() if x.id() == self._name)
+						restored = e.elementBinding().typeDefinition().Factory(_dom_node=self._dom, _from_xml=True)
+						e.setOrAppend(xml,restored)
+						# move to correct index
+						oc = next(x for x in xml.orderedContent() if x.value == restored)
+						xml.orderedContent().remove(oc)
+						xml.orderedContent().insert(self._pos, oc)
+						model._merge_or_set_sibling(oc,fileInfo)
+						if undo is not None:
+							class Redo():
+								_path = model.abspath()
+								_file=fileInfo.__str__()
+								def redo(self, undo=None):
+									xml = autosar.getRef(self._path)
+									xml.edit(undo,self._file).delete()
+							undo.append(Redo())
+				self._undo.append(Undo())
+			self._model._remove(fileInfo)
+			parent.orderedContent().remove(oc)
+			if oc.elementDeclaration.isPlural():
+				getattr(parent,oc.elementDeclaration.id()).remove(oc.value)
+			else:
+				setattr(parent,oc.elementDeclaration.id(),None)
 	def __setattr__(self,name,val):
 		#self._model._set(name,val,self._fileInfo,self._undo)
 		if isinstance(val,modeleditor):
@@ -740,25 +931,52 @@ class modeleditor_():
 					if len(par._content) > 1 or self._fileInfo not in par._content:
 						# merged container
 						raise ValueError('Cannot change value to merged container when file is specified')
-					self.__getattr__(name).set(val)
-					
-					content=((self._fileInfo,self._model._content[self._fileInfo]),)
-				else:
-					content=self._model._content.items()
-				for fileInfo,oc in content:
-					ed.set(oc.value,par._val2string(val))
+				self.__getattr__(name).set(val)
+				return
 			else:
 				# step into the container to ensure that content in file
 				self.__getattr__(name)
 				return
-				
-		val=self._model._val2string(val)
-		
-		ret=getattr(self._model,name)
-		if ret.isNone():
-			ret=self._model.type(name)._create(self,name,val)
 		else:
-			ret._set(self,val)
+			if self._fileInfo is not None:
+				content=((self._fileInfo,self._model.content[self._fileInfo]),)
+			else:
+				content=self._model._content.items()
+			if partype._pyxb._IsSimpleTypeContent():
+				if issubclass(partype,model_ref):
+					dest=val.type().__name__
+					ed_DEST=partype._ed('DEST')
+					val=val.abspath()
+				else:
+					val=self._model._val2string(val)
+				os={}
+				for fileInfo,oc in content:
+					par=partype._pyxb.Factory(val)
+					if issubclass(par,model_ref):
+						# set the DEST attribute
+						ed_DEST(par,dest)
+					ed.set(oc.value,par)
+					os[fileInfo]=oc.value.orderedContent()[-1]
+				newpar=partype(self._model,os)
+			elif partype._pyxb._IsMixed():
+				val=self._model._val2string(val)
+				os={}
+				for fileInfo,oc in content:
+					par=partype._pyxb.Factory()
+					nec=pyxb.binding.basis.NonElementContent(val)
+					par.orderedContent().append(nec)
+					ed.set(oc.value,par)
+					os[fileInfo]=oc.value.orderedContent()[-1]
+				newpar=partype(self._model,os)
+			else:
+				raise AssertionError('Not implemented yet')
+			if self._undo is not None:
+				class Undo():
+					_path=newpar.abspath()
+					_file=self._fileInfo.fileName if self._fileInfo is not None else None
+					def redo(self,undo=None):
+						autosar.getRef(self._path).edit(file=self._file,undo=undo).delete()
+			# todo, call create callback
 	def __getattr__(self,name):
 		# test if name in _model
 		ret=getattr(self._model,name)
@@ -771,7 +989,7 @@ class modeleditor_():
 			subtype=self._model.type(name)
 			if subtype._pyxb._ContentTypeTag is subtype._pyxb._CT_SIMPLE:
 				raise AttributeError('Cannot autocreate simple content without a value to set')
-			if hasattr(subtype._pyxb,'UUID'):
+			if issubclass(subtype,model_namedcontainer):
 				raise AttributeError('Cannot autocreate named container without a value to set')
 			if self._fileInfo is None:
 				fileInfos=self._model._content.items()
@@ -779,10 +997,10 @@ class modeleditor_():
 				fileInfos=((self._fileInfo,self._model._content[self._fileInfo]),)
 			oc={}
 			for fileInfo,content in fileInfos:
-				xml=ret._pyxb()
+				xml=subtype._pyxb()
 				ed.set(content.value,xml)
 				oc[fileInfo]=content.value.orderedContent()[-1]
-			ret=subtype(self._model,oc)
+			ret=subtype(oc,self._model)
 			# todo: call create cb
 			if self._undo is not None:
 				class Undo():
@@ -791,9 +1009,9 @@ class modeleditor_():
 						modeleditor(autosar.getRef(path),undo=undo)._delete()
 				self._undo.append(Undo())
 			return modeleditor(ret,undo=self._undo,file=self._fileInfo)
-		elif callable(ret):
-			# name is a function, return it
-			return ret
+		elif isinstance(ret,ModelList):
+			# plural container, return modeleditorlist
+			return modeleditorlist(self._model,name,self._undo,self._fileInfo)
 		elif isinstance(ret,modelbase):
 			if self._fileInfo is None or self._fileInfo in ret._content:
 				# no need to create model, return
@@ -817,9 +1035,11 @@ class modeleditor_():
 							modeleditor(autosar.getRef(self._abspath),undo=undo,file=file)._delete()
 					self._undo.append(Undo())
 			return modeleditor(ret,undo=self._undo,file=self._fileInfo)
+		elif callable(ret):
+			# name is a function, return it
+			return ret
 		else:
-			# plural container, return modeleditorlist
-			return modeleditorlist(self._model,name,self._undo,self._fileInfo)
+			raise AssertionError("Shoudn't reach this point")
 	def __delattr__(self,name):
 		pass
 

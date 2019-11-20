@@ -1038,6 +1038,7 @@ class ArPackage():
 				intbeh=InternalBehavior()
 				self.intbehaviors.append(intbeh)
 				intbeh.keyiter=keyiter.split()
+				intbeh.keyiter.file=keyiter.file
 				nextkey=intbeh.skip(keyiter)
 			elif nextkey == 'interface':
 				interface=Interface()
@@ -1091,6 +1092,7 @@ def LoadArtext(packagelist,filename,outfile):
 	editor=autosar.edit(file=outfile)
 	with open(filename) as file:
 		keyiter=WordIterator(file)
+		keyiter.file=filename
 		nextkey=next(keyiter,None)
 		try:
 			while nextkey is not None:
@@ -1127,7 +1129,7 @@ def FinishArtext(packagelist):
 			except StopIteration as e:
 				raise AssertionError('Error: Invalid end of file')
 			except AssertionError as e:
-				raise AssertionError(f'Error: {e.args[0]} in file {filename} line {intbeh.keyiter._lineidx} col {intbeh.keyiter._curpos} {intbeh.keyiter._buf}')
+				raise AssertionError(f'Error: {e.args[0]} in file {intbeh.keyiter.file} line {intbeh.keyiter._lineidx} col {intbeh.keyiter._curpos} {intbeh.keyiter._buf}')
 		package.intbehaviors=None
 
 	try:
@@ -1147,6 +1149,8 @@ def main(argv):
 
 
 	try:
+		#autosar.edit().__dir__()
+		#autosar.edit().AR_PACKAGES.AR_PACKAGE['asdf__'].ELEMENTS
 		autosar.EPOS_pkg.edit().delete()
 	except:
 		pass
