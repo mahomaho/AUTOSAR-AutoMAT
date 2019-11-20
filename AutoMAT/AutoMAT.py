@@ -216,7 +216,10 @@ class modeleditor():
 								autosar.edit(file=self._file.__str__(),undo=undo).delete()
 						undo.append(UndoCreate())
 					import AUTOSAR
-					model._merge(AUTOSAR.AUTOSAR_(),self._fileInfo)
+					newroot=AUTOSAR.AUTOSAR_()
+					newroot._setNamespaceContext(AUTOSAR.Namespace)
+					self._fileInfo.modified=True
+					model._merge(newroot,self._fileInfo)
 					break
 				containers.append(model)
 				model=parent
@@ -252,6 +255,7 @@ class modeleditor():
 				e.append(parent.value,xml)
 				oc = next(oc for oc in parent.value.orderedContent() if oc.value is xml)
 				sibling=sibling_type({fileInfo:oc}, self._model)
+				fileInfo.modified=True
 				if self._undo is not None:
 					class Undo():
 						_path=sibling.abspath()
@@ -263,6 +267,7 @@ class modeleditor():
 				if self._fileInfo is None or self._fileInfo in sibling._content:
 					return modeleditor(sibling,self._undo,self._fileInfo)
 				parent=self._model._content[self._fileInfo]
+				self._fileInfo.modified=True
 				xml=e.elementBinding().typeDefinition()()
 				e.set(parent.value,xml)
 				oc = next(oc for oc in parent.value.orderedContent() if oc.value == xml)
@@ -285,6 +290,7 @@ class modeleditor():
 					e.set(parent.value,xml)
 					oc = next(oc for oc in parent.value.orderedContent() if oc.value == xml)
 					ocs[fileInfo]=oc
+					fileInfo.modified=True
 				sibling=sibling_type(ocs, self._model)
 				if self._undo is not None:
 					class Undo():
@@ -386,6 +392,7 @@ class modeleditor():
 					if self._fileInfo is None or self._fileInfo in sibling._content:
 						return modeleditor(sibling,undo=self._undo,file=None)
 					xml=e.elementBinding().compatibleValue(short_name)
+					self._fileInfo.modified=True
 					parent=self._model._content[self._fileInfo]
 					e.append(parent.value,xml)
 					oc = next(oc for oc in parent.value.orderedContent() if oc.value == xml)
@@ -405,6 +412,7 @@ class modeleditor():
 					ocs={}
 					for fileInfo,parent_ in content:
 						xml=e.elementBinding().compatibleValue(str(short_name))
+						fileInfo.modified=True
 						e.setOrAppend(parent_.value,xml)
 						oc = next(oc for oc in parent_.value.orderedContent() if oc.value == xml)
 						ocs[fileInfo]=oc
@@ -708,7 +716,9 @@ class modeleditor_():
 								autosar.edit(file=self._file.__str__(),undo=undo)._delete()
 						undo.append(UndoCreate())
 					import AUTOSAR
-					autosar._merge(AUTOSAR.AUTOSAR_(),self._fileInfo)
+					newroot=AUTOSAR.AUTOSAR_()
+					newroot._setNamespaceContext(AUTOSAR.Namespace)
+					autosar._merge(newroot,self._fileInfo)
 				else:
 					path=model.abspath().replace('/','.')
 					root=autosar.edit(file=self._fileInfo,undo=undo)

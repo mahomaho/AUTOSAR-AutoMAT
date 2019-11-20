@@ -1158,7 +1158,7 @@ def main(argv):
 			else:
 				outfile=file.rsplit('.',1)[0]+'.arxml'
 		else:
-			outfile=_args.files
+			outfile=_args.outputFile
 		LoadArtext(packagelist,file,outfile)
 	FinishArtext(packagelist)
 	autosar.edit().save()
