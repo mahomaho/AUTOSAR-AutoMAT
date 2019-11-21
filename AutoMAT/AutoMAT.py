@@ -1851,7 +1851,7 @@ class modelbase_conf_containerbase(modelbase_conf,metaclass=_modelbase_conf_cont
 	def __repr__(self):
 		return f'{self.abspath()}**<{self.definition().abspath()}>**'
 	def siblings(self):
-		return self._xml.siblings().siblings().select(lambda e,_def:e.DEFINITION_REF.dest().parent() == _def,self._def).conf()
+		return self._xml.siblings().select(lambda e:isinstance(e,model_container)).siblings().select(lambda e,_def:e.DEFINITION_REF.dest().parent() == _def,self._def).conf()
 	@classmethod
 	def sibling_type_names(cls):
 		return ModelList(cls.definition()._subs.keys())
