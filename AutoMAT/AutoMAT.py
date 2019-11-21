@@ -1831,7 +1831,7 @@ class _modelbase_conf_containerbase_metaclass(type):
 
 class modelbase_conf_containerbase(modelbase_conf,metaclass=_modelbase_conf_containerbase_metaclass):
 	def __dir__(self):
-		return super().__dir__() + tuple(set(self._xml.siblings().siblings().select(lambda e,_def:e.DEFINITION_REF.dest().parent() == _def,self._def).conf().type_name()))
+		return super().__dir__() + tuple(set(self._xml.siblings().select(lambda e:isinstance(e,model_container)).siblings().select(lambda e,_def:e.DEFINITION_REF.dest().parent() == _def,self._def).conf().type_name()))
 	def __getattr__(self, name):
 		if name in self._def._subs and self.upperMultiplicity(name) == 1:
 			p = self._def._subs[name]
