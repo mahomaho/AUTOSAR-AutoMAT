@@ -1498,6 +1498,8 @@ class model_rootcontainer(model_namedcontainer):
 			return current
 	def type_name(self):
 		return 'AUTOSAR'
+	def name(self):
+		return 'AUTOSAR'
 
 class model_mixed(model_container,modelbase_value):
 	_values=None
@@ -1703,22 +1705,48 @@ class modeleditor_conf():
 				container.DEFINITION_REF(_def)
 				return modeleditor_conf(container)
 		elif issubclass(confclass,model_conf_referencebase):
-			def on_call(value,DEST=None):
-				subs=list(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
-				if DEST is None:
-					if issubclass(confclass,model_conf_ECUC_REFERENCE_DEF):
-						value=value.config()
-				if uppermultiplicity <= len(subs):
-					if uppermultiplicity==1:
-						param=modeleditor(subs[0],undo=self._modeleditor._undo,file=self._modeleditor._fileInfo)
-						getattr(param,confclass._value_name)(value,DEST)
-						return modeleditor_conf(param)
-					raise AssertionError('Error: upper multiplicity already reached')
-				group=getattr(self._modeleditor,confclass._confgroup)()
-				param=getattr(group,confclass._confcontainer)()
-				param.DEFINITION_REF(_def)
-				getattr(param,confclass._value_name)(value,DEST)
-				return modeleditor_conf(param)
+			if issubclass(confclass,model_conf_ECUC_INSTANCE_REFERENCE_DEF):
+				def on_call(value):
+					if isinstance(value,autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF):
+						CONTEXT_ELEMENT_REF=value.CONTEXT_COMPOSITION_REF.value()
+						TARGET_REF=value.TARGET_COMPONENT_REF.value()
+					else:
+						m=re.match('\(([\w\./\[\]]+),([\w\./\[\]]+)\)',value)
+						if m is None or len(m.group(0))!=len(value):
+							raise AssertionError('invalid value format, must be ([ROOT_SW_COMPOSITION_PROTOTYPE],[SW_COMPONENT_PROTOTYPE])')
+						CONTEXT_ELEMENT_REF=m.group(1)
+						TARGET_REF=m.group(2)
+					subs=list(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
+					if uppermultiplicity <= len(subs):
+						if uppermultiplicity==1:
+							param=modeleditor(subs[0],undo=self._modeleditor._undo,file=self._modeleditor._fileInfo)
+							param.VALUE_IREF().CONTEXT_ELEMENT_REF(CONTEXT_ELEMENT_REF,DEST='ROOT_SW_COMPOSITION_PROTOTYPE')
+							param.VALUE_IREF().TARGET_REF(TARGET_REF,DEST='SW_COMPONENT_PROTOTYPE')
+							return modeleditor_conf(param)
+						raise AssertionError('Error: upper multiplicity already reached')
+					group=getattr(self._modeleditor,confclass._confgroup)()
+					param=getattr(group,confclass._confcontainer)()
+					param.DEFINITION_REF(_def)
+					param.VALUE_IREF().CONTEXT_ELEMENT_REF(CONTEXT_ELEMENT_REF,DEST='ROOT_SW_COMPOSITION_PROTOTYPE')
+					param.VALUE_IREF().TARGET_REF(TARGET_REF,DEST='SW_COMPONENT_PROTOTYPE')
+					return modeleditor_conf(param)
+			else:
+				def on_call(value,DEST=None):
+					subs=list(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
+					if DEST is None:
+						if issubclass(confclass,model_conf_ECUC_REFERENCE_DEF):
+							value=value.config()
+					if uppermultiplicity <= len(subs):
+						if uppermultiplicity==1:
+							param=modeleditor(subs[0],undo=self._modeleditor._undo,file=self._modeleditor._fileInfo)
+							getattr(param,confclass._value_name)(value,DEST)
+							return modeleditor_conf(param)
+						raise AssertionError('Error: upper multiplicity already reached')
+					group=getattr(self._modeleditor,confclass._confgroup)()
+					param=getattr(group,confclass._confcontainer)()
+					param.DEFINITION_REF(_def)
+					getattr(param,confclass._value_name)(value,DEST)
+					return modeleditor_conf(param)
 		else:
 			def on_call(value):
 				subs=list(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
@@ -1735,8 +1763,8 @@ class modeleditor_conf():
 				return modeleditor_conf(param)
 		return on_call
 					
-	def save(self, filename=None):
-		self._modeleditor.save(filename)
+	def save():
+		self._modeleditor.save()
 		return self;
 	def delete(self):
 		self._modeleditor.delete()
@@ -1751,7 +1779,7 @@ class modeleditor_conf():
 		return self
 	
 class modelbase_conf():
-	_supported_parap_types = ('ECUC_SYMBOLIC_NAME_REFERENCE_DEF','ECUC_CHOICE_REFERENCE_DEF','ECUC_BOOLEAN_PARAM_DEF','ECUC_INTEGER_PARAM_DEF','ECUC_FLOAT_PARAM_DEF','ECUC_ENUMERATION_PARAM_DEF','ECUC_PARAM_CONF_CONTAINER_DEF','ECUC_CHOICE_CONTAINER_DEF','ECUC_MODULE_DEF','ECUC_REFERENCE_DEF','ECUC_FOREIGN_REFERENCE_DEF','ECUC_STRING_PARAM_DEF','ECUC_FUNCTION_NAME_DEF','ECUC_LINKER_SYMBOL_DEF')
+	_supported_parap_types = ('ECUC_INSTANCE_REFERENCE_DEF','ECUC_SYMBOLIC_NAME_REFERENCE_DEF','ECUC_CHOICE_REFERENCE_DEF','ECUC_BOOLEAN_PARAM_DEF','ECUC_INTEGER_PARAM_DEF','ECUC_FLOAT_PARAM_DEF','ECUC_ENUMERATION_PARAM_DEF','ECUC_PARAM_CONF_CONTAINER_DEF','ECUC_CHOICE_CONTAINER_DEF','ECUC_MODULE_DEF','ECUC_REFERENCE_DEF','ECUC_FOREIGN_REFERENCE_DEF','ECUC_STRING_PARAM_DEF','ECUC_FUNCTION_NAME_DEF','ECUC_LINKER_SYMBOL_DEF')
 	_def=ModelList()
 	_confcontainer=None
 	_xml=None
@@ -2072,6 +2100,28 @@ class model_conf_ECUC_SYMBOLIC_NAME_REFERENCE_DEF(model_conf_referencebase):
 		dests=mods.foreach(lambda e:eval('e'+relpath))
 		dests.append(dest)
 		return dests.references().select(lambda e:e.type_name()=='DEFINITION_REF').enclosing_container().conf()
-#class model_conf_ECUC_INSTANCE_REFERENCE_DEF(model_conf_referencebase):
-#	def dest_types(self):
-#		return ModelList([self.definition().DESTINATION_TYPE.value()])
+class model_conf_ECUC_INSTANCE_REFERENCE_DEF(model_conf_referencebase):
+	_confcontainer='ECUC_INSTANCE_REFERENCE_VALUE'
+	_confgroup='REFERENCE_VALUES'
+	_value_name='VALUE_IREF'
+	@classmethod
+	def dest_types(cls):
+		return autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF
+	@classmethod
+	def values(cls):
+		return autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF.instances.foreach(lambda e:AUTOSAR.STRING__SIMPLE(f'({e.CONTEXT_COMPOSITION_REF.value()},{e.TARGET_COMPONENT_REF.value()})'))
+	@classmethod
+	def default_val(cls):
+		return cls.values()[0]
+	def value(self):
+		return AUTOSAR.STRING__SIMPLE('('+self.config().VALUE_IREF.CONTEXT_ELEMENT_REF.value()[0]+','+self.config().VALUE_IREF.TARGET_REF.value()+')')
+	def dest(self):
+		return self.config().VALUE_IREF.TARGET_REF.dest().references().parent().next(lambda e:e.type() is autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF and e.CONTEXT_COMPOSITION_REF.dest() is self.config().VALUE_IREF.CONTEXT_ELEMENT_REF[0].dest())
+	def __repr__(self):
+		return f'{self.value().default("(,)")}**<{self.definition().abspath()}>**'
+	def __getattr__(self, name):
+		raise AttributeError
+	@classmethod
+	def _string2value(cls,_string):
+		return _string
+

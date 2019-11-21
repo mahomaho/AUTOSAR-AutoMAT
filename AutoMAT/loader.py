@@ -79,10 +79,13 @@ class _ModelClient():
 		sys.setrecursionlimit(10000)
 		
 	def connect(self):
-		import rpyc
-		if self.conn != None:
-			self.conn.close()
-		self.conn = rpyc.connect('localhost', 18811, config = {"allow_all_attrs" : True,'allow_pickle':True})
+		try:
+			import rpyc
+			if self.conn != None:
+				self.conn.close()
+			self.conn = rpyc.connect('localhost', 18811, config = {"allow_all_attrs" : True,'allow_pickle':True})
+		except:
+			pass
 
 	def saveChanges(self, processes=None):
 		print('todo')
