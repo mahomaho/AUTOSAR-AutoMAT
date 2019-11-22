@@ -455,15 +455,18 @@ class BswConfigParamsTree(ttk.Treeview):
 				w=ttk.Combobox(self, values=['True','False'], state="readonly")
 				w.set(oldval)
 				w.bind('<<ComboboxSelected>>', self.on_closeedit)
-			elif issubclass(element_type,model_conf_ECUC_INSTANCE_REFERENCE_DEF):
-				literals=getattr(self.parents[0].definition(),typename).ecuc.values()
-				w=ttk.Combobox(self, values=list(literals), state="readonly")
-				w.set(oldval)
-				w.bind('<<ComboboxSelected>>', self.on_closeedit)
+			#elif issubclass(element_type,model_conf_ECUC_INSTANCE_REFERENCE_DEF):
+			#	literals=getattr(self.parents[0].definition(),typename).ecuc.values()
+			#	w=ttk.Combobox(self, values=list(literals), state="readonly")
+			#	w.set(oldval)
+			#	w.bind('<<ComboboxSelected>>', self.on_closeedit)
 			elif issubclass(element_type,model_conf_referencebase):
 				literals=getattr(self.parents[0].definition(),typename).ecuc.values()
 				w=ttk.Combobox(self, values=list(literals.abspath()), state="readonly")
-				w.set(oldval.abspath())
+				if isinstance(oldval,str):
+					w.set(oldval)
+				else:
+					w.set(oldval.abspath())
 				w.bind('<<ComboboxSelected>>', self.on_closeedit)
 			else:
 				class EntryWidget(tk.Entry):

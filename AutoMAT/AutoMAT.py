@@ -199,10 +199,10 @@ class modeleditor():
 		if file is not None:
 			if type(file) is FileInfo:
 				self._fileInfo=file
-				return
+			else:
+				self._fileInfo=FileInfo.get(file)
 			model=_model
 			containers=[]
-			self._fileInfo=FileInfo.get(file)
 			while True:
 				if self._fileInfo in model._content:
 					#file=model._content.value._file.next(lambda e:e==file)
@@ -215,7 +215,6 @@ class modeleditor():
 							def redo(self,undo=None):
 								autosar.edit(file=self._file.__str__(),undo=undo).delete()
 						undo.append(UndoCreate())
-					import AUTOSAR
 					newroot=AUTOSAR.AUTOSAR_()
 					newroot._setNamespaceContext(AUTOSAR.Namespace)
 					self._fileInfo.modified=True
@@ -228,8 +227,15 @@ class modeleditor():
 				for container in containers.__reversed__():
 					if isinstance(container,model_namedcontainer):
 						editor=getattr(editor,container.type_name())(container.name())			
-					else:
+					elif isinstance(container,model_container):
 						editor=getattr(editor,container.type_name())()			
+					else:
+						dom=next(iter(container._content.values())).value.toDOM()
+						xml=container._pyxb.Factory(_dom_node=dom,_from_xml=True)
+						xml._setNamespaceContext(AUTOSAR.Namespace)
+						editor._model._ed(container.type_name()).setOrAppend(editor._model._content[self._fileInfo].value,xml)
+						container._content[self._fileInfo]=editor._model._content[self._fileInfo].value.orderedContent()[-1]
+						editor=modeleditor(container,undo,self._fileInfo)
 	def default(self, value):
 		# for handling of invalid values, if empty array, default will return value
 		return self
@@ -241,7 +247,7 @@ class modeleditor():
 	def __getattr__(self, name):
 		firstFileInfo,firstcontent=next(iter(self._model._content.items()))
 		sibling_type=getattr(type(self._model),name)
-		e=ModelList(firstcontent.value._ElementMap.values()).next(lambda e:e.id()==name)
+		e=self._model._ed(name)
 		def on_call_container():
 			if e.isPlural():
 				if self._fileInfo is None:
@@ -252,6 +258,7 @@ class modeleditor():
 					fileInfo=self._fileInfo
 					parent=self._model._content[fileInfo]
 				xml=sibling_type._pyxb()
+				xml._setNamespaceContext(AUTOSAR.Namespace)
 				e.append(parent.value,xml)
 				oc = next(oc for oc in parent.value.orderedContent() if oc.value is xml)
 				sibling=sibling_type({fileInfo:oc}, self._model)
@@ -391,7 +398,7 @@ class modeleditor():
 					sibling=parent._subs[short_name]
 					if self._fileInfo is None or self._fileInfo in sibling._content:
 						return modeleditor(sibling,undo=self._undo,file=None)
-					xml=e.elementBinding().compatibleValue(short_name)
+					xml=e.elementBinding().compatibleValue(str(short_name))
 					self._fileInfo.modified=True
 					parent=self._model._content[self._fileInfo]
 					e.append(parent.value,xml)
@@ -458,6 +465,7 @@ class modeleditor():
 		depth = 0
 		while source._parent is not None:
 			mod = source._parent.Factory()
+			mod._setNamespaceContext(AUTOSAR.Namespace)
 			oc=next(x for x in source._parent.orderedContent() if x.value == source)
 			eb = next(x for x in mod._ElementMap.values() if x.id() == oc.elementDeclaration.id())
 			eb.setOrAppend(mod,res)
@@ -481,6 +489,10 @@ class modeleditor():
 		with open(filename,"wb") as f:
 			f.write(xml)
 	def delete(self):
+		if isinstance(self._model,model_container):
+			for sibling in self._model._siblings:
+				if self._fileInfo is None or self._fileInfo in sibling._content:
+					modeleditor(sibling, undo=self._undo, file=self._fileInfo).delete() 
 		if self._fileInfo is None:
 			content=self._model._content.items()
 		else:
@@ -500,6 +512,7 @@ class modeleditor():
 						xml=model._content[fileInfo].value
 						e = next(x for x in xml._ElementMap.values() if x.id() == self._name)
 						restored = e.elementBinding().typeDefinition().Factory(_dom_node=self._dom, _from_xml=True)
+						restored._setNamespaceContext(AUTOSAR.Namespace)
 						e.setOrAppend(xml,restored)
 						# move to correct index
 						oc = next(x for x in xml.orderedContent() if x.value == restored)
@@ -827,7 +840,7 @@ class modeleditor_():
 				self._undo.append(Undo())
 			xml=self._model._content.values().__iter__().__next__().value
 			# ensure that value is ok
-			xml._CompatibleValue(val)
+			xml._CompatibleValue(str(val))
 			# clear old content
 			xml.reset()
 			# set the new value
@@ -874,6 +887,10 @@ class modeleditor_():
 		else:
 			raise AssertionError('Not implemented yet')
 	def delete(self):
+		if isinstance(self._model,model_container):
+			for sibling in self._model._siblings:
+				if self._fileInfo is None or self._fileInfo in sibling._content:
+					modeleditor(sibling, undo=self._undo, file=self._fileInfo).delete() 
 		if self._fileInfo is None:
 			content=self._model._content.items()
 		else:
@@ -893,6 +910,7 @@ class modeleditor_():
 						xml=model._content[fileInfo].value
 						e = next(x for x in xml._ElementMap.values() if x.id() == self._name)
 						restored = e.elementBinding().typeDefinition().Factory(_dom_node=self._dom, _from_xml=True)
+						restored._setNamespaceContext(AUTOSAR.Namespace)
 						e.setOrAppend(xml,restored)
 						# move to correct index
 						oc = next(x for x in xml.orderedContent() if x.value == restored)
@@ -951,7 +969,7 @@ class modeleditor_():
 					val=self._model._val2string(val)
 				os={}
 				for fileInfo,oc in content:
-					par=partype._pyxb.Factory(val)
+					par=ed.elementBinding().compatibleValue(str(val))
 					if issubclass(par,model_ref):
 						# set the DEST attribute
 						ed_DEST(par,dest)
@@ -963,6 +981,7 @@ class modeleditor_():
 				os={}
 				for fileInfo,oc in content:
 					par=partype._pyxb.Factory()
+					par._setNamespaceContext(AUTOSAR.Namespace)
 					nec=pyxb.binding.basis.NonElementContent(val)
 					par.orderedContent().append(nec)
 					ed.set(oc.value,par)
@@ -998,6 +1017,7 @@ class modeleditor_():
 			oc={}
 			for fileInfo,content in fileInfos:
 				xml=subtype._pyxb()
+				xml._setNamespaceContext(AUTOSAR.Namespace)
 				ed.set(content.value,xml)
 				oc[fileInfo]=content.value.orderedContent()[-1]
 			ret=subtype(oc,self._model)
@@ -1023,6 +1043,7 @@ class modeleditor_():
 					xml=ret._pyxb.Factory(_dom_node=dom,_from_xml=True)
 				else:
 					xml=ret._pyxb()
+				xml._setNamespaceContext(AUTOSAR.Namespace)
 				parentxml=self._model._content[self._fileInfo].value
 				setattr(parentxml,name,xml)
 				oc=parentxml.orderedContent()[-1]
@@ -1065,7 +1086,8 @@ class modelbase():
 	def _isMerged(self):
 		return len(self._content) > 1
 	def _remove(self,fileInfo):
-		self.siblings().foreach(lambda e:e._remove(fileInfo))
+		if isinstance(self,model_container):
+			self.siblings().foreach(lambda e:e._remove(fileInfo))
 		if len(self._content) > 1:
 			if isinstance(self, model_mixed) and fileInfo in self._values:
 					del self._values[fileInfo]
@@ -1671,6 +1693,15 @@ class modeleditor_conf():
 	_modeleditor=None
 	def __init__(self,editor):
 		self._modeleditor=editor
+		if editor._fileInfo is not None:
+			# ensure that defs are set in the specified file
+			if editor._fileInfo not in editor._model.DEFINITION_REF._content:
+				i=editor
+				while True:
+					modeleditor(i._model.DEFINITION_REF,undo=editor._undo,file=editor._fileInfo)
+					if isinstance(i._model,autosar_r4p0.ECUC_MODULE_CONFIGURATION_VALUES):
+						break
+					i=modeleditor(i._model.parent(),undo=editor._undo,file=editor._fileInfo)
 	def default(self, value):
 		# for handling of invalid values, if empty array, default will return value
 		return self
@@ -1707,28 +1738,25 @@ class modeleditor_conf():
 		elif issubclass(confclass,model_conf_referencebase):
 			if issubclass(confclass,model_conf_ECUC_INSTANCE_REFERENCE_DEF):
 				def on_call(value):
-					if isinstance(value,autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF):
-						CONTEXT_ELEMENT_REF=value.CONTEXT_COMPOSITION_REF.value()
-						TARGET_REF=value.TARGET_COMPONENT_REF.value()
-					else:
-						m=re.match('\(([\w\./\[\]]+),([\w\./\[\]]+)\)',value)
-						if m is None or len(m.group(0))!=len(value):
-							raise AssertionError('invalid value format, must be ([ROOT_SW_COMPOSITION_PROTOTYPE],[SW_COMPONENT_PROTOTYPE])')
-						CONTEXT_ELEMENT_REF=m.group(1)
-						TARGET_REF=m.group(2)
+					if not isinstance(value,autosar_r4p0.SW_COMPONENT_PROTOTYPE):
+						value=autosar.getRef(str(value))
+					CONTEXT_ELEMENT_REF=value.references().enclosing_container().select(lambda e:e.type() is autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF).CONTEXT_COMPOSITION_REF.dest()
 					subs=list(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
 					if uppermultiplicity <= len(subs):
 						if uppermultiplicity==1:
 							param=modeleditor(subs[0],undo=self._modeleditor._undo,file=self._modeleditor._fileInfo)
-							param.VALUE_IREF().CONTEXT_ELEMENT_REF(CONTEXT_ELEMENT_REF,DEST='ROOT_SW_COMPOSITION_PROTOTYPE')
-							param.VALUE_IREF().TARGET_REF(TARGET_REF,DEST='SW_COMPONENT_PROTOTYPE')
+							param.DEFINITION_REF(_def)
+							for contElem in CONTEXT_ELEMENT_REF:
+								param.VALUE_IREF().CONTEXT_ELEMENT_REF(contElem)
+							param.VALUE_IREF().TARGET_REF(value)
 							return modeleditor_conf(param)
 						raise AssertionError('Error: upper multiplicity already reached')
 					group=getattr(self._modeleditor,confclass._confgroup)()
 					param=getattr(group,confclass._confcontainer)()
 					param.DEFINITION_REF(_def)
-					param.VALUE_IREF().CONTEXT_ELEMENT_REF(CONTEXT_ELEMENT_REF,DEST='ROOT_SW_COMPOSITION_PROTOTYPE')
-					param.VALUE_IREF().TARGET_REF(TARGET_REF,DEST='SW_COMPONENT_PROTOTYPE')
+					for contElem in CONTEXT_ELEMENT_REF:
+						param.VALUE_IREF().CONTEXT_ELEMENT_REF(contElem)
+					param.VALUE_IREF().TARGET_REF(value)
 					return modeleditor_conf(param)
 			else:
 				def on_call(value,DEST=None):
@@ -1763,7 +1791,7 @@ class modeleditor_conf():
 				return modeleditor_conf(param)
 		return on_call
 					
-	def save():
+	def save(self):
 		self._modeleditor.save()
 		return self;
 	def delete(self):
@@ -1772,7 +1800,17 @@ class modeleditor_conf():
 		if DEST is not None:
 			getattr(self._modeleditor,self._modeleditor._model.DEFINITION_REF.dest().ecuc._value_name)(value,DEST)
 		else:
-			getattr(self._modeleditor,self._modeleditor._model.DEFINITION_REF.dest().ecuc._value_name)(value)
+			if isinstance(self._modeleditor._model,autosar_r4p0.ECUC_INSTANCE_REFERENCE_VALUE):
+				if not isinstance(value,autosar_r4p0.SW_COMPONENT_PROTOTYPE):
+					value=autosar.getRef(str(value))
+				CONTEXT_ELEMENT_REF=value.references().enclosing_container().select(lambda e:e.type() is autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF).CONTEXT_COMPOSITION_REF.dest()
+				# delete all old instances
+				self._modeleditor.VALUE_IREF().delete()
+				for contElem in CONTEXT_ELEMENT_REF:
+					self._modeleditor.VALUE_IREF().CONTEXT_ELEMENT_REF(contElem)
+				self._modeleditor.VALUE_IREF().TARGET_REF(value)
+			else:
+				getattr(self._modeleditor,self._modeleditor._model.DEFINITION_REF.dest().ecuc._value_name)(value)
 		return self
 	def copy(self,from_path):
 		self._modeleditor.copy(from_path)
@@ -2106,19 +2144,19 @@ class model_conf_ECUC_INSTANCE_REFERENCE_DEF(model_conf_referencebase):
 	_value_name='VALUE_IREF'
 	@classmethod
 	def dest_types(cls):
-		return autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF
+		return ModelList((autosar_r4p0.SW_COMPONENT_PROTOTYPE,))
 	@classmethod
 	def values(cls):
-		return autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF.instances.foreach(lambda e:AUTOSAR.STRING__SIMPLE(f'({e.CONTEXT_COMPOSITION_REF.value()},{e.TARGET_COMPONENT_REF.value()})'))
-	@classmethod
-	def default_val(cls):
-		return cls.values()[0]
+		return autosar_r4p0.SW_COMPONENT_PROTOTYPE.instances
 	def value(self):
-		return AUTOSAR.STRING__SIMPLE('('+self.config().VALUE_IREF.CONTEXT_ELEMENT_REF.value()[0]+','+self.config().VALUE_IREF.TARGET_REF.value()+')')
+		return self.config().VALUE_IREF.TARGET_REF.value()
 	def dest(self):
-		return self.config().VALUE_IREF.TARGET_REF.dest().references().parent().next(lambda e:e.type() is autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF and e.CONTEXT_COMPOSITION_REF.dest() is self.config().VALUE_IREF.CONTEXT_ELEMENT_REF[0].dest())
+		return self.config().VALUE_IREF.TARGET_REF.dest()
+	def contexts(self):
+		return self.config().VALUE_IREF.CONTEXT_ELEMENT_REF.dest()
+	#self.config().VALUE_IREF.TARGET_REF.dest().references().parent().next(lambda e:e.type() is autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF and e.CONTEXT_COMPOSITION_REF.dest() is self.config().VALUE_IREF.CONTEXT_ELEMENT_REF[0].dest())
 	def __repr__(self):
-		return f'{self.value().default("(,)")}**<{self.definition().abspath()}>**'
+		return f'({self.value()},{self.contexts.abspath()}**<{self.definition().abspath()}>**'
 	def __getattr__(self, name):
 		raise AttributeError
 	@classmethod

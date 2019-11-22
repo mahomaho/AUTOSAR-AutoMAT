@@ -905,10 +905,9 @@ class MainWindowTree_():
 
 
 def main(argv):
-	autosar.BSW_pkg.EcuC.conf().EcucPartitionCollection.EcucPartition[0].edit().EcucPartitionSoftwareComponentInstanceRef(autosar.BSW_pkg.BSW_pkg.MAPPINGS.SYSTEM_MAPPING[0].SwcToImplMapping_for_XCPL_to_xcpl.COMPONENT_IREFS.COMPONENT_IREF[0])
 	window = tk.Tk()
 	try:
-	
+
 		tree = MainWindowTree(window)
 		
 		window.title('GoMAT: An AUTOSAR model viewer from AutoMAT')
