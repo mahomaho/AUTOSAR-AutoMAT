@@ -400,7 +400,7 @@ class MainWindowTree(AutosarTree):
 		try:
 			showtext = 'Element name: ' + obj.name()
 		except:
-			pass
+			showtext=''
 		showtext += '\n\nFull Path: ' + obj.abspath()
 		showtext += '\n\nSource files:'
 		for fileInfo, content in obj._content.items():
