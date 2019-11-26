@@ -603,7 +603,7 @@ class modeleditor():
 					self._model._dest=None
 				else:
 					olddest=self._model.value()
-					olddesttype=getattr(autosar_r4p0,self._model._content.values().__iter__().__next().value.DEST.replace('-','_'))
+					olddesttype=getattr(autosar_r4p0,self._model._content.values().__iter__().__next__().value.DEST.replace('-','_'))
 					if len(olddesttype._missingDests[olddest]) > 1:
 						olddesttype._missingDests[olddest].remove(self._model)
 					else:
