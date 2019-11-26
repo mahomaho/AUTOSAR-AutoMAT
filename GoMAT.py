@@ -96,7 +96,7 @@ class AutosarTree(ttk.Treeview, object):
 			pass
 		return 'break'
 		
-	def nodeadder(self,parent,name,asr,openDepth):
+	def nodeadder(self,parent,asr,openDepth):
 		if openDepth == 0:
 			openExpanded = False
 		else:
@@ -105,17 +105,20 @@ class AutosarTree(ttk.Treeview, object):
 		numRows=0
 		if isinstance(asr, model_container):
 			if isinstance(asr, model_mixed):
-				ny=self.insert(parent, "end", open=openExpanded, text=name, iid=hash(asr), values=(asr.value(), asr.type_name()), tags=('parameter',))
+				ny=self.insert(parent, "end", open=openExpanded, text=asr.type_name(), iid=hash(asr), values=(asr.value(), asr.type_name()), tags=('parameter',))
+			elif isinstance(asr, model_namedcontainer):
+				ny=self.insert(parent, "end", open=openExpanded, text=asr.name(), iid=hash(asr), values=('', asr.type_name()), tags=('container',))
 			else:
-				ny=self.insert(parent, "end", open=openExpanded, text=name, iid=hash(asr), values=('', asr.type_name()), tags=('container',))
+				ny=self.insert(parent, "end", open=openExpanded, text=asr.type_name(), iid=hash(asr), values=('', asr.type_name()), tags=('container',))
 		elif asr.type_name() == 'SHORT_NAME':
 			return numRows
 		else:
-			ny=self.insert(parent, "end", open=openExpanded, text=asr.name(), iid=hash(asr),values=(asr.value().default(''), asr.type_name()), tags=('parameter',))
+			ny=self.insert(parent, "end", open=openExpanded, text=asr.type_name(), iid=hash(asr),values=(asr.value().default(''), asr.type_name()), tags=('parameter',))
 		numRows += 1
 		self.xmlref[ny] = asr
-		for sibling in asr.siblings():
-			numRows += self.nodeadder(ny,sibling.name(),sibling,openDepth)
+		if isinstance(asr,model_container):
+			for sibling in asr.siblings():
+				numRows += self.nodeadder(ny,sibling,openDepth)
 		return numRows
 
 	def on_deletecb(self, xml):
@@ -150,7 +153,7 @@ class AutosarTree(ttk.Treeview, object):
 			iid=hash(xml)
 			parentxml=xml.enclosing_container()
 			iidparent=hash(parentxml)
-			self.nodeadder(iidparent, xml.name(), xml, 1)
+			self.nodeadder(iidparent, xml, 1)
 			index=parentxml.siblings().index(xml)
 			self.move(iid,iidparent,index)
 			self.see(iid)
@@ -174,7 +177,7 @@ class AutosarTree(ttk.Treeview, object):
 		self.heading("Type", text="Type",anchor=tk.W, command=lambda c="Type": self.on_click_heading(c, False))
 		self.heading("file", text="file",anchor=tk.W, command=lambda c="file": self.on_click_heading(c, False))
 		
-		numRows = self.nodeadder('','AUTOSAR',model, openDepth)
+		numRows = self.nodeadder('',model, openDepth)
 		self.item(self.identify_row(0), open=True)
 		self['height']=min(numRows,30)
 
@@ -394,7 +397,10 @@ class MainWindowTree(AutosarTree):
 
 	def show_help (self, obj):
 		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
-		showtext = 'Element name: ' + obj.name()
+		try:
+			showtext = 'Element name: ' + obj.name()
+		except:
+			pass
 		showtext += '\n\nFull Path: ' + obj.abspath()
 		showtext += '\n\nSource files:'
 		for fileInfo, content in obj._content.items():
@@ -901,7 +907,7 @@ class MainWindowTree_():
 def main(argv):
 	window = tk.Tk()
 	try:
-	
+
 		tree = MainWindowTree(window)
 		
 		window.title('GoMAT: An AUTOSAR model viewer from AutoMAT')
