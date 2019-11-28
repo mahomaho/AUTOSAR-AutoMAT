@@ -108,7 +108,7 @@ class ModelList (list):
 	def __getitem__(self, n):
 		if isinstance(n,slice):
 			return ModelList(super().__getitem__(n))
-		if n < len(self):
+		if isinstance(n,int) and n < len(self):
 			return super().__getitem__(n)
 		return ModelList()
 	
@@ -252,7 +252,7 @@ class modeleditorlist():
 		elif not issubclass(self._model.type(self._arg),model_namedcontainer):
 			raise AttributeError('this is not a list of named containers, index must be integer')
 		else:
-			sibling=siblings.get(key,ModelList())
+			sibling=siblings[key]
 			if sibling.isNone():
 				# create namedContainer with name key
 				sibling=self._model.type(self._arg)._create(self._model,self._arg,undo=self._undo,fileInfo=self._fileInfo,val=key)
@@ -377,7 +377,7 @@ class modeleditor():
 			if self._fileInfo is not None and len(self._model._content)>1:
 				raise AssertionError('Cannot set attribute to merged element when file is specified')
 			self._model._set_attribute(name,self._undo,val)
-			return self
+			return
 		if issubclass(modelclass,modelbase_value):
 			if name=='value':
 				if self._property is not None:
@@ -789,7 +789,8 @@ class model_ref(modelbase,modelbase_value):
 				getattr(autosar_r4p0,next(iter(self._content.values())).value.DEST.replace('-','_'))._missingDests[value].append(self)
 			except:
 				#invalid DEST value, ignore dest
-				print(f'Error: invalid DEST value {next(iter(oc.values())).value.DEST}')
+				#print(f'Error: invalid DEST value {next(iter(oc.values())).value.DEST}')
+				pass
 	def _set_attribute(self,name,undo,val):
 		if undo is not None:
 			class Undo():
@@ -814,7 +815,8 @@ class model_ref(modelbase,modelbase_value):
 					getattr(autosar_r4p0,val.replace('-','_'))._missingDests[self.value].append(self)
 				except:
 					#invalid DEST value, ignore dest
-					print(f'Error: invalid DEST value {next(iter(oc.values())).value.DEST}')					
+					#print(f'Error: invalid DEST value {next(iter(oc.values())).value.DEST}')
+					pass
 		for fileInfo,oc in self._content.items():
 			ed=self._ed(name).set(oc.value,str(val))
 			fileInfo.modified=True
@@ -1226,9 +1228,10 @@ class _autosar_typebase(type):
 	
 class _autosar_r4p0():
 	import AUTOSAR
+	
 	def __getattr__(self,name):
 		if name=='instances':
-			return ModelList(cls._instances)
+			return ModelList(self._instances)
 		asr_class=getattr(AUTOSAR,name)
 		if asr_class._ExpandedName is None:
 			raise AttributeError(f'Classname {name} is invalid')
@@ -1249,6 +1252,9 @@ class _autosar_r4p0():
 			if asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_ELEMENT_ONLY:
 				if hasattr(asr_class,'UUID'):
 					base_class=model_namedcontainer
+				elif name=='AUTOSAR':
+					name='AUTOSAR'
+					base_class=model_rootcontainer
 				else:
 					base_class=model_container
 			elif asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_MIXED:
