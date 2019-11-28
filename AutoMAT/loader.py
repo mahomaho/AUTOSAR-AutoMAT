@@ -140,6 +140,7 @@ class _ModelLoader():
 			for file in files:
 				self.files.append(_readFile((file, not disablevalidation)))
 			self.filenames=files
+			pyxb.RequireValidWhenParsing(True)
 		
 	def merge(self):
 		print('merge model\n')
