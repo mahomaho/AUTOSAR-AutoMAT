@@ -457,10 +457,10 @@ class modeleditor():
 					f.write(xml)
 				fileInfo.modified=False
 
-class modelbase():
-	_content=None
-	_parent=None
-	#isPlural=False
+class modelbase(object):
+	__slots__=('_content','_parent')
+	#_content=None
+	#_parent=None
 	def __init__(self,oc,parent):
 		self._content=oc
 		self._parent=parent
@@ -680,7 +680,8 @@ class modelbase():
 			model=model.parent()
 		return '/'.join(reversed(names))
 
-class modelbase_value():
+class modelbase_value(object):
+	__slots__=()
 	def __repr__(self):
 		return f'"{str(self.value)}"**<{self.type_name()}@{self.abspath()}>**'
 	def _merge(self, oc,fileInfo):
@@ -693,6 +694,7 @@ class modelbase_value():
 		return next(iter(self._content.values())).value.value()
 
 class model_enum(modelbase,modelbase_value):
+	__slots__=()
 	def __dir__(self):
 		return super().__dir__() + tuple('is'+re.sub(r'[^a-zA-Z0-9_]','_',x) for x in self.values())
 	def __getattr__(self,name):
@@ -711,6 +713,7 @@ class model_enum(modelbase,modelbase_value):
 		return str(value)
 	
 class model_boolean(modelbase,modelbase_value):
+	__slots__=()
 	class bool_val():
 		_val=None
 		def __init__(self,val):
@@ -735,6 +738,7 @@ class model_boolean(modelbase,modelbase_value):
 		return ('false','true')[value]
 
 class model_real(modelbase,modelbase_value):
+	__slots__=()
 	#_TypeDefinition inherits pyxb.binding.datatypes._fp
 	@classmethod
 	def default_val(cls):
@@ -745,6 +749,7 @@ class model_real(modelbase,modelbase_value):
 		return str(value)
 
 class model_integer(modelbase,modelbase_value):
+	__slots__=()
 	#_TypeDefinition inherits pyxb.binding.datatypes.integer or is AUTOSAR.BOOLEAN__SIMPLE
 	class int_val(int):
 		def default(self,value):
@@ -763,6 +768,7 @@ class model_integer(modelbase,modelbase_value):
 		return str(value)
 	
 class model_string(modelbase,modelbase_value):
+	__slots__=()
 	@classmethod
 	def default_val(cls):
 		return pyxb.binding.datatypes.string('')
@@ -771,7 +777,8 @@ class model_string(modelbase,modelbase_value):
 		return str(value)
 	
 class model_ref(modelbase,modelbase_value):
-	_dest=None
+	__slots__=('_dest')
+	#_dest=None
 	def __init__(self,oc,parent):
 		super().__init__(oc,parent)
 		self._dest=autosar.getRef(self.value)
@@ -878,7 +885,8 @@ class model_ref(modelbase,modelbase_value):
 		return str(value)
 		
 class model_container(modelbase):
-	_siblings=None
+	__slots__=('_siblings',)
+	#_siblings=None
 	def _set_sibling(self,oc):
 		name=oc.values().__iter__().__next__().elementDeclaration.id()
 		getattr(type(self),name)(oc,self)
@@ -1016,8 +1024,9 @@ class model_container(modelbase):
 		raise AttributeError(f'No argument named {name}')
 
 class model_namedcontainer(model_container):
-	_subs=None
-	_refs=None
+	__slots__=('_subs','_refs')
+	#_subs=None
+	#_refs=None
 	def __init__(self, oc, parent):
 		self._subs=OrderedDict()
 		self._parent=parent
@@ -1058,6 +1067,7 @@ class model_namedcontainer(model_container):
 		return ret
 
 class model_rootcontainer(model_namedcontainer):
+	__slots__=()
 	class _orderedContentSim():
 		value=None
 		def __init__(self,xml):
@@ -1091,7 +1101,8 @@ class model_rootcontainer(model_namedcontainer):
 		return 'AUTOSAR'
 
 class model_mixed(model_container,modelbase_value):
-	_values=None
+	__slots__=('_values')
+	#_values=None
 	def __repr__(self):
 		return f'"{str(self.value)}"**<{self.type_name()}@{self.abspath()}>**'
 	def __init__(self,ocs,parent):
@@ -1129,6 +1140,7 @@ class model_mixed(model_container,modelbase_value):
 		return pyxb.binding.datatypes.string('')
 
 class model_mixed_boolean(model_mixed):
+	__slots__=()
 	@property
 	def value(self):
 		return model_boolean.bool_val(model_mixed._value(self))
@@ -1137,6 +1149,7 @@ class model_mixed_boolean(model_mixed):
 		return model_boolean.bool_val('true')
 
 class model_mixed_real(model_mixed):
+	__slots__=()
 	@property
 	def value(self):
 		return pyxb.binding.datatypes._fp(model_mixed._value(self))
@@ -1145,6 +1158,7 @@ class model_mixed_real(model_mixed):
 		return pyxb.binding.datatypes._fp(0.0)
 
 class model_mixed_integer(model_mixed):
+	__slots__=()
 	@property
 	def value(self):
 		return model_integer.int_val(model_mixed._value(self),0)
@@ -1205,7 +1219,7 @@ class _autosar_typebase(type):
 			#setattr(namespace, name, ret)
 
 			metaclass=type(name,(_autosar_typebase,),{'__module__':'autosar_r4p0_metaclass.'+cls.__module__+'.'+cls.__name__})
-			ret=metaclass(name,(base_class,),{'__module__':cls.__module__+'.'+cls.__name__,'__doc__':asr_class.__doc__,'_pyxb':asr_class})
+			ret=metaclass(name,(base_class,object),{'__module__':cls.__module__+'.'+cls.__name__,'__doc__':asr_class.__doc__,'_pyxb':asr_class,'__slots__':()})
 		p=property(lambda x:ret,None,None,getattr(cls._pyxb,name).__doc__)
 		setattr(namespace, name, p)
 		return ret
@@ -1245,13 +1259,13 @@ class _autosar_r4p0():
 
 		namespace=self
 		metaclass=type(name,(_autosar_typebase,),{'__module__':'autosar_r4p0_metaclass'})
-		ret=metaclass(name,(base_class,),{'__module__':'autosar_r4p0','__doc__':asr_class.__doc__,'_pyxb':asr_class})
+		ret=metaclass(name,(base_class,),{'__module__':'autosar_r4p0','__doc__':asr_class.__doc__,'_pyxb':asr_class,'__slots__':()})
 		setattr(namespace, name, ret)
 		return ret
 
 _metaclass=type('AUTOSAR',(_autosar_typebase,),{'__module__':'autosar_r4p0_metaclass'})
 autosar_r4p0=_autosar_r4p0()
-autosar_r4p0.AUTOSAR=_metaclass('AUTOSAR',(model_rootcontainer,),{'__module__':'autosar_r4p0','_pyxb':AUTOSAR.AUTOSAR_})
+autosar_r4p0.AUTOSAR=_metaclass('AUTOSAR',(model_rootcontainer,),{'__module__':'autosar_r4p0','_pyxb':AUTOSAR.AUTOSAR_,'__slots__':()})
 
 
 # add an operator default to pyxb.binding.basis.simpleTypeDefinition returning the object unmodified for fault handling
