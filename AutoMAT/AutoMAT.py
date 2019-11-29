@@ -21,6 +21,7 @@ import xml
 import os
 import AUTOSAR
 import re
+from multiprocessing import allow_connection_pickling
 
 autosar=None
 delete_callbacks = []
@@ -214,13 +215,6 @@ class modeleditorlist():
 			delattr(modeleditor(e,file=self._fileInfo,undo=self._undo),name)
 	def model(self):
 		return getattr(self._model,self._arg)
-	def get(key, default):
-		if not issubclass(self._model.type(self._arg),model_namedcontainer):
-			raise AttributeError('this is not a list of named containers, index must be integer')
-		try:
-			return self.__getitem__(key)
-		except:
-			return default
 	def __getitem__(self,key):
 		siblings=getattr(self._model,self._arg)
 		if isinstance(key,int):
@@ -465,11 +459,8 @@ class modelbase(object):
 	def __dir__(self):
 		ret=set()
 		for base in type(self).__mro__: # loop over all classes inherited to self
-			for name in base.__dict__.keys():
-				if not name.startswith('_'):
-					ret.add(name)
-		typename=self.type_name()
-		return tuple(ret)
+			ret.update(set(name for name in base.__dict__.keys() if not name.startswith('_')))
+		return list(ret)+self.attributes()
 	def _remove(self,fileInfo):
 		if isinstance(self,model_container):
 			self.siblings().foreach(lambda e:e._remove(fileInfo))
@@ -536,13 +527,23 @@ class modelbase(object):
 		parentxml=self._parent._content[fileInfo].value
 		if self._pyxb._ContentTypeTag is self._pyxb._CT_SIMPLE:
 			# clone another container
-			dom=next(iter(self._content.values())).value.toDOM()
-			xml=self._pyxb.Factory(_dom_node=dom,_from_xml=True)
+			#dom=next(iter(self._content.values())).value.toDOM()
+			#xml=self._pyxb.Factory(_dom_node=dom,_from_xml=True)
+			xml=self._pyxb.Factory(next(iter(self._content.values())).value.value())
 		elif isinstance(self,model_namedcontainer):
 			xml=ed.elementBinding().compatibleValue(str(self.name()))
 			self.SHORT_NAME._content[fileInfo]=xml.orderedContent()[-1]
+		elif self._pyxb._ContentTypeTag is self._pyxb._CT_MIXED:
+			xml=self._pyxb.Factory()
+			nec=pyxb.binding.basis.NonElementContent(next(iter(self._values.values())).value)
+			xml.orderedContent().append(nec)
+			self._values[fileInfo]=nec
 		else:
 			xml=self._pyxb.Factory()
+		fromxml=next(iter(self._content.values())).value
+		for name in self.attributes():
+			if name!='UUID':
+				setattr(xml,name,getattr(fromxml,name))
 		xml._setNamespaceContext(AUTOSAR.Namespace)
 		ed.setOrAppend(parentxml,xml)
 		oc = next(oc for oc in parentxml.orderedContent() if oc.value == xml)
@@ -577,7 +578,7 @@ class modelbase(object):
 				class Undo():
 					_path=self.abspath()
 					_xml=xml.toxml()
-					_fil=fileInfo.filename
+					_file=fileInfo.fileName
 					def redo(self,undo=None):
 						editor=modeleditor(autosar.getRef(self._path),undo=undo,file=self._file)
 						xml=self._pyxb.Factory(_dom_node=self._xml, _from_xml=True)
@@ -671,6 +672,8 @@ class modelbase(object):
 			names.append(model.name())
 			model=model.parent()
 		return '/'.join(reversed(names))
+	def attributes(self):
+		return ModelList(x.id() for x in self._pyxb._AttributeMap.values())
 
 class modelbase_value(object):
 	__slots__=()
@@ -688,7 +691,7 @@ class modelbase_value(object):
 class model_enum(modelbase,modelbase_value):
 	__slots__=()
 	def __dir__(self):
-		return super().__dir__() + tuple('is'+re.sub(r'[^a-zA-Z0-9_]','_',x) for x in self.values())
+		return super().__dir__() + list('is'+re.sub(r'[^a-zA-Z0-9_]','_',x) for x in self.values())
 	def __getattr__(self,name):
 		if name[0:2] == 'is':
 			return lambda : re.sub(r'[^a-zA-Z0-9_]','_',self.value) == name[2:]
@@ -996,11 +999,9 @@ class model_container(modelbase):
 	def sibling_type_names(self):
 		return ModelList([x.id() for x in self._xml_type()._ElementMap.values()])
 	def __dir__(self):
-		ret = super().__dir__() + tuple(set(s.type_name() for s in self._siblings))
+		ret = super().__dir__() + list(set(s.type_name() for s in self._siblings))
 		if 'DEFINITION_REF' not in ret:
-			ret=list(ret)
 			ret.remove('conf')
-			ret=tuple(ret)
 		return ret
 
 	def __getattr__(self,name):
@@ -1048,12 +1049,10 @@ class model_namedcontainer(model_container):
 	#def getRef(self,path):
 	#	AssertionError('Error: relative paths not implemented')
 	def __dir__(self):
-		ret = super().__dir__()+tuple(self._subs)
+		ret = super().__dir__()+list(self._subs)
 		typename=self.type_name()
 		if not typename.startswith('ECUC_') or not typename.endswith('_DEF'):
-			ret=list(ret)
 			ret.remove('ecuc')
-			ret=tuple(ret)
 		return ret
 	def __getattr__(self,name):
 		ret=self._subs.get(name,None)
@@ -1176,7 +1175,7 @@ class _autosar_typebase(type):
 		for e in cls._pyxb._ElementMap.values():
 			ret.add(e.id())
 		ret.add('instances')
-		return tuple(ret)
+		return list(ret)
 	def __getattr__(cls,name):
 		if name=='instances':
 			return ModelList(cls._instances)
@@ -1419,7 +1418,7 @@ class modelbase_conf():
 			for name in base.__dict__.keys():
 				if not name.startswith('_'):
 					ret.add(name)
-		return tuple(ret)
+		return list(ret)
 	def __hash__(self):
 		return self._xml.__hash__() ^ 0x55555555
 	def abspath(self):
@@ -1480,13 +1479,13 @@ class _modelbase_conf_containerbase_metaclass(type):
 			for name in base.__dict__.keys():
 				if not name.startswith('_'):
 					ret.add(name)
-		return tuple(ret)+tuple(cls.definition()._subs.keys())
+		return list(ret)+list(cls.definition()._subs.keys())
 	def __getattr__(cls, name):
 		return getattr(cls.definition(),name).ecuc
 
 class modelbase_conf_containerbase(modelbase_conf,metaclass=_modelbase_conf_containerbase_metaclass):
 	def __dir__(self):
-		return super().__dir__() + tuple(set(self._xml.siblings().select(lambda e:isinstance(e,model_container)).siblings().select(lambda e,_def:e.DEFINITION_REF.dest().parent() == _def,self._def).conf().type_name()))
+		return super().__dir__() + list(set(self._xml.siblings().select(lambda e:isinstance(e,model_container)).siblings().select(lambda e,_def:e.DEFINITION_REF.dest().parent() == _def,self._def).conf().type_name()))
 	def __getattr__(self, name):
 		if name in self._def._subs and self.upperMultiplicity(name) == 1:
 			p = self._def._subs[name]
@@ -1610,7 +1609,7 @@ class model_conf_ECUC_ENUMERATION_PARAM_DEF(model_conf_parambase):
 	_confcontainer='ECUC_TEXTUAL_PARAM_VALUE'
 	@classmethod
 	def __dir__(cls):
-		return super().__dir__() + tuple('is' + x for x in cls.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name())
+		return super().__dir__() + list('is' + x for x in cls.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name())
 	@classmethod
 	def _value2string(cls, value):
 		if value not in cls.definition().LITERALS.ECUC_ENUMERATION_LITERAL_DEF.SHORT_NAME.value:

@@ -16,7 +16,8 @@ except AttributeError as e:
 	pass
 else:
 	print('Error 2:should lead to error')
-	
+
+autosar.__dir__()
 autosar.edit(file='test1.xml').AR_PACKAGES.AR_PACKAGE['test1']
 
 autosar.test1
@@ -68,6 +69,7 @@ autosar.edit(file='test1.xml').save()
 autosar.edit().test1.ELEMENTS.APPLICATION_SW_COMPONENT_TYPE['app_comp'].INTERNAL_BEHAVIORS.SWC_INTERNAL_BEHAVIOR['mybeh'].RUNNABLES.RUNNABLE_ENTITY['runnable'].edit(file='test2.xml').CATEGORY.value='bla'
 autosar.edit(file='test2.xml').save()
 del autosar.edit(file='test2.xml').test1.app_comp.mybeh
+datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].edit(file='test2.xml')
 autosar.edit(file='test2.xml').save()
 
 pass

@@ -500,10 +500,10 @@ class MainWindowTree(AutosarTree):
 			if event.type == tk.EventType.KeyPress and event.keysym == 'Escape':
 				raise Exception()
 			if type(event.widget.obj) is model_namedcontainer:
-				event.widget.obj.SHORT_NAME.edit(undo=undo).set(event.widget.get())
+				setattr(event.widget.obj.SHORT_NAME.edit(undo=undo),'undo',event.widget.get())
 				redo=[]
 			else:
-				event.widget.obj.edit(undo=undo).set(event.widget.get())
+				setattr(event.widget.obj.edit(undo=undo),'value',event.widget.get())
 				redo=[]
 		except Exception as e:
 			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{str(e)}')
@@ -551,7 +551,7 @@ class ModelParamsTree(ttk.Treeview):
 						cols=range(event.widget.column-1,event.widget.column)
 					if event.widget.index is not None:
 						for col in cols:
-							getattr(self.parents[col],event.widget.typename)[event.widget.index].edit(undo=undo).set(event.widget.element_type._string2value(event.widget.get()))
+							setattr(getattr(self.parents[col],event.widget.typename)[event.widget.index].edit(undo=undo),'value',event.widget.element_type._string2value(event.widget.get()))
 					else:
 						for col in cols:
 							getattr(self.parents[col].edit(undo=undo),event.widget.typename)(event.widget.element_type._string2value(event.widget.get()))
