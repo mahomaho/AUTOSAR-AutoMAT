@@ -189,8 +189,6 @@ class FileInfo():
 	def __str__(self):
 		return self.fileName
 
-locked=False
-
 class modeleditorlist():
 	_model=None
 	_fileInfo=None
@@ -205,11 +203,7 @@ class modeleditorlist():
 		siblings=getattr(self._model,self._arg)
 		if siblings.isNone():
 			return ModelList()
-		getattr(siblings,name)
-		siblingtype=getattr(siblings[0].type(),name)
-		if callable(siblingtype) or not issubclass(siblingtype,modelbase):
-			return getattr(siblings,name)
-		return siblings.foreach(lambda e:getattr(modeleditor(e,file=self._fileInfo,undo=self._undo),name))
+		return getattr(siblings.foreach(lambda e:modeleditor(e,undo=self._undo,file=self._fileInfo)),name)
 	def __setattr__(self,name,val):
 		siblings=getattr(self._model,self._arg)
 		for e in siblings:
@@ -261,11 +255,9 @@ class modeleditorlist():
 	def __setitem__(self,key,val):
 		siblings=getattr(self._model,self._arg)
 		if not isinstance(key,int) or key < len(siblings) and key > -len(siblings):
-			modeleditor(siblings[key],file=self._fileInfo,undo=self._undo).set(val)
+			self._model[key]._set(self._undo,self._fileInfo,val)
 		elif key==len(siblings):
-			self.insert(key,val)
-		elif key==-len(siblings):
-			self.insert(0,val)
+			setattr(modeleditor(self._model,file=self._fileInfo,undo=self._undo),self._arg,val)
 		else:
 			raise ValueError('index out of range')
 	def __delitem__(self,key):
@@ -361,6 +353,7 @@ class modeleditor():
 				self._undo.append(Undo())
 			self._model._remove(fileInfo)
 			parent.orderedContent().remove(oc)
+			fileInfo.modified=True
 			if oc.elementDeclaration.isPlural():
 				getattr(parent,oc.elementDeclaration.id()).remove(oc.value)
 			else:
@@ -434,7 +427,7 @@ class modeleditor():
 		else:
 			return ret
 	def __delattr__(self,name):
-		pass
+		getattr(self,name).delete()
 	def save(self):
 		'''Save all files of current object'''
 		self._clearproperty()
@@ -477,8 +470,6 @@ class modelbase(object):
 					ret.add(name)
 		typename=self.type_name()
 		return tuple(ret)
-	def _isMerged(self):
-		return len(self._content) > 1
 	def _remove(self,fileInfo):
 		if isinstance(self,model_container):
 			self.siblings().foreach(lambda e:e._remove(fileInfo))
@@ -548,7 +539,7 @@ class modelbase(object):
 			dom=next(iter(self._content.values())).value.toDOM()
 			xml=self._pyxb.Factory(_dom_node=dom,_from_xml=True)
 		elif isinstance(self,model_namedcontainer):
-			xml=ed.elementBinding().compatibleValue(self.name())
+			xml=ed.elementBinding().compatibleValue(str(self.name()))
 			self.SHORT_NAME._content[fileInfo]=xml.orderedContent()[-1]
 		else:
 			xml=self._pyxb.Factory()
@@ -582,6 +573,16 @@ class modelbase(object):
 			fileInfos=self._content.keys()
 		for fileInfo in fileInfos:
 			xml=self._content[fileInfo].value
+			if undo is not None:
+				class Undo():
+					_path=self.abspath()
+					_xml=xml.toxml()
+					_fil=fileInfo.filename
+					def redo(self,undo=None):
+						editor=modeleditor(autosar.getRef(self._path),undo=undo,file=self._file)
+						xml=self._pyxb.Factory(_dom_node=self._xml, _from_xml=True)
+						self._remove(fileInfo)
+						etc
 			if isinstance(self,model_mixed):
 				valobj=self._values.get(fileInfo,None)
 				if valobj is None:
@@ -609,16 +610,7 @@ class modelbase(object):
 			ed=self._ed(name).set(oc.value,str(val))
 			fileInfo.modified=True
 	def __repr__(self):
-		global locked
-		if locked:
-			return f'Failed to get repr for object of type {type(self)} id {id(self)}'
-		try:
-			locked=True
-			ret= f'**<{self.type_name()}@{self.abspath()}>**'
-			locked=False
-		except Exception as e:
-			locked=False
-			return f'got exception when trying to get repr of type {type(self)} id {id(self)}'
+		ret= f'**<{self.type_name()}@{self.abspath()}>**'
 		return ret
 	@classmethod
 	def _xml_type(cls):
@@ -728,7 +720,7 @@ class model_boolean(modelbase,modelbase_value):
 			return False
 	@property
 	def value(self):
-		return model_boolean.bool_val(modelbase_value.value(self))
+		return model_boolean.bool_val(modelbase_value.value.fget(self))
 	@classmethod
 	def default_val(cls):
 		return model_boolean.bool_val(False)
@@ -758,7 +750,7 @@ class model_integer(modelbase,modelbase_value):
 			return False		
 	@property
 	def value(self):
-		return model_integer.int_val(modelbase_value.value(self),0)
+		return model_integer.int_val(modelbase_value.value.fget(self),0)
 	@classmethod
 	def default_val(cls):
 		return model_integer.int_val(0)
@@ -1032,12 +1024,13 @@ class model_namedcontainer(model_container):
 	def __init__(self, oc, parent):
 		self._subs=OrderedDict()
 		self._parent=parent
-		self.parent()._subs[next(iter(oc.values())).value.SHORT_NAME.value()]=self
-		super().__init__(oc,parent)
+		self._content=oc
 		path=self.abspath()
 		self._refs=self._missingDests.pop(path,ModelList())
 		for ref in self._refs:
 			ref._dest=self
+		self.parent()._subs[next(iter(oc.values())).value.SHORT_NAME.value()]=self
+		super().__init__(oc,parent)
 			
 	def references(self):
 		return self._refs
