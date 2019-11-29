@@ -220,6 +220,10 @@ class modeleditorlist():
 		if isinstance(key,int):
 			if key < len(siblings):
 				if key > -len(siblings):
+					if self._fileInfo is not None:
+						for sibling in siblings[:key]:
+							if self._fileInfo not in sibling._content:
+								sibling._addfile(undo=self._undo,fileInfo=self._fileInfo)
 					sibling=siblings[key]
 				elif key==-len(siblings):
 					# add new container first in list
@@ -230,9 +234,13 @@ class modeleditorlist():
 			elif key==len(siblings):
 				# add new container first in list
 				if self._fileInfo is not None:
-					for sibling in siblings:
-						if self._fileInfo not in sibling._content:
-							sibling._addfile(undo=self._undo,fileInfo=self._fileInfo)
+					fileInfos=(self._fileInfo,)
+				else:
+					fileInfos=self._content.keys()
+				for fileInfo in fileInfos:
+					for sibling in siblings[:key]:
+						if fileInfo not in sibling._content:
+							sibling._addfile(undo=self._undo,fileInfo=fileInfo)
 				#sibling=self._model.type(self._arg)._create(self._model,self._arg,undo=self._undo,fileInfo=self._fileInfo)
 				return modeleditor(self._model,file=self._fileInfo,undo=self._undo,property=self._arg)
 			else:
@@ -293,11 +301,20 @@ class modeleditor():
 					newroot._setNamespaceContext(AUTOSAR.Namespace)
 					autosar._merge(newroot,self._fileInfo)
 				items=[]
-				mod=_model
-				while not isinstance(mod,model_rootcontainer):
+				if hasattr(_model,'SHORT_NAME') and not _model.SHORT_NAME.isNone():
+					mod=_model.SHORT_NAME
+				else:
+					mod=_model
+				while self._fileInfo not in mod._content:
 					items.append(mod)
 					mod=mod._parent
 				for m in reversed(items):
+					if not isinstance(m,model_namedcontainer) and m._content.values().__iter__().__next__().elementDeclaration.isPlural():
+						for sibling in getattr(m.enclosing_container(),m.type_name()):
+							if sibling is m:
+								break
+							if self._fileInfo not in sibling._content:
+								sibling._addfile(undo=self._undo,fileInfo=self._fileInfo)
 					m._addfile(undo=self._undo,fileInfo=self._fileInfo)
 	def model(self):
 		if self._property is None:
@@ -501,7 +518,7 @@ class modelbase(object):
 				xml=ed.elementBinding().typeDefinition().Factory()
 				if val is not None:
 					nec=pyxb.binding.basis.NonElementContent(cls._value2string(val))
-					xml.orderedContent().append(nec)						
+					xml.orderedContent().append(nec)
 			elif issubclass(cls,modelbase_value):
 				xml=ed.elementBinding().compatibleValue(cls._value2string(val))
 			elif issubclass(cls,model_namedcontainer):
@@ -535,9 +552,13 @@ class modelbase(object):
 			self.SHORT_NAME._content[fileInfo]=xml.orderedContent()[-1]
 		elif self._pyxb._ContentTypeTag is self._pyxb._CT_MIXED:
 			xml=self._pyxb.Factory()
-			nec=pyxb.binding.basis.NonElementContent(next(iter(self._values.values())).value)
-			xml.orderedContent().append(nec)
-			self._values[fileInfo]=nec
+			try:
+				nec=pyxb.binding.basis.NonElementContent(next(iter(self._values.values())).value)
+				xml.orderedContent().append(nec)
+				self._values[fileInfo]=nec
+			except:
+				# no content to move
+				pass
 		else:
 			xml=self._pyxb.Factory()
 		fromxml=next(iter(self._content.values())).value
@@ -561,7 +582,8 @@ class modelbase(object):
 		if type(val) is type(self):
 			raise AssertionError('not implemented yet')
 		if fileInfo is not None:
-			if len(self._content)>1 or fileInfo not in self._content:
+			if isinstance(self,model_mixed) and (len(self._values)>1 or fileInfo not in self._values) or \
+			 	not isinstance(self,model_mixed) and (len(self._content)>1 or fileInfo not in self._content):
 				if self.value!=val:
 					raise AssertionError('Cannot set content to merged model without changing content of all files')
 				if fileInfo not in self._content:
@@ -594,8 +616,7 @@ class modelbase(object):
 					# is this ok? Do I need to delete the current object and create a new one?
 					valobj._Content__value=self._value2string(val)
 			else:
-				xml.reset()
-				xml.append(self._value2string(val))
+				xml._setValue(self._value2string(val))
 			fileInfo.modified=True
 		#todo: call set callback
 	def _set_attribute(self,name,undo,val):
@@ -745,15 +766,9 @@ class model_real(modelbase,modelbase_value):
 
 class model_integer(modelbase,modelbase_value):
 	__slots__=()
-	#_TypeDefinition inherits pyxb.binding.datatypes.integer or is AUTOSAR.BOOLEAN__SIMPLE
-	class int_val(int):
-		def default(self,value):
-			return self
-		def isNone(self):
-			return False		
 	@property
 	def value(self):
-		return model_integer.int_val(modelbase_value.value.fget(self),0)
+		return pyxb.binding.datatypes.int(modelbase_value.value.fget(self),0)
 	@classmethod
 	def default_val(cls):
 		return model_integer.int_val(0)
@@ -833,29 +848,28 @@ class model_ref(modelbase,modelbase_value):
 		new_dest=autosar.getRef(val)
 		if not self._dest.isNone():
 			self._dest._refs.remove(self)
-		elif new_dest.isNone():
+		else:
 			try:
 				missingDests=getattr(autosar_r4p0,next(iter(self._content.values())).value.DEST.replace('-','_'))._missingDests
 				missingDests[self.value].remove(self)
-				if len(missingDests)==0:
+				if len(missingDests[self.value])==0:
 					del missingDests[self.value]
 			except:
 				# no dests to remove
 				pass
-		self._dest=new_dest
-		if self._dest.isNone():
+		if new_dest.isNone():
 			try:
 				missingDests=getattr(autosar_r4p0,next(iter(self._content.values())).value.DEST.replace('-','_'))._missingDests
-				missingDests[self.value].append(self)
+				missingDests[val].append(self)
 			except:
-				# DEST not correct, already reported
+				# no dests to remove
 				pass
 		else:
-			self._dest._refs.append(self)
+			new_dest._refs.append(self)
+		self._dest=new_dest
 		for fileInfo in fileInfos:
 			xml=self._content[fileInfo].value
-			xml.reset()
-			xml.append(str(val))
+			xml._setValue(str(val))
 			fileInfo.modified=True
 		#todo: call set callback
 	@property
@@ -1155,10 +1169,10 @@ class model_mixed_integer(model_mixed):
 	__slots__=()
 	@property
 	def value(self):
-		return model_integer.int_val(model_mixed._value(self),0)
+		return pyxb.binding.datatypes.int(model_mixed._value(self),0)
 	@classmethod
 	def default_val(cls):
-		return model_integer.int_val('1')
+		return pyxb.binding.datatypes.int(1)
 
 class _autosar_typebase(type):
 	_instances=None
