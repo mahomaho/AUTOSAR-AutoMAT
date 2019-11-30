@@ -64,15 +64,34 @@ assert datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1.value == ['gg
 assert datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1.abspath() == ['/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[0]', '/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[1]', '/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[2]']
 
 autosar.edit().test1.ELEMENTS.APPLICATION_SW_COMPONENT_TYPE['app_comp'].INTERNAL_BEHAVIORS.SWC_INTERNAL_BEHAVIOR['mybeh'].RUNNABLES.RUNNABLE_ENTITY['runnable'].CAN_ENTER_EXCLUSIVE_AREA_REFS.CAN_ENTER_EXCLUSIVE_AREA_REF[0].value='/can/enter'
-autosar.edit().test1.ELEMENTS.APPLICATION_SW_COMPONENT_TYPE['app_comp'].INTERNAL_BEHAVIORS.SWC_INTERNAL_BEHAVIOR['mybeh'].RUNNABLES.RUNNABLE_ENTITY['runnable'].CAN_ENTER_EXCLUSIVE_AREA_REFS.CAN_ENTER_EXCLUSIVE_AREA_REF[0].DEST='EXCLUSIVE-AREA'
-autosar.edit().test1.ELEMENTS.APPLICATION_SW_COMPONENT_TYPE['app_comp'].INTERNAL_BEHAVIORS.SWC_INTERNAL_BEHAVIOR['mybeh'].RUNNABLES.RUNNABLE_ENTITY['runnable'].RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[0].value='/runs/inside'
-autosar.edit().test1.ELEMENTS.APPLICATION_SW_COMPONENT_TYPE['app_comp'].INTERNAL_BEHAVIORS.SWC_INTERNAL_BEHAVIOR['mybeh'].RUNNABLES.RUNNABLE_ENTITY['runnable'].RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[0].DEST='EXCLUSIVE-AREA'
+autosar.edit().test1.app_comp.mybeh.runnable.CAN_ENTER_EXCLUSIVE_AREA_REFS.CAN_ENTER_EXCLUSIVE_AREA_REF[0].DEST='EXCLUSIVE-AREA'
+autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[0].value='/runs/inside'
+autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[0].DEST='EXCLUSIVE-AREA'
+autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].value='/runs/inside2'
+autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].DEST='EXCLUSIVE-AREA'
+autosar.edit().test1.app_comp.mybeh.EXCLUSIVE_AREAS.EXCLUSIVE_AREA['exclarea']
+autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[2].dest=autosar.edit().test1.app_comp.mybeh.exclarea
+autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest=autosar.edit().test1.app_comp.mybeh.exclarea
+assert not autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest.isNone()
+assert not autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[2].dest.isNone()
+autosar.edit().test1.SHORT_NAME.value='anothername'
+assert autosar.edit().anothername.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest.isNone()
+assert autosar.edit().anothername.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[2].dest.isNone()
+autosar.edit().anothername.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest=autosar.edit().anothername.app_comp.mybeh.exclarea
+assert not autosar.edit().anothername.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest.isNone()
+autosar.edit().anothername.SHORT_NAME.value='test1'
+assert autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest.isNone()
+assert not autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[2].dest.isNone()
 autosar.edit(file='test1.xml').save()
-autosar.edit().test1.ELEMENTS.APPLICATION_SW_COMPONENT_TYPE['app_comp'].INTERNAL_BEHAVIORS.SWC_INTERNAL_BEHAVIOR['mybeh'].RUNNABLES.RUNNABLE_ENTITY['runnable'].edit(file='test2.xml').CATEGORY.value='bla'
+autosar.edit().test1.SHORT_NAME.value='test2'
+autosar.edit().test2.ELEMENTS.APPLICATION_SW_COMPONENT_TYPE['app_comp'].INTERNAL_BEHAVIORS.SWC_INTERNAL_BEHAVIOR['mybeh'].RUNNABLES.RUNNABLE_ENTITY['runnable'].edit(file='test2.xml').CATEGORY.value='bla'
 autosar.edit(file='test2.xml').save()
-del autosar.edit(file='test2.xml').test1.app_comp.mybeh
+autosar.edit(file='test2.xml').test2.app_comp.mybeh.SHORT_NAME.__dir__()
+del autosar.edit(file='test2.xml').test2.app_comp.mybeh
 datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].edit(file='test2.xml')
 datatype.edit(file='test2.xml').ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].IE[0].SUB[1].value='ppprrrr'
 autosar.edit(file='test2.xml').save()
+autosar.edit().test2.SHORT_NAME.value='test3'
+autosar.edit(file='test3.xml').test3.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest.edit(file='test3.xml').save()
 
 pass

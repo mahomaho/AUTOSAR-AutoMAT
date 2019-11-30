@@ -153,7 +153,7 @@ class NamedContainerList(ModelList):
 	def __getitem__(self, name):
 		if isinstance(name, int):
 			return super().__getitem__(name)
-		return self.next(lambda e:e.name()==name)		
+		return self.next(lambda e:e.name()==name)
 
 class FileInfo():
 	fileName=None
@@ -268,6 +268,9 @@ class modeleditorlist():
 	def __iter__(self):
 		siblings=getattr(self._model,self._arg)
 		return siblings.foreach(lambda e:modeleditor(e,file=self._fileInfo,undo=self._undo)).__iter__()
+	def __repr__(self):
+		ret= f'<arrayeditor{"" if self._fileInfo is None else " of "+self._fileInfo.fileName}> {self._model.__repr__()}'
+		return ret
 
 class modeleditor():
 	_model=None
@@ -275,7 +278,10 @@ class modeleditor():
 	_undo=None
 	_property=None
 	def __dir__(self):
-		ret=dir(self._model.type(self._property))
+		if self._property is not None:
+			ret=dir(self._model.type(self._property))
+		else:
+			ret=dir(self._model.type())			
 		if self._property is None:
 			if isinstance(self._model, model_namedcontainer):
 				ret+=list(self._model._subs.keys())
@@ -323,10 +329,12 @@ class modeleditor():
 			return getattr(self._model,self._property)
 	def delete(self):
 		self._clearproperty()
-		if isinstance(self._model,model_container):
-			for sibling in self._model._siblings:
-				if self._fileInfo is None or self._fileInfo in sibling._content:
-					modeleditor(sibling, undo=self._undo, file=self._fileInfo).delete() 
+		if self.type_name()=='SHORT_NAME':
+			raise AssertionError('Cannot delete a container SHORT_NAME, it is a required property')
+		#if isinstance(self._model,model_container):
+		#	for sibling in self._model._siblings:
+		#		if self._fileInfo is None or self._fileInfo in sibling._content:
+		#			modeleditor(sibling, undo=self._undo, file=self._fileInfo).delete() 
 		if self._fileInfo is None:
 			content=self._model._content.items()
 		else:
@@ -363,12 +371,7 @@ class modeleditor():
 							undo.append(Redo())
 				self._undo.append(Undo())
 			self._model._remove(fileInfo)
-			parent.orderedContent().remove(oc)
 			fileInfo.modified=True
-			if oc.elementDeclaration.isPlural():
-				getattr(parent,oc.elementDeclaration.id()).remove(oc.value)
-			else:
-				setattr(parent,oc.elementDeclaration.id(),None)
 	def __setattr__(self,name,val):
 		if self._property is None:
 			modelclass=self._model.type()
@@ -420,25 +423,32 @@ class modeleditor():
 		# test if name in _model
 		try:
 			self._clearproperty()
-		except:
-			return ModelList()
-		ret=getattr(self._model,name)
-		if ret==ModelList():
-			# empty array or no element set
-			ed=self._model._ed(name)
-			if ed.isPlural():
-				return modeleditorlist(self._model,self._undo,self._fileInfo,name)
+		except Exception as e:
+			if hasattr(self._model.type(),self._property):
+				return ModelList()
 			else:
-				return modeleditor(self._model,self._undo,self._fileInfo,name)
-		elif isinstance(ret,ModelList):
-			# plural container, return modeleditorlist
-			return modeleditorlist(self._model,self._undo,self._fileInfo,name)
+				raise e
+		ret=getattr(self._model,name)
+		if isinstance(ret,ModelList):
+			try:
+				ed=self._model._ed(name)
+				if ed.isPlural():
+					return modeleditorlist(self._model,self._undo,self._fileInfo,name)
+				elif len(ret)==0:
+					return modeleditor(self._model,self._undo,self._fileInfo,name)
+			except:
+				return ret
 		elif isinstance(ret,modelbase):
+			if isinstance(self._model,model_ref) and name=='dest':
+				return ret
 			return modeleditor(ret,self._undo,self._fileInfo)
 		else:
 			return ret
 	def __delattr__(self,name):
-		getattr(self,name).delete()
+		self._clearproperty()
+		if name in self._model.__dir__():
+			self.__dict__['_property']=name
+			self.delete()
 	def save(self):
 		'''Save all files of current object'''
 		self._clearproperty()
@@ -460,6 +470,9 @@ class modeleditor():
 				with open(fileInfo.fileName,"wb") as f:
 					f.write(xml)
 				fileInfo.modified=False
+	def __repr__(self):
+		ret= f'<editor{"" if self._fileInfo is None else " of "+self._fileInfo.fileName}> {self._model.__repr__()}'
+		return ret
 
 class modelbase(object):
 	__slots__=('_content','_parent')
@@ -497,8 +510,16 @@ class modelbase(object):
 					ref._dest=ModelList()
 				if isinstance(self, model_namedcontainer):
 					del self.parent()._subs[self.name()]
+			parentxml=self._parent._content[fileInfo].value
+			oc=self._content[fileInfo]
+			parentxml.orderedContent().remove(oc)
+			if oc.elementDeclaration.isPlural():
+				getattr(parentxml,oc.elementDeclaration.id()).remove(oc.value)
+			else:
+				setattr(parentxml,oc.elementDeclaration.id(),None)
 			self._parent._siblings.remove(self)
 			self._parent=None
+			
 	def _merge(self, oc,fileInfo):
 		self._content[fileInfo]=oc
 		#oc.value._file=file
@@ -549,7 +570,10 @@ class modelbase(object):
 			xml=self._pyxb.Factory(next(iter(self._content.values())).value.value())
 		elif isinstance(self,model_namedcontainer):
 			xml=ed.elementBinding().compatibleValue(str(self.name()))
-			self.SHORT_NAME._content[fileInfo]=xml.orderedContent()[-1]
+			try:
+				self.SHORT_NAME._content[fileInfo]=xml.orderedContent()[-1]
+			except Exception as e:
+				raise e
 		elif self._pyxb._ContentTypeTag is self._pyxb._CT_MIXED:
 			xml=self._pyxb.Factory()
 			try:
@@ -695,6 +719,12 @@ class modelbase(object):
 		return '/'.join(reversed(names))
 	def attributes(self):
 		return ModelList(x.id() for x in self._pyxb._AttributeMap.values())
+	def __getattr__(self,name):
+		if name in self._content.values().__iter__().__next__().value._AttributeMap:
+			return getattr(self._content.values().__iter__().__next__().value,name)
+		raise AttributeError(f'No argument named {name}')
+
+
 
 class modelbase_value(object):
 	__slots__=()
@@ -785,6 +815,29 @@ class model_string(modelbase,modelbase_value):
 	@classmethod
 	def _value2string(cls, value):
 		return str(value)
+	def _set(self,undo,fileInfo,val):
+		if self.type_name()=='SHORT_NAME':
+			def rename(self):
+				if isinstance(self,model_namedcontainer):
+					for _ref in self._refs:
+						_ref._dest=ModelList()
+						self._missingDests[_ref.value].append(_ref)
+					self._refs=self._missingDests.pop(self.abspath(),ModelList())
+					for _ref in self._refs:
+						_ref._dest=self
+				for sibling in self._siblings:
+					if isinstance(sibling,model_container):
+						rename(sibling)
+			if type(val) is type(self):
+				name=val.value
+			else:
+				name=str(val)
+			del self._parent.parent()._subs[self.value]
+			self._parent.parent()._subs[name]=self._parent
+			super()._set(undo,fileInfo,val)
+			rename(self._parent)
+		else:
+			super()._set(undo,fileInfo,val)
 	
 class model_ref(modelbase,modelbase_value):
 	__slots__=('_dest')
@@ -816,7 +869,7 @@ class model_ref(modelbase,modelbase_value):
 				try:
 					missingDests=getattr(autosar_r4p0,next(iter(self._content.values())).value.DEST.replace('-','_'))._missingDests
 					missingDests[self.value].remove(self)
-					if len(missingDests)==0:
+					if len(missingDests[self.value])==0:
 						del missingDests[self.value]
 				except:
 					# no dests to remove
@@ -1030,7 +1083,7 @@ class model_container(modelbase):
 		else:
 			if name in self.sibling_type_names():
 				return ModelList()
-		raise AttributeError(f'No argument named {name}')
+		return super().__getattr__(name)
 
 class model_namedcontainer(model_container):
 	__slots__=('_subs','_refs')
