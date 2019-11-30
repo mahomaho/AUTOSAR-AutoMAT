@@ -94,4 +94,27 @@ autosar.edit(file='test2.xml').save()
 autosar.edit().test2.SHORT_NAME.value='test3'
 autosar.edit(file='test3.xml').test3.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest.edit(file='test3.xml').save()
 
+autosar.edit(file='test_conf1.xml').AR_PACKAGES.AR_PACKAGE['MyConf'].ELEMENTS.ECUC_MODULE_CONFIGURATION_VALUES['Com'].DEFINITION_REF.dest=autosar.AUTOSAR.EcucDefs.Com
+Com=autosar.edit(file='test_conf1.xml').MyConf.Com.conf().edit(file='test_conf1.xml')
+Com.__dir__()
+Com.ComConfig.__dir__()
+Com.ComConfig.ComIPdu['ipdu']
+Com.ComConfig.ipdu.ComIPduHandleId.value=2
+Com.ComConfig.ipdu.rename('ipdu1')
+Com.ComConfig.ipdu1.ComIPduCallout.__dir__()
+Com.ComConfig.ComIPdu['ipdu1'].ComIPduCallout.value='asd'
+assert Com.ComConfig.ipdu1.ComIPduDirection.values()==['RECEIVE','SEND']
+Com.ComConfig.ipdu1.ComIPduDirection.value='RECEIVE'
+Com.ComConfig.ipdu1.ComIPduDirection.value='SEND'
+assert Com.ComConfig.ipdu1.ComIPduDirection.value=='SEND'
+Com.ComConfig.ComIPduGroup['Group1']
+Com.ComConfig.ComIPduGroup['Group2']
+Com.ComConfig.ipdu1.ComIPduGroupRef[0].dest=Com.ComConfig.Group2
+Com.ComConfig.ipdu1.ComIPduGroupRef[1].dest=Com.ComConfig.Group2
+Com.ComConfig.ipdu1.ComIPduGroupRef[0].dest=Com.ComConfig.Group1
+#autosar.edit(file='test_conf1.xml').AR_PACKAGES.AR_PACKAGE['Extract'].ELEMENTS.SYSTEM_SIGNAL['MySystemSignal']
+autosar.edit(file='test_conf1.xml').AR_PACKAGES.AR_PACKAGE['Extract'].ELEMENTS.I_SIGNAL['MyISignal']
+autosar.edit(file='test_conf1.xml').AR_PACKAGES.AR_PACKAGE['Extract'].ELEMENTS.I_SIGNAL_I_PDU['MyIpdu'].I_SIGNAL_TO_PDU_MAPPINGS.I_SIGNAL_TO_I_PDU_MAPPING['MyISignalMapping'].I_SIGNAL_REF.dest=autosar.Extract.MyISignal
+Com.ComConfig.ComSignal['sig1'].ComSystemTemplateSystemSignalRef.dest=autosar.Extract.MyIpdu.MyISignalMapping
+Com.save()
 pass
