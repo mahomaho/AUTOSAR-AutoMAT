@@ -1593,22 +1593,6 @@ class modeleditor_conf():
 	def __repr__(self):
 		self._clearproperty()
 		return f'<confeditor{"" if self._modeleditor._fileInfo is None else " of "+self._modeleditor._fileInfo.fileName}> {self._modeleditor._model.conf().__repr__()}'
-# 	def set(self,value,DEST=None):
-# 		if DEST is not None:
-# 			getattr(self._modeleditor,self._modeleditor._model.DEFINITION_REF.dest.ecuc._value_name)(value,DEST)
-# 		else:
-# 			if isinstance(self._modeleditor._model,autosar_r4p0.ECUC_INSTANCE_REFERENCE_VALUE):
-# 				if not isinstance(value,autosar_r4p0.SW_COMPONENT_PROTOTYPE):
-# 					value=autosar.getRef(str(value))
-# 				CONTEXT_ELEMENT_REF=value.references().enclosing_container().select(lambda e:e.type() is autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF).CONTEXT_COMPOSITION_REF.dest
-# 				# delete all old instances
-# 				self._modeleditor.VALUE_IREF().delete()
-# 				for contElem in CONTEXT_ELEMENT_REF:
-# 					self._modeleditor.VALUE_IREF().CONTEXT_ELEMENT_REF(contElem)
-# 				self._modeleditor.VALUE_IREF().TARGET_REF(value)
-# 			else:
-# 				getattr(self._modeleditor,self._modeleditor._model.DEFINITION_REF.dest.ecuc._value_name)(value)
-# 		return self
 	
 class modelbase_conf():
 	_supported_parap_types = ('ECUC_INSTANCE_REFERENCE_DEF','ECUC_SYMBOLIC_NAME_REFERENCE_DEF','ECUC_CHOICE_REFERENCE_DEF','ECUC_BOOLEAN_PARAM_DEF','ECUC_INTEGER_PARAM_DEF','ECUC_FLOAT_PARAM_DEF','ECUC_ENUMERATION_PARAM_DEF','ECUC_PARAM_CONF_CONTAINER_DEF','ECUC_CHOICE_CONTAINER_DEF','ECUC_MODULE_DEF','ECUC_REFERENCE_DEF','ECUC_FOREIGN_REFERENCE_DEF','ECUC_STRING_PARAM_DEF','ECUC_FUNCTION_NAME_DEF','ECUC_LINKER_SYMBOL_DEF')
@@ -1677,20 +1661,6 @@ class modelbase_conf():
 		return int(d.UPPER_MULTIPLICITY.value.default('1'),0)
 	def siblings(self):
 		return ModelList()
-# 	def _create(self,name,editor,val=None):
-# 		subs=ModelList(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
-# 		if name in subs.name():
-# 			return modeleditor_conf(modeleditor(subs.next(lambda e:e.name()==name),undo=self._modeleditor._undo,file=self._modeleditor._fileInfo))
-# 		elif uppermultiplicity <= len(subs):
-# 			raise AssertionError('Error: upper multiplicity already reached')
-# 		if mydef.type_name() == 'ECUC_MODULE_DEF':
-# 			group=self._modeleditor.CONTAINERS()
-# 		else:
-# 			group=self._modeleditor.SUB_CONTAINERS()
-# 		container=getattr(group,confclass._confcontainer)(name)
-# 		container.DEFINITION_REF(_def)
-# 		return modeleditor_conf(container)
-		
 
 class _modelbase_conf_containerbase_metaclass(type):
 	def __dir__(cls):
@@ -1996,6 +1966,14 @@ class model_conf_ECUC_CHOICE_REFERENCE_DEF(model_conf_referencebase):
 			dests.extend(mods.foreach(lambda e:eval('e'+relpath)))
 			dests.append(dest)
 		return dests.references().select(lambda e:e.type_name()=='DEFINITION_REF').enclosing_container().conf()
+	def _set(self,editor,val):
+		if isinstance(val,str):
+			val=self._string2value(val)
+		if not isinstance(val,modelbase_conf):
+			raise AssertionError('invalid dest type')
+		getattr(editor,self._value_name).dest=val.config()
+		#getattr(editor,self._value_name).value=self._value2string(val)
+		return editor
 class model_conf_ECUC_SYMBOLIC_NAME_REFERENCE_DEF(model_conf_referencebase):
 	@classmethod
 	def dest_types(cls):
@@ -2011,16 +1989,24 @@ class model_conf_ECUC_SYMBOLIC_NAME_REFERENCE_DEF(model_conf_referencebase):
 		dests=mods.foreach(lambda e:eval('e'+relpath))
 		dests.append(dest)
 		return dests.references().select(lambda e:e.type_name()=='DEFINITION_REF').enclosing_container().conf()
+	def _set(self,editor,val):
+		if isinstance(val,str):
+			val=self._string2value(val)
+		if not isinstance(val,modelbase_conf):
+			raise AssertionError('invalid dest type')
+		getattr(editor,self._value_name).dest=val.config()
+		#getattr(editor,self._value_name).value=self._value2string(val)
+		return editor
 class model_conf_ECUC_INSTANCE_REFERENCE_DEF(model_conf_referencebase):
 	_confcontainer='ECUC_INSTANCE_REFERENCE_VALUE'
 	_confgroup='REFERENCE_VALUES'
 	_value_name='VALUE_IREF'
 	@classmethod
 	def dest_types(cls):
-		return ModelList((autosar_r4p0.SW_COMPONENT_PROTOTYPE,))
+		return ModelList((getattr(autosar_r4p0,cls.definition().DESTINATION_TYPE.value.replace('-','_')),))
 	@classmethod
 	def values(cls):
-		return autosar_r4p0.SW_COMPONENT_PROTOTYPE.instances
+		return getattr(autosar_r4p0,cls.definition().DESTINATION_TYPE.value.replace('-','_')).instances
 	@property
 	def value(self):
 		return self.config().VALUE_IREF.TARGET_REF.value
@@ -2037,4 +2023,34 @@ class model_conf_ECUC_INSTANCE_REFERENCE_DEF(model_conf_referencebase):
 	@classmethod
 	def _string2value(cls,_string):
 		return _string
+	def _set(self,editor,val):
+		raise AssertionError('not implemented yet')
+		if isinstance(val,str):
+			val=self._string2value(val)
+		if not isinstance(val,modelbase_conf):
+			raise AssertionError('invalid dest type')
+		CONTEXT_ELEMENT_REF=val.references().enclosing_container().select(lambda e:e.type() is autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF).CONTEXT_COMPOSITION_REF.dest
+		# delete all old instances
+		del editor.VALUE_IREF
+		for idx,contElem in enumerate(CONTEXT_ELEMENT_REF):
+			editor.VALUE_IREF.CONTEXT_ELEMENT_REF[idx].dest=contElem
+		editor.VALUE_IREF.TARGET_REF.dest=val
+		#getattr(editor,self._value_name).dest=val.config()
+		return editor
+# 	def set(self,value,DEST=None):
+# 		if DEST is not None:
+# 			getattr(self._modeleditor,self._modeleditor._model.DEFINITION_REF.dest.ecuc._value_name)(value,DEST)
+# 		else:
+# 			if isinstance(self._modeleditor._model,autosar_r4p0.ECUC_INSTANCE_REFERENCE_VALUE):
+# 				if not isinstance(value,autosar_r4p0.SW_COMPONENT_PROTOTYPE):
+# 					value=autosar.getRef(str(value))
+# 				CONTEXT_ELEMENT_REF=value.references().enclosing_container().select(lambda e:e.type() is autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF).CONTEXT_COMPOSITION_REF.dest
+# 				# delete all old instances
+# 				self._modeleditor.VALUE_IREF().delete()
+# 				for contElem in CONTEXT_ELEMENT_REF:
+# 					self._modeleditor.VALUE_IREF().CONTEXT_ELEMENT_REF(contElem)
+# 				self._modeleditor.VALUE_IREF().TARGET_REF(value)
+# 			else:
+# 				getattr(self._modeleditor,self._modeleditor._model.DEFINITION_REF.dest.ecuc._value_name)(value)
+# 		return self
 

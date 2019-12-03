@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_4-2-2.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>test1</SHORT-NAME>
+      <ELEMENTS>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>app_comp</SHORT-NAME>
+          <INTERNAL-BEHAVIORS>
+            <SWC-INTERNAL-BEHAVIOR>
+              <SHORT-NAME>mybeh</SHORT-NAME>
+              <EXCLUSIVE-AREAS>
+                <EXCLUSIVE-AREA>
+                  <SHORT-NAME>exclarea</SHORT-NAME>
+                </EXCLUSIVE-AREA>
+              </EXCLUSIVE-AREAS>
+              <RUNNABLES>
+                <RUNNABLE-ENTITY>
+                  <SHORT-NAME>runnable</SHORT-NAME>
+                  <CAN-ENTER-EXCLUSIVE-AREA-REFS>
+                    <CAN-ENTER-EXCLUSIVE-AREA-REF DEST="EXCLUSIVE-AREA">/can/enter</CAN-ENTER-EXCLUSIVE-AREA-REF>
+                  </CAN-ENTER-EXCLUSIVE-AREA-REFS>
+                  <RUNS-INSIDE-EXCLUSIVE-AREA-REFS>
+                    <RUNS-INSIDE-EXCLUSIVE-AREA-REF DEST="EXCLUSIVE-AREA">/runs/inside</RUNS-INSIDE-EXCLUSIVE-AREA-REF>
+                    <RUNS-INSIDE-EXCLUSIVE-AREA-REF DEST="EXCLUSIVE-AREA">/anothername/app_comp/mybeh/exclarea</RUNS-INSIDE-EXCLUSIVE-AREA-REF>
+                    <RUNS-INSIDE-EXCLUSIVE-AREA-REF DEST="EXCLUSIVE-AREA">/test1/app_comp/mybeh/exclarea</RUNS-INSIDE-EXCLUSIVE-AREA-REF>
+                  </RUNS-INSIDE-EXCLUSIVE-AREA-REFS>
+                </RUNNABLE-ENTITY>
+              </RUNNABLES>
+            </SWC-INTERNAL-BEHAVIOR>
+          </INTERNAL-BEHAVIORS>
+        </APPLICATION-SW-COMPONENT-TYPE>
+        <IMPLEMENTATION-DATA-TYPE>
+          <SHORT-NAME>mytype</SHORT-NAME>
+          <CATEGORY>BOOLEAN</CATEGORY>
+          <ANNOTATIONS>
+            <ANNOTATION></ANNOTATION>
+            <ANNOTATION>
+              <ANNOTATION-TEXT>
+                <P>
+                  <L-1 L="EN">ggg</L-1>
+                  <L-1 L="EN">qwe</L-1>
+                  <L-1 L="EN">
+                    qqq
+                    <IE>
+                      <SUB>aassdd</SUB>
+                      <SUB>ppprrrr</SUB>
+                    </IE>
+                  </L-1>
+                </P>
+              </ANNOTATION-TEXT>
+            </ANNOTATION>
+          </ANNOTATIONS>
+          <SW-DATA-DEF-PROPS>
+            <SW-DATA-DEF-PROPS-VARIANTS>
+              <SW-DATA-DEF-PROPS-CONDITIONAL>
+                <STEP-SIZE>3.7</STEP-SIZE>
+                <COMPU-METHOD-REF DEST="COMPU-METHOD">/ghgf/ghfhgf/hgfhgf/hgfhgf</COMPU-METHOD-REF>
+                <DISPLAY-FORMAT>%12.0f</DISPLAY-FORMAT>
+                <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/test1/mytype</IMPLEMENTATION-DATA-TYPE-REF>
+                <INVALID-VALUE>
+                  <NUMERICAL-VALUE-SPECIFICATION>
+                    <VALUE>gg</VALUE>
+                  </NUMERICAL-VALUE-SPECIFICATION>
+                </INVALID-VALUE>
+              </SW-DATA-DEF-PROPS-CONDITIONAL>
+            </SW-DATA-DEF-PROPS-VARIANTS>
+          </SW-DATA-DEF-PROPS>
+        </IMPLEMENTATION-DATA-TYPE>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>
