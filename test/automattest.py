@@ -55,13 +55,15 @@ datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[1].L='EN'
 datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].value='qqq'
 datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].L='EN'
 datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[1].value='qwe'
+datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[-1].value='third'
+datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[3].L='EN'
 
 datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].IE[0].SUB[0].value='aassdd'
 datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].IE[0].SUB[1].value='ppppppp'
 datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].IE[0].SUB[1].value='ppprrrr'
 
-assert datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1.value == ['ggg','qwe','qqq']
-assert datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1.abspath() == ['/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[0]', '/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[1]', '/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[2]']
+assert datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1.value == ['ggg','qwe','qqq','third']
+assert datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1.abspath() == ['/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[0]', '/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[1]', '/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[2]', '/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[3]']
 
 autosar.edit().test1.ELEMENTS.APPLICATION_SW_COMPONENT_TYPE['app_comp'].INTERNAL_BEHAVIORS.SWC_INTERNAL_BEHAVIOR['mybeh'].RUNNABLES.RUNNABLE_ENTITY['runnable'].CAN_ENTER_EXCLUSIVE_AREA_REFS.CAN_ENTER_EXCLUSIVE_AREA_REF[0].value='/can/enter'
 autosar.edit().test1.app_comp.mybeh.runnable.CAN_ENTER_EXCLUSIVE_AREA_REFS.CAN_ENTER_EXCLUSIVE_AREA_REF[0].DEST='EXCLUSIVE-AREA'
@@ -109,9 +111,13 @@ Com.ComConfig.ipdu1.ComIPduDirection.value='SEND'
 assert Com.ComConfig.ipdu1.ComIPduDirection.value=='SEND'
 Com.ComConfig.ComIPduGroup['Group1']
 Com.ComConfig.ComIPduGroup['Group2']
+Com.ComConfig.ComIPduGroup['Group3']
+Com.config().conf().ComConfig.ComIPduGroup.__repr__()
+Com.config().conf().ComConfig.ComIPduGroup['Group1']
 Com.ComConfig.ipdu1.ComIPduGroupRef[0].dest=Com.ComConfig.Group2
 Com.ComConfig.ipdu1.ComIPduGroupRef[1].dest=Com.ComConfig.Group2
 Com.ComConfig.ipdu1.ComIPduGroupRef[0].dest=Com.ComConfig.Group1
+Com.ComConfig.ipdu1.ComIPduGroupRef[-1].dest=Com.ComConfig.Group3
 #autosar.edit(file='test_conf1.xml').AR_PACKAGES.AR_PACKAGE['Extract'].ELEMENTS.SYSTEM_SIGNAL['MySystemSignal']
 autosar.edit(file='test_conf1.xml').AR_PACKAGES.AR_PACKAGE['Extract'].ELEMENTS.I_SIGNAL['MyISignal']
 autosar.edit(file='test_conf1.xml').AR_PACKAGES.AR_PACKAGE['Extract'].ELEMENTS.I_SIGNAL_I_PDU['MyIpdu'].I_SIGNAL_TO_PDU_MAPPINGS.I_SIGNAL_TO_I_PDU_MAPPING['MyISignalMapping'].I_SIGNAL_REF.dest=autosar.Extract.MyISignal

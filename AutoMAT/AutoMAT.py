@@ -85,8 +85,6 @@ class ModelList (list):
 		for x in self:
 			try:
 				res = function(x,*args, **kwargs)
-#				if hasattr(res,'__iter__'):
-#				if type(res) == type(self):
 				if hasattr(res,'__iter__') and not isinstance(res, str):
 					ret.extend(res)
 				else:
@@ -144,7 +142,7 @@ class ModelList (list):
 		return ret
 
 	def __dir__(self):
-		ret = list(x for x in itertools.chain(ModelList.__dict__.keys(), dir(list)) if not x.startswith('_'))
+		ret = list(ModelList.__dict__.keys())
 		for x in self:
 			ret.extend(dir(x))
 		return list(set(ret))
@@ -181,12 +179,6 @@ class FileInfo():
 		except NameError as e:
 			return FileInfo(name)
 		
-#	def __eq__(self,other):
-#		if type(other) == FileInfo:
-#			return id(self) == id(other)
-#		return self._abspath==os.path.abspath(other)
-#	def __hash__(self):
-#		return hash(self._abspath)
 	def __str__(self):
 		return self.fileName
 
@@ -218,20 +210,7 @@ class modeleditorlist():
 	def __getitem__(self,key):
 		siblings=getattr(self._model,self._arg)
 		if isinstance(key,int):
-			if key < len(siblings):
-				if key > -len(siblings):
-					if self._fileInfo is not None:
-						for sibling in siblings[:key]:
-							if self._fileInfo not in sibling._content:
-								sibling._addfile(undo=self._undo,fileInfo=self._fileInfo)
-					sibling=siblings[key]
-				elif key==-len(siblings):
-					# add new container first in list
-					raise AssertionError('not implemented yet')
-					#return self.insert(0)
-				else:
-					raise ValueError('Index out of range')
-			elif key==len(siblings):
+			if key==-1 or key==len(siblings):
 				# add new container first in list
 				if self._fileInfo is not None:
 					fileInfos=(self._fileInfo,)
@@ -242,6 +221,14 @@ class modeleditorlist():
 						if fileInfo not in sibling._content:
 							sibling._addfile(undo=self._undo,fileInfo=fileInfo)
 				return modeleditor(self._model,file=self._fileInfo,undo=self._undo,property=self._arg)
+			elif key < len(siblings) and key >= -len(siblings):
+				if key<0:
+					key=len(siblings)-key+1
+				if self._fileInfo is not None:
+					for sibling in siblings[:key]:
+						if self._fileInfo not in sibling._content:
+							sibling._addfile(undo=self._undo,fileInfo=self._fileInfo)
+				sibling=siblings[key]
 			else:
 				raise ValueError('Index out of range')
 		elif not issubclass(self._model.type(self._arg),model_namedcontainer):
@@ -272,6 +259,8 @@ class modeleditorlist():
 	def __repr__(self):
 		ret= f'<arrayeditor{"" if self._fileInfo is None else " of "+self._fileInfo.fileName}> {self._model.__repr__()}'
 		return ret
+	def __dir__(self):
+		return list(set(dir(modeleditorlist)+dir(self._model.type(self._arg))))
 
 class modeleditor():
 	_model=None
@@ -332,10 +321,6 @@ class modeleditor():
 		self._clearproperty()
 		if self.type_name()=='SHORT_NAME':
 			raise AssertionError('Cannot delete a container SHORT_NAME, it is a required property')
-		#if isinstance(self._model,model_container):
-		#	for sibling in self._model._siblings:
-		#		if self._fileInfo is None or self._fileInfo in sibling._content:
-		#			modeleditor(sibling, undo=self._undo, file=self._fileInfo).delete() 
 		if self._fileInfo is None:
 			content=self._model._content.items()
 		else:
@@ -477,8 +462,6 @@ class modeleditor():
 
 class modelbase(object):
 	__slots__=('_content','_parent')
-	#_content=None
-	#_parent=None
 	def __init__(self,oc,parent):
 		self._content=oc
 		self._parent=parent
@@ -523,7 +506,6 @@ class modelbase(object):
 			
 	def _merge(self, oc,fileInfo):
 		self._content[fileInfo]=oc
-		#oc.value._file=file
 	def _create(self,name,undo,fileInfo,val=None):
 		if fileInfo is not None:
 			fileInfos=(fileInfo,)
@@ -565,9 +547,6 @@ class modelbase(object):
 		ed=self._parent._ed(self.type_name())
 		parentxml=self._parent._content[fileInfo].value
 		if self._pyxb._ContentTypeTag is self._pyxb._CT_SIMPLE:
-			# clone another container
-			#dom=next(iter(self._content.values())).value.toDOM()
-			#xml=self._pyxb.Factory(_dom_node=dom,_from_xml=True)
 			xml=self._pyxb.Factory(next(iter(self._content.values())).value.value())
 		elif isinstance(self,model_namedcontainer):
 			xml=ed.elementBinding().compatibleValue(str(self.name()))
@@ -842,7 +821,6 @@ class model_string(modelbase,modelbase_value):
 	
 class model_ref(modelbase,modelbase_value):
 	__slots__=('_dest')
-	#_dest=None
 	def __init__(self,oc,parent):
 		super().__init__(oc,parent)
 		self._dest=autosar.getRef(self.value)
@@ -1036,8 +1014,6 @@ class model_container(modelbase):
 							break
 						getattr(type(self),name)(oc,self)
 						idx+=1
-					#for file,o in sortedByFile.items():
-					#	getattr(type(self),name)({file:o},self)
 				else:
 					#merge
 					merged={}
@@ -1088,8 +1064,6 @@ class model_container(modelbase):
 
 class model_namedcontainer(model_container):
 	__slots__=('_subs','_refs','_ecuc')
-	#_subs=None
-	#_refs=None
 	def __init__(self, oc, parent):
 		self._subs=OrderedDict()
 		self._parent=parent
@@ -1114,8 +1088,6 @@ class model_namedcontainer(model_container):
 		raise AssertionError('conf type '+name+' not supported')
 	def name(self):
 		return next(iter(self._content.values())).value.SHORT_NAME.value()
-	#def getRef(self,path):
-	#	AssertionError('Error: relative paths not implemented')
 	def __dir__(self):
 		ret = super().__dir__()+list(self._subs)
 		typename=self.type_name()
@@ -1277,8 +1249,6 @@ class _autosar_typebase(type):
 					base_class=model_mixed
 				else:
 					raise AssertionError('Not supported content')
-			#ret=autosar_typebase(name,(base_class,),{'__module__':cls.__module__+'.'+cls.__name__,'__doc__':asr_class.__doc__,'_pyxb':asr_class})
-			#setattr(namespace, name, ret)
 
 			metaclass=type(name,(_autosar_typebase,),{'__module__':'autosar_r4p0_metaclass.'+cls.__module__+'.'+cls.__name__})
 			ret=metaclass(name,(base_class,object),{'__module__':cls.__module__+'.'+cls.__name__,'__doc__':asr_class.__doc__,'_pyxb':asr_class,'__slots__':()})
@@ -1354,18 +1324,13 @@ class modeleditorlist_conf():
 	def __getitem__(self,key):
 		siblings=self._getconf()
 		if isinstance(key,int):
-			if key < len(siblings):
-				if key > -len(siblings):
-					sibling=siblings[key]
-				elif key==-len(siblings):
-					# add new container first in list
-					raise AssertionError('not implemented yet')
-					#return self.insert(0)
-				else:
-					raise ValueError('Index out of range')
-			elif key==len(siblings):
+			if key==-1 or key==len(siblings):
 				# add new container first in list
 				return modeleditor_conf(self._modeleditor,property=self._property)
+			elif key < len(siblings) and key >= -len(siblings):
+				if key<0:
+					key+=1
+				sibling=siblings[key]
 			else:
 				raise ValueError('Index out of range')
 		else:
@@ -1452,11 +1417,6 @@ class modeleditor_conf():
 					return modeleditor_conf(self._modeleditor,name)
 			except:
 				return res
-#		elif isinstance(res,modelbase_conf): listretur
-			
-			
-			
-			
 		elif isinstance(res,modelbase_conf):
 			if isinstance(conf,model_conf_referencebase) and name=='dest':
 				return res
@@ -1465,78 +1425,6 @@ class modeleditor_conf():
 			return modeleditor_conf(editor)
 		else:
 			return res
-# 		_def=mydef._subs[type_name]
-# 		uppermultiplicity=conf.upperMultiplicity(type_name)
-# 		confclass=eval('model_conf_'+_def.type_name())
-# 		if issubclass(confclass,modelbase_conf_containerbase):
-# 			def on_call(name):
-# 				subs=ModelList(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
-# 				if name in subs.name():
-# 					return modeleditor_conf(modeleditor(subs.next(lambda e:e.name()==name),undo=self._modeleditor._undo,file=self._modeleditor._fileInfo))
-# 				elif uppermultiplicity <= len(subs):
-# 					raise AssertionError('Error: upper multiplicity already reached')
-# 				if mydef.type_name() == 'ECUC_MODULE_DEF':
-# 					group=self._modeleditor.CONTAINERS()
-# 				else:
-# 					group=self._modeleditor.SUB_CONTAINERS()
-# 				container=getattr(group,confclass._confcontainer)(name)
-# 				container.DEFINITION_REF(_def)
-# 				return modeleditor_conf(container)
-# 		elif issubclass(confclass,model_conf_referencebase):
-# 			if issubclass(confclass,model_conf_ECUC_INSTANCE_REFERENCE_DEF):
-# 				def on_call(value):
-# 					if not isinstance(value,autosar_r4p0.SW_COMPONENT_PROTOTYPE):
-# 						value=autosar.getRef(str(value))
-# 					CONTEXT_ELEMENT_REF=value.references().enclosing_container().select(lambda e:e.type() is autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF).CONTEXT_COMPOSITION_REF.dest
-# 					subs=list(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
-# 					if uppermultiplicity <= len(subs):
-# 						if uppermultiplicity==1:
-# 							param=modeleditor(subs[0],undo=self._modeleditor._undo,file=self._modeleditor._fileInfo)
-# 							param.DEFINITION_REF(_def)
-# 							for contElem in CONTEXT_ELEMENT_REF:
-# 								param.VALUE_IREF().CONTEXT_ELEMENT_REF(contElem)
-# 							param.VALUE_IREF().TARGET_REF(value)
-# 							return modeleditor_conf(param)
-# 						raise AssertionError('Error: upper multiplicity already reached')
-# 					group=getattr(self._modeleditor,confclass._confgroup)()
-# 					param=getattr(group,confclass._confcontainer)()
-# 					param.DEFINITION_REF(_def)
-# 					for contElem in CONTEXT_ELEMENT_REF:
-# 						param.VALUE_IREF().CONTEXT_ELEMENT_REF(contElem)
-# 					param.VALUE_IREF().TARGET_REF(value)
-# 					return modeleditor_conf(param)
-# 			else:
-# 				def on_call(value,DEST=None):
-# 					subs=list(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
-# 					if DEST is None:
-# 						if issubclass(confclass,model_conf_ECUC_REFERENCE_DEF):
-# 							value=value.config()
-# 					if uppermultiplicity <= len(subs):
-# 						if uppermultiplicity==1:
-# 							param=modeleditor(subs[0],undo=self._modeleditor._undo,file=self._modeleditor._fileInfo)
-# 							getattr(param,confclass._value_name)(value,DEST)
-# 							return modeleditor_conf(param)
-# 						raise AssertionError('Error: upper multiplicity already reached')
-# 					group=getattr(self._modeleditor,confclass._confgroup)()
-# 					param=getattr(group,confclass._confcontainer)()
-# 					param.DEFINITION_REF(_def)
-# 					getattr(param,confclass._value_name)(value,DEST)
-# 					return modeleditor_conf(param)
-# 		else:
-# 			def on_call(value):
-# 				subs=list(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
-# 				if uppermultiplicity <= len(subs):
-# 					if uppermultiplicity==1:
-# 						param=modeleditor(subs[0],undo=self._modeleditor._undo,file=self._modeleditor._fileInfo)
-# 						getattr(param,confclass._value_name)(param._model.conf()._value2string(value))
-# 						return modeleditor_conf(param)
-# 					raise AssertionError('Error: upper multiplicity already reached')
-# 				group=getattr(self._modeleditor,confclass._confgroup)()
-# 				param=getattr(group,confclass._confcontainer)()
-# 				param.DEFINITION_REF(_def)
-# 				getattr(param,confclass._value_name)(param._model.conf()._value2string(value))
-# 				return modeleditor_conf(param)
-# 		return on_call
 	def __setattr__(self,name,val):
 		conf=self._modeleditor._model.conf()
 		if self._property is None:
@@ -1692,10 +1580,13 @@ class modelbase_conf_containerbase(modelbase_conf,metaclass=_modelbase_conf_cont
 			else:
 				p = self._def._subs[name]
 				# found
-				conf = ModelList(model_conf(x._parent) for x in p._refs if x._parent._parent._parent == self._xml)
+				if issubclass(self.type(name),modelbase_conf_containerbase):
+					conf = NamedContainerList(model_conf(x._parent) for x in p._refs if x._parent._parent._parent == self._xml)
+				else:
+					conf = ModelList(model_conf(x._parent) for x in p._refs if x._parent._parent._parent == self._xml)
 				return conf
 		else:
-			raise AttributeError
+			raise AttributeError('No element named '+name)
 	def __repr__(self):
 		return f'{self.abspath()}**<{self.definition().abspath()}>**'
 	def siblings(self):
@@ -1718,18 +1609,6 @@ class modelbase_conf_containerbase(modelbase_conf,metaclass=_modelbase_conf_cont
 		editor=getattr(editor,cls._confcontainer)[val if val is not None else name]
 		editor.DEFINITION_REF.dest=cls.definition()
 		return editor
-# 		subs=ModelList(x._parent for x in _def._refs if x._parent._parent._parent == self._modeleditor._model)
-# 		if name in subs.name():
-# 			return modeleditor_conf(modeleditor(subs.next(lambda e:e.name()==name),undo=self._modeleditor._undo,file=self._modeleditor._fileInfo))
-# 		elif uppermultiplicity <= len(subs):
-# 			raise AssertionError('Error: upper multiplicity already reached')
-# 		if mydef.type_name() == 'ECUC_MODULE_DEF':
-# 			group=self._modeleditor.CONTAINERS()
-# 		else:
-# 			group=self._modeleditor.SUB_CONTAINERS()
-# 		container=getattr(group,confclass._confcontainer)(name)
-# 		container.DEFINITION_REF(_def)
-# 		return modeleditor_conf(container)
 			
 class model_conf_ECUC_MODULE_DEF(modelbase_conf_containerbase):
 	_confcontainer='ECUC_MODULE_CONFIGURATION_VALUES'
@@ -2037,20 +1916,3 @@ class model_conf_ECUC_INSTANCE_REFERENCE_DEF(model_conf_referencebase):
 		editor.VALUE_IREF.TARGET_REF.dest=val
 		#getattr(editor,self._value_name).dest=val.config()
 		return editor
-# 	def set(self,value,DEST=None):
-# 		if DEST is not None:
-# 			getattr(self._modeleditor,self._modeleditor._model.DEFINITION_REF.dest.ecuc._value_name)(value,DEST)
-# 		else:
-# 			if isinstance(self._modeleditor._model,autosar_r4p0.ECUC_INSTANCE_REFERENCE_VALUE):
-# 				if not isinstance(value,autosar_r4p0.SW_COMPONENT_PROTOTYPE):
-# 					value=autosar.getRef(str(value))
-# 				CONTEXT_ELEMENT_REF=value.references().enclosing_container().select(lambda e:e.type() is autosar_r4p0.COMPONENT_IN_SYSTEM_INSTANCE_REF).CONTEXT_COMPOSITION_REF.dest
-# 				# delete all old instances
-# 				self._modeleditor.VALUE_IREF().delete()
-# 				for contElem in CONTEXT_ELEMENT_REF:
-# 					self._modeleditor.VALUE_IREF().CONTEXT_ELEMENT_REF(contElem)
-# 				self._modeleditor.VALUE_IREF().TARGET_REF(value)
-# 			else:
-# 				getattr(self._modeleditor,self._modeleditor._model.DEFINITION_REF.dest.ecuc._value_name)(value)
-# 		return self
-
