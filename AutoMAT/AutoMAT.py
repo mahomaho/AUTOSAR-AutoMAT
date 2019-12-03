@@ -387,6 +387,11 @@ class modeleditor():
 							undo.append(UndoCreate(model,fileInfo))
 				self._undo.append(Undo())
 			self._model._remove(fileInfo)
+			parent.orderedContent().remove(oc)
+			if oc.elementDeclaration.isPlural():
+				getattr(parent,oc.elementDeclaration.id()).remove(oc.value)
+			else:
+				setattr(parent,oc.elementDeclaration.id(),None)
 			fileInfo.modified=True
 	def __setattr__(self,name,val):
 		if self._property is None:
@@ -522,15 +527,7 @@ class modelbase(object):
 				self._missingDests[self.abspath()]=ModelList(self._refs)
 				for ref in self._refs:
 					ref._dest=ModelNone
-				if isinstance(self, model_namedcontainer):
-					del self.parent()._subs[self.name()]
-			parentxml=self._parent._content[fileInfo].value
-			oc=self._content[fileInfo]
-			parentxml.orderedContent().remove(oc)
-			if oc.elementDeclaration.isPlural():
-				getattr(parentxml,oc.elementDeclaration.id()).remove(oc.value)
-			else:
-				setattr(parentxml,oc.elementDeclaration.id(),None)
+				del self.parent()._subs[self.name()]
 			self._parent._siblings.remove(self)
 			self._parent=None
 			

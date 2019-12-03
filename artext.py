@@ -159,7 +159,7 @@ class Port():
 		self.comspecs=[]
 	def interpret(self,package,component,keyiter,nextkey):
 		if nextkey == 'server':
-			self.path=component.PORTS().P_PORT_PROTOTYPE(next(keyiter))
+			self.path=component.PORTS.P_PORT_PROTOTYPE[next(keyiter)]
 			if next(keyiter) != 'provides':
 				raise AssertionError(f'Server must provide an interface, not {nextkey}')
 			package.refs2set_1.append((self.path,'PROVIDED_INTERFACE_TREF',ref(next(keyiter))))
@@ -177,13 +177,13 @@ class Port():
 					nextkey=next(keyiter)
 				nextkey=next(keyiter)
 		elif nextkey == 'client':
-			self.path=component.PORTS().R_PORT_PROTOTYPE(next(keyiter))
+			self.path=component.PORTS.R_PORT_PROTOTYPE[next(keyiter)]
 			if next(keyiter) != 'requires':
 				raise AssertionError(f'Receiver requires an interface, not {nextkey}')
 			package.refs2set_1.append((self.path,'REQUIRED_INTERFACE_TREF',ref(next(keyiter))))
 			nextkey=next(keyiter)
 		elif nextkey == 'sender':
-			self.path=component.PORTS().P_PORT_PROTOTYPE(next(keyiter))
+			self.path=component.PORTS.P_PORT_PROTOTYPE[next(keyiter)]
 			if next(keyiter) != 'provides':
 				raise AssertionError(f'Sender must provide an interface, not {nextkey}')
 			package.refs2set_1.append((self.path,'PROVIDED_INTERFACE_TREF',ref(next(keyiter))))
@@ -206,7 +206,7 @@ class Port():
 						raise AssertionError(f'Expected queuedComSpec or unqueuedComSpec, not {nextkey}')
 				nextkey=next(keyiter)
 		elif nextkey == 'receiver':
-			self.path=component.PORTS().R_PORT_PROTOTYPE(next(keyiter))
+			self.path=component.PORTS.R_PORT_PROTOTYPE[next(keyiter)]
 			if next(keyiter) != 'requires':
 				raise AssertionError(f'Receiver requires an interface, not {nextkey}')
 			package.refs2set_1.append((self.path,'REQUIRED_INTERFACE_TREF',ref(next(keyiter))))
@@ -215,13 +215,13 @@ class Port():
 			name=next(keyiter)
 			nextkey=next(keyiter)
 			if nextkey=='provides':
-				self.path=component.PORTS().R_PORT_PROTOTYPE(name)
+				self.path=component.PORTS.R_PORT_PROTOTYPE[name]
 				package.refs2set_1.append((self.path,'PROVIDED_INTERFACE_TREF',ref(next(keyiter))))
 			elif nextkey=='requires':
-				self.path=component.PORTS().R_PORT_PROTOTYPE(name)
+				self.path=component.PORTS.R_PORT_PROTOTYPE[name]
 				package.refs2set_1.append((self.path,'REQUIRED_INTERFACE_TREF',ref(next(keyiter))))
 			elif nextkey=='requiresAndProvides':
-				self.path=component.PORTS().PR_PORT_PROTOTYPE(name)
+				self.path=component.PORTS.PR_PORT_PROTOTYPE[name]
 				package.refs2set_1.append((self.path,'PROVIDED_REQUIRED_INTERFACE_TREF',ref(next(keyiter))))
 			else:
 				raise AssertionError(f'Parameter port requires,provides or both, an interface, not {nextkey}')
@@ -237,17 +237,17 @@ class Component():
 	def interpret(self,package,keyiter):
 		nextkey=next(keyiter)
 		if nextkey=='service':
-			self.path=package.path.ELEMENTS().SERVICE_SW_COMPONENT_TYPE(next(keyiter))
+			self.path=package.path.ELEMENTS.SERVICE_SW_COMPONENT_TYPE[next(keyiter)]
 		elif nextkey=='sensorActuator':
-			self.path=package.path.ELEMENTS().SENSOR_ACTUATOR_SW_COMPONENT_TYPE(next(keyiter))
+			self.path=package.path.ELEMENTS.SENSOR_ACTUATOR_SW_COMPONENT_TYPE[next(keyiter)]
 		elif nextkey=='param':
-			self.path=package.path.ELEMENTS().PARAMETER_SW_COMPONENT_TYPE(next(keyiter))
+			self.path=package.path.ELEMENTS.PARAMETER_SW_COMPONENT_TYPE[next(keyiter)]
 		elif nextkey=='ecuAbstraction':
-			self.path=package.path.ELEMENTS().ECU_ABSTRACTION_SW_COMPONENT_TYPE(next(keyiter))
+			self.path=package.path.ELEMENTS.ECU_ABSTRACTION_SW_COMPONENT_TYPE[next(keyiter)]
 		elif nextkey=='application':
-			self.path=package.path.ELEMENTS().APPLICATION_SW_COMPONENT_TYPE(next(keyiter))
+			self.path=package.path.ELEMENTS.APPLICATION_SW_COMPONENT_TYPE[next(keyiter)]
 		elif nextkey=='complexDeviceDriver':
-			self.path=package.path.ELEMENTS().COMPLEX_DEVICE_DRIVER_SW_COMPONENT_TYPE(next(keyiter))
+			self.path=package.path.ELEMENTS.COMPLEX_DEVICE_DRIVER_SW_COMPONENT_TYPE[next(keyiter)]
 		else:
 			raise AssertionError('Invalid component specification')
 		nextkey=next(keyiter,None)
@@ -282,12 +282,12 @@ class Runnable():
 			concurrent=True
 			nextkey=next(keyiter)
 		name=shortName(nextkey)
-		self.path=intbeh.RUNNABLES().RUNNABLE_ENTITY(name)
-		self.path.CAN_BE_INVOKED_CONCURRENTLY(concurrent)
-		self.path.SYMBOL(name)
+		self.path=intbeh.RUNNABLES.RUNNABLE_ENTITY[name]
+		self.path.CAN_BE_INVOKED_CONCURRENTLY.value=concurrent
+		self.path.SYMBOL.value=name
 		if next(keyiter) != '[':
 			raise AssertionError(f'Invalid runnable, unexpected {nextkey}')
-		self.path.MINIMUM_START_INTERVAL(floatval(next(keyiter)))
+		self.path.MINIMUM_START_INTERVAL.value=floatval(next(keyiter))
 		if next(keyiter) != ']':
 			raise AssertionError(f'Invalid runnable, unexpected {nextkey}')
 		nextkey=next(keyiter)
@@ -314,25 +314,25 @@ class Runnable():
 				nextkey=next(keyiter)
 				if access.endswith('.*'):
 					port=getattr(swc,access[:-2])
-					dataelements=getattr(port,interfaceref).dest().DATA_ELEMENTS
+					dataelements=getattr(port,interfaceref).dest.DATA_ELEMENTS
 					if dataelements.isNone():
 						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
 					for pref in dataelements.VARIABLE_DATA_PROTOTYPE:
-						iref=getattr(self.path,accesstype)().VARIABLE_ACCESS(access[:-2]+'_'+pref.name()).ACCESSED_VARIABLE().AUTOSAR_VARIABLE_IREF()
-						iref.PORT_PROTOTYPE_REF(port)
-						iref.TARGET_DATA_PROTOTYPE_REF(pref)
+						iref=getattr(self.path,accesstype).VARIABLE_ACCESS[access[:-2]+'_'+pref.name()].ACCESSED_VARIABLE.AUTOSAR_VARIABLE_IREF
+						iref.PORT_PROTOTYPE_REF.dest=port
+						iref.TARGET_DATA_PROTOTYPE_REF.dest=pref
 				else:
 					access=access.split('.',1)
 					port=getattr(swc,access[0])
-					pref=getattr(getattr(port,interfaceref).dest(),access[1])
+					pref=getattr(getattr(port,interfaceref).dest,access[1])
 					if nextkey=='as':
 						name=shortName(next(keyiter))
 						nextkey=next(keyiter)
 					else:
 						name=access[0]+'_'+access[1]
-					iref=getattr(self.path,accesstype)().VARIABLE_ACCESS(name).ACCESSED_VARIABLE().AUTOSAR_VARIABLE_IREF()
-					iref.PORT_PROTOTYPE_REF(port)
-					iref.TARGET_DATA_PROTOTYPE_REF(pref)
+					iref=getattr(self.path,accesstype).VARIABLE_ACCESS[name].ACCESSED_VARIABLE.AUTOSAR_VARIABLE_IREF
+					iref.PORT_PROTOTYPE_REF.dest=port
+					iref.TARGET_DATA_PROTOTYPE_REF.dest=pref
 				return nextkey
 			class NamedAccess():
 				name=None
@@ -341,7 +341,7 @@ class Runnable():
 				nextkey=next(keyiter)
 				if nextkey[0]!='"' or nextkey[-1]!='"':
 					raise AssertionError(f'expecting "[symbolname]", not {nextkey}')
-				self.path.SYMBOL(shortName(nextkey[1:-1]))
+				self.path.SYMBOL.value=shortName(nextkey[1:-1])
 				nextkey=next(keyiter)
 			elif nextkey=='waitPoint':
 				class Waitpoint():
@@ -369,7 +369,7 @@ class Runnable():
 					name=shortName(next(keyiter))
 					nextkey=next(keyiter)
 				
-				access=self.path.PARAMETER_ACCESSS().PARAMETER_ACCESS(name).ACCESSED_PARAMETER() #.LOCAL_PARAMETER_REF(intbeh._model.abspath()+'/'+param,DEST='PARAMETER-DATA-PROTOTYPE')
+				access=self.path.PARAMETER_ACCESSS.PARAMETER_ACCESS[name].ACCESSED_PARAMETER #.LOCAL_PARAMETER_REF(intbeh._model.abspath()+'/'+param,DEST='PARAMETER-DATA-PROTOTYPE')
 				package.refs2set.append((access,'LOCAL_PARAMETER_REF',intbeh._model.abspath()[1:].replace('/','.')+'.'+param))
 			elif nextkey=='dataSendPoint':
 				nextkey=SetAccess(self,keyiter,'DATA_SEND_POINTS','PROVIDED_INTERFACE_TREF')
@@ -398,25 +398,25 @@ class Runnable():
 				nextkey=next(keyiter)
 				if access.endswith('.*'):
 					port=getattr(swc,access[:-2])
-					operations=port.REQUIRED_INTERFACE_TREF.dest().OPERATIONS
+					operations=port.REQUIRED_INTERFACE_TREF.dest.OPERATIONS
 					if operations.isNone():
 						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
 					for opref in operations.CLIENT_SERVER_OPERATION:
-						acc=getattr(self.path.SERVER_CALL_POINTS(),accesstype)(access[:-2]+'_'+opref.name()).OPERATION_IREF()
-						acc.CONTEXT_R_PORT_REF(port)
-						acc.TARGET_REQUIRED_OPERATION_REF(opref)
+						acc=getattr(self.path.SERVER_CALL_POINTS,accesstype)[access[:-2]+'_'+opref.name()].OPERATION_IREF
+						acc.CONTEXT_R_PORT_REF[port]
+						acc.TARGET_REQUIRED_OPERATION_REF.dest=opref
 				else:
 					access=access.split('.',1)
 					port=getattr(swc,access[0])
-					opref=getattr(port.REQUIRED_INTERFACE_TREF.dest(),access[1])
+					opref=getattr(port.REQUIRED_INTERFACE_TREF.dest,access[1])
 					if nextkey=='as':
 						name=shortName(next(keyiter))
 						nextkey=next(keyiter)
 					else:
 						name=access[0]+'_'+access[1]
-					acc=getattr(self.path.SERVER_CALL_POINTS(),accesstype)(name).OPERATION_IREF()
-					acc.CONTEXT_R_PORT_REF(port)
-					acc.TARGET_REQUIRED_OPERATION_REF(opref)
+					acc=getattr(self.path.SERVER_CALL_POINTS,accesstype)[name].OPERATION_IREF
+					acc.CONTEXT_R_PORT_REF.dest=port
+					acc.TARGET_REQUIRED_OPERATION_REF.dest=opref
 			elif nextkey=='asynchronousServerCallReturnsEvent':
 				shortName(next(keyiter)) # on event
 				nextkey=next(keyiter)
@@ -459,18 +459,18 @@ class Runnable():
 			elif nextkey=='operationInvokedEvent':
 				op=ref(next(keyiter)).split('.',1)
 				port=getattr(swc,op[0])
-				opref=getattr(port.PROVIDED_INTERFACE_TREF.dest(),op[1])
+				opref=getattr(port.PROVIDED_INTERFACE_TREF.dest,op[1])
 				nextkey=next(keyiter)
 				if nextkey == 'as':
 					name=shortName(next(keyiter))
 					nextkey=next(keyiter)
 				else:
 					name='Ev_'+op[0]+'_'+op[1]
-				ev=intbeh.EVENTS().OPERATION_INVOKED_EVENT(name)
-				iref=ev.OPERATION_IREF()
-				iref.CONTEXT_P_PORT_REF(port)
-				iref.TARGET_PROVIDED_OPERATION_REF(opref)
-				ev.START_ON_EVENT_REF(self.path._model)
+				ev=intbeh.EVENTS.OPERATION_INVOKED_EVENT[name]
+				iref=ev.OPERATION_IREF
+				iref.CONTEXT_P_PORT_REF.dest=port
+				iref.TARGET_PROVIDED_OPERATION_REF.dest=opref
+				ev.START_ON_EVENT_REF.dest=self.path._model
 			elif nextkey=='modeSwitchEvent':
 				nextkey=next(keyiter)
 				if nextkey=='entry':
@@ -489,14 +489,14 @@ class Runnable():
 					nextkey=next(keyiter)
 				else:
 					name='Ev_'+mode[0]+'_'+mode[1]+'_'+mode[2]
-				ev=intbeh.EVENTS().SWC_MODE_SWITCH_EVENT(name)
-				ev.ACTIVATION(activation)
-				iref=ev.MODE_IREFS().MODE_IREF()
-				iref.CONTEXT_PORT_REF(port)
-				modedeclgroup=getattr(port.REQUIRED_INTERFACE_TREF.dest(),mode[1])
-				iref.CONTEXT_MODE_DECLARATION_GROUP_PROTOTYPE_REF(modedeclgroup)
-				iref.TARGET_MODE_DECLARATION_REF(getattr(modedeclgroup.TYPE_TREF.dest(),mode[2]))
-				ev.START_ON_EVENT_REF(self.path._model)
+				ev=intbeh.EVENTS.SWC_MODE_SWITCH_EVENT[name]
+				ev.ACTIVATION[activation]
+				iref=ev.MODE_IREFS.MODE_IREF
+				iref.CONTEXT_PORT_REF.dest=port
+				modedeclgroup=getattr(port.REQUIRED_INTERFACE_TREF.dest,mode[1])
+				iref.CONTEXT_MODE_DECLARATION_GROUP_PROTOTYPE_REF.dest=modedeclgroup
+				iref.TARGET_MODE_DECLARATION_REF.dest=getattr(modedeclgroup.TYPE_TREF.dest,mode[2])
+				ev.START_ON_EVENT_REF.dest=self.path._model
 			elif nextkey=='timingEvent':
 				period=floatval(next(keyiter))
 				nextkey=next(keyiter)
@@ -505,9 +505,9 @@ class Runnable():
 					nextkey=next(keyiter)
 				else:
 					name='Event_'+self.path._model.name()
-				ev=intbeh.EVENTS().TIMING_EVENT(name)
-				ev.PERIOD(period)
-				ev.START_ON_EVENT_REF(self.path._model)
+				ev=intbeh.EVENTS.TIMING_EVENT[name]
+				ev.PERIOD.value=period
+				ev.START_ON_EVENT_REF.dest=self.path._model
 			else:
 				raise AssertionError(f'Unexpected property {nextkey}')
 		return next(keyiter)
@@ -537,7 +537,7 @@ class InternalBehavior():
 		name=shortName(next(keyiter))
 		if next(keyiter) != 'for':
 			raise AssertionError(f'Invalid behavior structure, expected for not {nextkey}')
-		self.path=modeleditor(getattr(package.path._model,shortName(next(keyiter))),file=package.path._fileInfo,undo=package.path._undo).INTERNAL_BEHAVIORS().SWC_INTERNAL_BEHAVIOR(name) # fix this when new api is there
+		self.path=modeleditor(getattr(package.path._model,shortName(next(keyiter))),file=package.path._fileInfo,undo=package.path._undo).INTERNAL_BEHAVIORS.SWC_INTERNAL_BEHAVIOR[name] # fix this when new api is there
 		nextkey=next(keyiter,None)
 		if nextkey is None or nextkey != '{':
 			return nextkey
@@ -549,7 +549,7 @@ class InternalBehavior():
 				nextkey=runnable.interpret(self.path, keyiter,package)
 			elif nextkey=='sharedParam':
 				typeref=ref(next(keyiter))
-				param=self.path.SHARED_PARAMETERS().PARAMETER_DATA_PROTOTYPE(shortName(next(keyiter)))
+				param=self.path.SHARED_PARAMETERS.PARAMETER_DATA_PROTOTYPE[shortName(next(keyiter))]
 				package.refs2set.append((param,'TYPE_TREF',typeref))
 				nextkey=next(keyiter)
 				if nextkey == 'initValue':
@@ -576,14 +576,14 @@ class InternalBehavior():
 					else:
 						pass
 			elif nextkey=='portAPIOption':
-				portAPIOption=self.path.PORT_API_OPTIONS().PORT_API_OPTION()
-				portAPIOption.PORT_REF(getattr(self.path._model.parent(),shortName(next(keyiter))))
+				portAPIOption=self.path.PORT_API_OPTIONS.PORT_API_OPTION[0]
+				portAPIOption.PORT_REF.dest=getattr(self.path._model.parent(),shortName(next(keyiter)))
 				nextkey=next(keyiter)
 				if nextkey=='{':
 					while True:
-						val=portAPIOption.PORT_ARG_VALUES().PORT_DEFINED_ARGUMENT_VALUE()
-						val.VALUE_TYPE_TREF(package.bases.get(next(keyiter)))
-						val.VALUE().NUMERICAL_VALUE_SPECIFICATION().VALUE(next(keyiter))
+						val=portAPIOption.PORT_ARG_VALUES.PORT_DEFINED_ARGUMENT_VALUE
+						val.VALUE_TYPE_TREF.dest=package.bases.get(next(keyiter))
+						val.VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value=next(keyiter)
 						nextkey=next(keyiter)
 						if nextkey == ',':
 							continue
@@ -594,7 +594,7 @@ class InternalBehavior():
 				ASSERT_EQ(next(keyiter),'{')
 				nextkey=next(keyiter)
 				while nextkey!='}':
-					self.path.DATA_TYPE_MAPPING_REFS().DATA_TYPE_MAPPING_REF(package.bases.get(ref(nextkey)))
+					self.path.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest=package.bases.get(ref(nextkey))
 					nextkey=next(keyiter)
 				nextkey=next(keyiter)
 			else:
@@ -611,7 +611,7 @@ class Interface():
 			if nextkey == 'service':
 				service=True
 				nextkey=next(keyiter)
-			self.path=package.path.ELEMENTS().CLIENT_SERVER_INTERFACE(shortName(nextkey))
+			self.path=package.path.ELEMENTS.CLIENT_SERVER_INTERFACE[shortName(nextkey)]
 			if next(keyiter) != '{':
 				raise AssertionError('Expected start if group, {')
 			nextkey=next(keyiter)
@@ -621,16 +621,16 @@ class Interface():
 					val=intval(next(keyiter))
 					if val<1 or val>63:
 						raise AssertionError('Invalid application error code, should be in range 1 to 63')
-					self.path.POSSIBLE_ERRORS().APPLICATION_ERROR(name).ERROR_CODE(val)
+					self.path.POSSIBLE_ERRORS.APPLICATION_ERROR[name].ERROR_CODE.value=val
 					nextkey=next(keyiter)
 				elif nextkey=='operation':
 					name=shortName(next(keyiter))
-					op=self.path.OPERATIONS().CLIENT_SERVER_OPERATION(name)
+					op=self.path.OPERATIONS.CLIENT_SERVER_OPERATION[name]
 					nextkey=next(keyiter)
 					if nextkey=='possibleErrors':
 						while(True):
 							app_err=getattr(self.path._model,shortName(next(keyiter)))
-							op.POSSIBLE_ERROR_REFS().POSSIBLE_ERROR_REF(app_err)
+							op.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF.dest=app_err
 							nextkey=next(keyiter)
 							if nextkey!=',':
 								break
@@ -642,8 +642,8 @@ class Interface():
 							else:
 								raise AssertionError('Invalid data element specification, should be one of in,out or inout')
 							typename=ref(next(keyiter))
-							arg=op.ARGUMENTS().ARGUMENT_DATA_PROTOTYPE(shortName(next(keyiter)))
-							arg.DIRECTION(dir)
+							arg=op.ARGUMENTS.ARGUMENT_DATA_PROTOTYPE[shortName(next(keyiter))]
+							arg.DIRECTION.value=dir
 							package.refs2set_1.append((arg,'TYPE_TREF',typename))
 							nextkey=next(keyiter)
 						nextkey=next(keyiter)
@@ -654,14 +654,14 @@ class Interface():
 			if nextkey == 'service':
 				service=True
 				nextkey=next(keyiter)
-			self.path=package.path.ELEMENTS().SENDER_RECEIVER_INTERFACE(shortName(nextkey))
+			self.path=package.path.ELEMENTS.SENDER_RECEIVER_INTERFACE[shortName(nextkey)]
 			if next(keyiter) != '{':
 				raise AssertionError('Expected start if group, {')
 			nextkey=next(keyiter)
 			while(nextkey != '}'):
 				if nextkey=='data':
 					typename=ref(next(keyiter))
-					data=self.path.DATA_ELEMENTS().VARIABLE_DATA_PROTOTYPE(shortName(next(keyiter)))
+					data=self.path.DATA_ELEMENTS.VARIABLE_DATA_PROTOTYPE[shortName(next(keyiter))]
 					package.refs2set_1.append((data,'TYPE_TREF',typename))
 					nextkey=next(keyiter)
 				else:
@@ -671,16 +671,16 @@ class Interface():
 			if nextkey == 'service':
 				service=True
 				nextkey=next(keyiter)
-			self.path=package.path.ELEMENTS().MODE_SWITCH_INTERFACE(shortName(nextkey))
+			self.path=package.path.ELEMENTS.MODE_SWITCH_INTERFACE[shortName(nextkey)]
 			ASSERT_EQ(next(keyiter),'{')
 			ASSERT_EQ(next(keyiter),'mode')
 			modedecl=ref(next(keyiter))
-			mode=self.path.MODE_GROUP(shortName(next(keyiter)))
+			mode=self.path.MODE_GROUP[shortName(next(keyiter))]
 			package.refs2set_1.append((mode,'TYPE_TREF',modedecl))
 			ASSERT_EQ(next(keyiter),'}')
 		else:
 			raise AssertionError(f'Unsupported interface type {nextkey}')
-		self.path.IS_SERVICE(service)
+		self.path.IS_SERVICE.value=service
 		return next(keyiter,None)
 
 class ArrayType():
@@ -702,61 +702,61 @@ class ArrayType():
 			self.elementtype=ref(next(keyiter))
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
-			self.path=package.ELEMENTS().IMPLEMENTATION_DATA_TYPE(name)
-			self.element=self.path.SUB_ELEMENTS().IMPLEMENTATION_DATA_TYPE_ELEMENT(name)
-			self.path.CATEGORY('ARRAY')
-			self.element.ARRAY_SIZE(len)
-			self.element.ARRAY_SIZE_SEMANTICS('FIXED-SIZE')
+			self.path=package.ELEMENTS.IMPLEMENTATION_DATA_TYPE[name]
+			self.element=self.path.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[name]
+			self.path.CATEGORY.value='ARRAY'
+			self.element.ARRAY_SIZE.value=len
+			self.element.ARRAY_SIZE_SEMANTICS.value='FIXED-SIZE'
 		elif nextkey=='app':
 			self.typeoftype=nextkey
 			nextkey=next(keyiter)
 			self.elementtype=ref(nextkey)
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
-			self.path=package.ELEMENTS().APPLICATION_ARRAY_DATA_TYPE(name)
-			self.element=self.path.ELEMENT(name)
-			self.path.CATEGORY('ARRAY')
-			self.element.ARRAY_SIZE_SEMANTICS('FIXED-SIZE')
-			self.element.MAX_NUMBER_OF_ELEMENTS(len)
+			self.path=package.ELEMENTS.APPLICATION_ARRAY_DATA_TYPE[name]
+			self.element=self.path.ELEMENT[name]
+			self.path.CATEGORY.value='ARRAY'
+			self.element.ARRAY_SIZE_SEMANTICS.value='FIXED-SIZE'
+			self.element.MAX_NUMBER_OF_ELEMENTS.value=len
 		else:
 			if nextkey=='default':
 				nextkey=next(keyiter)
 			self.elementtype=ref(nextkey)
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
-			self.path=package.ELEMENTS().APPLICATION_ARRAY_DATA_TYPE(name)
-			self.element=self.path.ELEMENT(name)
-			self.path.CATEGORY('ARRAY')
-			self.element.ARRAY_SIZE_SEMANTICS('FIXED-SIZE')
-			self.element.MAX_NUMBER_OF_ELEMENTS(len)
-			self.implpath=package.ELEMENTS().IMPLEMENTATION_DATA_TYPE(name+'Impl')
-			self.implelement=self.implpath.SUB_ELEMENTS().IMPLEMENTATION_DATA_TYPE_ELEMENT(name+'Impl')
-			self.implpath.CATEGORY('ARRAY')
-			self.implelement.ARRAY_SIZE(len)
-			self.implelement.ARRAY_SIZE_SEMANTICS('FIXED-SIZE')
-			map=self.path.parent().DATA_TYPE_MAPPING_SET('dataTypeMappingSet').DATA_TYPE_MAPS().DATA_TYPE_MAP()
-			map.APPLICATION_DATA_TYPE_REF(self.path._model)
-			map.IMPLEMENTATION_DATA_TYPE_REF(self.implpath._model)
+			self.path=package.ELEMENTS.APPLICATION_ARRAY_DATA_TYPE[name]
+			self.element=self.path.ELEMENT[name]
+			self.path.CATEGORY.value='ARRAY'
+			self.element.ARRAY_SIZE_SEMANTICS.value='FIXED-SIZE'
+			self.element.MAX_NUMBER_OF_ELEMENTS.value=len
+			self.implpath=package.ELEMENTS.IMPLEMENTATION_DATA_TYPE[name+'Impl']
+			self.implelement=self.implpath.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[name+'Impl']
+			self.implpath.CATEGORY.value='ARRAY'
+			self.implelement.ARRAY_SIZE.value=len
+			self.implelement.ARRAY_SIZE_SEMANTICS.value='FIXED-SIZE'
+			map=self.path.parent().DATA_TYPE_MAPPING_SET['dataTypeMappingSet'].DATA_TYPE_MAPS.DATA_TYPE_MAP[-1]
+			map.APPLICATION_DATA_TYPE_REF.dest=self.path._model
+			map.IMPLEMENTATION_DATA_TYPE_REF.dest=self.implpath._model
 
 		return next(keyiter,None)
 	def complete(self,referencebases):
 		reftype=referencebases.get(self.elementtype)
 		if self.typeoftype == 'impl':
 			if reftype.type_name()=='IMPLEMENTATION_DATA_TYPE':
-				self.element.CATEGORY('TYPE_REFERENCE')
-				self.element.SW_DATA_DEF_PROPS().SW_DATA_DEF_PROPS_VARIANTS().SW_DATA_DEF_PROPS_CONDITIONAL().IMPLEMENTATION_DATA_TYPE_REF(reftype)
+				self.element.CATEGORY.value='TYPE_REFERENCE'
+				self.element.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
 			else:
-				self.element.CATEGORY('VALUE')
-				self.element.SW_DATA_DEF_PROPS().SW_DATA_DEF_PROPS_VARIANTS().SW_DATA_DEF_PROPS_CONDITIONAL().BASE_TYPE_REF(reftype)
+				self.element.CATEGORY.value='VALUE'
+				self.element.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest=reftype
 		elif self.typeoftype == 'app':
-			self.element.CATEGORY('VALUE')
-			self.element.TYPE(reftype)
+			self.element.CATEGORY.value='VALUE'
+			self.element.TYPE.dest=reftype
 		else:
-			self.element.CATEGORY('VALUE')
-			self.element.TYPE(reftype)
+			self.element.CATEGORY.value='VALUE'
+			self.element.TYPE.dest=reftype
 			reftype=referencebases.get(self.elementtype+'Impl')
-			self.implelement.CATEGORY('TYPE_REFERENCE')
-			self.implelement.SW_DATA_DEF_PROPS().SW_DATA_DEF_PROPS_VARIANTS().SW_DATA_DEF_PROPS_CONDITIONAL().IMPLEMENTATION_DATA_TYPE_REF(reftype)
+			self.implelement.CATEGORY.value='TYPE_REFERENCE'
+			self.implelement.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
 		
 		
 class Type():
@@ -789,23 +789,23 @@ class Type():
 			if typeclass=='fixed':
 				raise AssertionError('Only allowed to have a compu method with a physical representation on application datatypes')
 			name=shortName(nextkey)
-			self.path=package.ELEMENTS().IMPLEMENTATION_DATA_TYPE(name)
+			self.path=package.ELEMENTS.IMPLEMENTATION_DATA_TYPE[name]
 			self.implpath=self.path			
 		elif nextkey=='app':
 			self.typeoftype=nextkey
 			nextkey=next(keyiter)
 			name=shortName(nextkey)
-			self.path=package.ELEMENTS().APPLICATION_PRIMITIVE_DATA_TYPE(name)
+			self.path=package.ELEMENTS.APPLICATION_PRIMITIVE_DATA_TYPE[name]
 			self.implpath=None
 		else:
 			if nextkey=='default':
 				nextkey=next(keyiter)
 			name=shortName(nextkey)
-			self.path=package.ELEMENTS().APPLICATION_PRIMITIVE_DATA_TYPE(name)
-			self.implpath=package.ELEMENTS().IMPLEMENTATION_DATA_TYPE(name+'Impl')
-			map=package.ELEMENTS().DATA_TYPE_MAPPING_SET('dataTypeMappingSet').DATA_TYPE_MAPS().DATA_TYPE_MAP()
-			map.APPLICATION_DATA_TYPE_REF(self.path._model)
-			map.IMPLEMENTATION_DATA_TYPE_REF(self.implpath._model)
+			self.path=package.ELEMENTS.APPLICATION_PRIMITIVE_DATA_TYPE[name]
+			self.implpath=package.ELEMENTS.IMPLEMENTATION_DATA_TYPE[name+'Impl']
+			map=package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet'].DATA_TYPE_MAPS.DATA_TYPE_MAP[-1]
+			map.APPLICATION_DATA_TYPE_REF.dest=self.path._model
+			map.IMPLEMENTATION_DATA_TYPE_REF.dest=self.implpath._model
 		
 		nextkey=next(keyiter,None)
 		compu=None
@@ -854,16 +854,18 @@ class Type():
 			elif typeclass=='enum' and nextkey=='{':
 				nextkey=next(keyiter)
 				compu=package.ELEMENTS().COMPU_METHOD('COMPU_'+name)
-				compu.CATEGORY('TEXTTABLE')
-				scales=compu.COMPU_INTERNAL_TO_PHYS().COMPU_SCALES()
+				compu.CATEGORY.value='TEXTTABLE'
+				scales=compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES
 				while True:
-					scale=scales.COMPU_SCALE()
-					scale.COMPU_CONST().VT(shortName(nextkey))
+					scale=scales.COMPU_SCALE[-1]
+					scale.COMPU_CONST.VT[shortName(nextkey)]
 					if next(keyiter)!='=':
 						raise AssertionError('Expected =')
 					val=intval(next(keyiter))
-					scale.LOWER_LIMIT(val).set_attribute('INTERVAL-TYPE','CLOSED')
-					scale.UPPER_LIMIT(val).set_attribute('INTERVAL-TYPE','CLOSED')
+					scale.LOWER_LIMIT.value=val
+					scale.LOWER_LIMIT.INTERVAL_TYPE='CLOSED'
+					scale.UPPER_LIMIT.value=val
+					scale.UPPER_LIMIT.INTERVAL_TYPE='CLOSED'
 					nextkey=next(keyiter)
 					if nextkey==',':
 						nextkey=next(keyiter)
@@ -877,55 +879,59 @@ class Type():
 		dc=None
 		if self.typeoftype=='impl':
 			if min is not None or max is not None:
-				dc=package.ELEMENTS().DATA_CONSTR('DC_'+name)
-				ic=dc.DATA_CONSTR_RULES().DATA_CONSTR_RULE().INTERNAL_CONSTRS()
+				dc=package.ELEMENTS.DATA_CONSTR['DC_'+name]
+				ic=dc.DATA_CONSTR_RULES.DATA_CONSTR_RULE[-1].INTERNAL_CONSTRS
 				if min is not None:
-					ic.LOWER_LIMIT(min).set_attribute('INTERVAL-TYPE',mintype.upper())
+					ic.LOWER_LIMIT.value=min
+					ic.LOWER_LIMIT.INTERVAL_TYPE=mintype.upper()
 				if max is not None:
-					ic.UPPER_LIMIT(max).set_attribute('INTERVAL-TYPE',maxtype.upper())		
+					ic.UPPER_LIMIT.value=max
+					ic.UPPER_LIMIT.INTERVAL_TYPE=maxtype.upper()		
 		else:
 			if min is not None or max is not None:
-				dc=package.ELEMENTS().DATA_CONSTR('DC_'+name)
-				pc=dc.DATA_CONSTR_RULES().DATA_CONSTR_RULE().PHYSICAL_CONSTRS()
+				dc=package.ELEMENTS.DATA_CONSTR['DC_'+name]
+				pc=dc.DATA_CONSTR_RULES.DATA_CONSTR_RULE[-1].PHYSICAL_CONSTRS
 				if min is not None:
-					pc.LOWER_LIMIT(min).set_attribute('INTERVAL-TYPE',mintype.upper())
+					pc.LOWER_LIMIT.value=min
+					pc.LOWER_LIMIT.INTERVAL_TYPE=mintype.upper()
 				if max is not None:
-					pc.UPPER_LIMIT(max).set_attribute('INTERVAL-TYPE',maxtype.upper())
+					pc.UPPER_LIMIT.value=max
+					pc.UPPER_LIMIT.INTERVAL_TYPE=maxtype.upper()
 		if typeclass=='fixed':
-			compu=package.ELEMENTS().COMPU_METHOD('COMPU_'+name)
-			compu.CATEGORY('LINEAR')
-			coeffs=compu.COMPU_INTERNAL_TO_PHYS().COMPU_SCALES().COMPU_SCALE().COMPU_RATIONAL_COEFFS()
+			compu=package.ELEMENTS.COMPU_METHOD['COMPU_'+name]
+			compu.CATEGORY.value='LINEAR'
+			coeffs=compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE[-1].COMPU_RATIONAL_COEFFS
 			from fractions import Fraction
 			f=Fraction.from_float(slope)
-			num=coeffs.COMPU_NUMERATOR()
-			num.V(f.denominator*bias)
-			num.V(f.numerator)
-			coeffs.COMPU_DENOMINATOR().V(f.denominator)
-		self.path.CATEGORY('VALUE')
-		self.props=self.path.SW_DATA_DEF_PROPS().SW_DATA_DEF_PROPS_VARIANTS().SW_DATA_DEF_PROPS_CONDITIONAL()
+			num=coeffs.COMPU_NUMERATOR
+			num.V[0].value=f.denominator*bias
+			num.V[1].value=f.numerator
+			coeffs.COMPU_DENOMINATOR.V[0].value=f.denominator
+		self.path.CATEGORY.value='VALUE'
+		self.props=self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[-1]
 		if compu is not None:
-			self.props.COMPU_METHOD_REF(compu._model)
+			self.props.COMPU_METHOD_REF.dest=compu._model
 		if dc is not None:
-			self.props.DATA_CONSTR_REF(dc._model)
+			self.props.DATA_CONSTR_REF.dest=dc._model
 		return nextkey
 	def complete(self,referencebases):
 		if self.extend is not None:
 			reftype=referencebases.get(self.extend)
 			if self.implpath is None:
 				#typeref must be an impl type
-				map=self.package.ELEMENTS().DATA_TYPE_MAPPING_SET('dataTypeMappingSet').DATA_TYPE_MAPS().DATA_TYPE_MAP()
-				map.APPLICATION_DATA_TYPE_REF(self.path._model)
-				map.IMPLEMENTATION_DATA_TYPE_REF(reftype)
+				map=self.package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet'].DATA_TYPE_MAPS.DATA_TYPE_MAP[-1]
+				map.APPLICATION_DATA_TYPE_REF.dest=self.path._model
+				map.IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
 			elif reftype.type_name()=='IMPLEMENTATION_DATA_TYPE':
-				self.implpath.CATEGORY('TYPE_REFERENCE')
-				self.props.IMPLEMENTATION_DATA_TYPE_REF(reftype)
+				self.implpath.CATEGORY.value='TYPE_REFERENCE'
+				self.props.IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
 			else:
-				self.props.BASE_TYPE_REF(reftype)
+				self.props.BASE_TYPE_REF.dest=reftype
 				
 
 class DataConstraint():
 	def interpret(self,package,keyiter):
-		dc=package.ELEMENTS().DATA_CONSTR('DC_'+shortName(next(keyiter))).DATA_CONSTR_RULES().DATA_CONSTR_RULE()
+		dc=package.ELEMENTS.DATA_CONSTR['DC_'+shortName(next(keyiter))].DATA_CONSTR_RULES.DATA_CONSTR_RULE[-1]
 		if next(keyiter)!='{':
 			raise AssertionError('Unexpected content')
 		nextkey=next(keyiter)
@@ -934,21 +940,25 @@ class DataConstraint():
 				raise AssertionError('Unexpected content')
 			nextkey=next(keyiter)
 			if nextkey=='internal':
-				ic=dc.INTERNAL_CONSTRS()
+				ic=dc.INTERNAL_CONSTRS
 				if next(keyiter)!='min':
 					raise AssertionError('Unexpected content')
-				ic.LOWER_LIMIT(intval(next(keyiter))).set_attribute('INTERVAL-TYPE','CLOSED')
+				ic.LOWER_LIMIT.value=intval(next(keyiter))
+				ic.LOWER_LIMIT.INTERVAL_TYPE='CLOSED'
 				if next(keyiter)!='max':
 					raise AssertionError('Unexpected content')
-				ic.UPPER_LIMIT(intval(next(keyiter))).set_attribute('INTERVAL-TYPE','CLOSED')
+				ic.UPPER_LIMIT.value=intval(next(keyiter))
+				ic.UPPER_LIMIT.INTERVAL_TYPE='CLOSED'
 			elif nextkey=='physical':
-				pc=dc.PHYS_CONSTRS()
+				pc=dc.PHYS_CONSTRS
 				if next(keyiter)!='min':
 					raise AssertionError('Unexpected content')
-				pc.LOWER_LIMIT(floatval(next(keyiter))).set_attribute('INTERVAL-TYPE','CLOSED')
+				pc.LOWER_LIMIT.value=floatval(next(keyiter))
+				pc.LOWER_LIMIT.INTERVAL_TYPE='CLOSED'
 				if next(keyiter)!='max':
 					raise AssertionError('Unexpected content')
-				pc.UPPER_LIMIT(floatval(next(keyiter))).set_attribute('INTERVAL-TYPE','CLOSED')
+				pc.UPPER_LIMIT.value=floatval(next(keyiter))
+				pc.UPPER_LIMIT.INTERVAL_TYPE='CLOSED'
 			else:
 				raise AssertionError('Invalid constraint')
 			nextkey=next(keyiter)
@@ -958,22 +968,22 @@ class DataConstraint():
 				
 class Implementation():
 	def interpret(self,package,keyiter):
-		implementation=package.path.ELEMENTS().SWC_IMPLEMENTATION(shortName(next(keyiter)))
+		implementation=package.path.ELEMENTS.SWC_IMPLEMENTATION[shortName(next(keyiter))]
 		ASSERT_EQ(next(keyiter),'for')
 		package.refs2set.append((implementation,'BEHAVIOR_REF',ref(next(keyiter))))
 		nextkey=next(keyiter)
 		if nextkey=='compiler':
-			compiler=implementation.COMPILERS().COMPILER(shortName(next(keyiter)))
+			compiler=implementation.COMPILERS.COMPILER[shortName(next(keyiter))]
 			ASSERT_EQ(next(keyiter),'vendor')
 			nextkey=next(keyiter)
 			ASSERT_EQ(nextkey[0],'"')
 			ASSERT_EQ(nextkey[-1],'"')
-			compiler.VENDOR(nextkey[1:-1])
+			compiler.VENDOR.value=nextkey[1:-1]
 			ASSERT_EQ(next(keyiter),'version')
 			nextkey=next(keyiter)
 			ASSERT_EQ(nextkey[0],'"')
 			ASSERT_EQ(nextkey[-1],'"')
-			compiler.VERSION(nextkey[1:-1])
+			compiler.VERSION.value=nextkey[1:-1]
 			nextkey=next(keyiter)
 		ASSERT_EQ(nextkey,'{')
 		nextkey=next(keyiter)
@@ -981,29 +991,29 @@ class Implementation():
 			if nextkey=='language':
 				nextkey=next(keyiter)
 				ASSERT_IN(nextkey,('c','cpp','java'))
-				implementation.PROGRAMMING_LANGUAGE(nextkey.upper())
+				implementation.PROGRAMMING_LANGUAGE.value=nextkey.upper()
 			elif nextkey=='codeDescriptor':
 				nextkey=next(keyiter)
 				ASSERT_EQ(nextkey[0],'"')
 				ASSERT_EQ(nextkey[-1],'"')
-				implementation.CODE_DESCRIPTORS().CODE(nextkey[1:-1])
+				implementation.CODE_DESCRIPTORS.CODE.value=nextkey[1:-1]
 			elif nextkey=='requiredRTEVendor':
 				nextkey=next(keyiter)
 				ASSERT_EQ(nextkey[0],'"')
 				ASSERT_EQ(nextkey[-1],'"')
-				implementation.REQUIRED_RTE_VENDOR(nextkey[1:-1])
+				implementation.REQUIRED_RTE_VENDOR.value=nextkey[1:-1]
 			elif nextkey=='codeGenerator':
 				nextkey=next(keyiter)
 				ASSERT_EQ(nextkey[0],'"')
 				ASSERT_EQ(nextkey[-1],'"')
-				implementation.USED_CODE_GENERATOR(nextkey[1:-1])
+				implementation.USED_CODE_GENERATOR.value=nextkey[1:-1]
 			elif nextkey=='swVersion':
 				nextkey=next(keyiter)
 				ASSERT_EQ(nextkey[0],'"')
 				ASSERT_EQ(nextkey[-1],'"')
-				implementation.SW_VERSION(nextkey[1:-1])
+				implementation.SW_VERSION.value=nextkey[1:-1]
 			elif nextkey=='vendorId':
-				implementation.VENDOR_ID(next(keyiter))
+				implementation.VENDOR_ID.value=next(keyiter)
 			else:
 				ASSERT_EQ(0,1)
 			nextkey=next(keyiter)
@@ -1024,7 +1034,7 @@ class ArPackage():
 		nextkey=ref(next(keyiter))
 		self.referencebases.append(nextkey+'.*')
 		for name in nextkey.split('.'):
-			package=package.AR_PACKAGES().AR_PACKAGE(name)
+			package=package.AR_PACKAGES.AR_PACKAGE[name]
 		self.path=package
 		nextkey=next(keyiter,None)
 		while nextkey is not None:
@@ -1053,7 +1063,7 @@ class ArPackage():
 				nextkey=datatype.interpret(self.path, keyiter,nextkey)
 			#elif typeclass=='record':
 			elif nextkey=='modeGroup':
-				modeGroup=self.path.ELEMENTS().MODE_DECLARATION_GROUP(shortName(next(keyiter)))
+				modeGroup=self.path.ELEMENTS.MODE_DECLARATION_GROUP[shortName(next(keyiter))]
 				nextkey=next(keyiter)
 				initial=None
 				if nextkey=='initial':
@@ -1062,17 +1072,17 @@ class ArPackage():
 				ASSERT_EQ(nextkey,'{')
 				nextkey=next(keyiter)
 				while True:
-					mode=modeGroup.MODE_DECLARATIONS().MODE_DECLARATION(shortName(nextkey))
+					mode=modeGroup.MODE_DECLARATIONS.MODE_DECLARATION[shortName(nextkey)]
 					nextkey=next(keyiter)
 					if nextkey=='=':
-						mode.VALUE(intval(next(keyiter)))
+						mode.VALUE.value=intval(next(keyiter))
 						nextkey=next(keyiter)
 					if nextkey!=',':
 						break
 					nextkey=next(keyiter)
 				ASSERT_EQ(nextkey,'}')
 				if initial is not None:
-					modeGroup.INITIAL_MODE_REF(getattr(modeGroup._model,initial))
+					modeGroup.INITIAL_MODE_REF.dest=getattr(modeGroup._model,initial)
 				nextkey=next(keyiter)
 			elif nextkey == 'dataConstraint':
 				dataConstraint=DataConstraint()
@@ -1086,7 +1096,7 @@ class ArPackage():
 		self.bases=Bases(self.referencebases)		
 	def complete(self):
 		for to,name,val in self.refs2set:
-			getattr(to,name)(self.bases.get(val))
+			getattr(to,name).dest=self.bases.get(val)
 
 def LoadArtext(packagelist,filename,outfile):
 	editor=autosar.edit(file=outfile)
@@ -1118,7 +1128,7 @@ def FinishArtext(packagelist):
 		package.types=None
 		try:
 			for to,name,val in package.refs2set_1:
-				getattr(to,name)(package.bases.get(val))
+				getattr(to,name).dest=package.bases.get(val)
 		except Exception as e:
 			package.bases.get(val)
 			raise AssertionError(f'Error: Failed to set {val} in parameter {name} of {to.abspath}.')
