@@ -9,13 +9,13 @@ try:
 except AttributeError as e:
 	pass
 else:
-	print('Error 1:should lead to error')
+	raise AssertionError('Error 1:should lead to error')
 try:
 	autosar.edit().test1()
 except AttributeError as e:
 	pass
 else:
-	print('Error 2:should lead to error')
+	raise AssertionError('Error 2:should lead to error')
 
 autosar.__dir__()
 autosar.edit(file='test1.xml').AR_PACKAGES.AR_PACKAGE['test1']

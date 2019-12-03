@@ -38,6 +38,14 @@ def _str2bool(v):
 		print(f'Error: Invalid boolean value "{v}"')
 		return False
 
+class UndoCreate(object):
+	__slots__=('_file','_path')
+	def __init__(self,obj,fileInfo):
+		self._path=obj.abspath()
+		self._file=fileInfo.fileName
+	def redo(self,undo=None):
+		autosar.getRef(self._path).edit(file=self._file,undo=undo).delete()
+
 class ModelList (list):
 	def __init__(self,*args):
 		list.__init__(self, *args)
@@ -51,7 +59,7 @@ class ModelList (list):
 				self.clear()
 				self.extend(ret)
 	def next(self, function, *args, **kwargs):
-		return next((x for x in self if function(x, *args, **kwargs)), ModelList())
+		return next((x for x in self if function(x, *args, **kwargs)), ModelNone)
 
 	def append(self, *args, **kwargs):
 		list.append(self, *args, **kwargs)
@@ -109,11 +117,11 @@ class ModelList (list):
 			return ModelList(super().__getitem__(n))
 		if isinstance(n,int) and n < len(self):
 			return super().__getitem__(n)
-		return ModelList()
+		return ModelNone
 	
 	def __getattr__(self, name):
 		if len(self) == 0:
-			return ModelList()
+			return ModelNone
 		try:
 			attr = getattr(self[0],name)
 			if not isinstance(attr, ModelList) and callable(attr):
@@ -131,7 +139,7 @@ class ModelList (list):
 					return ret
 				return on_all
 		except:pass
-		ret = type(self)()
+		ret = ModelList()
 		for x in self:
 			try:
 				res = getattr(x,name)
@@ -146,6 +154,38 @@ class ModelList (list):
 		for x in self:
 			ret.extend(dir(x))
 		return list(set(ret))
+
+class ModelNoneType(ModelList):
+	#__slots__=()
+	def __iter__(self):
+		return iter(())
+	def __getitem__(self,n):
+		return self
+	def __add__(self,other):
+		return ModelList(other)
+	def __hash__(self):
+		return hash(None)
+	def next(self, function, *args, **kwargs):
+		return self
+	def append(self, *args, **kwargs):
+		raise AssertionError('Trying to append data to ModelNone, somthing is wrong in the code')
+	def select(self, function, *args, **kwargs):
+		return self
+	def __call__(self, *args, **kwargs):
+		return self
+	def default(self, arg):
+		return arg
+	def isNone(self):
+		return True
+	def foreach(self, function, *args, **kwargs):
+		return self
+	def __getattr__(self, name):
+		return self
+	def __setattr__(self,name,val):
+		raise AssertionError('Trying to set a property of ModelNone, something is wrong in the code')
+	def __repr__(self):
+		return 'ModelNone'
+ModelNone=ModelNoneType()
 
 class NamedContainerList(ModelList):
 	def __getitem__(self, name):
@@ -195,7 +235,7 @@ class modeleditorlist():
 	def __getattr__(self,name):
 		siblings=getattr(self._model,self._arg)
 		if siblings.isNone():
-			return ModelList()
+			return ModelNone
 		return getattr(siblings.foreach(lambda e:modeleditor(e,undo=self._undo,file=self._fileInfo)),name)
 	def __setattr__(self,name,val):
 		siblings=getattr(self._model,self._arg)
@@ -217,7 +257,7 @@ class modeleditorlist():
 				else:
 					fileInfos=self._content.keys()
 				for fileInfo in fileInfos:
-					for sibling in siblings[:key]:
+					for sibling in siblings:
 						if fileInfo not in sibling._content:
 							sibling._addfile(undo=self._undo,fileInfo=fileInfo)
 				return modeleditor(self._model,file=self._fileInfo,undo=self._undo,property=self._arg)
@@ -288,11 +328,7 @@ class modeleditor():
 				if self._fileInfo not in autosar._content:
 					# file does not exist, add it
 					if undo is not None:
-						class UndoCreate():
-							_file=file.fileName
-							def redo(self,undo=None):
-								autosar.edit(file=self._file,undo=undo).delete()
-						undo.append(UndoCreate())
+						undo.append(UndoCreate(autosar,self._fileInfo))
 					newroot=AUTOSAR.AUTOSAR_()
 					newroot._setNamespaceContext(AUTOSAR.Namespace)
 					autosar._merge(newroot,self._fileInfo)
@@ -348,13 +384,7 @@ class modeleditor():
 						xml.orderedContent().insert(self._pos, oc)
 						model._merge_or_set_sibling(oc,fileInfo)
 						if undo is not None:
-							class Redo():
-								_path = model.abspath()
-								_file=fileInfo.__str__()
-								def redo(self, undo=None):
-									xml = autosar.getRef(self._path)
-									xml.edit(undo,self._file).delete()
-							undo.append(Redo())
+							undo.append(UndoCreate(model,fileInfo))
 				self._undo.append(Undo())
 			self._model._remove(fileInfo)
 			fileInfo.modified=True
@@ -375,7 +405,7 @@ class modeleditor():
 			if name=='value':
 				if self._property is not None:
 					model=getattr(self._model,self._property)
-					if type(model) is ModelList:
+					if isinstance(model,ModelList):
 						model=self._model._create(self._property,self._undo,self._fileInfo,val)
 					else:
 						model._set(self._undo,self._fileInfo,val)
@@ -396,7 +426,7 @@ class modeleditor():
 	def _clearproperty(self):
 		if self._property is not None:
 			res=getattr(self._model,self._property)
-			if type(res) is ModelList:
+			if isinstance(res,ModelList):
 				#either unset property or array element, add container
 				res=self._model._create(self._property,undo=self._undo,fileInfo=self._fileInfo)
 			elif self._fileInfo is not None:
@@ -411,7 +441,7 @@ class modeleditor():
 			self._clearproperty()
 		except Exception as e:
 			if hasattr(self._model.type(),self._property):
-				return ModelList()
+				return ModelNone
 			else:
 				raise e
 		ret=getattr(self._model,name)
@@ -491,7 +521,7 @@ class modelbase(object):
 			elif isinstance(self,model_namedcontainer):
 				self._missingDests[self.abspath()]=ModelList(self._refs)
 				for ref in self._refs:
-					ref._dest=ModelList()
+					ref._dest=ModelNone
 				if isinstance(self, model_namedcontainer):
 					del self.parent()._subs[self.name()]
 			parentxml=self._parent._content[fileInfo].value
@@ -534,13 +564,7 @@ class modelbase(object):
 			ocs[fileInfo]=oc
 		sibling=cls(ocs,self)
 		if undo is not None:
-			class Undo():
-				_path=sibling.abspath()
-				_file=fileInfo.fileName
-				_name=name
-				def redo(self,undo=None):
-					editor(autosar.getref(self._path),file=self._file,undo=undo).delete()
-			undo.append(Undo())
+			undo.append(UndoCreate(sibling,fileInfo))
 			#todo: call create callback
 		return sibling
 	def _addfile(self,undo,fileInfo):
@@ -575,12 +599,7 @@ class modelbase(object):
 		self._content[fileInfo]=oc
 		fileInfo.modified=True
 		if undo is not None:
-			class Undo():
-				_path=self.abspath()
-				_file=self._fileInfo.fileName
-				def redo(self,undo=None):
-					modeleditor(autosar.getRef(self._path),undo=undo,file=file).delete()
-			undo.append(Undo())
+			undo.append(UndoCreate(self,self._fileInfo))
 
 	def _set(self,undo,fileInfo,val):
 		if type(val) is type(self):
@@ -650,10 +669,10 @@ class modelbase(object):
 			if isinstance(parent,model_namedcontainer):
 				return parent
 			parent=parent._parent
-		return ModelList()
+		return ModelNone
 	def enclosing_container(self):
 		if self._parent is None:
-			return ModelList()
+			return ModelNone
 		return self._parent
 	def type_name(self):
 		return next(iter(self._content.values())).elementDeclaration.id()
@@ -675,7 +694,7 @@ class modelbase(object):
 			if parent is None:
 				# missing parent, root after the model type name
 				names.append(model.type_name())
-				model=ModelList()
+				model=ModelNone
 				break
 			firsted=next(iter(model._content.values())).elementDeclaration
 			if not firsted.isPlural():
@@ -800,7 +819,7 @@ class model_string(modelbase,modelbase_value):
 			def rename(self):
 				if isinstance(self,model_namedcontainer):
 					for _ref in self._refs:
-						_ref._dest=ModelList()
+						_ref._dest=ModelNone
 						self._missingDests[_ref.value].append(_ref)
 					self._refs=self._missingDests.pop(self.abspath(),ModelList())
 					for _ref in self._refs:
@@ -948,7 +967,7 @@ class model_container(modelbase):
 			self._set_sibling({fileInfo:o})
 		else:
 			sibling=ModelList(self._siblings).next(lambda e:e.type_name() == o.elementDeclaration.id())
-			if sibling == ModelList():
+			if sibling == ModelNone:
 				self._set_sibling({fileInfo:o})
 			else:
 				sibling._merge(o,fileInfo)
@@ -972,7 +991,7 @@ class model_container(modelbase):
 				self._set_sibling({fileInfo:o})
 			else:
 				sibling=ModelList(self._siblings).next(lambda e:e.type_name() == o.elementDeclaration.id())
-				if sibling == ModelList():
+				if sibling == ModelNone:
 					self._set_sibling({fileInfo:o})
 				else:
 					sibling._merge(o,fileInfo)
@@ -1059,7 +1078,7 @@ class model_container(modelbase):
 				return ret[0]
 		else:
 			if name in self.sibling_type_names():
-				return ModelList()
+				return ModelNone
 		return super().__getattr__(name)
 
 class model_namedcontainer(model_container):
@@ -1121,12 +1140,12 @@ class model_rootcontainer(model_namedcontainer):
 	def getRef(self,path):
 			if '/' != path[0]:
 				print('Error: relative paths not implemented')
-				return ModelList()
+				return ModelNone
 			path = path[1:].split('/')
 			current = self
 			for name in path:
 				if name not in current._subs:
-					return ModelList()
+					return ModelNone
 				current = current._subs[name]
 			return current
 	def type_name(self):
@@ -1164,7 +1183,7 @@ class model_mixed(model_container,modelbase_value):
 	@property
 	def value(self): # get mixed data
 		if len(self._values) == 0:
-			return ModelList()
+			return ModelNone
 		return pyxb.binding.datatypes.string(next(iter(self._values.values())).value)
 	@classmethod
 	def _value2string(cls,val):
@@ -1377,7 +1396,7 @@ class modeleditor_conf():
 		if self._property is not None:
 			conf=self._modeleditor._model.conf()
 			res=getattr(conf,self._property)
-			if type(res) is ModelList:
+			if isinstance(res,ModelList):
 				#either unset property or array element, add container
 				editor=conf.type(self._property)._create(self._property,self._modeleditor)
 			else:
@@ -1437,7 +1456,7 @@ class modeleditor_conf():
 			if self._property is not None:
 				#conf=self._modeleditor._model.conf()
 				res=getattr(conf,self._property)
-				if type(res) is ModelList:
+				if isinstance(res,ModelList):
 					#either unset property or array element, add container
 					editor=modelclass._create(self._property,self._modeleditor,val)
 				else:
@@ -1457,7 +1476,7 @@ class modeleditor_conf():
 			if self._property is not None:
 				#conf=self._modeleditor._model.conf()
 				res=getattr(conf,self._property)
-				if type(res) is ModelList:
+				if isinstance(res,ModelList):
 					#either unset property or array element, add container
 					editor=modelclass._create(self._property,self._modeleditor,val)
 				else:
@@ -1484,7 +1503,7 @@ class modeleditor_conf():
 	
 class modelbase_conf():
 	_supported_parap_types = ('ECUC_INSTANCE_REFERENCE_DEF','ECUC_SYMBOLIC_NAME_REFERENCE_DEF','ECUC_CHOICE_REFERENCE_DEF','ECUC_BOOLEAN_PARAM_DEF','ECUC_INTEGER_PARAM_DEF','ECUC_FLOAT_PARAM_DEF','ECUC_ENUMERATION_PARAM_DEF','ECUC_PARAM_CONF_CONTAINER_DEF','ECUC_CHOICE_CONTAINER_DEF','ECUC_MODULE_DEF','ECUC_REFERENCE_DEF','ECUC_FOREIGN_REFERENCE_DEF','ECUC_STRING_PARAM_DEF','ECUC_FUNCTION_NAME_DEF','ECUC_LINKER_SYMBOL_DEF')
-	_def=ModelList()
+	_def=ModelNone
 	_confcontainer=None
 	_xml=None
 	def __init__(self,model):
@@ -1505,7 +1524,7 @@ class modelbase_conf():
 		p=self._xml.parent()
 		if hasattr(p,'DEFINITION_REF'):
 			return p.conf()
-		return ModelList()
+		return ModelNone
 	@classmethod
 	def definition(cls):
 		return cls._def
@@ -1548,7 +1567,7 @@ class modelbase_conf():
 			return float("inf")
 		return int(d.UPPER_MULTIPLICITY.value.default('1'),0)
 	def siblings(self):
-		return ModelList()
+		return ModelNone
 
 class _modelbase_conf_containerbase_metaclass(type):
 	def __dir__(cls):
@@ -1576,7 +1595,7 @@ class modelbase_conf_containerbase(modelbase_conf,metaclass=_modelbase_conf_cont
 					conf = next(x._parent for x in p._refs if x._parent._parent._parent == self._xml)
 					return model_conf(conf)
 				except:
-					return ModelList()
+					return ModelNone
 			else:
 				p = self._def._subs[name]
 				# found
@@ -1647,10 +1666,10 @@ class model_conf_parambase(modelbase_conf):
 		try:
 			return self._string2value(self.config().VALUE.value)
 		except Exception as e:
-			return ModelList()
+			return ModelNone
 	@classmethod
 	def sibling_type_names(cls):
-		return ModelList()
+		return ModelNone
 	@classmethod
 	def default_val(cls):
 		try:
@@ -1658,7 +1677,7 @@ class model_conf_parambase(modelbase_conf):
 			return cls._string2value(d.DEFAULT_VALUE.value.default(d.default_val('DEFAULT_VALUE')))
 		except:
 			# e.g. ECUC_STRING_PARAM_DEF has no property DEFAULT_VALUE, just return an none in those cases
-			return ModelList()
+			return ModelNone
 	def __getattr__(self, name):
 		raise AttributeError
 	@classmethod
@@ -1766,7 +1785,7 @@ class model_conf_referencebase(modelbase_conf):
 		return cls.values()[0]
 	@classmethod
 	def sibling_type_names(cls):
-		return ModelList()
+		return ModelNone
 	def __getattr__(self, name):
 		raise AttributeError
 	@classmethod
@@ -1789,7 +1808,7 @@ class model_conf_ECUC_REFERENCE_DEF(model_conf_referencebase):
 	def values(cls):
 		dest = cls.definition().DESTINATION_REF.dest
 		if dest.isNone():
-			return ModelList()
+			return ModelNone
 		dest_mod=dest
 		while dest_mod.type_name() != 'ECUC_MODULE_DEF':
 			dest_mod = dest_mod._parent
