@@ -1,2 +1,2 @@
-c:\Python37\Scripts\coverage.exe run ..\AutoMAT\loader.py -v -n -j 1 -s automattest.py "../artext.py -o ../epos.arxml_ ../../../Application_Code_files/SWU_EPOS_GTM/src/EPOS_swc.swcd ../../../Application_Code_files/SWU_EPOS_GTM/src/EPOS_if.swcd ../../../Application_Code_files/SWU_EPOS_GTM/src/EPOS_dt.swcd ../../../Application_Code_files/SWU_EPOS_GTM/src/EPOS_imp.swcd" -a AUTOSAR_MOD_ECUConfigurationParameters.arxml_ AUTOSAR_MOD_ECUConfigurationParameters2.arxml_ ../artext.arxml_ ../TE_Types.arxml_
+c:\Python37\Scripts\coverage.exe run ..\AutoMAT\loader.py -v -n -j 1 -s automattest.py -a AUTOSAR_MOD_ECUConfigurationParameters.arxml_ AUTOSAR_MOD_ECUConfigurationParameters2.arxml_
 c:\Python37\Scripts\coverage.exe html
