@@ -2,20 +2,11 @@
 <AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_4-2-2.xsd">
   <AR-PACKAGES>
     <AR-PACKAGE>
-      <SHORT-NAME>test2</SHORT-NAME>
+      <SHORT-NAME>test3</SHORT-NAME>
       <ELEMENTS>
         <APPLICATION-SW-COMPONENT-TYPE>
           <SHORT-NAME>app_comp</SHORT-NAME>
-          <INTERNAL-BEHAVIORS>
-            <SWC-INTERNAL-BEHAVIOR>
-              <SHORT-NAME>mybeh</SHORT-NAME>
-              <RUNNABLES>
-                <RUNNABLE-ENTITY>
-                  <SHORT-NAME>runnable</SHORT-NAME>
-                </RUNNABLE-ENTITY>
-              </RUNNABLES>
-            </SWC-INTERNAL-BEHAVIOR>
-          </INTERNAL-BEHAVIORS>
+          <INTERNAL-BEHAVIORS></INTERNAL-BEHAVIORS>
         </APPLICATION-SW-COMPONENT-TYPE>
         <IMPLEMENTATION-DATA-TYPE>
           <SHORT-NAME>mytype</SHORT-NAME>

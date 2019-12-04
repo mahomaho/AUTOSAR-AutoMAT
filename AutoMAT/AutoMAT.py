@@ -474,20 +474,20 @@ class modeleditor():
 		'''Save all files of current object'''
 		self._clearproperty()
 		fileInfos=self._model._content.keys() if self._fileInfo is None else (self._fileInfo,)
-		bds=pyxb.utils.domutils.BindingDOMSupport()
 		from pyxb.namespace.builtin import XMLSchema_instance as xsi
 		from pyxb.namespace import XMLNamespaces as xmlns
-		bds.declareNamespace(xsi)
 		for fileInfo in fileInfos:
 			if fileInfo.modified and fileInfo.fileName != None:
 				print(f'Saving content to file {fileInfo._abspath}')
 				root=autosar._content[fileInfo].value
+				bds=pyxb.utils.domutils.BindingDOMSupport()
+				bds.declareNamespace(xsi)
 				dom=root.toDOM(bds,None,'AUTOSAR')
 				dom.documentElement.setAttributeNS(xmlns.uri(), 'xmlns:xsi', xsi.uri())
 				bds.addAttribute(dom.documentElement, xsi.createExpandedName('schemaLocation'), "http://autosar.org/schema/r4.0 AUTOSAR_4-2-2.xsd")
 				xml=dom.toprettyxml('  ', '\n', encoding="utf-8")
 				import re
-				xml = re.sub(b'\<([a-zA-Z0-9]+)\s*/\>',b'<\g<1>></\g<1>>',xml)
+				xml = re.sub(b'\<([a-zA-Z0-9\-]+)\s*/\>',b'<\g<1>></\g<1>>',xml)
 				with open(fileInfo.fileName,"wb") as f:
 					f.write(xml)
 				fileInfo.modified=False
@@ -511,8 +511,11 @@ class modelbase(object):
 			ret.update(set(name for name in base.__dict__.keys() if not name.startswith('_')))
 		return list(ret)+self.attributes()
 	def _remove(self,fileInfo):
+		if fileInfo not in self._content:
+			return
 		if isinstance(self,model_container):
-			self.siblings().foreach(lambda e:e._remove(fileInfo))
+			for sibling in self._siblings[:]:
+				sibling._remove(fileInfo)
 		if len(self._content) > 1:
 			if isinstance(self, model_mixed) and fileInfo in self._values:
 					del self._values[fileInfo]
