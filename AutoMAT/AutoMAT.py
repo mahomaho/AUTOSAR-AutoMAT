@@ -89,7 +89,7 @@ class ModelList (list):
 		return len(self) == 0
 	
 	def foreach(self, function, *args, **kwargs):
-		ret = type(self)()
+		ret = ModelList()
 		for x in self:
 			try:
 				res = function(x,*args, **kwargs)
@@ -143,7 +143,7 @@ class ModelList (list):
 		for x in self:
 			try:
 				res = getattr(x,name)
-				if type(res) == type(self):
+				if isinstance(res,ModelList):
 					ret.extend(res)
 				else: ret.append(res)
 			except: pass
@@ -238,9 +238,8 @@ class modeleditorlist():
 			return ModelNone
 		return getattr(siblings.foreach(lambda e:modeleditor(e,undo=self._undo,file=self._fileInfo)),name)
 	def __setattr__(self,name,val):
-		siblings=getattr(self._model,self._arg)
-		for e in siblings:
-			setattr(modeleditor(e,file=self._fileInfo,undo=self._undo),name,val)
+		assert hasattr(val,'__iter__')
+		raise AssertionError('Set array not supported yet')
 	def __delattr__(self,name):
 		siblings=getattr(self._model,self._arg)
 		for e in siblings:
@@ -297,7 +296,7 @@ class modeleditorlist():
 	def __len__(self):
 		return len(getattr(self._model,self._arg))
 	def __repr__(self):
-		ret= f'<arrayeditor{"" if self._fileInfo is None else " of "+self._fileInfo.fileName}> {self._model.__repr__()}'
+		ret= f'<arrayeditor{"" if self._fileInfo is None else " of "+self._fileInfo.fileName}> {self._model.__repr__()[:-3]+"."+self._arg}>**'
 		return ret
 	def __dir__(self):
 		return list(set(dir(modeleditorlist)+dir(self._model.type(self._arg))))
@@ -492,7 +491,7 @@ class modeleditor():
 					f.write(xml)
 				fileInfo.modified=False
 	def __repr__(self):
-		ret= f'<editor{"" if self._fileInfo is None else " of "+self._fileInfo.fileName}> {self._model.__repr__()}'
+		ret= f'<editor{"" if self._fileInfo is None else " of "+self._fileInfo.fileName}> {self._model.__repr__()[:-3]}{"."+self._property if self._property is not None else ""}>**'
 		return ret
 
 class modelbase(object):
@@ -1332,7 +1331,9 @@ def _isNone(self):
 pyxb.binding.basis.simpleTypeDefinition.isNone = _isNone
 
 def model_conf(model):
-	return model.DEFINITION_REF.dest.ecuc(model)
+	ret=model.DEFINITION_REF.dest.ecuc(model)
+	assert not ret.isNone()
+	return ret
 
 class modeleditorlist_conf():
 	_modeleditor=None
@@ -1371,11 +1372,11 @@ class modeleditorlist_conf():
 			editor=self._modeleditor.CONTAINERS
 		else:
 			editor=getattr(self._modeleditor,rettype._confgroup)
-		return getattr(editor,rettype._confcontainer)
+		return getattr(editor,rettype._confcontainer).select(lambda e:e.DEFINITION_REF.dest.ecuc is rettype)
 	def __iter__(self):
 		return iter(modeleditor_conf(x) for x in self._getconf())
 	def __repr__(self):
-		ret= f'<arrayconfeditor{"" if self._modeleditor._fileInfo is None else " of "+self._modeleditor._fileInfo.fileName}> {self._modeleditor._model.__repr__()}.{self._property}'
+		ret= f'<arrayconfeditor{"" if self._modeleditor._fileInfo is None else " of "+self._modeleditor._fileInfo.fileName}> {self._modeleditor._model.__repr__()[:-3]}.{self._property}>**'
 		return ret
 
 class modeleditor_conf():
@@ -1400,7 +1401,8 @@ class modeleditor_conf():
 				#either unset property or array element, add container
 				editor=conf.type(self._property)._create(self._property,self._modeleditor)
 			else:
-				editor=modeleditor(res.config().DEFINITION_REF,undo=self._undo,file=self._fileInfo).enclosing_container()
+				editor=modeleditor(res.config(),undo=self._undo,file=self._fileInfo)
+				editor.DEFINITION_REF
 			self.__dict__['_modeleditor']=editor
 			self.__dict__['_property']=None
 	def default(self, value):
@@ -1424,8 +1426,22 @@ class modeleditor_conf():
 	def __getattr__(self, name):
 		try:
 			self._clearproperty()
-		except:
-			return getattr(self._modeleditor.conf().type(self._property),name)
+		except Exception as e:
+			conf=self._modeleditor._model.conf()
+			propertytype=conf.type(self._property)
+			if isinstance(propertytype,modelbase_value) and name=='value':
+				return ModelNone
+			elif isinstance(propertytype,model_conf_referencebase) and name=='dest':
+				return ModelNone
+			else:
+				try:
+					if hasattr(propertytype,name):
+						a=getattr(propertytype,name)
+						if callable(a):
+							return a
+				except:
+					pass
+			raise e
 		conf=self._modeleditor._model.conf()
 		res=getattr(conf,name)
 		if isinstance(res,ModelList):
@@ -1452,7 +1468,7 @@ class modeleditor_conf():
 			modelclass=conf.type(self._property)
 		if type(val) is modelclass:
 			raise AssertionError('not implemented yet')
-		if issubclass(modelclass,model_conf_parambase) or (issubclass(modelclass,model_conf_referencebase) and name=='value'):
+		if issubclass(modelclass,model_conf_parambase) and name=='value':
 			if self._property is not None:
 				#conf=self._modeleditor._model.conf()
 				res=getattr(conf,self._property)
@@ -1471,8 +1487,6 @@ class modeleditor_conf():
 				val=val.model()
 			elif isinstance(val,modeleditor_conf):
 				val=val._modeleditor._model.conf()
-			if type(val).__name__ not in modelclass.dest_types():
-				raise AssertionError('invalid dest type')
 			if self._property is not None:
 				#conf=self._modeleditor._model.conf()
 				res=getattr(conf,self._property)
@@ -1498,8 +1512,7 @@ class modeleditor_conf():
 		else:
 			self._modeleditor.delete()
 	def __repr__(self):
-		self._clearproperty()
-		return f'<confeditor{"" if self._modeleditor._fileInfo is None else " of "+self._modeleditor._fileInfo.fileName}> {self._modeleditor._model.conf().__repr__()}'
+		return f'<confeditor{"" if self._modeleditor._fileInfo is None else " of "+self._modeleditor._fileInfo.fileName}> {self._modeleditor._model.conf().__repr__()[:-3]}{"" if self._property is None else "."+self._property}>**'
 	
 class modelbase_conf():
 	_supported_parap_types = ('ECUC_INSTANCE_REFERENCE_DEF','ECUC_SYMBOLIC_NAME_REFERENCE_DEF','ECUC_CHOICE_REFERENCE_DEF','ECUC_BOOLEAN_PARAM_DEF','ECUC_INTEGER_PARAM_DEF','ECUC_FLOAT_PARAM_DEF','ECUC_ENUMERATION_PARAM_DEF','ECUC_PARAM_CONF_CONTAINER_DEF','ECUC_CHOICE_CONTAINER_DEF','ECUC_MODULE_DEF','ECUC_REFERENCE_DEF','ECUC_FOREIGN_REFERENCE_DEF','ECUC_STRING_PARAM_DEF','ECUC_FUNCTION_NAME_DEF','ECUC_LINKER_SYMBOL_DEF')
@@ -1799,6 +1812,8 @@ class model_conf_referencebase(modelbase_conf):
 		editor=editor[len(editor.model())]
 		editor.DEFINITION_REF.dest=cls.definition()
 		return editor._model.conf()._set(editor,val)
+	def dest_name(self):
+		return self._model.dest_name()
 
 class model_conf_ECUC_REFERENCE_DEF(model_conf_referencebase):
 	@classmethod
@@ -1820,9 +1835,13 @@ class model_conf_ECUC_REFERENCE_DEF(model_conf_referencebase):
 	def _set(self,editor,val):
 		if isinstance(val,str):
 			val=self._string2value(val)
-		if not isinstance(val,modelbase_conf):
-			raise AssertionError('invalid dest type')
-		getattr(editor,self._value_name).dest=val.config()
+		if isinstance(val,modelbase_conf) and type(val).__name__ in self.dest_types():
+			val=val.config()
+		elif hasattr(val,'DEFINITION_REF') and val.DEFINITION_REF.dest_name() in self.dest_types():
+			pass
+		else:
+			raise AssertionError(f'invalid dest type, received {type(val).__name__} expected config of type {cls.dest_types()}')
+		getattr(editor,self._value_name).dest=val
 		#getattr(editor,self._value_name).value=self._value2string(val)
 		return editor
 class model_conf_ECUC_FOREIGN_REFERENCE_DEF(model_conf_referencebase):
@@ -1844,34 +1863,28 @@ class model_conf_ECUC_FOREIGN_REFERENCE_DEF(model_conf_referencebase):
 		if isinstance(val,str):
 			val=self._string2value(val)
 		if not isinstance(val,modelbase):
-			raise AssertionError('invalid dest type')
+			raise AssertionError('invalid dest type, expected model element')
+		if type(val).__name__ not in self.dest_types():
+			raise AssertionError(f'invalid dest type {type(val).__name__}, expected one of {self.dest_types()}')
 		getattr(editor,self._value_name).dest=val
 		#getattr(editor,self._value_name).value=self._value2string(val)
 		return editor
-class model_conf_ECUC_CHOICE_REFERENCE_DEF(model_conf_referencebase):
+class model_conf_ECUC_CHOICE_REFERENCE_DEF(model_conf_ECUC_FOREIGN_REFERENCE_DEF):
 	@classmethod
 	def dest_types(cls):
 		return cls.definition().DESTINATION_REFS.DESTINATION_REF.value
-	@classmethod
-	def values(cls):
-		dests=ModelList()
-		for dest in cls.definition().DESTINATION_REFS.DESTINATION_REF.dest:
-			dest_mod=dest
-			while dest_mod.type_name() != 'ECUC_MODULE_DEF':
-				dest_mod = dest_mod._parent
-			mods=dest_mod.references().select(lambda e:e.type_name()=='REFINED_MODULE_DEF_REF').enclosing_container()
-			relpath=dest.abspath()[len(dest_mod.abspath()):].replace('/','.')
-			dests.extend(mods.foreach(lambda e:eval('e'+relpath)))
-			dests.append(dest)
-		return dests.references().select(lambda e:e.type_name()=='DEFINITION_REF').enclosing_container().conf()
-	def _set(self,editor,val):
-		if isinstance(val,str):
-			val=self._string2value(val)
-		if not isinstance(val,modelbase_conf):
-			raise AssertionError('invalid dest type')
-		getattr(editor,self._value_name).dest=val.config()
-		#getattr(editor,self._value_name).value=self._value2string(val)
-		return editor
+#	@classmethod
+# 	def values(cls):
+# 		dests=ModelList()
+# 		for dest in cls.definition().DESTINATION_REFS.DESTINATION_REF.dest:
+# 			dest_mod=dest
+# 			while dest_mod.type_name() != 'ECUC_MODULE_DEF':
+# 				dest_mod = dest_mod._parent
+# 			mods=dest_mod.references().select(lambda e:e.type_name()=='REFINED_MODULE_DEF_REF').enclosing_container()
+# 			relpath=dest.abspath()[len(dest_mod.abspath()):].replace('/','.')
+# 			dests.extend(mods.foreach(lambda e:eval('e'+relpath)))
+# 			dests.append(dest)
+# 		return dests.references().select(lambda e:e.type_name()=='DEFINITION_REF').enclosing_container().conf()
 class model_conf_ECUC_SYMBOLIC_NAME_REFERENCE_DEF(model_conf_referencebase):
 	@classmethod
 	def dest_types(cls):
