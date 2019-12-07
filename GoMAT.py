@@ -439,7 +439,7 @@ class MainWindowTree(AutosarTree):
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
 		elif isinstance(obj,model_ref):
 			values = []
-			w=ttk.Combobox(self, values=obj.values().abspath())
+			w=ttk.Combobox(self, values=list(obj.values().abspath()))
 			w.set(value)
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
 		else:
@@ -505,7 +505,7 @@ class MainWindowTree(AutosarTree):
 			else:
 				setattr(event.widget.obj.edit(undo=undo),'value',event.widget.get())
 				redo=[]
-		except Exception as e:
+		except ValueError as e:
 			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{str(e)}')
 		finally:
 			event.widget.destroy()

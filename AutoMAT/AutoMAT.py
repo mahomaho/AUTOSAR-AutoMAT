@@ -131,7 +131,6 @@ class ModelList (list):
 						try:
 							res = getattr(obj, name)(*args, **kwargs)
 							if hasattr(res,'__iter__') and not isinstance(res, str):
-#							if issubclass(type(res), ModelList):
 								ret.extend(res)
 							else:
 								ret.append(res)
@@ -143,7 +142,7 @@ class ModelList (list):
 		for x in self:
 			try:
 				res = getattr(x,name)
-				if isinstance(res,ModelList):
+				if hasattr(res,'__iter__') and not isinstance(res, str):
 					ret.extend(res)
 				else: ret.append(res)
 			except: pass
@@ -417,16 +416,27 @@ class modeleditor():
 					self.__dict__['_property']=None
 				else:
 					self._model._set(self._undo,self._fileInfo,val)
+				for c in set_callbacks:c(self._model)
 				return
 			elif issubclass(modelclass,model_ref) and name=='dest':
 				if isinstance(val,modeleditor):
 					val=val.model()
 				if type(val).__name__ not in modelclass.dest_types():
-					raise AssertionError('invalid dest type')
-				self.value=val.abspath()
+					raise AssertionError(f'invalid dest type {type(val).__name__}, expected one of {modelclass.dest_types()}')
+				if self._property is not None:
+					model=getattr(self._model,self._property)
+					if isinstance(model,ModelList):
+						model=self._model._create(self._property,self._undo,self._fileInfo,val.abspath())
+					else:
+						model._set(self._undo,self._fileInfo,val.abspath())
+					self.__dict__['_model']=model
+					self.__dict__['_property']=None
+				else:
+					self._model._set(self._undo,self._fileInfo,val.abspath())
 				self.DEST=type(val).__name__.replace('_','-')
+				for c in set_callbacks:c(self)
 				return
-		raise AssertionError('Invalid argument')
+		raise AssertionError('Invalid property name to set')
 	def _clearproperty(self):
 		if self._property is not None:
 			res=getattr(self._model,self._property)
@@ -779,7 +789,18 @@ class model_boolean(modelbase,modelbase_value):
 	@classmethod
 	def _value2string(cls, value):
 		#assert value in (True,False)
-		return ('false','true')[value]
+		if isinstance(value, str):
+			value=value.lower()
+			if value in ('true','1'):
+				return 'true'
+			elif value in ('false','0'):
+				return 'false'
+			else:
+				raise AssertionError('Invalid argument')
+		elif value in (True,False):
+			return ('false','true')[value]
+		else:
+			raise AssertionError('Invalid argument')
 
 class model_real(modelbase,modelbase_value):
 	__slots__=()
@@ -840,17 +861,18 @@ class model_string(modelbase,modelbase_value):
 class model_ref(modelbase,modelbase_value):
 	__slots__=('_dest')
 	def __init__(self,oc,parent):
-		super().__init__(oc,parent)
-		self._dest=autosar.getRef(self.value)
+		self._dest=autosar.getRef(oc.values().__iter__().__next__().value.value())
+		self._content=oc
 		if not self._dest.isNone():
 			self._dest._refs.append(self)
 		else:
 			try:
-				getattr(autosar_r4p0,next(iter(self._content.values())).value.DEST.replace('-','_'))._missingDests[value].append(self)
+				getattr(autosar_r4p0,next(iter(oc.values())).value.DEST.replace('-','_'))._missingDests[value].append(self)
 			except:
 				#invalid DEST value, ignore dest
 				#print(f'Error: invalid DEST value {next(iter(oc.values())).value.DEST}')
 				pass
+		super().__init__(oc,parent)
 	def _set_attribute(self,name,undo,val):
 		if undo is not None:
 			class Undo():
@@ -1342,8 +1364,8 @@ class modeleditorlist_conf():
 		self.__dict__['_modeleditor']=editor
 		self.__dict__['_property']=property
 	def __getitem__(self,key):
-		siblings=self._getconf()
 		if isinstance(key,int):
+			siblings=self._getconf()
 			if key==-1 or key==len(siblings):
 				# add new container first in list
 				return modeleditor_conf(self._modeleditor,property=self._property)
@@ -1354,14 +1376,14 @@ class modeleditorlist_conf():
 			else:
 				raise ValueError('Index out of range')
 		else:
-			res=getattr(self._modeleditor._model.conf(),self._property).next(lambda e:e.name()==key)
+			res=getattr(self._modeleditor._model.conf(),self._property)[key]
 			if res.isNone():
 				rettype=self._modeleditor._model.conf().type(self._property)
 				if not issubclass(rettype,modelbase_conf_containerbase):
 					raise AttributeError('this is not a list of named containers, index must be integer')
 				else:
 					# create namedContainer with name key
-					sibling=self._modeleditor.conf().type(self._property)._create(self._property,self._modeleditor,val=key)
+					sibling=rettype._create(self._property,self._modeleditor,val=key)
 			else:
 				sibling=modeleditor(res.config(),undo=self._modeleditor._undo,file=self._modeleditor._fileInfo)
 		return modeleditor_conf(sibling)
@@ -1429,9 +1451,9 @@ class modeleditor_conf():
 		except Exception as e:
 			conf=self._modeleditor._model.conf()
 			propertytype=conf.type(self._property)
-			if isinstance(propertytype,modelbase_value) and name=='value':
+			if issubclass(propertytype,model_conf_parambase) and name=='value':
 				return ModelNone
-			elif isinstance(propertytype,model_conf_referencebase) and name=='dest':
+			elif issubclass(propertytype,model_conf_referencebase) and name=='dest':
 				return ModelNone
 			else:
 				try:
@@ -1598,8 +1620,6 @@ class modelbase_conf_containerbase(modelbase_conf,metaclass=_modelbase_conf_cont
 	def __dir__(self):
 		return super().__dir__()+list(self._xml._subs.keys())+list(set(self._xml.siblings().select(lambda e:isinstance(e,model_container)).siblings().select(lambda e,_def:e.DEFINITION_REF.dest.parent() == _def,self._def).conf().type_name()))
 	def __getattr__(self, name):
-		if name in self._xml._subs:
-			return self._xml._subs[name].conf()
 		if name in self._def._subs:
 			if self.upperMultiplicity(name) == 1:
 				p = self._def._subs[name]
@@ -1617,6 +1637,8 @@ class modelbase_conf_containerbase(modelbase_conf,metaclass=_modelbase_conf_cont
 				else:
 					conf = ModelList(model_conf(x._parent) for x in p._refs if x._parent._parent._parent == self._xml)
 				return conf
+		elif name in self._xml._subs:
+			return self._xml._subs[name].conf()
 		else:
 			raise AttributeError('No element named '+name)
 	def __repr__(self):
@@ -1802,9 +1824,6 @@ class model_conf_referencebase(modelbase_conf):
 	def __getattr__(self, name):
 		raise AttributeError
 	@classmethod
-	def _string2value(cls,_string):
-		return eval('autosar'+_string.replace('/','.')).conf()
-	@classmethod
 	def _create(cls,name,parenteditor,val):
 		parentconf=parenteditor.model().conf()
 		editor=getattr(parenteditor,cls._confgroup)
@@ -1832,6 +1851,9 @@ class model_conf_ECUC_REFERENCE_DEF(model_conf_referencebase):
 		dests=mods.foreach(lambda e:eval('e'+relpath))
 		dests.append(dest)
 		return dests.references().select(lambda e:e.type_name()=='DEFINITION_REF').enclosing_container().conf()
+	@classmethod
+	def _string2value(cls,_string):
+		return eval('autosar'+_string.replace('/','.')).conf()
 	def _set(self,editor,val):
 		if isinstance(val,str):
 			val=self._string2value(val)
@@ -1853,6 +1875,9 @@ class model_conf_ECUC_FOREIGN_REFERENCE_DEF(model_conf_referencebase):
 		#todo return types
 		import AUTOSAR
 		return ModelList(getattr(AUTOSAR,f"{cls.definition().DESTINATION_TYPE.value.replace('-','_')}__SUBTYPES_ENUM").items()).value().replace('-','_')
+	@classmethod
+	def _string2value(cls,_string):
+		return eval('autosar'+_string.replace('/','.'))
 	@classmethod
 	def values(cls):
 		ret=ModelList()
@@ -1885,29 +1910,30 @@ class model_conf_ECUC_CHOICE_REFERENCE_DEF(model_conf_ECUC_FOREIGN_REFERENCE_DEF
 # 			dests.extend(mods.foreach(lambda e:eval('e'+relpath)))
 # 			dests.append(dest)
 # 		return dests.references().select(lambda e:e.type_name()=='DEFINITION_REF').enclosing_container().conf()
-class model_conf_ECUC_SYMBOLIC_NAME_REFERENCE_DEF(model_conf_referencebase):
-	@classmethod
-	def dest_types(cls):
-		return ModelList([cls.definition().DESTINATION_REF.value])
-	@classmethod
-	def values(cls):
-		dest = cls.definition().DESTINATION_REF.dest
-		dest_mod=dest
-		while dest_mod.type_name() != 'ECUC_MODULE_DEF':
-			dest_mod = dest_mod._parent
-		mods=dest_mod.references().select(lambda e:e.type_name()=='REFINED_MODULE_DEF_REF').enclosing_container()
-		relpath=dest.abspath()[len(dest_mod.abspath()):].replace('/','.')
-		dests=mods.foreach(lambda e:eval('e'+relpath))
-		dests.append(dest)
-		return dests.references().select(lambda e:e.type_name()=='DEFINITION_REF').enclosing_container().conf()
-	def _set(self,editor,val):
-		if isinstance(val,str):
-			val=self._string2value(val)
-		if not isinstance(val,modelbase_conf):
-			raise AssertionError('invalid dest type')
-		getattr(editor,self._value_name).dest=val.config()
-		#getattr(editor,self._value_name).value=self._value2string(val)
-		return editor
+class model_conf_ECUC_SYMBOLIC_NAME_REFERENCE_DEF(model_conf_ECUC_REFERENCE_DEF):
+	pass
+# 	@classmethod
+# 	def dest_types(cls):
+# 		return ModelList([cls.definition().DESTINATION_REF.value])
+# 	@classmethod
+# 	def values(cls):
+# 		dest = cls.definition().DESTINATION_REF.dest
+# 		dest_mod=dest
+# 		while dest_mod.type_name() != 'ECUC_MODULE_DEF':
+# 			dest_mod = dest_mod._parent
+# 		mods=dest_mod.references().select(lambda e:e.type_name()=='REFINED_MODULE_DEF_REF').enclosing_container()
+# 		relpath=dest.abspath()[len(dest_mod.abspath()):].replace('/','.')
+# 		dests=mods.foreach(lambda e:eval('e'+relpath))
+# 		dests.append(dest)
+# 		return dests.references().select(lambda e:e.type_name()=='DEFINITION_REF').enclosing_container().conf()
+# 	def _set(self,editor,val):
+# 		if isinstance(val,str):
+# 			val=self._string2value(val)
+# 		if not isinstance(val,modelbase_conf):
+# 			raise AssertionError('invalid dest type')
+# 		getattr(editor,self._value_name).dest=val.config()
+# 		#getattr(editor,self._value_name).value=self._value2string(val)
+# 		return editor
 class model_conf_ECUC_INSTANCE_REFERENCE_DEF(model_conf_referencebase):
 	_confcontainer='ECUC_INSTANCE_REFERENCE_VALUE'
 	_confgroup='REFERENCE_VALUES'

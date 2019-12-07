@@ -102,7 +102,7 @@ class BswConfigTree(ttk.Treeview):
 			openExpanded = True
 			openDepth -= 1
 		numRows=0
-		if hasattr(asr, 'DEFINITION_REF') and not asr.DEFINITION_REF.dest().isNone():
+		if hasattr(asr, 'DEFINITION_REF') and not asr.DEFINITION_REF.dest.isNone():
 			conf = asr.conf()
 			ref=conf.definition()
 			if isinstance(asr,model_namedcontainer):
@@ -144,13 +144,13 @@ class BswConfigTree(ttk.Treeview):
 	def on_setcb(self, xml):
 		if xml.type_name()=='':
 			iid=hash(xml.enclosing_container())
-			self.item(iid,text=xml.value())
+			self.item(iid,text=xml.value)
 		else:
 			iid=hash(xml)
 			if not self.exists(iid):
 				return
 			values=self.item(iid)['values']
-			values[0]=xml.value().default('')
+			values[0]=xml.value.default('')
 			self.item(iid,values=values)
 		self.see(iid)
 		#self.update()
@@ -167,7 +167,7 @@ class BswConfigTree(ttk.Treeview):
 			# this container is not modelled in conf
 			return
 		if hasattr(xml,'DEFINITION_REF'):
-			if xml.DEFINITION_REF.dest().isNone():
+			if xml.DEFINITION_REF.dest.isNone():
 				return
 			conf=xml.conf()
 			if isinstance(conf,AutoMAT.model_conf_parambase) or isinstance(conf,AutoMAT.model_conf_referencebase):
@@ -293,19 +293,20 @@ class BswConfigTree(ttk.Treeview):
 		edit=getattr(parent.edit(undo=undo),name)
 		subtype=parent.type(name)
 		parentconf=parent.config()
-		if issubclass(subtype, modelbase_conf_containerbase):
-			shortname=name
-			if shortname in parentconf.__dir__():
-				idx=0
-				while shortname+str(idx) in parentconf.__dir__():idx+=1
-				shortname+=str(idx)
-			edit(shortname)
-		else:
-			#todo not correct
-			if isinstance(parent,model_conf_ECUC_REFERENCE_DEF):
-				edit(parent.default_val(name),DEST=parent.dest_types()[0])
-			else:
-				edit(parent.default_val(name))
+		#if issubclass(subtype, modelbase_conf_containerbase):
+		#if isinstance(edit,modeleditorlist_conf):
+		shortname=name
+		if shortname in parentconf.__dir__():
+			idx=0
+			while shortname+str(idx) in parentconf.__dir__():idx+=1
+			shortname+=str(idx)
+		edit[shortname]
+# 		else:
+# 			#todo not correct
+# 			if isinstance(parent,model_conf_ECUC_REFERENCE_DEF):
+# 				edit(parent.default_val(name),DEST=parent.dest_types()[0])
+# 			else:
+# 				edit(parent.default_val(name))
 
 	def show_conf_help (self, obj):
 		#self.wind = PopupWindow ((self.winfo_rootx (), self.winfo_rooty () + self.winfo_height () + 20), "This is some additional information.")
@@ -320,8 +321,8 @@ class BswConfigTree(ttk.Treeview):
 				showtext += f'\n\t{location.locationBase}[{location.lineNumber},{location.columnNumber}]'
 		_def=obj.definition()
 		showtext += '\n\nObject type: ' + obj.type_name()
-		if not _def.DESC.L_2[0].value().isNone():
-			showtext += '\nObject type info:\n' + _def.DESC.L_2[0].value()
+		if not _def.DESC.L_2[0].value.isNone():
+			showtext += '\nObject type info:\n' + _def.DESC.L_2[0].value
 		#if 'DEST' in obj._xml_type()._AttributeMap:
 		#	showtext += '\n\nValid destinations:\n\t' + '\n\t'.join(obj._xml_type()._AttributeMap['DEST'].dataType().values())
 		
@@ -386,7 +387,7 @@ class BswConfigParamsTree(ttk.Treeview):
 			if not stype.type_name().endswith('PARAM_DEF') and not stype.type_name().endswith('_REFERENCE_DEF'):
 				continue
 			uppermult=parents[0].upperMultiplicity(sname)
-			params=list(s.select(lambda e:e.type_name()==sname).value() for s in siblings)
+			params=list(s.select(lambda e:e.type_name()==sname).value for s in siblings)
 			if uppermult > 1:
 				#loopcnt=max((len(p) for p in params))
 				iid=self.insert('', "end", open=True, text=sname+'s', values=('',), tags=('group',))
@@ -407,14 +408,22 @@ class BswConfigParamsTree(ttk.Treeview):
 						cols=range(0,len(self.parents))
 					else:
 						cols=range(event.widget.column-1,event.widget.column)
-					if event.widget.index is not None:
-						for col in cols:
-							getattr(self.parents[col],event.widget.typename)[event.widget.index].edit(undo=undo).set(event.widget.element_type._string2value(event.widget.get()))
+					if issubclass(self.parents[0].type(event.widget.typename),model_conf_parambase):
+						if event.widget.index is not None:
+							for col in cols:
+								getattr(self.parents[col].edit(undo=undo),event.widget.typename)[event.widget.index].value=event.widget.element_type._string2value(event.widget.get())
+						else:
+							for col in cols:
+								getattr(self.parents[col].edit(undo=undo),event.widget.typename).value=event.widget.element_type._string2value(event.widget.get())
 					else:
-						for col in cols:
-							getattr(self.parents[col].edit(undo=undo),event.widget.typename)(event.widget.element_type._string2value(event.widget.get()))
+						if event.widget.index is not None:
+							for col in cols:
+								getattr(self.parents[col].edit(undo=undo),event.widget.typename)[event.widget.index].dest=event.widget.element_type._string2value(event.widget.get())
+						else:
+							for col in cols:
+								getattr(self.parents[col].edit(undo=undo),event.widget.typename).dest=event.widget.element_type._string2value(event.widget.get())
 				redo=[]
-		except Exception as e:
+		except ValueError as e:
 			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{e}')
 		finally:
 			event.widget.destroy()
@@ -443,9 +452,9 @@ class BswConfigParamsTree(ttk.Treeview):
 				element_type=self.parents[0].type(typename)
 				if element_type.upperMultiplicity() > 1:
 					index=self.index(iid)
-					oldval=element_type.default_val() if column == 0 else getattr(self.parents[column-1],typename)[index].value().default('')
+					oldval=element_type.default_val() if column == 0 else getattr(self.parents[column-1],typename)[index].value.default('')
 				else:
-					oldval=element_type.default_val() if column == 0 else getattr(self.parents[column-1],typename).value().default('')
+					oldval=element_type.default_val() if column == 0 else getattr(self.parents[column-1],typename).value.default('')
 			if issubclass(element_type,model_conf_ECUC_ENUMERATION_PARAM_DEF):
 				literals=getattr(self.parents[0].definition(),typename).LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name()
 				w=ttk.Combobox(self, values=list(literals), state="readonly")
@@ -580,7 +589,7 @@ class BswConfigParamsTree(ttk.Treeview):
 			popup_menu.add_command(label="Info", command=lambda : self.show_help(element_type,conf))
 			popup_menu.add_command(label="delete", command=lambda id=iid: self.on_delete(conf))
 
-			if isinstance(conf, model_conf_referencebase) and not conf.dest().isNone():
+			if isinstance(conf, model_conf_referencebase) and not conf.dest.isNone():
 				popup_menu.add_command(label="Show reference", command=lambda o=conf: self.on_show_ref(conf))
 			
 			if len(undo) > 0:
@@ -593,7 +602,7 @@ class BswConfigParamsTree(ttk.Treeview):
 	def on_show_ref(self, conf):
 		print('todo')
 		#wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
-		#ref = BswConfigTree(wind, obj.dest(), openDepth=-1)
+		#ref = BswConfigTree(wind, obj.dest, openDepth=-1)
 		#ref.column("#0", width=300)
 		#ref.pack()
 
@@ -686,10 +695,7 @@ class MainWindowConfigTree():
 		self._BswConfigParamsTree.on_deletecb(xml)
 	
 	def on_save(self):
-		#self._master.config(cursor="wait")
-		#self._master.update()
 		self._rootelement.edit().save()
-		#self._master.config(cursor="")
 
 	def on_setcb(self, xml):
 		self._BswConfigTree.on_setcb(xml)
@@ -728,11 +734,9 @@ class MainWindowConfigTree():
 		self._BswConfigParamsTree.set_container(conf)
 	
 	def on_separator_pressed(self,event):
-		#print(f'[{event.x},{event.y}]\n')
 		if event.y != 0:
 			newh=event.y_root - self._BswConfigTree.winfo_rooty()
 			oldh=self._BswConfigTree.frame.winfo_height()
-			#self._BswConfigTree.frame.configure(height=self._BswConfigTree.frame.winfo_height()+event.y,width=self._BswConfigTree.frame.winfo_width())
 			self._BswConfigTree.frame.configure(height=newh,width=self._BswConfigTree.frame.winfo_width())
 			self._BswConfigTree.frame.pack_propagate(0)
 			self._BswConfigParamsTree.frame.configure(height=self._BswConfigParamsTree.frame.winfo_height()-newh+oldh)

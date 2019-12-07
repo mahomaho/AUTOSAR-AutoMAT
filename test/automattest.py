@@ -61,6 +61,8 @@ datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[3].L='EN'
 datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].IE[0].SUB[0].value='aassdd'
 datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].IE[0].SUB[1].value='ppppppp'
 datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].IE[0].SUB[1].value='ppprrrr'
+assert len(ModelList((datatype.model(),)).ANNOTATIONS.ANNOTATION)==2
+assert len(ModelList((datatype,)).ANNOTATIONS.ANNOTATION)==2
 
 assert datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1.value == ['ggg','qwe','qqq','third']
 assert datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1.abspath() == ['/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[0]', '/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[1]', '/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[2]', '/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[3]']
@@ -112,9 +114,10 @@ assert Com.ComConfig.ipdu1.ComIPduDirection.values()==['RECEIVE','SEND']
 Com.ComConfig.ipdu1.ComIPduDirection.value='RECEIVE'
 Com.ComConfig.ipdu1.ComIPduDirection.value='SEND'
 assert Com.ComConfig.ipdu1.ComIPduDirection.value=='SEND'
-Com.ComConfig.ComIPduGroup['Group1']
+Com.ComConfig.ComIPduGroup['Group1'].ComIPduGroupHandleId.value
 Com.ComConfig.ComIPduGroup['Group2']
-Com.ComConfig.ComIPduGroup['Group3']
+Com.ComConfig.ComIPduGroup['Group3'].ComIPduGroupHandleId.value=5
+Com.ComConfig.ComIPduGroup['Group4'].ComIPduGroupGroupRef[0].dest
 Com.config().conf().ComConfig.ComIPduGroup.__repr__()
 Com.config().conf().ComConfig.ComIPduGroup['Group1']
 Com.ComConfig.ipdu1.ComIPduGroupRef[0].dest=Com.ComConfig.Group2
