@@ -178,7 +178,7 @@ class BswConfigTree(ttk.Treeview):
 			if not self.exists(iidparent):
 				return
 			if conf.upperMultiplicity() == 1:
-				self.nodeadder(iidparent, xml.name(), xml, 1)
+				self.nodeadder(iidparent, xml, 1)
 			else:
 				iidgroup=iidparent+hash(conf.type_name())
 				if not self.exists(iidgroup):
@@ -293,14 +293,17 @@ class BswConfigTree(ttk.Treeview):
 		edit=getattr(parent.edit(undo=undo),name)
 		subtype=parent.type(name)
 		parentconf=parent.config()
+		if subtype.upperMultiplicity()==1:
+			edit.__dir__()
 		#if issubclass(subtype, modelbase_conf_containerbase):
 		#if isinstance(edit,modeleditorlist_conf):
-		shortname=name
-		if shortname in parentconf.__dir__():
-			idx=0
-			while shortname+str(idx) in parentconf.__dir__():idx+=1
-			shortname+=str(idx)
-		edit[shortname]
+		else:
+			shortname=name
+			if shortname in parentconf.__dir__():
+				idx=0
+				while shortname+str(idx) in parentconf.__dir__():idx+=1
+				shortname+=str(idx)
+			edit[shortname]
 # 		else:
 # 			#todo not correct
 # 			if isinstance(parent,model_conf_ECUC_REFERENCE_DEF):

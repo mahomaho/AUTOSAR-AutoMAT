@@ -237,7 +237,7 @@ class MainWindowTree(AutosarTree):
 		self.left_press_timer = None
 		iid = self.focus()
 		if iid:
-			obj = _model(self.xmlref[iid])
+			obj = self.xmlref[iid]
 			class Move(tk.Toplevel):
 				_master = None
 				_obj = None

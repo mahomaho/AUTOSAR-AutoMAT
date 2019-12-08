@@ -276,6 +276,9 @@ class modeleditorlist():
 			if sibling.isNone():
 				# create namedContainer with name key
 				sibling=self._model._create(self._arg,undo=self._undo,fileInfo=self._fileInfo,val=key)
+				for c in create_callbacks:
+					try:c(self)
+					except:pass
 		return modeleditor(sibling,file=self._fileInfo,undo=self._undo)
 
 	def __setitem__(self,key,val):
@@ -410,13 +413,21 @@ class modeleditor():
 					model=getattr(self._model,self._property)
 					if isinstance(model,ModelList):
 						model=self._model._create(self._property,self._undo,self._fileInfo,val)
+						for c in create_callbacks:
+							try:c(self)
+							except:pass
 					else:
 						model._set(self._undo,self._fileInfo,val)
+						for c in set_callbacks:
+							try:c(self._model)
+							except:pass
 					self.__dict__['_model']=model
 					self.__dict__['_property']=None
 				else:
 					self._model._set(self._undo,self._fileInfo,val)
-				for c in set_callbacks:c(self._model)
+					for c in set_callbacks:
+						try:c(self._model)
+						except:pass
 				return
 			elif issubclass(modelclass,model_ref) and name=='dest':
 				if isinstance(val,modeleditor):
@@ -425,16 +436,22 @@ class modeleditor():
 					raise AssertionError(f'invalid dest type {type(val).__name__}, expected one of {modelclass.dest_types()}')
 				if self._property is not None:
 					model=getattr(self._model,self._property)
-					if isinstance(model,ModelList):
-						model=self._model._create(self._property,self._undo,self._fileInfo,val.abspath())
-					else:
-						model._set(self._undo,self._fileInfo,val.abspath())
-					self.__dict__['_model']=model
-					self.__dict__['_property']=None
 				else:
-					self._model._set(self._undo,self._fileInfo,val.abspath())
-				self.DEST=type(val).__name__.replace('_','-')
-				for c in set_callbacks:c(self)
+					model=self._model
+				if isinstance(model,ModelList):
+					model=self._model._create(self._property,self._undo,self._fileInfo,val.abspath())
+					model._set_attribute('DEST',self._undo,type(val).__name__.replace('_','-'))
+					for c in create_callbacks:
+						try:c(model)
+						except:pass
+				else:
+					model._set(self._undo,self._fileInfo,val.abspath())
+					model._set_attribute('DEST',self._undo,type(val).__name__.replace('_','-'))
+					for c in set_callbacks:
+						try:c(model)
+						except:pass
+				self.__dict__['_model']=model
+				self.__dict__['_property']=None
 				return
 		raise AssertionError('Invalid property name to set')
 	def _clearproperty(self):
@@ -512,8 +529,9 @@ class modelbase(object):
 		if parent is not None:
 			parent._siblings.append(self)
 		self._instances.append(self)			
-		for c in create_callbacks:c(self)
-
+# 		for c in create_callbacks:
+# 			try:c(self)
+# 			except:pass
 	def __dir__(self):
 		ret=set()
 		for base in type(self).__mro__: # loop over all classes inherited to self
@@ -530,7 +548,9 @@ class modelbase(object):
 					del self._values[fileInfo]
 			del self._content[fileInfo]
 		else:
-			for d in delete_callbacks:d(self)
+			for d in delete_callbacks:
+				try:d(self)
+				except:pass
 			self._instances.remove(self)
 			if isinstance(self, model_ref):
 				if not self._dest.isNone():
@@ -861,8 +881,9 @@ class model_string(modelbase,modelbase_value):
 class model_ref(modelbase,modelbase_value):
 	__slots__=('_dest')
 	def __init__(self,oc,parent):
-		self._dest=autosar.getRef(oc.values().__iter__().__next__().value.value())
 		self._content=oc
+		value=oc.values().__iter__().__next__().value.value()
+		self._dest=autosar.getRef(value)
 		if not self._dest.isNone():
 			self._dest._refs.append(self)
 		else:
