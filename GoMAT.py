@@ -105,7 +105,7 @@ class AutosarTree(ttk.Treeview, object):
 		numRows=0
 		if isinstance(asr, model_container):
 			if isinstance(asr, model_mixed):
-				ny=self.insert(parent, "end", open=openExpanded, text=asr.type_name(), iid=hash(asr), values=(asr.value(), asr.type_name()), tags=('parameter',))
+				ny=self.insert(parent, "end", open=openExpanded, text=asr.type_name(), iid=hash(asr), values=(asr.value, asr.type_name()), tags=('parameter',))
 			elif isinstance(asr, model_namedcontainer):
 				ny=self.insert(parent, "end", open=openExpanded, text=asr.name(), iid=hash(asr), values=('', asr.type_name()), tags=('container',))
 			else:
@@ -113,7 +113,7 @@ class AutosarTree(ttk.Treeview, object):
 		elif asr.type_name() == 'SHORT_NAME':
 			return numRows
 		else:
-			ny=self.insert(parent, "end", open=openExpanded, text=asr.type_name(), iid=hash(asr),values=(asr.value().default(''), asr.type_name()), tags=('parameter',))
+			ny=self.insert(parent, "end", open=openExpanded, text=asr.type_name(), iid=hash(asr),values=(asr.value.default(''), asr.type_name()), tags=('parameter',))
 		numRows += 1
 		self.xmlref[ny] = asr
 		if isinstance(asr,model_container):
@@ -134,11 +134,11 @@ class AutosarTree(ttk.Treeview, object):
 	def on_setcb(self, xml):
 		if xml.type_name()=='SHORT_NAME':
 			iid=hash(xml.enclosing_container())
-			self.item(iid,text=xml.value())
+			self.item(iid,text=xml.value)
 		else:
 			iid=hash(xml)
 			values=self.item(iid)['values']
-			values[0]=xml.value().default('')
+			values[0]=xml.value.default('')
 			self.item(iid,values=values)
 		#self.see(iid)
 		#self.update()
@@ -237,7 +237,7 @@ class MainWindowTree(AutosarTree):
 		self.left_press_timer = None
 		iid = self.focus()
 		if iid:
-			obj = _model(self.xmlref[iid])
+			obj = self.xmlref[iid]
 			class Move(tk.Toplevel):
 				_master = None
 				_obj = None
@@ -400,7 +400,7 @@ class MainWindowTree(AutosarTree):
 		try:
 			showtext = 'Element name: ' + obj.name()
 		except:
-			pass
+			showtext=''
 		showtext += '\n\nFull Path: ' + obj.abspath()
 		showtext += '\n\nSource files:'
 		for fileInfo, content in obj._content.items():
@@ -432,14 +432,14 @@ class MainWindowTree(AutosarTree):
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
 		elif isinstance(obj,model_boolean): 
 			w=ttk.Combobox(self, values=['True','False'], state="readonly")
-			if obj.value() == False:
+			if obj.value == False:
 				w.set('False')
 			else:
 				w.set('True')
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
 		elif isinstance(obj,model_ref):
 			values = []
-			w=ttk.Combobox(self, values=obj.values().abspath())
+			w=ttk.Combobox(self, values=list(obj.values().abspath()))
 			w.set(value)
 			w.bind('<<ComboboxSelected>>', self.on_closeedit)
 		else:
@@ -485,13 +485,13 @@ class MainWindowTree(AutosarTree):
 				obj = self.xmlref[iid]
 				if not isinstance(obj,model_namedcontainer):
 					return
-				self.edit_property(obj,obj.SHORT_NAME.value(),column)
+				self.edit_property(obj,obj.SHORT_NAME.value,column)
 				return 'break'
 			elif column == '#1':
 				obj = self.xmlref[iid]
 				if not isinstance(obj,modelbase_value):
 					return
-				self.edit_property(obj,obj.value(),column)
+				self.edit_property(obj,obj.value,column)
 				return 'break'
 				
 			#w.configure(bbox=lambda x=iid, y=column : self.bbox(x, y))
@@ -500,13 +500,13 @@ class MainWindowTree(AutosarTree):
 			if event.type == tk.EventType.KeyPress and event.keysym == 'Escape':
 				raise Exception()
 			if type(event.widget.obj) is model_namedcontainer:
-				event.widget.obj.SHORT_NAME.edit(undo=undo).set(event.widget.get())
+				setattr(event.widget.obj.SHORT_NAME.edit(undo=undo),'undo',event.widget.get())
 				redo=[]
 			else:
-				event.widget.obj.edit(undo=undo).set(event.widget.get())
+				setattr(event.widget.obj.edit(undo=undo),'value',event.widget.get())
 				redo=[]
-		except Exception as e:
-			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{e}')
+		except ValueError as e:
+			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{str(e)}')
 		finally:
 			event.widget.destroy()
 
@@ -528,7 +528,7 @@ class ModelParamsTree(ttk.Treeview):
 			if not stype.type_name().endswith('PARAM_DEF') and not stype.type_name().endswith('_REFERENCE_DEF'):
 				continue
 			uppermult=parents[0].upperMultiplicity(sname)
-			params=list(s.select(lambda e:e.type_name()==sname).value() for s in siblings)
+			params=list(s.select(lambda e:e.type_name()==sname).value for s in siblings)
 			if uppermult > 1:
 				#loopcnt=max((len(p) for p in params))
 				iid=self.insert('', "end", open=True, text=sname+'s', values=('',), tags=('group',))
@@ -551,7 +551,7 @@ class ModelParamsTree(ttk.Treeview):
 						cols=range(event.widget.column-1,event.widget.column)
 					if event.widget.index is not None:
 						for col in cols:
-							getattr(self.parents[col],event.widget.typename)[event.widget.index].edit(undo=undo).set(event.widget.element_type._string2value(event.widget.get()))
+							setattr(getattr(self.parents[col],event.widget.typename)[event.widget.index].edit(undo=undo),'value',event.widget.element_type._string2value(event.widget.get()))
 					else:
 						for col in cols:
 							getattr(self.parents[col].edit(undo=undo),event.widget.typename)(event.widget.element_type._string2value(event.widget.get()))
@@ -585,9 +585,9 @@ class ModelParamsTree(ttk.Treeview):
 				element_type=self.parents[0].type(typename)
 				if element_type.upperMultiplicity() > 1:
 					index=self.index(iid)
-					oldval=element_type.default_val() if column == 0 else getattr(self.parents[column-1],typename)[index].value().default('')
+					oldval=element_type.default_val() if column == 0 else getattr(self.parents[column-1],typename)[index].value.default('')
 				else:
-					oldval=element_type.default_val() if column == 0 else getattr(self.parents[column-1],typename).value().default('')
+					oldval=element_type.default_val() if column == 0 else getattr(self.parents[column-1],typename).value.default('')
 			if issubclass(element_type,model_conf_ECUC_ENUMERATION_PARAM_DEF):
 				literals=getattr(self.parents[0].definition(),typename).LITERALS.ECUC_ENUMERATION_LITERAL_DEF.name()
 				w=ttk.Combobox(self, values=list(literals), state="readonly")

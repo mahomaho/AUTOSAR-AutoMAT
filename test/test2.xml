@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_4-2-2.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>test3</SHORT-NAME>
+      <ELEMENTS>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>app_comp</SHORT-NAME>
+          <INTERNAL-BEHAVIORS></INTERNAL-BEHAVIORS>
+        </APPLICATION-SW-COMPONENT-TYPE>
+        <IMPLEMENTATION-DATA-TYPE>
+          <SHORT-NAME>mytype</SHORT-NAME>
+          <ANNOTATIONS>
+            <ANNOTATION></ANNOTATION>
+            <ANNOTATION>
+              <ANNOTATION-TEXT>
+                <P>
+                  <L-1 L="EN">ggg</L-1>
+                  <L-1 L="EN">qwe</L-1>
+                  <L-1 L="EN">
+                    qqq
+                    <IE>
+                      <SUB>aassdd</SUB>
+                      <SUB>ppprrrr</SUB>
+                    </IE>
+                  </L-1>
+                </P>
+              </ANNOTATION-TEXT>
+            </ANNOTATION>
+          </ANNOTATIONS>
+        </IMPLEMENTATION-DATA-TYPE>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>
