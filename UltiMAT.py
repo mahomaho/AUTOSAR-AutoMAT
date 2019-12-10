@@ -154,7 +154,7 @@ class BswConfigTree(ttk.Treeview):
 			self.item(iid,values=values)
 		self.see(iid)
 		#self.update()
-		self.focus(iid)
+		#self.focus(iid)
 		#self.selection_set(iid)
 
 	def on_createcb(self, xml):
@@ -186,8 +186,8 @@ class BswConfigTree(ttk.Treeview):
 				self.nodeadder(iidgroup, xml, 1)
 				iid=hash(xml)
 				self.see(iid)
-				self.focus(iid)
-				self.selection_set(iid)
+				#self.focus(iid)
+				#self.selection_set(iid)
 
 	left_press_timer = None
 	left_press_window = None
@@ -221,7 +221,7 @@ class BswConfigTree(ttk.Treeview):
 					self.geometry(f'+{event.x_root}+{event.y_root}')
 					iid = self._master.identify_row(event.y)
 					if iid:
-						obj = _model(self._master.xmlref[iid])
+						obj = self._master.xmlref[iid]
 						if _model(self._obj.pyxb()._parent).type_name() == obj.type_name() or obj == self._obj:
 							self._master.focus(iid)
 							self._master.selection_set(iid)
@@ -236,8 +236,8 @@ class BswConfigTree(ttk.Treeview):
 					try:
 						iid = self._master.identify_row(event.y)
 						if iid:
-							obj = _model(self._master.xmlref[iid])
-							if _model(self._obj.pyxb()._parent).type_name() == obj.type_name() and _model(self._obj.pyxb()._parent) != obj:
+							obj = self._master.xmlref[iid]
+							if self._obj.pyxb()._parent.type_name() == obj.type_name() and self._obj.pyxb()._parent != obj:
 								to = self._obj.copy_to(obj,undo=undo)
 								#self._master.nodeadder(iid, to.name(), to.pyxb(), 0)
 								redo=[]
@@ -377,6 +377,7 @@ class BswConfigParamsTree(ttk.Treeview):
 	scroll_x = None
 	frame=None
 	parents=None
+	pending_update=False
 	
 	def pack(self, *args, **kwargs):
 		self.frame.pack(*args, **kwargs)
@@ -450,7 +451,10 @@ class BswConfigParamsTree(ttk.Treeview):
 				# this is the group line for upper mult > 1 parameters, create new object, remove the plural s
 				typename=typename[:-1]
 				element_type=self.parents[0].type(typename)
+				if len(self.get_children(iid)) >= element_type.upperMultiplicity():
+					return
 				oldval=element_type.default_val()
+				index=-1
 			else:
 				element_type=self.parents[0].type(typename)
 				if element_type.upperMultiplicity() > 1:
@@ -540,20 +544,26 @@ class BswConfigParamsTree(ttk.Treeview):
 		self.w.place(x=x, y=y, width=width, height=height)		
 
 	def on_deletecb(self, xml):
-		#todo: handle if this container was deleted
-		self.update_content()
+		if not self.pending_update:
+			self.pending_update=True
+			self.after_idle(self.update_content)
 	
 	def on_setcb(self, xml):
-		self.update_content()
+		if not self.pending_update:
+			self.pending_update=True
+			self.after_idle(self.update_content)
 
 	def on_createcb(self, xml):
-		self.update_content()
+		if not self.pending_update:
+			self.pending_update=True
+			self.after_idle(self.update_content)
 		
 	def on_click_heading(self,column):
 		pass
 
 	def update_content(self):
 		# remove old content
+		self.pending_update=False
 		children=self.get_children('')
 		for child in children:
 			self.delete(child)
@@ -578,21 +588,30 @@ class BswConfigParamsTree(ttk.Treeview):
 		fiid = self.focus()
 		if iid and iid == fiid:
 			# mouse pointer over item
-			column = int(self.identify_column(event.x)[1:])
+			column = 1 if len(self.parents)==1 else int(self.identify_column(event.x)[1:])
 			typename=self.item(iid,'text')
 			if typename=='SHORT_NAME':
 				return
 			element_type=self.parents[0].type(typename)
 
 			popup_menu = tk.Menu(self, tearoff=0)
-			conf=getattr(self.parents[0],typename)
 			if element_type.upperMultiplicity() > 1:
 				index=self.index(iid)
-				conf=conf[index]
-			popup_menu.add_command(label="Info", command=lambda : self.show_help(element_type,conf))
+				if column==0:
+					conf=ModelList(getattr(x,typename)[index] for x in self.parents)
+				else:
+					conf=getattr(self.parents[column-1],typename)[index]
+			else:
+				if column==0:
+					conf=ModelList(getattr(x,typename) for x in self.parents)
+				else:
+					conf=getattr(self.parents[column-1],typename)
+			if column!=0:
+				popup_menu.add_command(label="Info", command=lambda : self.show_help(element_type,conf))
+			#if element_type.lowerMultiplicity() < 
 			popup_menu.add_command(label="delete", command=lambda id=iid: self.on_delete(conf))
 
-			if isinstance(conf, model_conf_referencebase) and not conf.dest.isNone():
+			if column!=0 and isinstance(conf, model_conf_referencebase) and not conf.dest.isNone():
 				popup_menu.add_command(label="Show reference", command=lambda o=conf: self.on_show_ref(conf))
 			
 			if len(undo) > 0:

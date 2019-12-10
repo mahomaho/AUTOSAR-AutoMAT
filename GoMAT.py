@@ -333,7 +333,7 @@ class MainWindowTree(AutosarTree):
 				popup_menu.add_cascade(label="add", menu=add_menu)
 			popup_menu.add_command(label="delete", command=lambda id=iid: self.on_delete(id))
 
-			if hasattr(obj, 'dest') and obj.dest().default(None) is not None:
+			if hasattr(obj, 'dest') and not obj.dest.isNone():
 				popup_menu.add_command(label="Show reference", command=lambda o=obj: self.on_show_ref(o))
 			
 			if len(undo) > 0:
@@ -391,7 +391,7 @@ class MainWindowTree(AutosarTree):
 
 	def on_show_ref(self, obj):
 		wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
-		ref = AutosarTree(wind, obj.dest(), openDepth=-1)
+		ref = AutosarTree(wind, obj.dest, openDepth=-1)
 		ref.column("#0", width=300)
 		ref.pack()
 
@@ -714,7 +714,7 @@ class ModelParamsTree(ttk.Treeview):
 			popup_menu.add_command(label="Info", command=lambda : self.show_help(element_type,conf))
 			popup_menu.add_command(label="delete", command=lambda id=iid: self.on_delete(conf))
 
-			if isinstance(conf, model_conf_referencebase) and not conf.dest().isNone():
+			if isinstance(conf, model_conf_referencebase) and not conf.dest.isNone():
 				popup_menu.add_command(label="Show reference", command=lambda o=conf: self.on_show_ref(conf))
 			
 			if len(undo) > 0:
@@ -727,7 +727,7 @@ class ModelParamsTree(ttk.Treeview):
 	def on_show_ref(self, conf):
 		print('todo')
 		#wind = PopupWindow (self, (self.winfo_pointerx()-40, self.winfo_pointery()-40))
-		#ref = BswConfigTree(wind, obj.dest(), openDepth=-1)
+		#ref = BswConfigTree(wind, obj.dest, openDepth=-1)
 		#ref.column("#0", width=300)
 		#ref.pack()
 

@@ -35,7 +35,7 @@ def _str2bool(v):
 	elif v in ('false', '0'):
 		return False
 	else:
-		print(f'Error: Invalid boolean value "{v}"')
+		#print(f'Error: Invalid boolean value "{v}"')
 		return False
 
 class UndoCreate(object):
@@ -220,6 +220,11 @@ class FileInfo():
 		
 	def __str__(self):
 		return self.fileName
+	def remove(self):
+		try:
+			os.remove(self.fileName)
+		except:pass
+		del self._fileInfos[self._abspath]
 
 class modeleditorlist():
 	_model=None
@@ -363,10 +368,14 @@ class modeleditor():
 		else:
 			content=((self._fileInfo,self._model._content[self._fileInfo]),)
 		for fileInfo,oc in content:
-			parent=self._model._parent._content[fileInfo].value
+			if self._model._parent is None:
+				pos=0
+			else:
+				parent=self._model._parent._content[fileInfo].value
+				pos=parent.orderedContent().index(oc)
 			if self._undo is not None:
 				class Undo():
-					_pos = parent.orderedContent().index(oc)
+					_pos = pos
 					_path = self._model.enclosing_container().abspath()
 					_name = oc.elementDeclaration.id()
 					_dom = oc.value.toDOM() #todo: convert to xml instead
@@ -374,6 +383,7 @@ class modeleditor():
 					def redo(self, undo=None):
 						model = autosar.getRef(self._path)
 						fileInfo=FileInfo.get(self._file)
+						modeleditor(model,fileInfo)
 						xml=model._content[fileInfo].value
 						e = next(x for x in xml._ElementMap.values() if x.id() == self._name)
 						restored = e.elementBinding().typeDefinition().Factory(_dom_node=self._dom, _from_xml=True)
@@ -388,12 +398,15 @@ class modeleditor():
 							undo.append(UndoCreate(model,fileInfo))
 				self._undo.append(Undo())
 			self._model._remove(fileInfo)
-			parent.orderedContent().remove(oc)
-			if oc.elementDeclaration.isPlural():
-				getattr(parent,oc.elementDeclaration.id()).remove(oc.value)
+			if self._model._parent is None:
+				fileInfo.remove()
 			else:
-				setattr(parent,oc.elementDeclaration.id(),None)
-			fileInfo.modified=True
+				parent.orderedContent().remove(oc)
+				if oc.elementDeclaration.isPlural():
+					getattr(parent,oc.elementDeclaration.id()).remove(oc.value)
+				else:
+					setattr(parent,oc.elementDeclaration.id(),None)
+				fileInfo.modified=True
 	def __setattr__(self,name,val):
 		if self._property is None:
 			modelclass=self._model.type()
@@ -752,8 +765,6 @@ class modelbase(object):
 			return getattr(self._content.values().__iter__().__next__().value,name)
 		raise AttributeError(f'No argument named {name}')
 
-
-
 class modelbase_value(object):
 	__slots__=()
 	def __repr__(self):
@@ -765,7 +776,10 @@ class modelbase_value(object):
 			super()._merge(oc,fileInfo)
 	@property
 	def value(self):
-		return next(iter(self._content.values())).value.value()
+		val=next(iter(self._content.values())).value.value()
+		if val==None:
+			return ModelNone
+		return val
 
 class model_enum(modelbase,modelbase_value):
 	__slots__=()
@@ -802,7 +816,10 @@ class model_boolean(modelbase,modelbase_value):
 			return False
 	@property
 	def value(self):
-		return model_boolean.bool_val(modelbase_value.value.fget(self))
+		val=modelbase_value.value.fget(self)
+		if val==None:
+			return ModelNone
+		return model_boolean.bool_val(val)
 	@classmethod
 	def default_val(cls):
 		return model_boolean.bool_val(False)
@@ -837,7 +854,10 @@ class model_integer(modelbase,modelbase_value):
 	__slots__=()
 	@property
 	def value(self):
-		return pyxb.binding.datatypes.int(modelbase_value.value.fget(self),0)
+		val=modelbase_value.value.fget(self)
+		if val==None:
+			return ModelNone
+		return pyxb.binding.datatypes.int(val,0)
 	@classmethod
 	def default_val(cls):
 		return model_integer.int_val(0)
@@ -882,41 +902,50 @@ class model_ref(modelbase,modelbase_value):
 	__slots__=('_dest')
 	def __init__(self,oc,parent):
 		self._content=oc
+		self._parent=parent
 		value=oc.values().__iter__().__next__().value.value()
 		if value[0]=='/':
 			# Absolute ref
 			self._dest=autosar.getRef(value)
+			if not self._dest.isNone():
+				self._dest._refs.append(self)
+			else:
+				try:
+					getattr(autosar_r4p0,next(iter(oc.values())).value.DEST.replace('-','_'))._missingDests[value].append(self)
+				except:pass
 		else:
 			# relative ref, search for it in bases
 			try:
 				desttype=getattr(autosar_r4p0,next(iter(oc.values())).value.DEST.replace('-','_'))
 				refs=desttype.instances.select(lambda e:e.name()==value)
-				arpackage=parent
-				while not isinstance(arpackage,autosar_r4p0.AR_PACKAGE):arpackage=arpackage.parent()
-				# use the base model when seraching reference bases since automat model for reference bases might not be configured yet
-				arpackagexml=arpackage._content[oc.keys().__iter__().__next__()].value
-				base=next(x for x in arpackage.REFERENCE_BASES.REFERENCE_BASE if x.SHORT_LABEL.value()==self.BASE)
-				try:
-					baseisthispackage=base.BASE_IS_THIS_PACKAGE.value().lower() in ('true','1')
-				except:
-					baseisthispackage=False
-				if baseisthispackage:
-					base=arpackage.abspath()
+				if refs.isNone():
+					self._dest=ModelNone
+					desttype._missingDests[value].append(self)
 				else:
-					base=base.PACKAGE_REF.value()
-				self._dest=refs.next(lambda e:e.abspath().startswith(base))
+					base=self._get_base()
+					self._dest=refs.next(lambda e:e.abspath().startswith(base))
+					if not self._dest.isNone():
+						self._dest._refs.append(self)
+					else:
+						desttype._missingDests[value].append(self)
 			except Exception as e:
 				self._dest=ModelNone
-		if not self._dest.isNone():
-			self._dest._refs.append(self)
-		else:
-			try:
-				getattr(autosar_r4p0,next(iter(oc.values())).value.DEST.replace('-','_'))._missingDests[value].append(self)
-			except:
-				#invalid DEST value, ignore dest
-				#print(f'Error: invalid DEST value {next(iter(oc.values())).value.DEST}')
-				pass
 		super().__init__(oc,parent)
+	def _get_base(self):
+		arpackage=self.parent()
+		while not isinstance(arpackage,autosar_r4p0.AR_PACKAGE):arpackage=arpackage.parent()
+		# use the base model when seraching reference bases since automat model for reference bases might not be configured yet
+		arpackagexml=arpackage._content[self._content.keys().__iter__().__next__()].value
+		try:
+			base=next(x for x in arpackagexml.REFERENCE_BASES.REFERENCE_BASE if x.SHORT_LABEL.value()==self.BASE)
+			try:
+				if base.BASE_IS_THIS_PACKAGE.value().lower() in ('true','1'):
+					return arpackage.abspath()
+			except:pass
+			return base.PACKAGE_REF.value()
+		except Exception as e:
+			return None
+		
 	def _set_attribute(self,name,undo,val):
 		if undo is not None:
 			class Undo():
@@ -1154,6 +1183,14 @@ class model_namedcontainer(model_container):
 		self._content=oc
 		path=self.abspath()
 		self._refs=self._missingDests.pop(path,ModelList())
+		if self.name() in self._missingDests:
+			for dest in self._missingDests[self.name()][:]:
+				if path.startswith(dest._get_base()):
+					self._refs.append(dest)
+					dest._dest=self
+					self._missingDests[self.name()].remove(dest)
+					if len(self._missingDests[self.name()])==0:
+						del self._missingDests[self.name()]
 		for ref in self._refs:
 			ref._dest=self
 		self.parent()._subs[next(iter(oc.values())).value.SHORT_NAME.value()]=self
@@ -1263,7 +1300,10 @@ class model_mixed_boolean(model_mixed):
 	__slots__=()
 	@property
 	def value(self):
-		return model_boolean.bool_val(model_mixed._value(self))
+		val=model_mixed._value(self)
+		if val.isNone():
+			return ModelNone
+		return model_boolean.bool_val(val)
 	@classmethod
 	def default_val(cls):
 		return model_boolean.bool_val('true')
@@ -1272,7 +1312,10 @@ class model_mixed_real(model_mixed):
 	__slots__=()
 	@property
 	def value(self):
-		return pyxb.binding.datatypes._fp(model_mixed._value(self))
+		val=model_mixed._value(self)
+		if val.isNone():
+			return ModelNone
+		return pyxb.binding.datatypes._fp(val)
 	@classmethod
 	def default_val(cls):
 		return pyxb.binding.datatypes._fp(0.0)
@@ -1281,7 +1324,10 @@ class model_mixed_integer(model_mixed):
 	__slots__=()
 	@property
 	def value(self):
-		return pyxb.binding.datatypes.int(model_mixed._value(self),0)
+		val=model_mixed._value(self)
+		if val.isNone():
+			return ModelNone
+		return pyxb.binding.datatypes.int(val,0)
 	@classmethod
 	def default_val(cls):
 		return pyxb.binding.datatypes.int(1)
@@ -1745,7 +1791,10 @@ class model_conf_parambase(modelbase_conf):
 	@property
 	def value(self):
 		try:
-			return self._string2value(self.config().VALUE.value)
+			val=self.config().VALUE.value
+			if val.isNone():
+				return ModelNone
+			return self._string2value(val)
 		except Exception as e:
 			return ModelNone
 	@classmethod
