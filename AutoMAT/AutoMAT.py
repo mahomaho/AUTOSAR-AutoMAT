@@ -227,10 +227,10 @@ class modeleditorlist():
 	_undo=None
 	_arg=None
 	def __init__(self,model,undo,fileInfo,arg):
-		self.__dict__['_model']=model
-		self.__dict__['_arg']=arg
-		self.__dict__['_undo']=undo
-		self.__dict__['_fileInfo']=fileInfo
+		object.__setattr__(self,'_model',model)
+		object.__setattr__(self,'_arg',arg)
+		object.__setattr__(self,'_undo',undo)
+		object.__setattr__(self,'_fileInfo',fileInfo)
 	def __getattr__(self,name):
 		siblings=getattr(self._model,self._arg)
 		if siblings.isNone():
@@ -318,13 +318,13 @@ class modeleditor():
 				ret+=list(self._model._subs.keys())
 		return ret
 	def __init__(self,_model,undo=None,file=None,property=None):
-		self.__dict__['_model']=_model
-		self.__dict__['_undo']=undo
-		self.__dict__['_property']=property
+		object.__setattr__(self,'_model',_model)
+		object.__setattr__(self,'_undo',undo)
+		object.__setattr__(self,'_property',property)
 		if file is not None:
 			if not isinstance(file,FileInfo):
 				file=FileInfo.get(file)
-			self.__dict__['_fileInfo']=file
+			object.__setattr__(self,'_fileInfo',file)
 			if self._fileInfo not in _model._content:
 				if self._fileInfo not in autosar._content:
 					# file does not exist, add it
@@ -421,8 +421,8 @@ class modeleditor():
 						for c in set_callbacks:
 							try:c(self._model)
 							except:pass
-					self.__dict__['_model']=model
-					self.__dict__['_property']=None
+					object.__setattr__(self,'_model',model)
+					object.__setattr__(self,'_property',None)
 				else:
 					self._model._set(self._undo,self._fileInfo,val)
 					for c in set_callbacks:
@@ -450,8 +450,8 @@ class modeleditor():
 					for c in set_callbacks:
 						try:c(model)
 						except:pass
-				self.__dict__['_model']=model
-				self.__dict__['_property']=None
+				object.__setattr__(self,'_model',model)
+				object.__setattr__(self,'_property',None)
 				return
 		raise AssertionError('Invalid property name to set')
 	def _clearproperty(self):
@@ -464,8 +464,8 @@ class modeleditor():
 				if self._fileInfo not in res._content:
 					# add file to parents
 					modeleditor(res,undo=self._undo,file=self._fileInfo)
-			self.__dict__['_model']=res
-			self.__dict__['_property']=None
+			object.__setattr__(self,'_model',res)
+			object.__setattr__(self,'_property',None)
 	def __getattr__(self,name):
 		# test if name in _model
 		try:
@@ -494,7 +494,7 @@ class modeleditor():
 	def __delattr__(self,name):
 		self._clearproperty()
 		if name in self._model.__dir__():
-			self.__dict__['_property']=name
+			object.__setattr__(self,'_property',name)
 			self.delete()
 	def save(self):
 		'''Save all files of current object'''
@@ -1407,8 +1407,8 @@ class modeleditorlist_conf():
 	_modeleditor=None
 	_property=None
 	def __init__(self,editor,property):
-		self.__dict__['_modeleditor']=editor
-		self.__dict__['_property']=property
+		object.__setattr__(self,'_modeleditor',editor)
+		object.__setattr__(self,'_property',property)
 	def __getitem__(self,key):
 		if isinstance(key,int):
 			siblings=self._getconf()
@@ -1451,8 +1451,8 @@ class modeleditor_conf():
 	_modeleditor=None
 	_property=None
 	def __init__(self,editor,property=None):
-		self.__dict__['_modeleditor']=editor
-		self.__dict__['_property']=property
+		object.__setattr__(self,'_modeleditor',editor)
+		object.__setattr__(self,'_property',property)
 		if editor._fileInfo is not None:
 			# ensure that defs are set in the specified file
 			i=editor._model
@@ -1471,8 +1471,8 @@ class modeleditor_conf():
 			else:
 				editor=modeleditor(res.config(),undo=self._undo,file=self._fileInfo)
 				editor.DEFINITION_REF
-			self.__dict__['_modeleditor']=editor
-			self.__dict__['_property']=None
+			object.__setattr__(self,'_modeleditor',editor)
+			object.__setattr__(self,'_property',None)
 	def default(self, value):
 		# for handling of invalid values, if empty array, default will return value
 		return self
@@ -1545,8 +1545,8 @@ class modeleditor_conf():
 					editor=modelclass._create(self._property,self._modeleditor,val)
 				else:
 					editor=res._set(self._modeleditor,val)
-				self.__dict__['_modeleditor']=editor
-				self.__dict__['_property']=None
+				object.__setattr__(self,'_modeleditor',editor)
+				object.__setattr__(self,'_property',None)
 			else:
 				conf._set(self._modeleditor,val)
 			return
@@ -1563,8 +1563,8 @@ class modeleditor_conf():
 					editor=modelclass._create(self._property,self._modeleditor,val)
 				else:
 					editor=res._set(self._modeleditor,value)
-				self.__dict__['_modeleditor']=editor
-				self.__dict__['_property']=None
+				object.__setattr__(self,'_modeleditor',editor)
+				object.__setattr__(self,'_property',None)
 			else:
 				conf._set(self._modeleditor,val)
 			return				
