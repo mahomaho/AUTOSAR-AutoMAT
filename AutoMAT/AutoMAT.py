@@ -883,7 +883,30 @@ class model_ref(modelbase,modelbase_value):
 	def __init__(self,oc,parent):
 		self._content=oc
 		value=oc.values().__iter__().__next__().value.value()
-		self._dest=autosar.getRef(value)
+		if value[0]=='/':
+			# Absolute ref
+			self._dest=autosar.getRef(value)
+		else:
+			# relative ref, search for it in bases
+			try:
+				desttype=getattr(autosar_r4p0,next(iter(oc.values())).value.DEST.replace('-','_'))
+				refs=desttype.instances.select(lambda e:e.name()==value)
+				arpackage=parent
+				while not isinstance(arpackage,autosar_r4p0.AR_PACKAGE):arpackage=arpackage.parent()
+				# use the base model when seraching reference bases since automat model for reference bases might not be configured yet
+				arpackagexml=arpackage._content[oc.keys().__iter__().__next__()].value
+				base=next(x for x in arpackage.REFERENCE_BASES.REFERENCE_BASE if x.SHORT_LABEL.value()==self.BASE)
+				try:
+					baseisthispackage=base.BASE_IS_THIS_PACKAGE.value().lower() in ('true','1')
+				except:
+					baseisthispackage=False
+				if baseisthispackage:
+					base=arpackage.abspath()
+				else:
+					base=base.PACKAGE_REF.value()
+				self._dest=refs.next(lambda e:e.abspath().startswith(base))
+			except Exception as e:
+				self._dest=ModelNone
 		if not self._dest.isNone():
 			self._dest._refs.append(self)
 		else:
@@ -1182,6 +1205,8 @@ class model_rootcontainer(model_namedcontainer):
 	def getRef(self,path):
 			if '/' != path[0]:
 				print('Error: relative paths not implemented')
+				if not path.startswith('ECUC'):
+					print('path')
 				return ModelNone
 			path = path[1:].split('/')
 			current = self
