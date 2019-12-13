@@ -192,37 +192,32 @@ class NamedContainerList(ModelList):
 			return super().__getitem__(name)
 		return self.next(lambda e:e.name()==name)
 
-class FileInfo():
-	fileName=None
-	modified=False
-	_abspath=None
+class FileInfo(object):
+	__slots__=('fileName','modified','_abspath','_xml')
 	_fileInfos={}
-	def __init__(self,name):
+	def __init__(self,name,abspath):
 		self.fileName=name
-		try:
-			self._abspath=os.path.abspath(name)
-		except NameError as e:
-			f=open(name,'w+')
-			self._abspath=os.path.abspath(name)
-			f.close()
+		self.modified=False
+		self._abspath=abspath
 		assert(self._abspath not in self._fileInfos)
 		self._fileInfos[self._abspath]=self
 	@staticmethod
 	def get(name):
 		try:
-			abspath=os.path.abspath(name)
-			if abspath not in FileInfo._fileInfos:
-				return FileInfo(name)
-			else:
-				return FileInfo._fileInfos[abspath]
+			abspath=os.path.abspath(os.path.realpath(name))
 		except NameError as e:
-			return FileInfo(name)
-		
+			f=open(name,'w+')
+			abspath=os.path.abspath(os.path.realpath(name))
+			f.close()
+		if abspath not in FileInfo._fileInfos:
+			return FileInfo(name,abspath)
+		else:
+			return FileInfo._fileInfos[abspath]
 	def __str__(self):
 		return self.fileName
 	def remove(self):
 		try:
-			os.remove(self.fileName)
+			os.remove(self._abspath)
 		except:pass
 		del self._fileInfos[self._abspath]
 
@@ -336,6 +331,8 @@ class modeleditor():
 					if undo is not None:
 						undo.append(UndoCreate(autosar,self._fileInfo))
 					newroot=AUTOSAR.AUTOSAR_()
+					file._xml=newroot
+					file.modified=True
 					newroot._setNamespaceContext(AUTOSAR.Namespace)
 					autosar._merge(newroot,self._fileInfo)
 				items=[]
@@ -494,7 +491,7 @@ class modeleditor():
 				ed=self._model._ed(name)
 				if ed.isPlural():
 					return modeleditorlist(self._model,self._undo,self._fileInfo,name)
-				elif len(ret)==0:
+				elif len(ret)==0: #isn't this always true?
 					return modeleditor(self._model,self._undo,self._fileInfo,name)
 			except:
 				return ret
@@ -569,9 +566,11 @@ class modelbase(object):
 				if not self._dest.isNone():
 					self._dest._refs.remove(self)
 			elif isinstance(self,model_namedcontainer):
-				self._missingDests[self.abspath()]=ModelList(self._refs)
+				self._missingDests[self.abspath()]=self._refs
 				for ref in self._refs:
 					ref._dest=ModelNone
+				if isinstance(self, model_rootcontainer):
+					return
 				del self.parent()._subs[self.name()]
 			self._parent._siblings.remove(self)
 			self._parent=None
@@ -1229,16 +1228,18 @@ class model_rootcontainer(model_namedcontainer):
 			self.value=xml
 	def _merge(self, xml,file):
 		super()._merge(self._orderedContentSim(xml),file)
-	def __init__(self,xmls):
+	def __init__(self):
 		global autosar
 		assert(autosar is None)
 		autosar=self
 		self._subs=OrderedDict()
 		self._refs=ModelList()
 		xmlcontent={}
-		for x in xmls:
-			xmlcontent[FileInfo(x[1])]=self._orderedContentSim(x[0])
+		for name,fileInfo in FileInfo._fileInfos.items():
+			xmlcontent[fileInfo]=self._orderedContentSim(fileInfo._xml)
 		model_container.__init__(self,xmlcontent,None)
+	def abspath(self):
+		return '/'
 	def getRef(self,path):
 			if '/' != path[0]:
 				print('Error: relative paths not implemented')

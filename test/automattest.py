@@ -19,6 +19,9 @@ else:
 
 autosar.__dir__()
 autosar.edit(file='test1.xml').delete()
+autosar.edit(file='test2.xml').delete()
+autosar.edit(file='test3.xml').delete()
+autosar.edit(file='test_conf1.xml').delete()
 autosar.edit(file='test1.xml').AR_PACKAGES.AR_PACKAGE['test1']
 
 autosar.test1
