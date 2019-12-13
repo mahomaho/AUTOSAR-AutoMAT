@@ -165,13 +165,13 @@ class _ModelLoader():
 # 				y.append((x,file))
 		#self.files = y
 		import AutoMAT
-		self._fileInfos=AutoMAT.FileInfo._fileInfos
+		#self._fileInfos=AutoMAT.FileInfo._fileInfos
 		self.model=AutoMAT.autosar_r4p0.AUTOSAR()
 		print('merge done\n')
 	
 	def configureAutoMAT(self):
 		import AutoMAT
-		AutoMAT.FileInfo._fileInfos=self._fileInfos
+		#AutoMAT.FileInfo._fileInfos=self._fileInfos
 		AutoMAT.autosar = self.model
 		AutoMAT.delete_callbacks = []
 		AutoMAT.create_callbacks = []

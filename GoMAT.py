@@ -515,6 +515,7 @@ class ModelParamsTree(ttk.Treeview):
 	scroll_x = None
 	frame=None
 	parents=None
+	pending_update=False
 	
 	def pack(self, *args, **kwargs):
 		self.frame.pack(*args, **kwargs)
@@ -549,14 +550,22 @@ class ModelParamsTree(ttk.Treeview):
 						cols=range(0,len(self.parents))
 					else:
 						cols=range(event.widget.column-1,event.widget.column)
-					if event.widget.index is not None:
-						for col in cols:
-							setattr(getattr(self.parents[col],event.widget.typename)[event.widget.index].edit(undo=undo),'value',event.widget.element_type._string2value(event.widget.get()))
+					if issubclass(self.parents[0].type(event.widget.typename),model_conf_parambase):
+						if event.widget.index is not None:
+							for col in cols:
+								getattr(self.parents[col].edit(undo=undo),event.widget.typename)[event.widget.index].value=event.widget.element_type._string2value(event.widget.get())
+						else:
+							for col in cols:
+								getattr(self.parents[col].edit(undo=undo),event.widget.typename).value=event.widget.element_type._string2value(event.widget.get())
 					else:
-						for col in cols:
-							getattr(self.parents[col].edit(undo=undo),event.widget.typename)(event.widget.element_type._string2value(event.widget.get()))
+						if event.widget.index is not None:
+							for col in cols:
+								getattr(self.parents[col].edit(undo=undo),event.widget.typename)[event.widget.index].dest=event.widget.element_type._string2value(event.widget.get())
+						else:
+							for col in cols:
+								getattr(self.parents[col].edit(undo=undo),event.widget.typename).dest=event.widget.element_type._string2value(event.widget.get())
 				redo=[]
-		except Exception as e:
+		except ValueError as e:
 			print(f'Selected value not accepted by validation of {event.widget.get()}. error:\n\t{e}')
 		finally:
 			event.widget.destroy()
@@ -580,7 +589,10 @@ class ModelParamsTree(ttk.Treeview):
 				# this is the group line for upper mult > 1 parameters, create new object, remove the plural s
 				typename=typename[:-1]
 				element_type=self.parents[0].type(typename)
+				if len(self.get_children(iid)) >= element_type.upperMultiplicity():
+					return
 				oldval=element_type.default_val()
+				index=-1
 			else:
 				element_type=self.parents[0].type(typename)
 				if element_type.upperMultiplicity() > 1:
@@ -597,10 +609,18 @@ class ModelParamsTree(ttk.Treeview):
 				w=ttk.Combobox(self, values=['True','False'], state="readonly")
 				w.set(oldval)
 				w.bind('<<ComboboxSelected>>', self.on_closeedit)
+			#elif issubclass(element_type,model_conf_ECUC_INSTANCE_REFERENCE_DEF):
+			#	literals=getattr(self.parents[0].definition(),typename).ecuc.values()
+			#	w=ttk.Combobox(self, values=list(literals), state="readonly")
+			#	w.set(oldval)
+			#	w.bind('<<ComboboxSelected>>', self.on_closeedit)
 			elif issubclass(element_type,model_conf_referencebase):
 				literals=getattr(self.parents[0].definition(),typename).ecuc.values()
 				w=ttk.Combobox(self, values=list(literals.abspath()), state="readonly")
-				w.set(oldval)
+				if isinstance(oldval,str):
+					w.set(oldval)
+				else:
+					w.set(oldval.abspath())
 				w.bind('<<ComboboxSelected>>', self.on_closeedit)
 			else:
 				class EntryWidget(tk.Entry):
@@ -662,20 +682,26 @@ class ModelParamsTree(ttk.Treeview):
 		self.w.place(x=x, y=y, width=width, height=height)		
 
 	def on_deletecb(self, xml):
-		#todo: handle if this container was deleted
-		self.update_content()
+		if not self.pending_update:
+			self.pending_update=True
+			self.after_idle(self.update_content)
 	
 	def on_setcb(self, xml):
-		self.update_content()
+		if not self.pending_update:
+			self.pending_update=True
+			self.after_idle(self.update_content)
 
 	def on_createcb(self, xml):
-		self.update_content()
+		if not self.pending_update:
+			self.pending_update=True
+			self.after_idle(self.update_content)
 		
 	def on_click_heading(self,column):
 		pass
 
 	def update_content(self):
 		# remove old content
+		self.pending_update=False
 		children=self.get_children('')
 		for child in children:
 			self.delete(child)
@@ -700,21 +726,30 @@ class ModelParamsTree(ttk.Treeview):
 		fiid = self.focus()
 		if iid and iid == fiid:
 			# mouse pointer over item
-			column = int(self.identify_column(event.x)[1:])
+			column = 1 if len(self.parents)==1 else int(self.identify_column(event.x)[1:])
 			typename=self.item(iid,'text')
 			if typename=='SHORT_NAME':
 				return
 			element_type=self.parents[0].type(typename)
 
 			popup_menu = tk.Menu(self, tearoff=0)
-			conf=getattr(self.parents[0],typename)
 			if element_type.upperMultiplicity() > 1:
 				index=self.index(iid)
-				conf=conf[index]
-			popup_menu.add_command(label="Info", command=lambda : self.show_help(element_type,conf))
+				if column==0:
+					conf=ModelList(getattr(x,typename)[index] for x in self.parents)
+				else:
+					conf=getattr(self.parents[column-1],typename)[index]
+			else:
+				if column==0:
+					conf=ModelList(getattr(x,typename) for x in self.parents)
+				else:
+					conf=getattr(self.parents[column-1],typename)
+			if column!=0:
+				popup_menu.add_command(label="Info", command=lambda : self.show_help(element_type,conf))
+			#if element_type.lowerMultiplicity() < 
 			popup_menu.add_command(label="delete", command=lambda id=iid: self.on_delete(conf))
 
-			if isinstance(conf, model_conf_referencebase) and not conf.dest.isNone():
+			if column!=0 and isinstance(conf, model_conf_referencebase) and not conf.dest.isNone():
 				popup_menu.add_command(label="Show reference", command=lambda o=conf: self.on_show_ref(conf))
 			
 			if len(undo) > 0:
@@ -754,8 +789,14 @@ Source files:'''
 Full Path: {element_type.definition().abspath()}
 multiplicity: from {element_type.lowerMultiplicity()} to {element_type.upperMultiplicity()}'''
 		try:
-			if issubclass(element_type, model_conf_parambase) and not element_type.default_val().isNone():
-				showtext += f'\nDefault val: {element_type.default_val()}'
+			if issubclass(element_type, model_conf_parambase):
+				if not element_type.default_val().isNone():
+					showtext += f'\nDefault val: {element_type.default_val()}'
+			if issubclass(element_type, model_conf_ECUC_FLOAT_PARAM_DEF):
+				if not element_type.min().isNone():
+					showtext += f'\nmin: {element_type.min()}'
+				if not element_type.max().isNone():
+					showtext += f'\nmax: {element_type.max()}'
 		except:
 			pass
 		showtext += '\n\nObject type info:\n' + element_type.__doc__
@@ -792,7 +833,7 @@ multiplicity: from {element_type.lowerMultiplicity()} to {element_type.upperMult
 		scroll_x.pack(side=tk.BOTTOM, fill=tk.X)
 		scroll_y.pack(side=tk.RIGHT, fill=tk.Y)
 		ttk.Treeview.pack(self,side=tk.LEFT,fill=tk.BOTH, expand=1)
-
+		
 class MainWindowTree_():
 	_modelTree=None
 	_modelParamsTree=None
