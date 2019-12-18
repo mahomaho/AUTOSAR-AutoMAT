@@ -630,7 +630,7 @@ class Interface():
 					if nextkey=='possibleErrors':
 						while(True):
 							app_err=getattr(self.path._model,shortName(next(keyiter)))
-							op.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF.dest=app_err
+							op.POSSIBLE_ERROR_REFS.POSSIBLE_ERROR_REF[-1].dest=app_err
 							nextkey=next(keyiter)
 							if nextkey!=',':
 								break
@@ -996,7 +996,7 @@ class Implementation():
 				nextkey=next(keyiter)
 				ASSERT_EQ(nextkey[0],'"')
 				ASSERT_EQ(nextkey[-1],'"')
-				implementation.CODE_DESCRIPTORS.CODE.value=nextkey[1:-1]
+				implementation.CODE_DESCRIPTORS.CODE[nextkey[1:-1]]
 			elif nextkey=='requiredRTEVendor':
 				nextkey=next(keyiter)
 				ASSERT_EQ(nextkey[0],'"')

@@ -237,7 +237,8 @@ class modeleditorlist():
 			return ModelNone
 		return getattr(siblings.foreach(lambda e:modeleditor(e,undo=self._undo,file=self._fileInfo)),name)
 	def __setattr__(self,name,val):
-		assert hasattr(val,'__iter__')
+		if not hasattr(val,'__iter__'):
+			raise AssertionError(f'only allowed to set array value to array property {self._arg}')
 		raise AssertionError('Set array not supported yet')
 	def __delattr__(self,name):
 		siblings=getattr(self._model,self._arg)
@@ -311,11 +312,12 @@ class modeleditor():
 	def __dir__(self):
 		if self._property is not None:
 			ret=dir(self._model.type(self._property))
+			ret.extend(x.id() for x in self._model.type(self._property)._pyxb._AttributeMap.values())
 		else:
 			ret=dir(self._model.type())			
-		if self._property is None:
+			ret.extend(x.id() for x in self._model.type()._pyxb._AttributeMap.values())
 			if isinstance(self._model, model_namedcontainer):
-				ret+=list(self._model._subs.keys())
+				ret.extend(self._model._subs.keys())
 		return ret
 	def __init__(self,_model,undo=None,file=None,property=None):
 		object.__setattr__(self,'_model',_model)
@@ -411,7 +413,7 @@ class modeleditor():
 			modelclass=self._model.type(self._property)
 		if type(val) is modelclass:
 			raise AssertionError('not implemented yet')
-		elif name in modelclass._pyxb._AttributeMap:
+		elif name in (x.id() for x in modelclass._pyxb._AttributeMap.values()):
 			self._clearproperty()
 			if self._fileInfo is not None and len(self._model._content)>1:
 				raise AssertionError('Cannot set attribute to merged element when file is specified')
@@ -760,7 +762,7 @@ class modelbase(object):
 	def attributes(self):
 		return ModelList(x.id() for x in self._pyxb._AttributeMap.values())
 	def __getattr__(self,name):
-		if name in self._content.values().__iter__().__next__().value._AttributeMap:
+		if name in (x.id() for x in self._pyxb._AttributeMap.values()):
 			return getattr(self._content.values().__iter__().__next__().value,name)
 		raise AttributeError(f'No argument named {name}')
 
