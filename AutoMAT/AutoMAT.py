@@ -1958,7 +1958,7 @@ class model_conf_ECUC_REFERENCE_DEF(model_conf_referencebase):
 		elif hasattr(val,'DEFINITION_REF') and val.DEFINITION_REF.dest_name() in self.dest_types():
 			pass
 		else:
-			raise AssertionError(f'invalid dest type, received {type(val).__name__} expected config of type {cls.dest_types()}')
+			raise AssertionError(f'invalid dest type, received {type(val).__name__} expected config of type {self.dest_types()}')
 		getattr(editor,self._value_name).dest=val
 		#getattr(editor,self._value_name).value=self._value2string(val)
 		return editor
