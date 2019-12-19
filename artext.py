@@ -106,7 +106,9 @@ class Bases():
 		basename=relref.split('.',1)
 		if basename[0] in self.namedbases:
 			try:
-				return eval('autosar.'+self.namedbases[basename[0]]+('.'+basename[1] if basename[1]!='' else ''))
+				t=self.namedbases[basename[0]]
+				ref='t'+(('.'+basename[1]) if len(basename)>1 else '')
+				return eval(ref)
 			except Exception as e:
 				raise AssertionError(f'relative path {relref} does not exist')
 		else:
@@ -114,7 +116,8 @@ class Bases():
 			if res.isNone():
 				raise AssertionError(f'relative path {relref} does not exist')
 			elif len(res) > 1:
-				raise AssertionError(f'multiple hits for relative path {relref}: {res.abspath()}')
+				#raise AssertionError(f'multiple hits for relative path {relref}: {res.abspath()}')
+				print(f'Warning: multiple hits for relative path {relref}: {res.abspath()}, using {res[0].abspath()}')
 			return res[0]
 				
 _shortName=re.compile('\^?([a-zA-Z]\w*)')
@@ -275,8 +278,6 @@ class Runnable():
 	path=None
 	def __init__(self):
 		self.waitpoints=[]
-		self.modeAccessPoint=[]
-		self.modeSwitchPoint=[]
 	def interpret(self,intbeh,keyiter,package):
 		swc=intbeh._model.parent()
 		nextkey=next(keyiter)
@@ -383,11 +384,59 @@ class Runnable():
 			elif nextkey=='dataReadAccess':
 				nextkey=SetAccess(self,keyiter,'DATA_READ_ACCESSS','REQUIRED_INTERFACE_TREF')
 			elif nextkey=='modeAccessPoint':
-				self.modeAccessPoint.append(ref(next(keyiter)))
+				access=ref(next(keyiter))
 				nextkey=next(keyiter)
+				if access.endswith('.*'):
+					port=getattr(swc,access[:-2])
+					pref=getattr(port,'REQUIRED_INTERFACE_TREF').dest.MODE_GROUP
+					if pref.isNone():
+						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
+					name=access[:-2]+'_'+pref.name()
+					accesspt=getattr(self.path,'MODE_ACCESS_POINTS').MODE_ACCESS_POINT[-1]
+					accesspt.IDENT.SHORT_NAME.value=name
+					iref=accesspt.MODE_GROUP_IREF
+					iref.R_MODE_GROUP_IN_ATOMIC_SWC_INSTANCE_REF.CONTEXT_R_PORT_REF.dest=port
+					iref.R_MODE_GROUP_IN_ATOMIC_SWC_INSTANCE_REF.TARGET_MODE_GROUP_REF.dest=pref
+				else:
+					access=access.split('.',1)
+					port=getattr(swc,access[0])
+					pref=getattr(getattr(port,'REQUIRED_INTERFACE_TREF').dest,access[1])
+					if nextkey=='as':
+						name=shortName(next(keyiter))
+						nextkey=next(keyiter)
+					else:
+						name=access[0]+'_'+access[1]
+					accesspt=getattr(self.path,'MODE_ACCESS_POINTS').MODE_ACCESS_POINT[-1]
+					accesspt.IDENT.SHORT_NAME.value=name
+					iref=accesspt.MODE_GROUP_IREF
+					iref.R_MODE_GROUP_IN_ATOMIC_SWC_INSTANCE_REF.CONTEXT_R_PORT_REF.dest=port
+					iref.R_MODE_GROUP_IN_ATOMIC_SWC_INSTANCE_REF.TARGET_MODE_GROUP_REF.dest=pref
 			elif nextkey=='modeSwitchPoint':
-				self.modeSwitchPoint.append(ref(next(keyiter)))
+				access=ref(next(keyiter))
 				nextkey=next(keyiter)
+				if access.endswith('.*'):
+					port=getattr(swc,access[:-2])
+					pref=getattr(port,'PROVIDED_INTERFACE_TREF').dest.MODE_GROUP
+					if pref.isNone():
+						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
+					name=access[:-2]+'_'+pref.name()
+					accesspt=getattr(self.path,'MODE_SWITCH_POINTS').MODE_SWITCH_POINT[name]
+					iref=accesspt.MODE_GROUP_IREF
+					iref.R_MODE_GROUP_IN_ATOMIC_SWC_INSTANCE_REF.CONTEXT_R_PORT_REF.dest=port
+					iref.R_MODE_GROUP_IN_ATOMIC_SWC_INSTANCE_REF.TARGET_MODE_GROUP_REF.dest=pref
+				else:
+					access=access.split('.',1)
+					port=getattr(swc,access[0])
+					pref=getattr(getattr(port,'PROVIDED_INTERFACE_TREF').dest,access[1])
+					if nextkey=='as':
+						name=shortName(next(keyiter))
+						nextkey=next(keyiter)
+					else:
+						name=access[0]+'_'+access[1]
+					accesspt=getattr(self.path,'MODE_SWITCH_POINTS').MODE_SWITCH_POINT[name]
+					iref=accesspt.MODE_GROUP_IREF
+					iref.CONTEXT_P_PORT_REF.dest=port
+					iref.TARGET_MODE_GROUP_REF.dest=pref
 			elif nextkey=='serverCallPoint':
 				nextkey=next(keyiter)
 				if nextkey=='asynchronous':
@@ -406,7 +455,7 @@ class Runnable():
 						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
 					for opref in operations.CLIENT_SERVER_OPERATION:
 						acc=getattr(self.path.SERVER_CALL_POINTS,accesstype)[access[:-2]+'_'+opref.name()].OPERATION_IREF
-						acc.CONTEXT_R_PORT_REF[port]
+						acc.CONTEXT_R_PORT_REF.dest=port
 						acc.TARGET_REQUIRED_OPERATION_REF.dest=opref
 				else:
 					access=access.split('.',1)
@@ -493,8 +542,8 @@ class Runnable():
 				else:
 					name='Ev_'+mode[0]+'_'+mode[1]+'_'+mode[2]
 				ev=intbeh.EVENTS.SWC_MODE_SWITCH_EVENT[name]
-				ev.ACTIVATION[activation]
-				iref=ev.MODE_IREFS.MODE_IREF
+				ev.ACTIVATION.value=activation
+				iref=ev.MODE_IREFS.MODE_IREF[-1]
 				iref.CONTEXT_PORT_REF.dest=port
 				modedeclgroup=getattr(port.REQUIRED_INTERFACE_TREF.dest,mode[1])
 				iref.CONTEXT_MODE_DECLARATION_GROUP_PROTOTYPE_REF.dest=modedeclgroup
@@ -584,7 +633,7 @@ class InternalBehavior():
 				nextkey=next(keyiter)
 				if nextkey=='{':
 					while True:
-						val=portAPIOption.PORT_ARG_VALUES.PORT_DEFINED_ARGUMENT_VALUE
+						val=portAPIOption.PORT_ARG_VALUES.PORT_DEFINED_ARGUMENT_VALUE[-1]
 						val.VALUE_TYPE_TREF.dest=package.bases.get(next(keyiter))
 						val.VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value=next(keyiter)
 						nextkey=next(keyiter)
@@ -597,7 +646,7 @@ class InternalBehavior():
 				ASSERT_EQ(next(keyiter),'{')
 				nextkey=next(keyiter)
 				while nextkey!='}':
-					self.path.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest=package.bases.get(ref(nextkey))
+					self.path.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF[-1].dest=package.bases.get(ref(nextkey))
 					nextkey=next(keyiter)
 				nextkey=next(keyiter)
 			else:
@@ -623,7 +672,10 @@ class Interface():
 					name=shortName(next(keyiter))
 					val=intval(next(keyiter))
 					if val<1 or val>63:
-						raise AssertionError('Invalid application error code, should be in range 1 to 63')
+						if val==0 and name=='E_OK':
+							print(f'Warning: Invalid application error code E_OK 0, should be in range 1 to 63. {self.path.abspath()}:E_OK shouldn\'t be listed here')
+						else:
+							raise AssertionError(f'Invalid application error code, should be in range 1 to 63. {self.path.abspath()}:{name}')
 					self.path.POSSIBLE_ERRORS.APPLICATION_ERROR[name].ERROR_CODE.value=val
 					nextkey=next(keyiter)
 				elif nextkey=='operation':
@@ -678,7 +730,8 @@ class Interface():
 			ASSERT_EQ(next(keyiter),'{')
 			ASSERT_EQ(next(keyiter),'mode')
 			modedecl=ref(next(keyiter))
-			mode=self.path.MODE_GROUP.SHORT_NAME.value=shortName(next(keyiter))
+			self.path.MODE_GROUP.SHORT_NAME.value=shortName(next(keyiter))
+			mode=self.path.MODE_GROUP
 			package.refs2set_1.append((mode,'TYPE_TREF',modedecl))
 			ASSERT_EQ(next(keyiter),'}')
 		else:
@@ -789,10 +842,10 @@ class Type():
 		if nextkey=='impl':
 			self.typeoftype=nextkey
 			nextkey=next(keyiter)
+			name=shortName(nextkey)
 			if typeclass=='fixed':
 #				raise AssertionError('Only allowed to have a compu method with a physical representation on application datatypes')
-				print('Warning:Only allowed to have a compu method with a physical representation on application datatypes')
-			name=shortName(nextkey)
+				print(f'Warning:Only allowed to have a compu method with a physical representation on application datatypes {package.abspath()}:{name}')
 			self.path=package.ELEMENTS.IMPLEMENTATION_DATA_TYPE[name]
 			self.implpath=self.path			
 		elif nextkey=='app':
@@ -933,11 +986,10 @@ class Type():
 				self.props.BASE_TYPE_REF.dest=reftype
 				
 
-class DataConstraint():
+class DataConstraint():	
 	def interpret(self,package,keyiter):
 		dc=package.ELEMENTS.DATA_CONSTR['DC_'+shortName(next(keyiter))].DATA_CONSTR_RULES.DATA_CONSTR_RULE[-1]
-		if next(keyiter)!='{':
-			raise AssertionError('Unexpected content')
+		ASSERT_EQ(next(keyiter),'{')
 		nextkey=next(keyiter)
 		while True:
 			if nextkey!='rule':
@@ -969,6 +1021,36 @@ class DataConstraint():
 			if nextkey=='}':
 				break
 		return next(keyiter,None)
+
+class DataTypeMappingSet():
+	def interpret(self,package,keyiter):
+		self.path=package.ELEMENTS.DATA_TYPE_MAPPING_SET[shortName(next(keyiter))]
+		self.mappings=[]
+		ASSERT_EQ(next(keyiter),'{')
+		nextkey=next(keyiter)
+		while nextkey!='}':
+			ASSERT_EQ(nextkey,'map')
+			impltype=shortName(next(keyiter))
+			applormode=shortName(next(keyiter))
+			self.mappings.append((impltype,applormode))
+			nextkey=next(keyiter)
+		return next(keyiter,None)
+	def complete(self,referencebases):
+		for impltype,applormode in self.mappings:
+			impl=referencebases.get(impltype)
+			if impl.type_name()!='IMPLEMENTATION_DATA_TYPE':
+				raise AssertionError(f'Trying to create datatypemappingset {self.path.parent().name()} and map from {impltype} which is a {impl.type_name()} not an IMPLEMENTATION_DATA_TYPE')
+			datatype=referencebases.get(applormode)
+			if datatype.type_name() in self.path.type().DATA_TYPE_MAPS.DATA_TYPE_MAP.APPLICATION_DATA_TYPE_REF.dest_types():
+				mapping=self.path.DATA_TYPE_MAPS.DATA_TYPE_MAP[-1]
+				mapping.IMPLEMENTATION_DATA_TYPE_REF.dest=impl
+				mapping.APPLICATION_DATA_TYPE_REF.dest=datatype
+			elif datatype.type_name() in self.path.type().MODE_REQUEST_TYPE_MAPS.MODE_REQUEST_TYPE_MAP.MODE_GROUP_REF.dest_types():
+				mapping=self.path.MODE_REQUEST_TYPE_MAPS.MODE_REQUEST_TYPE_MAP[-1]
+				mapping.IMPLEMENTATION_DATA_TYPE_REF.dest=impl
+				mapping.MODE_GROUP_REF.dest=datatype
+			else:
+				raise AssertionError(f'Trying to create datatypemappingset {self.path.parent().name()} and map to {applormode} which is a {datatype.type_name()} not one of {self.path.type().DATA_TYPE_MAPS.DATA_TYPE_MAP.APPLICATION_DATA_TYPE_REF.dest_types()+self.path.type().MODE_REQUEST_TYPE_MAPS.MODE_REQUEST_TYPE_MAP.MODE_GROUP_REF.dest_types()}')
 				
 class Implementation():
 	def interpret(self,package,keyiter):
@@ -1017,7 +1099,7 @@ class Implementation():
 				ASSERT_EQ(nextkey[-1],'"')
 				implementation.SW_VERSION.value=nextkey[1:-1]
 			elif nextkey=='vendorId':
-				implementation.VENDOR_ID.value=next(keyiter)
+				implementation.VENDOR_ID.value=intval(next(keyiter))
 			else:
 				ASSERT_EQ(0,1)
 			nextkey=next(keyiter)
@@ -1094,6 +1176,10 @@ class ArPackage():
 			elif nextkey=='implementation':
 				implementation=Implementation()
 				nextkey=implementation.interpret(self, keyiter)
+			elif nextkey=='dataTypeMappingSet':
+				dataTypeMappingSet=DataTypeMappingSet()
+				nextkey=dataTypeMappingSet.interpret(self.path, keyiter)
+				self.dataTypeMappingSets.append(dataTypeMappingSet)
 			else:
 				return nextkey
 	def create_bases(self):
@@ -1101,6 +1187,8 @@ class ArPackage():
 	def complete(self):
 		for to,name,val in self.refs2set:
 			getattr(to,name).dest=self.bases.get(val)
+		for dataTypeMappingSet in self.dataTypeMappingSets:
+			dataTypeMappingSet.complete(self.bases)
 
 def LoadArtext(packagelist,filename,outfile):
 	editor=autosar.edit(file=outfile)
@@ -1115,10 +1203,7 @@ def LoadArtext(packagelist,filename,outfile):
 					packagelist.append(arpackage)
 					nextkey=arpackage.interpret(editor, keyiter)
 				else:
-					raise AssertionError(f'Invalid package content {nextkey}')
-					
-						
-					
+					raise AssertionError(f'Invalid package content {nextkey}')					
 		except StopIteration as e:
 			raise AssertionError('Invalid end of file')
 		except AssertionError as e:
@@ -1135,7 +1220,7 @@ def FinishArtext(packagelist):
 				getattr(to,name).dest=package.bases.get(val)
 		except Exception as e:
 			package.bases.get(val)
-			raise AssertionError(f'Error: Failed to set {val} in parameter {name} of {to.abspath}.')
+			raise AssertionError(f'Error: Failed to set {val} in parameter {name} of {str(to)}.')
 		package.refs2set_1=None
 		for intbeh in package.intbehaviors:
 			try:
@@ -1161,13 +1246,6 @@ def main(argv):
 	_parser.add_argument('files', nargs=argparse.REMAINDER, help='artext files to load', default=[]) # , type=argparse.FileType('r')
 	_args = _parser.parse_args(argv)
 
-
-	try:
-		#autosar.edit().__dir__()
-		#autosar.edit().AR_PACKAGES.AR_PACKAGE['asdf__'].ELEMENTS
-		autosar.EPOS_pkg.edit().delete()
-	except:
-		pass
 	packagelist=ModelList()
 	for file in _args.files:
 		if _args.outputFile is None:
