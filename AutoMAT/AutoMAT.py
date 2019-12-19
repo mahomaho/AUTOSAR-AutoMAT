@@ -590,7 +590,10 @@ class modelbase(object):
 		for fileInfo in fileInfos:
 			parentxml=self._content[fileInfo].value
 			if val is None:
-				xml=ed.elementBinding().typeDefinition().Factory()
+				if issubclass(cls,model_namedcontainer) and not ed.isPlural():
+					xml=ed.elementBinding().compatibleValue(str(ed.id()))
+				else:
+					xml=ed.elementBinding().typeDefinition().Factory()
 			elif issubclass(cls,model_mixed):
 				xml=ed.elementBinding().typeDefinition().Factory()
 				if val is not None:

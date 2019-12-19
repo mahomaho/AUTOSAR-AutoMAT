@@ -27,7 +27,7 @@ class WordIterator():
 	_lineidx=1
 	_curpos=0
 	_idx=0
-	_wordsearch=re.compile('(\s*)(\^?[a-zA-Z_]\w*(\.\^?[a-zA-Z_]\w*)*(\.\*)?|[+-]?[0-9]+(\.[0-9]+)?|\:\w+|\"\w+\"|//|/\*|[,\[\]\{\}=])')
+	_wordsearch=re.compile('(\s*)(\^?[a-zA-Z_]\w*(\.\^?[a-zA-Z_]\w*)*(\.\*)?|[+-]?0[xX][\da-fA-F]+|[+-]?\d+(\.\d+)?([eE][+-]?\d+)?|\:\w+|\"\w+\"|//|/\*|[,\[\]\{\}=])')
 	def __iter__(self):
 		return self
 	def __init__(self, obj):
@@ -52,7 +52,10 @@ class WordIterator():
 			m=self._wordsearch.match(self._buf, self._idx)
 			if m is None:
 				if not self._buf[self._idx:].isspace():
-					raise AssertionError('Invalid artext format')
+					if self._buf[self._idx:]=='':
+						raise StopIteration()
+					else:
+						raise AssertionError('Invalid artext format')
 				self._buf=next(self._lineiter)
 				self._idx=0
 				self._lineidx+=1
@@ -263,7 +266,7 @@ class Component():
 				port=Port()
 				self.ports.append(port)
 				nextkey=port.interpret(package,self.path,keyiter,nextkey)
-		nextkey=next(keyiter)
+			nextkey=next(keyiter)
 		if nextkey != '}':
 			raise AssertionError('missing end for component group')
 		return next(keyiter,None)
@@ -675,7 +678,7 @@ class Interface():
 			ASSERT_EQ(next(keyiter),'{')
 			ASSERT_EQ(next(keyiter),'mode')
 			modedecl=ref(next(keyiter))
-			mode=self.path.MODE_GROUP[shortName(next(keyiter))]
+			mode=self.path.MODE_GROUP.SHORT_NAME.value=shortName(next(keyiter))
 			package.refs2set_1.append((mode,'TYPE_TREF',modedecl))
 			ASSERT_EQ(next(keyiter),'}')
 		else:
@@ -787,7 +790,8 @@ class Type():
 			self.typeoftype=nextkey
 			nextkey=next(keyiter)
 			if typeclass=='fixed':
-				raise AssertionError('Only allowed to have a compu method with a physical representation on application datatypes')
+#				raise AssertionError('Only allowed to have a compu method with a physical representation on application datatypes')
+				print('Warning:Only allowed to have a compu method with a physical representation on application datatypes')
 			name=shortName(nextkey)
 			self.path=package.ELEMENTS.IMPLEMENTATION_DATA_TYPE[name]
 			self.implpath=self.path			
@@ -853,12 +857,12 @@ class Type():
 				nextkey=next(keyiter,None)
 			elif typeclass=='enum' and nextkey=='{':
 				nextkey=next(keyiter)
-				compu=package.ELEMENTS().COMPU_METHOD('COMPU_'+name)
+				compu=package.ELEMENTS.COMPU_METHOD['COMPU_'+name]
 				compu.CATEGORY.value='TEXTTABLE'
 				scales=compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES
 				while True:
 					scale=scales.COMPU_SCALE[-1]
-					scale.COMPU_CONST.VT[shortName(nextkey)]
+					scale.COMPU_CONST.VT.value=shortName(nextkey)
 					if next(keyiter)!='=':
 						raise AssertionError('Expected =')
 					val=intval(next(keyiter))
