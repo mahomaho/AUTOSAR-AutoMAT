@@ -628,14 +628,14 @@ class InternalBehavior():
 					else:
 						pass
 			elif nextkey=='portAPIOption':
-				portAPIOption=self.path.PORT_API_OPTIONS.PORT_API_OPTION[0]
+				portAPIOption=self.path.PORT_API_OPTIONS.PORT_API_OPTION[-1]
 				portAPIOption.PORT_REF.dest=getattr(self.path._model.parent(),shortName(next(keyiter)))
 				nextkey=next(keyiter)
 				if nextkey=='{':
 					while True:
 						val=portAPIOption.PORT_ARG_VALUES.PORT_DEFINED_ARGUMENT_VALUE[-1]
 						val.VALUE_TYPE_TREF.dest=package.bases.get(next(keyiter))
-						val.VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value=next(keyiter)
+						val.VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value=intval(next(keyiter))
 						nextkey=next(keyiter)
 						if nextkey == ',':
 							continue
