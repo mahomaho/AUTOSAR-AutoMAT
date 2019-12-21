@@ -590,7 +590,12 @@ class modelbase(object):
 		for fileInfo in fileInfos:
 			parentxml=self._content[fileInfo].value
 			if val is None:
-				if issubclass(cls,model_namedcontainer) and not ed.isPlural():
+				if issubclass(cls,model_namedcontainer):
+					assert not ed.isPlural()
+					parent=self
+					while not isinstance(parent,model_namedcontainer):parent=parent._parent
+					if str(val) in parent._subs:
+						raise AssertionError(f'shortname {str(val)} already taken in {parent.abspath()}')
 					xml=ed.elementBinding().compatibleValue(str(ed.id()))
 				else:
 					xml=ed.elementBinding().typeDefinition().Factory()
@@ -602,6 +607,10 @@ class modelbase(object):
 			elif issubclass(cls,modelbase_value):
 				xml=ed.elementBinding().compatibleValue(cls._value2string(val))
 			elif issubclass(cls,model_namedcontainer):
+				parent=self
+				while not isinstance(parent,model_namedcontainer):parent=parent._parent
+				if str(val) in parent._subs:
+					raise AssertionError(f'shortname {str(val)} already taken in {parent.abspath()}')
 				xml=ed.elementBinding().compatibleValue(str(val))
 			xml._setNamespaceContext(AUTOSAR.Namespace)
 			fileInfo.modified=True
@@ -798,7 +807,7 @@ class model_enum(modelbase,modelbase_value):
 		return ModelList(cls._pyxb._TypeDefinition.values())
 	@classmethod
 	def default_val(cls):
-		return cls.values[0]
+		return cls.values()[0]
 	@classmethod
 	def _value2string(cls, value):
 		#assert value in cls._pyxb._TypeDefinition.values()
@@ -858,10 +867,11 @@ class model_integer(modelbase,modelbase_value):
 	__slots__=()
 	@property
 	def value(self):
-		val=modelbase_value.value.fget(self)
-		if val==None:
+		try:
+			val=modelbase_value.value.fget(self)
+			return pyxb.binding.datatypes.int(val,0)
+		except Exception as e:
 			return ModelNone
-		return pyxb.binding.datatypes.int(val,0)
 	@classmethod
 	def default_val(cls):
 		return model_integer.int_val(0)
@@ -1035,7 +1045,7 @@ class model_ref(modelbase,modelbase_value):
 		return ret
 	@classmethod
 	def default_val(cls):
-		return cls.values[0]
+		return cls.values()[0]
 	def dest_name(self):
 		return self.value.rsplit('/',1)[-1]
 	def dest_type_name(self):

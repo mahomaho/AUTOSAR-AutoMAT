@@ -365,7 +365,7 @@ class MainWindowTree(AutosarTree):
 		obj = self.xmlref[iid]
 		name = element.id()
 		editor=obj.edit(undo=undo)
-		getattr(editor, name)(obj.default_val(name))
+		getattr(editor, name).value=obj.default_val(name)
 
 	def on_add_container(self,iid,element,pluralelement):
 		obj = self.xmlref[iid]
@@ -375,7 +375,7 @@ class MainWindowTree(AutosarTree):
 			editor=getattr(editor,pluralelement.id())()
 		if not hasattr(element.elementBinding().typeDefinition(), 'SHORT_NAME'):
 			# do not need to set a short name on container, just add it
-			getattr(editor, name)()
+			getattr(editor, name).type()
 			redo=[]
 		else:
 			parent=obj
@@ -386,7 +386,7 @@ class MainWindowTree(AutosarTree):
 				idx=0
 				while shortname+str(idx) in parent.__dir__():idx+=1
 				shortname+=str(idx)
-			getattr(editor, name)(shortname)
+			getattr(editor, name)[shortname]
 			redo=[]
 
 	def on_show_ref(self, obj):
