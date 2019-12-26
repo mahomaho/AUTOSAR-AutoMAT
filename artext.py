@@ -46,6 +46,7 @@ class WordIterator():
 		ret._lineidx=self._lineidx
 		ret._curpos=self._curpos
 		ret._idx=self._idx
+		ret.file=self.file
 		return ret
 	def __next__(self):
 		while(True):
@@ -168,7 +169,7 @@ class Port():
 			self.path=component.PORTS.P_PORT_PROTOTYPE[next(keyiter)]
 			if next(keyiter) != 'provides':
 				raise AssertionError(f'Server must provide an interface, not {nextkey}')
-			package.refs2set_1.append((self.path,'PROVIDED_INTERFACE_TREF',ref(next(keyiter))))
+			package.refs2set_1.append((self.path.PROVIDED_INTERFACE_TREF,ref(next(keyiter))))
 			nextkey=next(keyiter)
 			if nextkey == '{':
 				nextkey=next(keyiter)
@@ -186,13 +187,13 @@ class Port():
 			self.path=component.PORTS.R_PORT_PROTOTYPE[next(keyiter)]
 			if next(keyiter) != 'requires':
 				raise AssertionError(f'Receiver requires an interface, not {nextkey}')
-			package.refs2set_1.append((self.path,'REQUIRED_INTERFACE_TREF',ref(next(keyiter))))
+			package.refs2set_1.append((self.path.REQUIRED_INTERFACE_TREF,ref(next(keyiter))))
 			nextkey=next(keyiter)
 		elif nextkey == 'sender':
 			self.path=component.PORTS.P_PORT_PROTOTYPE[next(keyiter)]
 			if next(keyiter) != 'provides':
 				raise AssertionError(f'Sender must provide an interface, not {nextkey}')
-			package.refs2set_1.append((self.path,'PROVIDED_INTERFACE_TREF',ref(next(keyiter))))
+			package.refs2set_1.append((self.path.PROVIDED_INTERFACE_TREF,ref(next(keyiter))))
 			nextkey=next(keyiter)
 			if nextkey == '{':
 				nextkey=next(keyiter)
@@ -215,20 +216,20 @@ class Port():
 			self.path=component.PORTS.R_PORT_PROTOTYPE[next(keyiter)]
 			if next(keyiter) != 'requires':
 				raise AssertionError(f'Receiver requires an interface, not {nextkey}')
-			package.refs2set_1.append((self.path,'REQUIRED_INTERFACE_TREF',ref(next(keyiter))))
+			package.refs2set_1.append((self.path.REQUIRED_INTERFACE_TREF,ref(next(keyiter))))
 			nextkey=next(keyiter)
 		elif nextkey == 'param':
 			name=next(keyiter)
 			nextkey=next(keyiter)
 			if nextkey=='provides':
 				self.path=component.PORTS.R_PORT_PROTOTYPE[name]
-				package.refs2set_1.append((self.path,'PROVIDED_INTERFACE_TREF',ref(next(keyiter))))
+				package.refs2set_1.append((self.path.PROVIDED_INTERFACE_TREF,ref(next(keyiter))))
 			elif nextkey=='requires':
 				self.path=component.PORTS.R_PORT_PROTOTYPE[name]
-				package.refs2set_1.append((self.path,'REQUIRED_INTERFACE_TREF',ref(next(keyiter))))
+				package.refs2set_1.append((self.path.REQUIRED_INTERFACE_TREF,ref(next(keyiter))))
 			elif nextkey=='requiresAndProvides':
 				self.path=component.PORTS.PR_PORT_PROTOTYPE[name]
-				package.refs2set_1.append((self.path,'PROVIDED_REQUIRED_INTERFACE_TREF',ref(next(keyiter))))
+				package.refs2set_1.append((self.path.PROVIDED_REQUIRED_INTERFACE_TREF,ref(next(keyiter))))
 			else:
 				raise AssertionError(f'Parameter port requires,provides or both, an interface, not {nextkey}')
 			nextkey=next(keyiter)
@@ -298,13 +299,13 @@ class Runnable():
 		while nextkey != '{':
 			if nextkey == 'in':
 				while True:
-					package.refs2set.append((self.path,'RUNS_INSIDE_EXCLUSIVE_AREA_REFS',shortName(next(keyiter))))
+					package.refs2set.append((self.path.RUNS_INSIDE_EXCLUSIVE_AREA_REFS,shortName(next(keyiter))))
 					nextkey=next(keyiter)
 					if nextkey!=',':
 						break
 			elif nextkey == 'uses':
 				while True:
-					package.refs2set.append((self.path,'CAN_ENTER_EXCLUSIVE_AREA_REFS',shortName(next(keyiter))))
+					package.refs2set.append((self.path.CAN_ENTER_EXCLUSIVE_AREA_REFS,shortName(next(keyiter))))
 					nextkey=next(keyiter)
 					if nextkey!=',':
 						break
@@ -374,7 +375,7 @@ class Runnable():
 					nextkey=next(keyiter)
 				
 				access=self.path.PARAMETER_ACCESSS.PARAMETER_ACCESS[name].ACCESSED_PARAMETER #.LOCAL_PARAMETER_REF(intbeh._model.abspath()+'/'+param,DEST='PARAMETER-DATA-PROTOTYPE')
-				package.refs2set.append((access,'LOCAL_PARAMETER_REF',intbeh._model.abspath()[1:].replace('/','.')+'.'+param))
+				package.refs2set.append((access.LOCAL_PARAMETER_REF,intbeh._model.abspath()[1:].replace('/','.')+'.'+param))
 			elif nextkey=='dataSendPoint':
 				nextkey=SetAccess(self,keyiter,'DATA_SEND_POINTS','PROVIDED_INTERFACE_TREF')
 			elif nextkey=='dataWriteAccess':
@@ -564,6 +565,115 @@ class Runnable():
 				raise AssertionError(f'Unexpected property {nextkey}')
 		return next(keyiter)
 		
+class Value():
+	_values=[]
+	def __init__(self,keyiter,path,type_):
+		self._values.append(self)
+		self._path=path
+		self._type=type_
+		self._keyiter=keyiter.split()
+		nextkey=next(keyiter)
+		if nextkey=='{':
+			cnt=1
+			nextkey=next(keyiter)
+			while cnt>1 or nextkey!='}':
+				if nextkey=='}':
+					cnt-=1
+				elif nextkey=='{':
+					cnt+=1
+				nextkey=next(keyiter)
+	def _interpret(self,path,_type,nextkey,idx=None):
+		#compu=_type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest
+		if _type.type() in (autosar_r4p0.IMPLEMENTATION_DATA_TYPE,autosar_r4p0.IMPLEMENTATION_DATA_TYPE_ELEMENT):
+			while _type.CATEGORY.value=='TYPE_REFERENCE':
+				_type=_type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest
+			if _type.CATEGORY.value in ('VALUE','BOOLEAN'):
+				if nextkey[0]==':':
+					nextkey=nextkey[1:]
+					val=path.TEXT_VALUE_SPECIFICATION
+				else:
+					val=path.NUMERICAL_VALUE_SPECIFICATION
+				if idx is not None:
+					val=val[idx]
+				val.VALUE.value=nextkey
+			elif _type.CATEGORY.value=='ARRAY':
+				ASSERT_EQ(nextkey, '{')
+				if idx is None:
+					array=path.ARRAY_VALUE_SPECIFICATION.ELEMENTS
+				else:
+					array=path.ARRAY_VALUE_SPECIFICATION[idx].ELEMENTS
+				nextkey=next(self._keyiter)
+				idx=0
+				while True:
+					self._interpret(array,_type.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0],nextkey,idx)
+					idx+=1
+					nextkey=next(self._keyiter)
+					if nextkey==',':
+						nextkey=next(self._keyiter)
+						continue
+					ASSERT_EQ(nextkey,'}')
+					break
+						
+			elif _type.CATEGORY.value=='RECORD':
+				raise AssertionError('Not implemented yet')
+			else:
+				raise AssertionError(f'type category {_type.CATEGORY.value} not supported')
+		elif _type.type() is autosar_r4p0.APPLICATION_PRIMITIVE_DATA_TYPE and _type.CATEGORY.value in ('VALUE','BOOLEAN'):
+			val=path.APPLICATION_VALUE_SPECIFICATION
+			if idx is not None:
+				val=val[idx]
+			if nextkey[0]==':':
+				val.SW_VALUE_CONT.SW_VALUES_PHYS.VT[-1].value=nextkey[1:]
+			else:
+				val.SW_VALUE_CONT.SW_VALUES_PHYS.V[-1].value=nextkey
+		elif _type.type() is autosar_r4p0.APPLICATION_PRIMITIVE_DATA_TYPE or _type.type() is autosar_r4p0.APPLICATION_ARRAY_DATA_TYPE and _type.ELEMENT[0].CATEGORY.value in ('VALUE','BOOLEAN'):
+			ASSERT_EQ(nextkey, '{')
+			nextkey=next(self._keyiter)
+			val=path.APPLICATION_VALUE_SPECIFICATION
+			if idx is not None:
+				val=val[idx]
+			val.CATEGORY.value=_type.CATEGORY.value
+			val=val.SW_VALUE_CONT.SW_VALUES_PHYS
+			idx=0
+			while True:
+				if nextkey[0]==':':
+					val.VT[-1].value=nextkey[1:]
+				else:
+					val.V[-1].value=nextkey
+				idx+=1
+				nextkey=next(self._keyiter)
+				if nextkey==',':
+					nextkey=next(self._keyiter)
+					continue
+				ASSERT_EQ(nextkey,'}')
+				break
+			path.APPLICATION_VALUE_SPECIFICATION.SW_VALUE_CONT.SW_ARRAYSIZE.value=idx
+		elif _type.type() is autosar_r4p0.APPLICATION_ARRAY_DATA_TYPE:
+			ASSERT_EQ(nextkey, '{')
+			nextkey=next(self._keyiter)
+			val=path.APPLICATION_VALUE_SPECIFICATION
+			if idx is not None:
+				val=val[idx]
+			val.CATEGORY.value=_type.CATEGORY.value
+			val=val.ELEMENTS
+			nextkey=next(self._keyiter)
+			idx=0
+			while True:
+				self._interpret(val,_type.ELEMENT[0].TYPETREF.dest,nextkey,idx)
+				idx+=1
+				nextkey=next(self._keyiter)
+				if nextkey==',':
+					nextkey=next(self._keyiter)
+					continue
+				ASSERT_EQ(nextkey,'}')
+				break
+		elif _type.type() is autosar_r4p0.APPLICATION_RECORD_DATA_TYPE:
+			raise AssertionError('Not implemented yet')
+		else:
+			raise AssertionError(f'type category {_type.CATEGORY.value} not supported')
+	def complete(self):
+		self._interpret(self._path,self._type.dest,next(self._keyiter))
+		
 class InternalBehavior():
 	path=None
 	name=None
@@ -602,17 +712,11 @@ class InternalBehavior():
 			elif nextkey=='sharedParam':
 				typeref=ref(next(keyiter))
 				param=self.path.SHARED_PARAMETERS.PARAMETER_DATA_PROTOTYPE[shortName(next(keyiter))]
-				package.refs2set.append((param,'TYPE_TREF',typeref))
+				package.refs2set.append((param.TYPE_TREF,typeref))
 				nextkey=next(keyiter)
 				if nextkey == 'initValue':
+					Value(keyiter,param.INIT_VALUE,param.TYPE_TREF)
 					nextkey=next(keyiter)
-					if nextkey=='{':
-						nextkey=next(keyiter)
-						while nextkey!='}':
-							nextkey=next(keyiter)
-					else:
-						pass
-				nextkey=next(keyiter)
 			elif nextkey=='arTypedPerInstanceMemory':
 				nextkey=next(keyiter)
 				ref(nextkey)
@@ -620,13 +724,8 @@ class InternalBehavior():
 				shortName(nextkey)
 				nextkey=next(keyiter)
 				if nextkey == 'initValue':
+					Value(keyiter,param.INIT_VALUE,param.TYPE_TREF)
 					nextkey=next(keyiter)
-					if nextkey=='{':
-						nextkey=next(keyiter)
-						while nextkey!='}':
-							nextkey=next(keyiter)
-					else:
-						pass
 			elif nextkey=='portAPIOption':
 				portAPIOption=self.path.PORT_API_OPTIONS.PORT_API_OPTION[-1]
 				portAPIOption.PORT_REF.dest=getattr(self.path._model.parent(),shortName(next(keyiter)))
@@ -635,7 +734,7 @@ class InternalBehavior():
 					while True:
 						val=portAPIOption.PORT_ARG_VALUES.PORT_DEFINED_ARGUMENT_VALUE[-1]
 						val.VALUE_TYPE_TREF.dest=package.bases.get(next(keyiter))
-						val.VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value=intval(next(keyiter))
+						Value(keyiter,val.VALUE,val.VALUE_TYPE_TREF) #val.VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value=intval(next(keyiter))
 						nextkey=next(keyiter)
 						if nextkey == ',':
 							continue
@@ -699,7 +798,7 @@ class Interface():
 							typename=ref(next(keyiter))
 							arg=op.ARGUMENTS.ARGUMENT_DATA_PROTOTYPE[shortName(next(keyiter))]
 							arg.DIRECTION.value=dir
-							package.refs2set_1.append((arg,'TYPE_TREF',typename))
+							package.refs2set_1.append((arg.TYPE_TREF,typename))
 							nextkey=next(keyiter)
 						nextkey=next(keyiter)
 				else:
@@ -717,7 +816,7 @@ class Interface():
 				if nextkey=='data':
 					typename=ref(next(keyiter))
 					data=self.path.DATA_ELEMENTS.VARIABLE_DATA_PROTOTYPE[shortName(next(keyiter))]
-					package.refs2set_1.append((data,'TYPE_TREF',typename))
+					package.refs2set_1.append((data.TYPE_TREF,typename))
 					nextkey=next(keyiter)
 				else:
 					raise AssertionError(f'Invalid specification {nextkey}')
@@ -732,7 +831,7 @@ class Interface():
 			modedecl=ref(next(keyiter))
 			self.path.MODE_GROUP.SHORT_NAME.value=shortName(next(keyiter))
 			mode=self.path.MODE_GROUP
-			package.refs2set_1.append((mode,'TYPE_TREF',modedecl))
+			package.refs2set_1.append((mode.TYPE_TREF,modedecl))
 			ASSERT_EQ(next(keyiter),'}')
 		else:
 			raise AssertionError(f'Unsupported interface type {nextkey}')
@@ -1056,7 +1155,7 @@ class Implementation():
 	def interpret(self,package,keyiter):
 		implementation=package.path.ELEMENTS.SWC_IMPLEMENTATION[shortName(next(keyiter))]
 		ASSERT_EQ(next(keyiter),'for')
-		package.refs2set.append((implementation,'BEHAVIOR_REF',ref(next(keyiter))))
+		package.refs2set.append((implementation.BEHAVIOR_REF,ref(next(keyiter))))
 		nextkey=next(keyiter)
 		if nextkey=='compiler':
 			compiler=implementation.COMPILERS.COMPILER[shortName(next(keyiter))]
@@ -1185,8 +1284,8 @@ class ArPackage():
 	def create_bases(self):
 		self.bases=Bases(self.referencebases)		
 	def complete(self):
-		for to,name,val in self.refs2set:
-			getattr(to,name).dest=self.bases.get(val)
+		for to,val in self.refs2set:
+			to.dest=self.bases.get(val)
 		for dataTypeMappingSet in self.dataTypeMappingSets:
 			dataTypeMappingSet.complete(self.bases)
 
@@ -1216,8 +1315,8 @@ def FinishArtext(packagelist):
 			typeref.complete(package.bases)
 		package.types=None
 		try:
-			for to,name,val in package.refs2set_1:
-				getattr(to,name).dest=package.bases.get(val)
+			for to,val in package.refs2set_1:
+				to.dest=package.bases.get(val)
 		except Exception as e:
 			package.bases.get(val)
 			raise AssertionError(f'Error: Failed to set {val} in parameter {name} of {str(to)}.')
@@ -1237,6 +1336,13 @@ def FinishArtext(packagelist):
 		package=None
 	except AssertionError as e:
 		raise AssertionError(f'Error: {e.args[0]}')
+	try:
+		for value in Value._values:
+			value.complete()
+	except StopIteration as e:
+		raise AssertionError('Error: Invalid end of file')
+	except AssertionError as e:
+		raise AssertionError(f'Error: {e.args[0]} in file {value._keyiter.file} line {value._keyiter._lineidx} col {value._keyiter._curpos} {value._keyiter._buf}')
 
 
 def main(argv):

@@ -660,7 +660,7 @@ class modelbase(object):
 		if type(val) is type(self):
 			raise AssertionError('not implemented yet')
 		if fileInfo is not None:
-			if isinstance(self,model_mixed) and (len(self._values)>1 or fileInfo not in self._values) or \
+			if isinstance(self,model_mixed) and (len(self._values)>1 or fileInfo not in self._values and len(self._values)>0) or \
 			 	not isinstance(self,model_mixed) and (len(self._content)>1 or fileInfo not in self._content):
 				if self.value!=val:
 					raise AssertionError('Cannot set content to merged model without changing content of all files')
