@@ -1083,11 +1083,14 @@ class Type():
 				self.props.IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
 			else:
 				self.props.BASE_TYPE_REF.dest=reftype
+		if self.constraint is not None:
+			constr=referencebases.get(self.constraint)
+			self.props.DATA_CONSTR_REF.dest=constr
 				
 
 class DataConstraint():	
 	def interpret(self,package,keyiter):
-		dc=package.ELEMENTS.DATA_CONSTR['DC_'+shortName(next(keyiter))].DATA_CONSTR_RULES.DATA_CONSTR_RULE[-1]
+		dc=package.ELEMENTS.DATA_CONSTR[shortName(next(keyiter))].DATA_CONSTR_RULES.DATA_CONSTR_RULE[-1]
 		ASSERT_EQ(next(keyiter),'{')
 		nextkey=next(keyiter)
 		while True:
