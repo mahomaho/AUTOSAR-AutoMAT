@@ -1081,7 +1081,7 @@ class model_container(modelbase):
 				sibling._merge(o,fileInfo)
 	def _merge(self, oc,fileInfo):
 		super()._merge(oc,fileInfo)
-		sorted=defaultdict(list)
+		sortedbyname=defaultdict(list)
 		for o in oc.value.orderedContent():
 			if type(o) is pyxb.binding.basis.NonElementContent:
 				continue
@@ -1095,7 +1095,7 @@ class model_container(modelbase):
 				else:
 					getattr(type(self),o.elementDeclaration.id())(o,self)
 			elif o.elementDeclaration.isPlural():
-				sorted[o.elementDeclaration.id()].append(o)
+				sortedbyname[o.elementDeclaration.id()].append(o)
 				self._set_sibling({fileInfo:o})
 			else:
 				sibling=ModelList(self._siblings).next(lambda e:e.type_name() == o.elementDeclaration.id())
@@ -1103,7 +1103,7 @@ class model_container(modelbase):
 					self._set_sibling({fileInfo:o})
 				else:
 					sibling._merge(o,fileInfo)
-		for name,o in sorted.items():
+		for name,o in sortedbyname.items():
 			array=getattr(self,name)
 			for idx,oc in enumerate(o):
 				if idx < len(array):
@@ -1114,13 +1114,13 @@ class model_container(modelbase):
 		self._siblings=list()
 		modelbase.__init__(self,oc,parent)
 		if len(oc) > 1:
-			sorted=defaultdict(list)
+			sortedbyname=defaultdict(list)
 			for file,content in oc.items():
 				for o in content.value.orderedContent():
 					if type(o) is pyxb.binding.basis.NonElementContent:
 						continue
-					sorted[o.elementDeclaration.id()].append((file,o))
-			for name,os in sorted.items():
+					sortedbyname[o.elementDeclaration.id()].append((file,o))
+			for name,os in sortedbyname.items():
 				if hasattr(os[0][1].value,'UUID'):
 					sortedByName=defaultdict(dict)
 					for file,o in os:
@@ -1711,7 +1711,10 @@ class modelbase_conf():
 		return int(d.UPPER_MULTIPLICITY.value.default('1'),0)
 	def siblings(self):
 		return ModelNone
-
+	def __eq__(self,other):
+		return type(self) is type(other) and self._xml is other._xml
+	def __ne__(self, obj):
+		return not self == ob
 class _modelbase_conf_containerbase_metaclass(type):
 	def __dir__(cls):
 		ret=set()
