@@ -561,6 +561,24 @@ class Runnable():
 				ev=intbeh.EVENTS.TIMING_EVENT[name]
 				ev.PERIOD.value=period
 				ev.START_ON_EVENT_REF.dest=self.path._model
+			elif nextkey=='backgroundEvent':
+				nextkey=next(keyiter)
+				if nextkey == 'as':
+					name=shortName(next(keyiter))
+					nextkey=next(keyiter)
+				else:
+					name='Event_'+self.path._model.name()
+				ev=intbeh.EVENTS.BACKGROUND_EVENT[name]
+				ev.START_ON_EVENT_REF.dest=self.path._model
+			elif nextkey=='initEvent':
+				nextkey=next(keyiter)
+				if nextkey == 'as':
+					name=shortName(next(keyiter))
+					nextkey=next(keyiter)
+				else:
+					name='Event_'+self.path._model.name()
+				ev=intbeh.EVENTS.INIT_EVENT[name]
+				ev.START_ON_EVENT_REF.dest=self.path._model
 			else:
 				raise AssertionError(f'Unexpected property {nextkey}')
 		return next(keyiter)
