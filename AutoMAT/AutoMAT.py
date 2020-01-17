@@ -369,6 +369,7 @@ class modeleditor():
 		for fileInfo,oc in content:
 			if self._model._parent is None:
 				pos=0
+				parent=None
 			else:
 				parent=self._model._parent._content[fileInfo].value
 				pos=parent.orderedContent().index(oc)
@@ -397,7 +398,7 @@ class modeleditor():
 							undo.append(UndoCreate(model,fileInfo))
 				self._undo.append(Undo())
 			self._model._remove(fileInfo)
-			if self._model._parent is None:
+			if parent is None:
 				fileInfo.remove()
 			else:
 				parent.orderedContent().remove(oc)

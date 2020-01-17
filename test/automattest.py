@@ -104,6 +104,16 @@ autosar.edit().test2.SHORT_NAME.value='test3'
 autosar.edit().save()
 autosar.edit(file='test3.xml').test3.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest.edit(file='test3.xml').save()
 autosar.edit().save()
+autosar.edit(file='test4.xml').AR_PACKAGES.AR_PACKAGE['somethingnew']
+assert not os.path.exists('test4.xml')
+autosar.edit(file='test4.xml').delete()
+assert not os.path.exists('test4.xml')
+autosar.edit(file='test4.xml').AR_PACKAGES.AR_PACKAGE['somethingnew'].save()
+assert os.path.exists('test4.xml')
+autosar.edit(file='test4.xml').somethingnew.delete()
+assert os.path.exists('test4.xml')
+autosar.edit(file='test4.xml').delete()
+assert not os.path.exists('test4.xml')
 
 autosar.edit(file='test_conf1.xml').AR_PACKAGES.AR_PACKAGE['MyConf'].ELEMENTS.ECUC_MODULE_CONFIGURATION_VALUES['Com'].DEFINITION_REF.dest=autosar.AUTOSAR.EcucDefs.Com
 Com=autosar.edit(file='test_conf1.xml').MyConf.Com.conf().edit(file='test_conf1.xml')
@@ -134,3 +144,10 @@ autosar.edit(file='test_conf1.xml').AR_PACKAGES.AR_PACKAGE['Extract'].ELEMENTS.I
 Com.ComConfig.ComSignal['sig1'].ComSystemTemplateSystemSignalRef.dest=autosar.Extract.MyIpdu.MyISignalMapping
 Com.save()
 pass
+
+#import readline
+#from rlcompleter import Completer
+#readline.parse_and_bind("tab: complete")
+#readline.set_completer(Completer(locals()).complete)
+#import code
+#code.InteractiveConsole(locals=locals()).interact('>>>')
