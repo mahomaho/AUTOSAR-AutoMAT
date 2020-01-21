@@ -412,61 +412,44 @@ class modeleditor():
 			modelclass=self._model.type()
 		else:
 			modelclass=self._model.type(self._property)
-		if type(val) is modelclass:
-			raise AssertionError('not implemented yet')
-		elif name in (x.id() for x in modelclass._pyxb._AttributeMap.values()):
+		if name in (x.id() for x in modelclass._pyxb._AttributeMap.values()):
 			self._clearproperty()
 			if self._fileInfo is not None and len(self._model._content)>1:
 				raise AssertionError('Cannot set attribute to merged element when file is specified')
 			self._model._set_attribute(name,self._undo,val)
 			return
-		if issubclass(modelclass,modelbase_value):
+		elif issubclass(modelclass, modelbase_value) and name in ('value','dest'):
 			if name=='value':
-				if self._property is not None:
-					model=getattr(self._model,self._property)
-					if isinstance(model,ModelList):
-						model=self._model._create(self._property,self._undo,self._fileInfo,val)
-						for c in create_callbacks:
-							try:c(self)
-							except:pass
-					else:
-						model._set(self._undo,self._fileInfo,val)
-						for c in set_callbacks:
-							try:c(self._model)
-							except:pass
-					object.__setattr__(self,'_model',model)
-					object.__setattr__(self,'_property',None)
+				if isinstance(val, modelbase):
+					raise AssertionError('Cannot set value to model type')
+				elif not isinstance(val,str) and hasattr(val, '__iter__'):
+					raise AssertionError('Cannot set value to array')
+			elif name=='dest':
+				if isinstance(val,modeleditor):
+					val=val._model
+				if type(val).__name__ not in modelclass.dest_types():
+					raise AssertionError(f'invalid dest type {type(val).__name__}, expected one of {modelclass.dest_types()}')
+			if self._property is not None:
+				model=getattr(self._model,self._property)
+				if isinstance(model,ModelList):
+					model=self._model._create(self._property,self._undo,self._fileInfo,val)
+					for c in create_callbacks:
+						try:c(self)
+						except:pass
 				else:
-					self._model._set(self._undo,self._fileInfo,val)
+					model._set(self._undo,self._fileInfo,val)
 					for c in set_callbacks:
 						try:c(self._model)
 						except:pass
-				return
-			elif issubclass(modelclass,model_ref) and name=='dest':
-				if isinstance(val,modeleditor):
-					val=val.model()
-				if type(val).__name__ not in modelclass.dest_types():
-					raise AssertionError(f'invalid dest type {type(val).__name__}, expected one of {modelclass.dest_types()}')
-				if self._property is not None:
-					model=getattr(self._model,self._property)
-				else:
-					model=self._model
-				if isinstance(model,ModelList):
-					model=self._model._create(self._property,self._undo,self._fileInfo,val.abspath())
-					model._set_attribute('DEST',self._undo,type(val).__name__.replace('_','-'))
-					for c in create_callbacks:
-						try:c(model)
-						except:pass
-				else:
-					model._set(self._undo,self._fileInfo,val.abspath())
-					model._set_attribute('DEST',self._undo,type(val).__name__.replace('_','-'))
-					for c in set_callbacks:
-						try:c(model)
-						except:pass
 				object.__setattr__(self,'_model',model)
 				object.__setattr__(self,'_property',None)
-				return
-		raise AssertionError('Invalid property name to set')
+			else:
+				self._model._set(self._undo,self._fileInfo,val)
+				for c in set_callbacks:
+					try:c(self._model)
+					except:pass
+		else:
+			raise AssertionError('not implemented yet')
 	def _clearproperty(self):
 		if self._property is not None:
 			res=getattr(self._model,self._property)
@@ -556,6 +539,8 @@ class modelbase(object):
 		if isinstance(self,model_container):
 			for sibling in self._siblings[:]:
 				sibling._remove(fileInfo)
+			if isinstance(self,model_referencebasecontainer):
+				pass
 		if len(self._content) > 1:
 			if isinstance(self, model_mixed) and fileInfo in self._values:
 					del self._values[fileInfo]
@@ -569,12 +554,14 @@ class modelbase(object):
 				if not self._dest.isNone():
 					self._dest._refs.remove(self)
 			elif isinstance(self,model_namedcontainer):
-				self._missingDests[self.abspath()]=self._refs
-				for ref in self._refs:
-					ref._dest=ModelNone
 				if isinstance(self, model_rootcontainer):
 					return
+				refs=self._refs[:]
+				for ref in refs:
+					ref._remove_ref()
 				del self.parent()._subs[self.name()]
+				for ref in refs:
+					ref._update_ref()				
 			self._parent._siblings.remove(self)
 			self._parent=None
 			
@@ -605,6 +592,9 @@ class modelbase(object):
 				if val is not None:
 					nec=pyxb.binding.basis.NonElementContent(cls._value2string(val))
 					xml.orderedContent().append(nec)
+			elif issubclass(cls,model_ref) and isinstance(val,model_namedcontainer):
+				xml=ed.elementBinding().compatibleValue(val.abspath())
+				xml.DEST=val.type_name().replace('_','-')
 			elif issubclass(cls,modelbase_value):
 				xml=ed.elementBinding().compatibleValue(cls._value2string(val))
 			elif issubclass(cls,model_namedcontainer):
@@ -622,6 +612,8 @@ class modelbase(object):
 		if undo is not None:
 			undo.append(UndoCreate(sibling,fileInfo))
 			#todo: call create callback
+		if isinstance(self,model_referencebasecontainer):
+			self._update()
 		return sibling
 	def _addfile(self,undo,fileInfo):
 		ed=self._parent._ed(self.type_name())
@@ -697,7 +689,8 @@ class modelbase(object):
 			else:
 				xml._setValue(self._value2string(val))
 			fileInfo.modified=True
-		#todo: call set callback
+		if isinstance(self._parent,model_referencebasecontainer):
+			self._parent._update()
 	def _set_attribute(self,name,undo,val):
 		if undo is not None:
 			class Undo():
@@ -707,8 +700,10 @@ class modelbase(object):
 				def redo(self,undo=None):
 					setattr(modeleditor(autosar.getRef(self._path),undo=undo),self._par,self._val)
 			undo.append(Undo())
+		if not val is None:
+			val=str(val)
 		for fileInfo,oc in self._content.items():
-			ed=self._ed(name).set(oc.value,str(val))
+			setattr(oc.value,name,val)
 			fileInfo.modified=True
 	def __repr__(self):
 		ret= f'**<{self.type_name()}@{self.abspath()}>**'
@@ -892,16 +887,13 @@ class model_string(modelbase,modelbase_value):
 	def _set(self,undo,fileInfo,val):
 		if self.type_name()=='SHORT_NAME':
 			def rename(self):
-				if isinstance(self,model_namedcontainer):
-					for _ref in self._refs:
-						_ref._dest=ModelNone
-						self._missingDests[_ref.value].append(_ref)
-					self._refs=self._missingDests.pop(self.abspath(),ModelList())
-					for _ref in self._refs:
-						_ref._dest=self
-				for sibling in self._siblings:
-					if isinstance(sibling,model_container):
-						rename(sibling)
+				refs=self._refs[:]
+				for ref in refs:
+					ref._remove_ref()
+					ref._update_ref()
+				self._get_missingDests()
+				for sibling in self._subs.values():
+					rename(sibling)
 			if type(val) is type(self):
 				name=val.value
 			else:
@@ -914,53 +906,86 @@ class model_string(modelbase,modelbase_value):
 			super()._set(undo,fileInfo,val)
 	
 class model_ref(modelbase,modelbase_value):
-	__slots__=('_dest')
+	__slots__=('_dest','_base')
 	def __init__(self,oc,parent):
 		self._content=oc
 		self._parent=parent
-		value=oc.values().__iter__().__next__().value.value()
-		if value[0]=='/':
-			# Absolute ref
-			self._dest=autosar.getRef(value)
-			if not self._dest.isNone():
-				self._dest._refs.append(self)
-			else:
-				try:
-					getattr(autosar_r4p0,next(iter(oc.values())).value.DEST.replace('-','_'))._missingDests[value].append(self)
-				except:pass
+		self._update_ref()
+		super().__init__(oc,parent)
+	def _update_ref(self):
+		self._base=None
+		value=self.value
+		try:
+			desttype=getattr(autosar_r4p0,self.DEST.replace('-','_'))
+		except:
+			self._dest=ModelNone
 		else:
-			# relative ref, search for it in bases
-			try:
-				desttype=getattr(autosar_r4p0,next(iter(oc.values())).value.DEST.replace('-','_'))
-				refs=desttype.instances.select(lambda e:e.name()==value)
-				if refs.isNone():
+			if value[0]=='/':
+				# Absolute ref
+				dest=autosar.getRef(value)
+				if not dest.isNone() and dest.type() is desttype:
+					self._dest=dest
+					self._dest._refs.append(self)
+				else:
 					self._dest=ModelNone
 					desttype._missingDests[value].append(self)
-				else:
-					base=self._get_base()
-					self._dest=refs.next(lambda e:e.abspath().startswith(base))
-					if not self._dest.isNone():
+			else:
+				# relative ref search for base
+				arpackage=self.parent()
+				while not isinstance(arpackage,autosar_r4p0.AR_PACKAGE) and not arpackage.isNone():arpackage=arpackage.parent()
+				base=self.BASE
+				# search for base
+				while True:
+					if not isinstance(arpackage,model_namedcontainer):
+						# no base found
+						model_referencebasecontainer._missingbases[base].append(self)
+						self._dest=ModelNone
+						break
+					if base is None:
+						refbase=arpackage.REFERENCE_BASES.REFERENCE_BASE.next(lambda e:e.IS_DEFAULT.isTrue().default(False))
+					else:
+						refbase=arpackage.REFERENCE_BASES.REFERENCE_BASE.next(lambda e:e.SHORT_LABEL.value==base)
+					if refbase.isNone() or refbase.IS_GLOBAL.isTrue().default(False) and self.DEST not in refbase.GLOBAL_ELEMENTS.GLOBAL_ELEMENT.value:
+						arpackage=arpackage.parent()
+						continue
+					# base found
+					self._base=refbase
+					refbase._relrefs.append(self)
+					# get dest
+					dest=arpackage if refbase.BASE_IS_THIS_PACKAGE.isTrue().default(False) else refbase.PACKAGE_REF.dest
+					if dest.isNone():
+						pass
+					elif refbase.IS_GLOBAL.isTrue().default(False):
+						dest=desttype.instances.next(lambda e:e.name()==value and e.abspath().startswith(dest.abspath().default('!')))
+					else:
+						dest=autosar.getRef(dest.abspath()+'/'+value)
+					if not dest.isNone() and dest.type() is desttype:
+						self._dest=dest
 						self._dest._refs.append(self)
 					else:
-						desttype._missingDests[value].append(self)
-			except Exception as e:
-				self._dest=ModelNone
-		super().__init__(oc,parent)
-	def _get_base(self):
-		arpackage=self.parent()
-		while not isinstance(arpackage,autosar_r4p0.AR_PACKAGE):arpackage=arpackage.parent()
-		# use the base model when seraching reference bases since automat model for reference bases might not be configured yet
-		arpackagexml=arpackage._content[self._content.keys().__iter__().__next__()].value
-		try:
-			base=next(x for x in arpackagexml.REFERENCE_BASES.REFERENCE_BASE if x.SHORT_LABEL.value()==self.BASE)
+						self._dest=ModelNone
+						path=arpackage if refbase.BASE_IS_THIS_PACKAGE.isTrue().default(False) else refbase.PACKAGE_REF.dest
+						desttype._missingDests[value.rsplit('/',1)[-1]].append(self)
+					break
+	def _remove_ref(self):
+		if not self._dest.isNone():
+			self._dest._refs.remove(self)
+			self._dest=ModelNone
+			if self._base is not None:
+				self._base._relrefs.remove(self)
+				self._base=None
+		else:
 			try:
-				if base.BASE_IS_THIS_PACKAGE.value().lower() in ('true','1'):
-					return arpackage.abspath()
+				desttype=getattr(autosar_r4p0,self.DEST.replace('-','_'))
 			except:pass
-			return base.PACKAGE_REF.value()
-		except Exception as e:
-			return None
-		
+			else:
+				value=self.value
+				if value[0]=='/':
+					desttype._missingDests[value].remove(self)
+				elif self._base is not None:
+					self._base._relrefs.remove(self)
+					desttype._missingDests[value.rsplit('/',1)[-1]].remove(self)
+					self._base=None
 	def _set_attribute(self,name,undo,val):
 		if undo is not None:
 			class Undo():
@@ -970,68 +995,24 @@ class model_ref(modelbase,modelbase_value):
 				def redo(self,undo=None):
 					setattr(modeleditor(autosar.getRef(self._path),undo=undo),self._par,self._val)
 			undo.append(Undo())
-		if name is 'DEST':
+		if name == 'DEST':
 			val.replace('_','-')
-			if self._dest.isNone():
-				try:
-					missingDests=getattr(autosar_r4p0,next(iter(self._content.values())).value.DEST.replace('-','_'))._missingDests
-					missingDests[self.value].remove(self)
-					if len(missingDests[self.value])==0:
-						del missingDests[self.value]
-				except:
-					# no dests to remove
-					pass
-				try:
-					getattr(autosar_r4p0,val.replace('-','_'))._missingDests[self.value].append(self)
-				except:
-					#invalid DEST value, ignore dest
-					#print(f'Error: invalid DEST value {next(iter(oc.values())).value.DEST}')
-					pass
+		self._remove_ref()
 		for fileInfo,oc in self._content.items():
 			ed=self._ed(name).set(oc.value,str(val))
 			fileInfo.modified=True
+		self._update_ref()
 	def _set(self,undo,fileInfo,val):
-		if type(val) is type(self):
-			super()._set(undo,fileInfo,val)
-		if fileInfo is not None:
-			if len(self._content)>1 or fileInfo not in self._content:
-				if self.value!=val:
-					raise AssertionError('Cannot set content to merged model without changing content of all files')
-				if fileInfo not in self._content:
-					# copy content to file
-					self._addfile(undo, fileInfo)
-			fileInfos=(fileInfo,)
-		else:
-			fileInfos=self._content.keys()
-		if self.value==val:
-			return
-		new_dest=autosar.getRef(val)
-		if not self._dest.isNone():
-			self._dest._refs.remove(self)
-		else:
-			try:
-				missingDests=getattr(autosar_r4p0,next(iter(self._content.values())).value.DEST.replace('-','_'))._missingDests
-				missingDests[self.value].remove(self)
-				if len(missingDests[self.value])==0:
-					del missingDests[self.value]
-			except:
-				# no dests to remove
-				pass
-		if new_dest.isNone():
-			try:
-				missingDests=getattr(autosar_r4p0,next(iter(self._content.values())).value.DEST.replace('-','_'))._missingDests
-				missingDests[val].append(self)
-			except:
-				# no dests to remove
-				pass
-		else:
-			new_dest._refs.append(self)
-		self._dest=new_dest
-		for fileInfo in fileInfos:
-			xml=self._content[fileInfo].value
-			xml._setValue(str(val))
-			fileInfo.modified=True
-		#todo: call set callback
+		self._remove_ref()
+		try:
+			if isinstance(val, modelbase):
+				super()._set_attribute('BASE', undo, None)
+				super()._set_attribute('DEST', undo, type(val).__name__.replace('_','-'))
+				val=val.abspath()
+			if self.value!=val:
+				super()._set(undo,fileInfo,val)
+		finally:
+			self._update_ref()
 	@property
 	def dest(self):
 		return self._dest
@@ -1190,27 +1171,45 @@ class model_container(modelbase):
 				return ModelNone
 		return super().__getattr__(name)
 
+class model_referencebasecontainer(model_container):
+	__slots__=('_relrefs')
+	_missingbases=defaultdict(list)
+	def __init__(self, oc, parent):
+		self._relrefs=[]
+		super().__init__(oc,parent)
+		if not self.SHORT_LABEL.value.isNone():
+			missingBaseList=self._missingbases.get(self.SHORT_LABEL.value,ModelNone)
+			for dest in missingBaseList[:]:
+				if dest.parent().abspath().startswith(self.parent().abspath()):
+					missingBaseList.remove(dest)
+					dest._update_ref()
+	def _updated(self):
+		relrefs=self._relrefs
+		self._relrefs=[]
+		for ref in relrefs:
+			ref._remove_ref()
+			ref._update_ref()
+
 class model_namedcontainer(model_container):
 	__slots__=('_subs','_refs','_ecuc')
 	def __init__(self, oc, parent):
 		self._subs=OrderedDict()
 		self._parent=parent
 		self._content=oc
+		self.parent()._subs[next(iter(oc.values())).value.SHORT_NAME.value()]=self
+		self._get_missingDests()
+		super().__init__(oc,parent)
+	def _get_missingDests(self):
 		path=self.abspath()
 		self._refs=self._missingDests.pop(path,ModelList())
-		if self.name() in self._missingDests:
-			for dest in self._missingDests[self.name()][:]:
-				if path.startswith(dest._get_base()):
-					self._refs.append(dest)
-					dest._dest=self
-					self._missingDests[self.name()].remove(dest)
-					if len(self._missingDests[self.name()])==0:
-						del self._missingDests[self.name()]
 		for ref in self._refs:
 			ref._dest=self
-		self.parent()._subs[next(iter(oc.values())).value.SHORT_NAME.value()]=self
-		super().__init__(oc,parent)
-			
+		if self.name() in self._missingDests:
+			for dest in self._missingDests[self.name()][:]:
+				dest._remove_ref()
+				dest._update_ref()
+			if len(self._missingDests[self.name()])==0:
+				del self._missingDests[self.name()]		
 	def references(self):
 		return self._refs
 	@property
@@ -1431,6 +1430,8 @@ class _autosar_r4p0():
 			if asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_ELEMENT_ONLY:
 				if hasattr(asr_class,'UUID'):
 					base_class=model_namedcontainer
+				elif name=='REFERENCE_BASE':
+					base_class=model_referencebasecontainer
 				elif name=='AUTOSAR':
 					name='AUTOSAR'
 					base_class=model_rootcontainer
