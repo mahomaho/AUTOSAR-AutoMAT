@@ -823,6 +823,10 @@ class model_boolean(modelbase,modelbase_value):
 			return self
 		def isNone(self):
 			return False
+	def isTrue(self):
+		return self.value.default(False)
+	def isFalse(self):
+		return not self.value.default(True)
 	@property
 	def value(self):
 		val=modelbase_value.value.fget(self)
@@ -936,7 +940,7 @@ class model_ref(modelbase,modelbase_value):
 				base=self.BASE
 				# search for base
 				while True:
-					if not isinstance(arpackage,model_namedcontainer):
+					if isinstance(arpackage,model_rootcontainer):
 						# no base found
 						model_referencebasecontainer._missingbases[base].append(self)
 						self._dest=ModelNone
