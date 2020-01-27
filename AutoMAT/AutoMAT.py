@@ -112,13 +112,19 @@ class ModelList (list):
 		res=ModelList(self)
 		res.extend(other)
 		return res
+	def __iadd__(self,other):
+		return NotImplemented
+	def __isub__(self,other):
+		return NotImplemented
 	def __getitem__(self, n):
 		if isinstance(n,slice):
 			return ModelList(super().__getitem__(n))
 		if isinstance(n,int) and n < len(self):
 			return super().__getitem__(n)
 		return ModelNone
-	
+	def __setattr__(self, name, value):
+		for val in self:
+			setattr(val,name,value)
 	def __getattr__(self, name):
 		if len(self) == 0:
 			return ModelNone
