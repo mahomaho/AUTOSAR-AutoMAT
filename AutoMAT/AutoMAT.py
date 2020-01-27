@@ -600,7 +600,7 @@ class modelbase(object):
 					xml.orderedContent().append(nec)
 			elif issubclass(cls,model_ref) and isinstance(val,model_namedcontainer):
 				xml=ed.elementBinding().compatibleValue(val.abspath())
-				xml.DEST=val.type_name().replace('_','-')
+				xml.DEST=type(val).__name__.replace('_','-')
 			elif issubclass(cls,modelbase_value):
 				xml=ed.elementBinding().compatibleValue(cls._value2string(val))
 			elif issubclass(cls,model_namedcontainer):
@@ -1689,7 +1689,7 @@ class modelbase_conf():
 		return False
 	def _get_module(self):
 		conf = self._xml
-		while conf.type_name() is not 'ECUC_MODULE_CONFIGURATION_VALUES':
+		while conf.type_name()!='ECUC_MODULE_CONFIGURATION_VALUES':
 			conf = conf._parent
 		return conf.conf()
 	def config(self):
