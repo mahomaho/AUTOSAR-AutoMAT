@@ -641,10 +641,11 @@ class Value():
 			if idx is not None:
 				val=val[idx]
 			if nextkey[0]==':':
-				val.SW_VALUE_CONT.SW_VALUES_PHYS.VT[-1].value=nextkey[1:]
+				val.SW_VALUE_CONT.SW_VALUES_PHYS.VT[0].value=nextkey[1:]
 			else:
-				val.SW_VALUE_CONT.SW_VALUES_PHYS.V[-1].value=nextkey
-		elif _type.type() is autosar_r4p0.APPLICATION_PRIMITIVE_DATA_TYPE or _type.type() is autosar_r4p0.APPLICATION_ARRAY_DATA_TYPE and _type.ELEMENT[0].CATEGORY.value in ('VALUE','BOOLEAN'):
+				val.SW_VALUE_CONT.SW_VALUES_PHYS.V[0].value=nextkey
+			val.CATEGORY.value=_type.CATEGORY.value
+		elif _type.type() is autosar_r4p0.APPLICATION_PRIMITIVE_DATA_TYPE:
 			ASSERT_EQ(nextkey, '{')
 			nextkey=next(self._keyiter)
 			val=path.APPLICATION_VALUE_SPECIFICATION
@@ -653,11 +654,15 @@ class Value():
 			val.CATEGORY.value=_type.CATEGORY.value
 			val=val.SW_VALUE_CONT.SW_VALUES_PHYS
 			idx=0
+			numEnumVals=0
+			numIntVals=0
 			while True:
 				if nextkey[0]==':':
 					val.VT[-1].value=nextkey[1:]
+					numEnumVals+=1
 				else:
 					val.V[-1].value=nextkey
+					numIntVals+=1
 				idx+=1
 				nextkey=next(self._keyiter)
 				if nextkey==',':
@@ -665,19 +670,20 @@ class Value():
 					continue
 				ASSERT_EQ(nextkey,'}')
 				break
-			path.APPLICATION_VALUE_SPECIFICATION.SW_VALUE_CONT.SW_ARRAYSIZE.value=idx
+				if numIntVals!=0 and numEnumVals!=0:
+					raise AssertionError('Cannot mix initialization with enum vals and value vals')
+			path.APPLICATION_VALUE_SPECIFICATION.SW_VALUE_CONT.SW_ARRAYSIZE.V[0].value=str(idx)
 		elif _type.type() is autosar_r4p0.APPLICATION_ARRAY_DATA_TYPE:
 			ASSERT_EQ(nextkey, '{')
 			nextkey=next(self._keyiter)
-			val=path.APPLICATION_VALUE_SPECIFICATION
+			val=path.ARRAY_VALUE_SPECIFICATION
 			if idx is not None:
 				val=val[idx]
-			val.CATEGORY.value=_type.CATEGORY.value
 			val=val.ELEMENTS
-			nextkey=next(self._keyiter)
 			idx=0
 			while True:
-				self._interpret(val,_type.ELEMENT[0].TYPETREF.dest,nextkey,idx)
+				self._interpret(val,_type.ELEMENT.TYPE_TREF.dest,nextkey,idx)
+				
 				idx+=1
 				nextkey=next(self._keyiter)
 				if nextkey==',':
@@ -869,6 +875,8 @@ class ArrayType():
 			raise AssertionError('Invalid array, expected ]')
 		return arraylen
 	def interpret(self,package,keyiter):
+		# always create a datatype mappingset when types in package
+		package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet']
 		nextkey=next(keyiter)
 		if nextkey=='impl':
 			self.typeoftype=nextkey
@@ -887,7 +895,8 @@ class ArrayType():
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
 			self.path=package.ELEMENTS.APPLICATION_ARRAY_DATA_TYPE[name]
-			self.element=self.path.ELEMENT[name]
+			self.element=self.path.ELEMENT
+			self.element.SHORT_NAME.value=name
 			self.path.CATEGORY.value='ARRAY'
 			self.element.ARRAY_SIZE_SEMANTICS.value='FIXED-SIZE'
 			self.element.MAX_NUMBER_OF_ELEMENTS.value=len
@@ -898,7 +907,8 @@ class ArrayType():
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
 			self.path=package.ELEMENTS.APPLICATION_ARRAY_DATA_TYPE[name]
-			self.element=self.path.ELEMENT[name]
+			self.element=self.path.ELEMENT
+			self.element.SHORT_NAME.value=name
 			self.path.CATEGORY.value='ARRAY'
 			self.element.ARRAY_SIZE_SEMANTICS.value='FIXED-SIZE'
 			self.element.MAX_NUMBER_OF_ELEMENTS.value=len
@@ -907,10 +917,9 @@ class ArrayType():
 			self.implpath.CATEGORY.value='ARRAY'
 			self.implelement.ARRAY_SIZE.value=len
 			self.implelement.ARRAY_SIZE_SEMANTICS.value='FIXED-SIZE'
-			map=self.path.parent().DATA_TYPE_MAPPING_SET['dataTypeMappingSet'].DATA_TYPE_MAPS.DATA_TYPE_MAP[-1]
-			map.APPLICATION_DATA_TYPE_REF.dest=self.path._model
-			map.IMPLEMENTATION_DATA_TYPE_REF.dest=self.implpath._model
-
+			map=package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet'].DATA_TYPE_MAPS.DATA_TYPE_MAP[-1]
+			map.APPLICATION_DATA_TYPE_REF.dest=self.path
+			map.IMPLEMENTATION_DATA_TYPE_REF.dest=self.implpath
 		return next(keyiter,None)
 	def complete(self,referencebases):
 		reftype=referencebases.get(self.elementtype)
@@ -918,15 +927,17 @@ class ArrayType():
 			if reftype.type_name()=='IMPLEMENTATION_DATA_TYPE':
 				self.element.CATEGORY.value='TYPE_REFERENCE'
 				self.element.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
-			else:
+			elif reftype.type_name()=='SW_BASE_TYPE':
 				self.element.CATEGORY.value='VALUE'
 				self.element.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest=reftype
+			else:
+				raise AssertionError(f'Error: Implementation datatype array {self.path.name()} must have elements of BaseType or Implementationtype, not {reftype.type_name()}')
 		elif self.typeoftype == 'app':
 			self.element.CATEGORY.value='VALUE'
-			self.element.TYPE.dest=reftype
+			self.element.TYPE_TREF.dest=reftype
 		else:
 			self.element.CATEGORY.value='VALUE'
-			self.element.TYPE.dest=reftype
+			self.element.TYPE_TREF.dest=reftype
 			reftype=referencebases.get(self.elementtype+'Impl')
 			self.implelement.CATEGORY.value='TYPE_REFERENCE'
 			self.implelement.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
@@ -945,6 +956,8 @@ class Type():
 	encoding=None
 	allowNaN=False
 	def interpret(self,package,keyiter,typeclass):
+		# always create a datatype mappingset when types in package
+		package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet']
 		self.package=package
 		if typeclass=='boolean':
 			self.min=0
@@ -970,16 +983,18 @@ class Type():
 			nextkey=next(keyiter)
 			name=shortName(nextkey)
 			self.path=package.ELEMENTS.APPLICATION_PRIMITIVE_DATA_TYPE[name]
+			self.path.CATEGORY.value='VALUE'
 			self.implpath=None
 		else:
 			if nextkey=='default':
 				nextkey=next(keyiter)
 			name=shortName(nextkey)
 			self.path=package.ELEMENTS.APPLICATION_PRIMITIVE_DATA_TYPE[name]
+			self.path.CATEGORY.value='VALUE'
 			self.implpath=package.ELEMENTS.IMPLEMENTATION_DATA_TYPE[name+'Impl']
 			map=package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet'].DATA_TYPE_MAPS.DATA_TYPE_MAP[-1]
-			map.APPLICATION_DATA_TYPE_REF.dest=self.path._model
-			map.IMPLEMENTATION_DATA_TYPE_REF.dest=self.implpath._model
+			map.APPLICATION_DATA_TYPE_REF.dest=self.path
+			map.IMPLEMENTATION_DATA_TYPE_REF.dest=self.implpath
 		
 		nextkey=next(keyiter,None)
 		compu=None
@@ -1081,12 +1096,10 @@ class Type():
 			num.V[0].value=f.denominator*bias
 			num.V[1].value=f.numerator
 			coeffs.COMPU_DENOMINATOR.V[0].value=f.denominator
-		self.path.CATEGORY.value='VALUE'
-		self.props=self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[-1]
 		if compu is not None:
-			self.props.COMPU_METHOD_REF.dest=compu._model
+			self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest=compu
 		if dc is not None:
-			self.props.DATA_CONSTR_REF.dest=dc._model
+			self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].DATA_CONSTR_REF.dest=dc
 		return nextkey
 	def complete(self,referencebases):
 		if self.extend is not None:
@@ -1094,16 +1107,17 @@ class Type():
 			if self.implpath is None:
 				#typeref must be an impl type
 				map=self.package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet'].DATA_TYPE_MAPS.DATA_TYPE_MAP[-1]
-				map.APPLICATION_DATA_TYPE_REF.dest=self.path._model
+				map.APPLICATION_DATA_TYPE_REF.dest=self.path
 				map.IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
 			elif reftype.type_name()=='IMPLEMENTATION_DATA_TYPE':
 				self.implpath.CATEGORY.value='TYPE_REFERENCE'
-				self.props.IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
+				self.implpath.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
 			else:
-				self.props.BASE_TYPE_REF.dest=reftype
+				self.implpath.CATEGORY.value='VALUE'
+				self.implpath.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest=reftype
 		if self.constraint is not None:
 			constr=referencebases.get(self.constraint)
-			self.props.DATA_CONSTR_REF.dest=constr
+			self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].DATA_CONSTR_REF.dest=constr
 				
 
 class DataConstraint():	
@@ -1327,7 +1341,10 @@ def LoadArtext(packagelist,filename,outfile):
 		except StopIteration as e:
 			raise AssertionError('Invalid end of file')
 		except AssertionError as e:
-			raise AssertionError(f'Error: {e.args[0]} in file {filename} line {keyiter._lineidx} col {keyiter._curpos} {keyiter._buf}')
+			args=list(e.args)
+			args[0]=f'Error: {e.args[0]} in file {filename} line {keyiter._lineidx} col {keyiter._curpos} {keyiter._buf}'
+			e.args=tuple(args)
+			raise
 	
 def FinishArtext(packagelist):
 	for package in packagelist:
@@ -1363,7 +1380,10 @@ def FinishArtext(packagelist):
 	except StopIteration as e:
 		raise AssertionError('Error: Invalid end of file')
 	except AssertionError as e:
-		raise AssertionError(f'Error: {e.args[0]} in file {value._keyiter.file} line {value._keyiter._lineidx} col {value._keyiter._curpos} {value._keyiter._buf}')
+		args=list(e.args)
+		args[0]=f'Error: {e.args[0]} in file {value._keyiter.file} line {value._keyiter._lineidx} col {value._keyiter._curpos} {value._keyiter._buf}'
+		e.args=tuple(args)
+		raise
 
 
 def main(argv):
