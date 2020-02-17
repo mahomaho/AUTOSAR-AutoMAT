@@ -506,7 +506,7 @@ class modeleditor():
 		from pyxb.namespace import XMLNamespaces as xmlns
 		for fileInfo in fileInfos:
 			if fileInfo.modified and fileInfo.fileName != None:
-				print(f'Saving content to file {fileInfo._abspath}')
+				_vprint(f'Saving content to file {fileInfo._abspath}')
 				root=autosar._content[fileInfo].value
 				bds=pyxb.utils.domutils.BindingDOMSupport()
 				bds.declareNamespace(xsi)
@@ -1269,7 +1269,7 @@ class model_rootcontainer(model_namedcontainer):
 			if '/' != path[0]:
 				print('Error: relative paths not implemented')
 				if not path.startswith('ECUC'):
-					print('path')
+					print(path)
 				return ModelNone
 			path = path[1:].split('/')
 			current = self
