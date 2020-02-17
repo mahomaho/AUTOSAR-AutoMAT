@@ -121,7 +121,7 @@ class _ModelLoader():
 		if processes is None or processes > 1:
 			pool = _ThreadPool(processes=processes)
 			from itertools import repeat
-			res = pool.map_async(_readFile, zip(files,repeat(not disablevalidation,verbose)))
+			res = pool.map_async(_readFile, zip(files,repeat(not disablevalidation),repeat(verbose)))
 			#restore sigint handler
 			signal.signal(signal.SIGINT, original_sigint_handler)
 			while(True):
