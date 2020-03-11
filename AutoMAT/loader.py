@@ -222,6 +222,7 @@ if __name__ == '__main__':
 	parser.add_argument('-D', '--enironment_debug', action='store_true', help='debug mode, reload environment on every debug rerun', default=False)
 	parser.add_argument('-v', '--verbose', action='store_true', help='enable debug printouts', default=False)
 	parser.add_argument('-n', '--no_validation', action='store_true', help='disable arxml content schema validation', default=False)
+	parser.add_argument('-e', '--stop_on_error', action='store_true', help='return on first script error instead of finish all scripts', default=False)
 
 	parser.add_argument('-j', '--processes', nargs='?', type=int, help='max number of processes used to parse the model', default=None)
 	parser.add_argument('-a', '--arxml', nargs='*', help='arxml files to load', default=[])
@@ -269,6 +270,7 @@ if __name__ == '__main__':
 	server = None
 	numerrs=0
 	merged=False
+	exitcode=0
 	while(True):
 		try:
 			import AutoMAT
@@ -295,10 +297,20 @@ if __name__ == '__main__':
 				loader.configureAutoMAT()
 				mymodule = SourceFileLoader('script', script[0]).load_module()
 				if hasattr(mymodule,'main'):
-					mymodule.main(script[1:])
+					ret=mymodule.main(script[1:])
+					if isinstance(ret,int) and ret > 0:
+						numerrs+=1
+						if ret>exitcode:
+							exitcode=ret
+						if args.stop_on_error:
+							sys.exit(exitcode)
 		except:
 			print(traceback.format_exc())
 			numerrs+=1
+			if args.stop_on_error:
+				sys.exit(1)
+			elif exitcode==0:
+				exitcode=1
 		if args.debug:
 			continue
 		break
@@ -306,4 +318,4 @@ if __name__ == '__main__':
 		loader.saveChanges()
 		
 	print("all scripts run, total execution time was %s seconds" % (time.time() - start_time))
-
+	sys.exit(exitcode)
