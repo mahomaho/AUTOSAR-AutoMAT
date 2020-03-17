@@ -57,6 +57,11 @@ def _readFile(arg):
 	except UnicodeDecodeError as e:
 		print('Failed to parse ' + name + ', ' + e.__doc__ + ' ' + e.__str__())
 		return name + ', ' + e.__doc__ + ' ' + e.__str__()
+	except pyxb.ContentNondeterminismExceededError as e:
+		if e.instance is not None:
+			name=e.instance._location().__str__()
+		print('Failed to parse ' + name + ', error: ' + e.__str__())
+		return name + ', error: ' + e.__str__()
 	except Exception as e:
 		print('Failed to parse ' + name + ', error: ' + e.__str__())
 		return name + e.__str__()

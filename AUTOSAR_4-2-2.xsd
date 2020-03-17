@@ -60516,10 +60516,10 @@ Note that numerical values and textual values should not be mixed.</xsd:document
          <xsd:appinfo source="tags">mmt.qualifiedName="SwValues"</xsd:appinfo>
          <xsd:appinfo source="stereotypes">atpMixed,atpObject</xsd:appinfo>
       </xsd:annotation>
-      <xsd:choice maxOccurs="unbounded" minOccurs="0">
+      <xsd:sequence>
          <xsd:group ref="AR:AR-OBJECT"/>
          <xsd:group ref="AR:SW-VALUES"/>
-      </xsd:choice>
+      </xsd:sequence>
       <xsd:attributeGroup ref="AR:AR-OBJECT"/>
    </xsd:complexType>
    <!-- element group for class DatadictionaryProxies::SwVariableRefProxy -->

@@ -1,7 +1,7 @@
-# .\raw\AUTOSAR.py
+# .\AUTOSAR.py
 # -*- coding: utf-8 -*-
 # PyXB bindings for NM:721c645710090b4c5c511761c99198bad52bcc53
-# Generated 2018-10-27 16:41:54.213000 by PyXB version 1.2.6 using Python 2.7.3.final.0
+# Generated 2020-03-17 16:19:42.020027 by PyXB version 1.2.6 using Python 3.8.1.final.0
 # Namespace http://autosar.org/schema/r4.0
 
 from __future__ import unicode_literals
@@ -14,7 +14,7 @@ import pyxb.utils.domutils
 import sys
 import pyxb.utils.six as _six
 # Unique identifier for bindings created at the same time
-_GenerationUID = pyxb.utils.utility.UniqueIdentifier('urn:uuid:694d5c9e-d9f6-11e8-830b-5c514f713f85')
+_GenerationUID = pyxb.utils.utility.UniqueIdentifier('urn:uuid:b2054480-6862-11ea-96ff-5c514f713f85')
 
 # Version of PyXB used to generate the bindings
 _PyXBVersion = '1.2.6'
@@ -48402,28 +48402,28 @@ This is typically used to model a worst case activation scenario."""
     __MINIMUM_INTER_ARRIVAL_TIME = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'MINIMUM-INTER-ARRIVAL-TIME'), 'MINIMUM_INTER_ARRIVAL_TIME', '__httpautosar_orgschemar4_0_BURST_PATTERN_EVENT_TRIGGERING_httpautosar_orgschemar4_0MINIMUM_INTER_ARRIVAL_TIME', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8208, 9), )
 
     
-    MINIMUM_INTER_ARRIVAL_TIME = property(__MINIMUM_INTER_ARRIVAL_TIME.value, __MINIMUM_INTER_ARRIVAL_TIME.set, None, 'The parameter \u201cMinimum Inter-Arrival Time\u201d specifies the minimum distance between subsequent occurrences of the event within the given time interval.')
+    MINIMUM_INTER_ARRIVAL_TIME = property(__MINIMUM_INTER_ARRIVAL_TIME.value, __MINIMUM_INTER_ARRIVAL_TIME.set, None, 'The parameter “Minimum Inter-Arrival Time” specifies the minimum distance between subsequent occurrences of the event within the given time interval.')
 
     
     # Element {http://autosar.org/schema/r4.0}PATTERN-JITTER uses Python identifier PATTERN_JITTER
     __PATTERN_JITTER = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-JITTER'), 'PATTERN_JITTER', '__httpautosar_orgschemar4_0_BURST_PATTERN_EVENT_TRIGGERING_httpautosar_orgschemar4_0PATTERN_JITTER', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8214, 9), )
 
     
-    PATTERN_JITTER = property(__PATTERN_JITTER.value, __PATTERN_JITTER.set, None, 'The optional parameter \u201cPattern Jitter\u201d specifies the deviation of the time interval\u2019s starting point from the beginning of the given period. This parameter is only applicable in conjunction with the parameter \u201cPattern Period\u201d.')
+    PATTERN_JITTER = property(__PATTERN_JITTER.value, __PATTERN_JITTER.set, None, 'The optional parameter “Pattern Jitter” specifies the deviation of the time interval’s starting point from the beginning of the given period. This parameter is only applicable in conjunction with the parameter “Pattern Period”.')
 
     
     # Element {http://autosar.org/schema/r4.0}PATTERN-LENGTH uses Python identifier PATTERN_LENGTH
     __PATTERN_LENGTH = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-LENGTH'), 'PATTERN_LENGTH', '__httpautosar_orgschemar4_0_BURST_PATTERN_EVENT_TRIGGERING_httpautosar_orgschemar4_0PATTERN_LENGTH', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8220, 9), )
 
     
-    PATTERN_LENGTH = property(__PATTERN_LENGTH.value, __PATTERN_LENGTH.set, None, 'The parameter \u201cPattern Length\u201d specifies the duration of the time interval within which the event repeatedly occurs. The event occurs at arbitrary points in time within the given time interval.')
+    PATTERN_LENGTH = property(__PATTERN_LENGTH.value, __PATTERN_LENGTH.set, None, 'The parameter “Pattern Length” specifies the duration of the time interval within which the event repeatedly occurs. The event occurs at arbitrary points in time within the given time interval.')
 
     
     # Element {http://autosar.org/schema/r4.0}PATTERN-PERIOD uses Python identifier PATTERN_PERIOD
     __PATTERN_PERIOD = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-PERIOD'), 'PATTERN_PERIOD', '__httpautosar_orgschemar4_0_BURST_PATTERN_EVENT_TRIGGERING_httpautosar_orgschemar4_0PATTERN_PERIOD', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8226, 9), )
 
     
-    PATTERN_PERIOD = property(__PATTERN_PERIOD.value, __PATTERN_PERIOD.set, None, 'The optional parameter \u201cPattern Period\u201d specifies the time distance between the beginnings of subsequent repetitions of the given burst pattern.')
+    PATTERN_PERIOD = property(__PATTERN_PERIOD.value, __PATTERN_PERIOD.set, None, 'The optional parameter “Pattern Period” specifies the time distance between the beginnings of subsequent repetitions of the given burst pattern.')
 
     
     # Element {http://autosar.org/schema/r4.0}MIN-NUMBER-OF-OCCURRENCES uses Python identifier MIN_NUMBER_OF_OCCURRENCES
@@ -54474,7 +54474,7 @@ In this case the collection represents an association from "sourceElement" to "t
     __SOURCE_ELEMENT_REFS = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'SOURCE-ELEMENT-REFS'), 'SOURCE_ELEMENT_REFS', '__httpautosar_orgschemar4_0_COLLECTION_httpautosar_orgschemar4_0SOURCE_ELEMENT_REFS', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 11605, 9), )
 
     
-    SOURCE_ELEMENT_REFS = property(__SOURCE_ELEMENT_REFS.value, __SOURCE_ELEMENT_REFS.set, None, 'Only if Category = \u201cRELATION\u201d. This represents the source of a relation.')
+    SOURCE_ELEMENT_REFS = property(__SOURCE_ELEMENT_REFS.value, __SOURCE_ELEMENT_REFS.set, None, 'Only if Category = “RELATION”. This represents the source of a relation.')
 
     
     # Element {http://autosar.org/schema/r4.0}COLLECTED-INSTANCE-IREFS uses Python identifier COLLECTED_INSTANCE_IREFS
@@ -54488,7 +54488,7 @@ In this case the collection represents an association from "sourceElement" to "t
     __SOURCE_INSTANCE_IREFS = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'SOURCE-INSTANCE-IREFS'), 'SOURCE_INSTANCE_IREFS', '__httpautosar_orgschemar4_0_COLLECTION_httpautosar_orgschemar4_0SOURCE_INSTANCE_IREFS', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 11635, 9), )
 
     
-    SOURCE_INSTANCE_IREFS = property(__SOURCE_INSTANCE_IREFS.value, __SOURCE_INSTANCE_IREFS.set, None, 'Only if Category = \u201cRELATION\u201d. This represents the source instance of a relation.')
+    SOURCE_INSTANCE_IREFS = property(__SOURCE_INSTANCE_IREFS.value, __SOURCE_INSTANCE_IREFS.set, None, 'Only if Category = “RELATION”. This represents the source instance of a relation.')
 
     
     # Element {http://autosar.org/schema/r4.0}DESC uses Python identifier DESC
@@ -56680,14 +56680,14 @@ class CONCRETE_PATTERN_EVENT_TRIGGERING (pyxb.binding.basis.complexTypeDefinitio
     __PATTERN_JITTER = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-JITTER'), 'PATTERN_JITTER', '__httpautosar_orgschemar4_0_CONCRETE_PATTERN_EVENT_TRIGGERING_httpautosar_orgschemar4_0PATTERN_JITTER', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 13146, 9), )
 
     
-    PATTERN_JITTER = property(__PATTERN_JITTER.value, __PATTERN_JITTER.set, None, 'The optional parameter \u201cPattern Jitter\u201d specifies the deviation of the time interval\u2019s starting point from the beginning of the given period. This parameter is only applicable in conjunction with the parameter \u201cPattern Period\u201d.')
+    PATTERN_JITTER = property(__PATTERN_JITTER.value, __PATTERN_JITTER.set, None, 'The optional parameter “Pattern Jitter” specifies the deviation of the time interval’s starting point from the beginning of the given period. This parameter is only applicable in conjunction with the parameter “Pattern Period”.')
 
     
     # Element {http://autosar.org/schema/r4.0}PATTERN-PERIOD uses Python identifier PATTERN_PERIOD
     __PATTERN_PERIOD = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-PERIOD'), 'PATTERN_PERIOD', '__httpautosar_orgschemar4_0_CONCRETE_PATTERN_EVENT_TRIGGERING_httpautosar_orgschemar4_0PATTERN_PERIOD', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 13152, 9), )
 
     
-    PATTERN_PERIOD = property(__PATTERN_PERIOD.value, __PATTERN_PERIOD.set, None, 'The optional parameter \u201cPattern Period\u201d specifies the time distance between the beginnings of subsequent repetitions of the given concrete pattern.')
+    PATTERN_PERIOD = property(__PATTERN_PERIOD.value, __PATTERN_PERIOD.set, None, 'The optional parameter “Pattern Period” specifies the time distance between the beginnings of subsequent repetitions of the given concrete pattern.')
 
     
     # Element {http://autosar.org/schema/r4.0}OFFSETS uses Python identifier OFFSETS
@@ -89481,7 +89481,7 @@ class END_TO_END_TRANSFORMATION_DESCRIPTION (pyxb.binding.basis.complexTypeDefin
     __UPPER_HEADER_BITS_TO_SHIFT = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'UPPER-HEADER-BITS-TO-SHIFT'), 'UPPER_HEADER_BITS_TO_SHIFT', '__httpautosar_orgschemar4_0_END_TO_END_TRANSFORMATION_DESCRIPTION_httpautosar_orgschemar4_0UPPER_HEADER_BITS_TO_SHIFT', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 28141, 9), )
 
     
-    UPPER_HEADER_BITS_TO_SHIFT = property(__UPPER_HEADER_BITS_TO_SHIFT.value, __UPPER_HEADER_BITS_TO_SHIFT.set, None, 'This attribute describes the number of upper-header bits to be shifted.\n\nvalue = 0 or not present: shift of upper header is NOT performed.\n\nvalue &gt; 0: the E2E Transformer on the protect-side, takes the first upperHeaderBitsToShift bits from the upper buffer (e.g. SOME/IP header part generated by SOME/IP transformer) and shifts them towards the lower bytes and bits within the Data[] for the length of the E2E header (e.g. 12 bytes in case of E2E Profile 4). This means the shift distance is fixed \u2013 it depends on the E2E header size \u2013 what is configured here is the number of bits that are to be shifted. This option is defined because the Some/IP header generated by SOME/IP transformer must be, due to compatibility between non-protected and E2E-protected communication, at the same position, which is before E2E header.')
+    UPPER_HEADER_BITS_TO_SHIFT = property(__UPPER_HEADER_BITS_TO_SHIFT.value, __UPPER_HEADER_BITS_TO_SHIFT.set, None, 'This attribute describes the number of upper-header bits to be shifted.\n\nvalue = 0 or not present: shift of upper header is NOT performed.\n\nvalue &gt; 0: the E2E Transformer on the protect-side, takes the first upperHeaderBitsToShift bits from the upper buffer (e.g. SOME/IP header part generated by SOME/IP transformer) and shifts them towards the lower bytes and bits within the Data[] for the length of the E2E header (e.g. 12 bytes in case of E2E Profile 4). This means the shift distance is fixed – it depends on the E2E header size – what is configured here is the number of bits that are to be shifted. This option is defined because the Some/IP header generated by SOME/IP transformer must be, due to compatibility between non-protected and E2E-protected communication, at the same position, which is before E2E header.')
 
     
     # Element {http://autosar.org/schema/r4.0}WINDOW-SIZE uses Python identifier WINDOW_SIZE
@@ -94560,14 +94560,14 @@ The FlexRay AutosarTransport Layer supports several channels. These channels can
     __MINIMUM_MULTICAST_SEPERATION_TIME = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'MINIMUM-MULTICAST-SEPERATION-TIME'), 'MINIMUM_MULTICAST_SEPERATION_TIME', '__httpautosar_orgschemar4_0_FLEXRAY_AR_TP_CHANNEL_httpautosar_orgschemar4_0MINIMUM_MULTICAST_SEPERATION_TIME', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 31082, 9), )
 
     
-    MINIMUM_MULTICAST_SEPERATION_TIME = property(__MINIMUM_MULTICAST_SEPERATION_TIME.value, __MINIMUM_MULTICAST_SEPERATION_TIME.set, None, 'This attribute defines the minimum amount of time between two succeeding CFs of a 1:n segmented transmission in seconds. Valid values are 0, 100\xb5s, 200\xb5s ... 900\xb5s, 1ms, 2ms .. 127ms. The value can be changed at runtime using the FrArTp_ChangeParameter interface.\n\nminimumMulticastSeparationTime must be an integer multiple of the cycle length multiplied with the multiplexing factor, i.e. minimumMulticastSeparationTime = n * cycle * m, where n is an integer &gt;= 0, cycle is FlexrayCluster.cycle, and m is the cycle multiplexor of those cycles where PDUs of the PDU pool are scheduled. \nPlease note: Due to the scheduling strategies of FrTp, minimumMulticastSeparationTime can only be kept to a degree defined by the maximum temporal distance of the PDUs of a PDU pool within one FlexRay cycle.\n\nRange: 0 .. 0.127')
+    MINIMUM_MULTICAST_SEPERATION_TIME = property(__MINIMUM_MULTICAST_SEPERATION_TIME.value, __MINIMUM_MULTICAST_SEPERATION_TIME.set, None, 'This attribute defines the minimum amount of time between two succeeding CFs of a 1:n segmented transmission in seconds. Valid values are 0, 100µs, 200µs ... 900µs, 1ms, 2ms .. 127ms. The value can be changed at runtime using the FrArTp_ChangeParameter interface.\n\nminimumMulticastSeparationTime must be an integer multiple of the cycle length multiplied with the multiplexing factor, i.e. minimumMulticastSeparationTime = n * cycle * m, where n is an integer &gt;= 0, cycle is FlexrayCluster.cycle, and m is the cycle multiplexor of those cycles where PDUs of the PDU pool are scheduled. \nPlease note: Due to the scheduling strategies of FrTp, minimumMulticastSeparationTime can only be kept to a degree defined by the maximum temporal distance of the PDUs of a PDU pool within one FlexRay cycle.\n\nRange: 0 .. 0.127')
 
     
     # Element {http://autosar.org/schema/r4.0}MINIMUM-SEPARATION-TIME uses Python identifier MINIMUM_SEPARATION_TIME
     __MINIMUM_SEPARATION_TIME = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'MINIMUM-SEPARATION-TIME'), 'MINIMUM_SEPARATION_TIME', '__httpautosar_orgschemar4_0_FLEXRAY_AR_TP_CHANNEL_httpautosar_orgschemar4_0MINIMUM_SEPARATION_TIME', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 31093, 9), )
 
     
-    MINIMUM_SEPARATION_TIME = property(__MINIMUM_SEPARATION_TIME.value, __MINIMUM_SEPARATION_TIME.set, None, 'This attribute defines the minimum amount of time between two succeeding CFs of a 1:1 segmented transmission in seconds. Valid values are 0, 100\xb5s, 200\xb5s .. 900\xb5s, 1ms, 2ms .. 127ms. The value can be changed at runtime using the FrArTp_ChangeParameter interface.\n\nThe minimumSeparationTime must be an integer multiple of the cycle length multiplied with the multiplexing factor, i.e. minimumSeparationTime = n * cycle * m, where n is an integer &gt;=0, cycle is FlexrayCluster.cycle, and m is the cycle multiplexor of those cycles where PDUs of the PDU pool are scheduled. \n\nPlease note: Due to the scheduling strategies of FrTp, minimumSeparationTime can only be kept to a degree defined by the maximum temporal distance of the PDUs of a PDU pool within one FlexRay cycle.\n\nRange: 0 .. 0.127')
+    MINIMUM_SEPARATION_TIME = property(__MINIMUM_SEPARATION_TIME.value, __MINIMUM_SEPARATION_TIME.set, None, 'This attribute defines the minimum amount of time between two succeeding CFs of a 1:1 segmented transmission in seconds. Valid values are 0, 100µs, 200µs .. 900µs, 1ms, 2ms .. 127ms. The value can be changed at runtime using the FrArTp_ChangeParameter interface.\n\nThe minimumSeparationTime must be an integer multiple of the cycle length multiplied with the multiplexing factor, i.e. minimumSeparationTime = n * cycle * m, where n is an integer &gt;=0, cycle is FlexrayCluster.cycle, and m is the cycle multiplexor of those cycles where PDUs of the PDU pool are scheduled. \n\nPlease note: Due to the scheduling strategies of FrTp, minimumSeparationTime can only be kept to a degree defined by the maximum temporal distance of the PDUs of a PDU pool within one FlexRay cycle.\n\nRange: 0 .. 0.127')
 
     
     # Element {http://autosar.org/schema/r4.0}MULTICAST-SEGMENTATION uses Python identifier MULTICAST_SEGMENTATION
@@ -110381,7 +110381,7 @@ class LIFE_CYCLE_INFO (pyxb.binding.basis.complexTypeDefinition):
     __USE_INSTEAD_REFS = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'USE-INSTEAD-REFS'), 'USE_INSTEAD_REFS', '__httpautosar_orgschemar4_0_LIFE_CYCLE_INFO_httpautosar_orgschemar4_0USE_INSTEAD_REFS', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 40820, 9), )
 
     
-    USE_INSTEAD_REFS = property(__USE_INSTEAD_REFS.value, __USE_INSTEAD_REFS.set, None, 'Element(s) that should be used instead of the one denoted in  referrable. \n\nOnly relevant in case of life cycle states lcState unlike \u201cvalid\u201d.\nIn case there are multiple references the exact semantics must be individually described in the remark.')
+    USE_INSTEAD_REFS = property(__USE_INSTEAD_REFS.value, __USE_INSTEAD_REFS.set, None, 'Element(s) that should be used instead of the one denoted in  referrable. \n\nOnly relevant in case of life cycle states lcState unlike “valid”.\nIn case there are multiple references the exact semantics must be individually described in the remark.')
 
     
     # Attribute S uses Python identifier S
@@ -136860,14 +136860,14 @@ class SOCKET_CONNECTION (pyxb.binding.basis.complexTypeDefinition):
     __CLIENT_IP_ADDR_FROM_CONNECTION_REQUEST = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'CLIENT-IP-ADDR-FROM-CONNECTION-REQUEST'), 'CLIENT_IP_ADDR_FROM_CONNECTION_REQUEST', '__httpautosar_orgschemar4_0_SOCKET_CONNECTION_httpautosar_orgschemar4_0CLIENT_IP_ADDR_FROM_CONNECTION_REQUEST', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 57428, 9), )
 
     
-    CLIENT_IP_ADDR_FROM_CONNECTION_REQUEST = property(__CLIENT_IP_ADDR_FROM_CONNECTION_REQUEST.value, __CLIENT_IP_ADDR_FROM_CONNECTION_REQUEST.set, None, 'If set to true the Server \u201clearns\u201c the client IP address on connection request. This means that the statically configured IP Address of the related client shall be ignored. If set to false the Server only accepts statically configured IP address, e.g. 192.168.1.2. This means that the statically configured IP Address of the Client shall be used.')
+    CLIENT_IP_ADDR_FROM_CONNECTION_REQUEST = property(__CLIENT_IP_ADDR_FROM_CONNECTION_REQUEST.value, __CLIENT_IP_ADDR_FROM_CONNECTION_REQUEST.set, None, 'If set to true the Server “learns“ the client IP address on connection request. This means that the statically configured IP Address of the related client shall be ignored. If set to false the Server only accepts statically configured IP address, e.g. 192.168.1.2. This means that the statically configured IP Address of the Client shall be used.')
 
     
     # Element {http://autosar.org/schema/r4.0}CLIENT-PORT-FROM-CONNECTION-REQUEST uses Python identifier CLIENT_PORT_FROM_CONNECTION_REQUEST
     __CLIENT_PORT_FROM_CONNECTION_REQUEST = pyxb.binding.content.ElementDeclaration(pyxb.namespace.ExpandedName(Namespace, 'CLIENT-PORT-FROM-CONNECTION-REQUEST'), 'CLIENT_PORT_FROM_CONNECTION_REQUEST', '__httpautosar_orgschemar4_0_SOCKET_CONNECTION_httpautosar_orgschemar4_0CLIENT_PORT_FROM_CONNECTION_REQUEST', False, pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 57434, 9), )
 
     
-    CLIENT_PORT_FROM_CONNECTION_REQUEST = property(__CLIENT_PORT_FROM_CONNECTION_REQUEST.value, __CLIENT_PORT_FROM_CONNECTION_REQUEST.set, None, 'If set to true the Server \u201clearns\u201c the client Port on connection request. This means that the statically configured Port of the related client shall be ignored. If set to false the Server only accepts statically configured Port. This means that the statically configured Port of the Client shall be used.')
+    CLIENT_PORT_FROM_CONNECTION_REQUEST = property(__CLIENT_PORT_FROM_CONNECTION_REQUEST.value, __CLIENT_PORT_FROM_CONNECTION_REQUEST.set, None, 'If set to true the Server “learns“ the client Port on connection request. This means that the statically configured Port of the related client shall be ignored. If set to false the Server only accepts statically configured Port. This means that the statically configured Port of the Client shall be used.')
 
     
     # Element {http://autosar.org/schema/r4.0}CLIENT-PORT-REF uses Python identifier CLIENT_PORT_REF
@@ -357506,13 +357506,13 @@ BUILD_ENGINEERING_OBJECT._Automaton = _BuildAutomaton_823()
 
 BURST_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'MAX-NUMBER-OF-OCCURRENCES'), POSITIVE_INTEGER, scope=BURST_PATTERN_EVENT_TRIGGERING, documentation='The maximum number of event occurrences within the given time interval.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8202, 9)))
 
-BURST_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'MINIMUM-INTER-ARRIVAL-TIME'), MULTIDIMENSIONAL_TIME, scope=BURST_PATTERN_EVENT_TRIGGERING, documentation='The parameter \u201cMinimum Inter-Arrival Time\u201d specifies the minimum distance between subsequent occurrences of the event within the given time interval.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8208, 9)))
+BURST_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'MINIMUM-INTER-ARRIVAL-TIME'), MULTIDIMENSIONAL_TIME, scope=BURST_PATTERN_EVENT_TRIGGERING, documentation='The parameter “Minimum Inter-Arrival Time” specifies the minimum distance between subsequent occurrences of the event within the given time interval.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8208, 9)))
 
-BURST_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-JITTER'), MULTIDIMENSIONAL_TIME, scope=BURST_PATTERN_EVENT_TRIGGERING, documentation='The optional parameter \u201cPattern Jitter\u201d specifies the deviation of the time interval\u2019s starting point from the beginning of the given period. This parameter is only applicable in conjunction with the parameter \u201cPattern Period\u201d.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8214, 9)))
+BURST_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-JITTER'), MULTIDIMENSIONAL_TIME, scope=BURST_PATTERN_EVENT_TRIGGERING, documentation='The optional parameter “Pattern Jitter” specifies the deviation of the time interval’s starting point from the beginning of the given period. This parameter is only applicable in conjunction with the parameter “Pattern Period”.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8214, 9)))
 
-BURST_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-LENGTH'), MULTIDIMENSIONAL_TIME, scope=BURST_PATTERN_EVENT_TRIGGERING, documentation='The parameter \u201cPattern Length\u201d specifies the duration of the time interval within which the event repeatedly occurs. The event occurs at arbitrary points in time within the given time interval.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8220, 9)))
+BURST_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-LENGTH'), MULTIDIMENSIONAL_TIME, scope=BURST_PATTERN_EVENT_TRIGGERING, documentation='The parameter “Pattern Length” specifies the duration of the time interval within which the event repeatedly occurs. The event occurs at arbitrary points in time within the given time interval.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8220, 9)))
 
-BURST_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-PERIOD'), MULTIDIMENSIONAL_TIME, scope=BURST_PATTERN_EVENT_TRIGGERING, documentation='The optional parameter \u201cPattern Period\u201d specifies the time distance between the beginnings of subsequent repetitions of the given burst pattern.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8226, 9)))
+BURST_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-PERIOD'), MULTIDIMENSIONAL_TIME, scope=BURST_PATTERN_EVENT_TRIGGERING, documentation='The optional parameter “Pattern Period” specifies the time distance between the beginnings of subsequent repetitions of the given burst pattern.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8226, 9)))
 
 BURST_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'MIN-NUMBER-OF-OCCURRENCES'), POSITIVE_INTEGER, scope=BURST_PATTERN_EVENT_TRIGGERING, documentation='The minimum number of event occurrences within the given time interval.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 8232, 9)))
 
@@ -394677,11 +394677,11 @@ COLLECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Na
 
 COLLECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'ELEMENT-REFS'), CTD_ANON_143, scope=COLLECTION, documentation='This is an element in the collection. Note that Collection itself is collectable. Therefore collections can be nested.\n\nIn case of category="RELATION" this represents the target end of the relation.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 11584, 9)))
 
-COLLECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'SOURCE-ELEMENT-REFS'), CTD_ANON_144, scope=COLLECTION, documentation='Only if Category = \u201cRELATION\u201d. This represents the source of a relation.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 11605, 9)))
+COLLECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'SOURCE-ELEMENT-REFS'), CTD_ANON_144, scope=COLLECTION, documentation='Only if Category = “RELATION”. This represents the source of a relation.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 11605, 9)))
 
 COLLECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'COLLECTED-INSTANCE-IREFS'), CTD_ANON_145, scope=COLLECTION, documentation='This instance ref supports the use case that a particular instance is part of the collection.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 11624, 9)))
 
-COLLECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'SOURCE-INSTANCE-IREFS'), CTD_ANON_146, scope=COLLECTION, documentation='Only if Category = \u201cRELATION\u201d. This represents the source instance of a relation.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 11635, 9)))
+COLLECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'SOURCE-INSTANCE-IREFS'), CTD_ANON_146, scope=COLLECTION, documentation='Only if Category = “RELATION”. This represents the source instance of a relation.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 11635, 9)))
 
 COLLECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'DESC'), MULTI_LANGUAGE_OVERVIEW_PARAGRAPH, scope=COLLECTION, documentation='This represents a general but brief (one paragraph) description what the object in question is about. It is only one paragraph! Desc is intended to be collected into overview tables. This property helps a human reader to identify the object in question.\n\nMore elaborate documentation, (in particular how the object is built or used) should go to "introduction".', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 36747, 9)))
 
@@ -398400,9 +398400,9 @@ COMPU_SCALES._Automaton = _BuildAutomaton_901()
 
 
 
-CONCRETE_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-JITTER'), MULTIDIMENSIONAL_TIME, scope=CONCRETE_PATTERN_EVENT_TRIGGERING, documentation='The optional parameter \u201cPattern Jitter\u201d specifies the deviation of the time interval\u2019s starting point from the beginning of the given period. This parameter is only applicable in conjunction with the parameter \u201cPattern Period\u201d.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 13146, 9)))
+CONCRETE_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-JITTER'), MULTIDIMENSIONAL_TIME, scope=CONCRETE_PATTERN_EVENT_TRIGGERING, documentation='The optional parameter “Pattern Jitter” specifies the deviation of the time interval’s starting point from the beginning of the given period. This parameter is only applicable in conjunction with the parameter “Pattern Period”.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 13146, 9)))
 
-CONCRETE_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-PERIOD'), MULTIDIMENSIONAL_TIME, scope=CONCRETE_PATTERN_EVENT_TRIGGERING, documentation='The optional parameter \u201cPattern Period\u201d specifies the time distance between the beginnings of subsequent repetitions of the given concrete pattern.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 13152, 9)))
+CONCRETE_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'PATTERN-PERIOD'), MULTIDIMENSIONAL_TIME, scope=CONCRETE_PATTERN_EVENT_TRIGGERING, documentation='The optional parameter “Pattern Period” specifies the time distance between the beginnings of subsequent repetitions of the given concrete pattern.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 13152, 9)))
 
 CONCRETE_PATTERN_EVENT_TRIGGERING._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'OFFSETS'), CTD_ANON_160, scope=CONCRETE_PATTERN_EVENT_TRIGGERING, documentation='The offset for each occurrence of the event in the specified time interval.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 13158, 9)))
 
@@ -471180,7 +471180,7 @@ END_TO_END_TRANSFORMATION_DESCRIPTION._AddElement(pyxb.binding.basis.element(pyx
 
 END_TO_END_TRANSFORMATION_DESCRIPTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'SYNC-COUNTER-INIT'), POSITIVE_INTEGER, scope=END_TO_END_TRANSFORMATION_DESCRIPTION, documentation='Number of checks required for validating the consistency of the counter that must be received with a valid counter (i.e. counter within the allowed lock-in range) after the detection of an unexpected behavior of a received counter.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 28135, 9)))
 
-END_TO_END_TRANSFORMATION_DESCRIPTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'UPPER-HEADER-BITS-TO-SHIFT'), POSITIVE_INTEGER, scope=END_TO_END_TRANSFORMATION_DESCRIPTION, documentation='This attribute describes the number of upper-header bits to be shifted.\n\nvalue = 0 or not present: shift of upper header is NOT performed.\n\nvalue &gt; 0: the E2E Transformer on the protect-side, takes the first upperHeaderBitsToShift bits from the upper buffer (e.g. SOME/IP header part generated by SOME/IP transformer) and shifts them towards the lower bytes and bits within the Data[] for the length of the E2E header (e.g. 12 bytes in case of E2E Profile 4). This means the shift distance is fixed \u2013 it depends on the E2E header size \u2013 what is configured here is the number of bits that are to be shifted. This option is defined because the Some/IP header generated by SOME/IP transformer must be, due to compatibility between non-protected and E2E-protected communication, at the same position, which is before E2E header.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 28141, 9)))
+END_TO_END_TRANSFORMATION_DESCRIPTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'UPPER-HEADER-BITS-TO-SHIFT'), POSITIVE_INTEGER, scope=END_TO_END_TRANSFORMATION_DESCRIPTION, documentation='This attribute describes the number of upper-header bits to be shifted.\n\nvalue = 0 or not present: shift of upper header is NOT performed.\n\nvalue &gt; 0: the E2E Transformer on the protect-side, takes the first upperHeaderBitsToShift bits from the upper buffer (e.g. SOME/IP header part generated by SOME/IP transformer) and shifts them towards the lower bytes and bits within the Data[] for the length of the E2E header (e.g. 12 bytes in case of E2E Profile 4). This means the shift distance is fixed – it depends on the E2E header size – what is configured here is the number of bits that are to be shifted. This option is defined because the Some/IP header generated by SOME/IP transformer must be, due to compatibility between non-protected and E2E-protected communication, at the same position, which is before E2E header.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 28141, 9)))
 
 END_TO_END_TRANSFORMATION_DESCRIPTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'WINDOW-SIZE'), POSITIVE_INTEGER, scope=END_TO_END_TRANSFORMATION_DESCRIPTION, documentation='Size of the monitoring window for the E2E state machine.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 28151, 9)))
 
@@ -481453,9 +481453,9 @@ FLEXRAY_AR_TP_CHANNEL._AddElement(pyxb.binding.basis.element(pyxb.namespace.Expa
 
 FLEXRAY_AR_TP_CHANNEL._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'MAXIMUM-MESSAGE-LENGTH'), MAXIMUM_MESSAGE_LENGTH_TYPE, scope=FLEXRAY_AR_TP_CHANNEL, documentation='This specifies the maximum message length for the particular channel.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 31076, 9)))
 
-FLEXRAY_AR_TP_CHANNEL._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'MINIMUM-MULTICAST-SEPERATION-TIME'), TIME_VALUE, scope=FLEXRAY_AR_TP_CHANNEL, documentation='This attribute defines the minimum amount of time between two succeeding CFs of a 1:n segmented transmission in seconds. Valid values are 0, 100\xb5s, 200\xb5s ... 900\xb5s, 1ms, 2ms .. 127ms. The value can be changed at runtime using the FrArTp_ChangeParameter interface.\n\nminimumMulticastSeparationTime must be an integer multiple of the cycle length multiplied with the multiplexing factor, i.e. minimumMulticastSeparationTime = n * cycle * m, where n is an integer &gt;= 0, cycle is FlexrayCluster.cycle, and m is the cycle multiplexor of those cycles where PDUs of the PDU pool are scheduled. \nPlease note: Due to the scheduling strategies of FrTp, minimumMulticastSeparationTime can only be kept to a degree defined by the maximum temporal distance of the PDUs of a PDU pool within one FlexRay cycle.\n\nRange: 0 .. 0.127', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 31082, 9)))
+FLEXRAY_AR_TP_CHANNEL._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'MINIMUM-MULTICAST-SEPERATION-TIME'), TIME_VALUE, scope=FLEXRAY_AR_TP_CHANNEL, documentation='This attribute defines the minimum amount of time between two succeeding CFs of a 1:n segmented transmission in seconds. Valid values are 0, 100µs, 200µs ... 900µs, 1ms, 2ms .. 127ms. The value can be changed at runtime using the FrArTp_ChangeParameter interface.\n\nminimumMulticastSeparationTime must be an integer multiple of the cycle length multiplied with the multiplexing factor, i.e. minimumMulticastSeparationTime = n * cycle * m, where n is an integer &gt;= 0, cycle is FlexrayCluster.cycle, and m is the cycle multiplexor of those cycles where PDUs of the PDU pool are scheduled. \nPlease note: Due to the scheduling strategies of FrTp, minimumMulticastSeparationTime can only be kept to a degree defined by the maximum temporal distance of the PDUs of a PDU pool within one FlexRay cycle.\n\nRange: 0 .. 0.127', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 31082, 9)))
 
-FLEXRAY_AR_TP_CHANNEL._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'MINIMUM-SEPARATION-TIME'), TIME_VALUE, scope=FLEXRAY_AR_TP_CHANNEL, documentation='This attribute defines the minimum amount of time between two succeeding CFs of a 1:1 segmented transmission in seconds. Valid values are 0, 100\xb5s, 200\xb5s .. 900\xb5s, 1ms, 2ms .. 127ms. The value can be changed at runtime using the FrArTp_ChangeParameter interface.\n\nThe minimumSeparationTime must be an integer multiple of the cycle length multiplied with the multiplexing factor, i.e. minimumSeparationTime = n * cycle * m, where n is an integer &gt;=0, cycle is FlexrayCluster.cycle, and m is the cycle multiplexor of those cycles where PDUs of the PDU pool are scheduled. \n\nPlease note: Due to the scheduling strategies of FrTp, minimumSeparationTime can only be kept to a degree defined by the maximum temporal distance of the PDUs of a PDU pool within one FlexRay cycle.\n\nRange: 0 .. 0.127', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 31093, 9)))
+FLEXRAY_AR_TP_CHANNEL._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'MINIMUM-SEPARATION-TIME'), TIME_VALUE, scope=FLEXRAY_AR_TP_CHANNEL, documentation='This attribute defines the minimum amount of time between two succeeding CFs of a 1:1 segmented transmission in seconds. Valid values are 0, 100µs, 200µs .. 900µs, 1ms, 2ms .. 127ms. The value can be changed at runtime using the FrArTp_ChangeParameter interface.\n\nThe minimumSeparationTime must be an integer multiple of the cycle length multiplied with the multiplexing factor, i.e. minimumSeparationTime = n * cycle * m, where n is an integer &gt;=0, cycle is FlexrayCluster.cycle, and m is the cycle multiplexor of those cycles where PDUs of the PDU pool are scheduled. \n\nPlease note: Due to the scheduling strategies of FrTp, minimumSeparationTime can only be kept to a degree defined by the maximum temporal distance of the PDUs of a PDU pool within one FlexRay cycle.\n\nRange: 0 .. 0.127', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 31093, 9)))
 
 FLEXRAY_AR_TP_CHANNEL._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'MULTICAST-SEGMENTATION'), BOOLEAN, scope=FLEXRAY_AR_TP_CHANNEL, documentation='This attribute defines whether segmentation within a 1:n connection is allowed or not.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 31105, 9)))
 
@@ -517236,7 +517236,7 @@ LIFE_CYCLE_INFO._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedNa
 
 LIFE_CYCLE_INFO._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'REMARK'), DOCUMENTATION_BLOCK, scope=LIFE_CYCLE_INFO, documentation='Remark describing for example \n* why the element was given the specified life cycle\n* the semantics of useInstead', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 40812, 9)))
 
-LIFE_CYCLE_INFO._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'USE-INSTEAD-REFS'), CTD_ANON_440, scope=LIFE_CYCLE_INFO, documentation='Element(s) that should be used instead of the one denoted in  referrable. \n\nOnly relevant in case of life cycle states lcState unlike \u201cvalid\u201d.\nIn case there are multiple references the exact semantics must be individually described in the remark.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 40820, 9)))
+LIFE_CYCLE_INFO._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'USE-INSTEAD-REFS'), CTD_ANON_440, scope=LIFE_CYCLE_INFO, documentation='Element(s) that should be used instead of the one denoted in  referrable. \n\nOnly relevant in case of life cycle states lcState unlike “valid”.\nIn case there are multiple references the exact semantics must be individually described in the remark.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 40820, 9)))
 
 def _BuildAutomaton_1335 ():
     # Remove this helper function from the namespace after it is invoked
@@ -577426,9 +577426,9 @@ SOCKET_CONNECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.Expanded
 
 SOCKET_CONNECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'AUTOSAR-CONNECTOR'), SO_AD_CONNECTOR_TYPE, scope=SOCKET_CONNECTION, documentation='This attribute is deprecated and will be removed in future.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 57422, 9)))
 
-SOCKET_CONNECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'CLIENT-IP-ADDR-FROM-CONNECTION-REQUEST'), BOOLEAN, scope=SOCKET_CONNECTION, documentation='If set to true the Server \u201clearns\u201c the client IP address on connection request. This means that the statically configured IP Address of the related client shall be ignored. If set to false the Server only accepts statically configured IP address, e.g. 192.168.1.2. This means that the statically configured IP Address of the Client shall be used.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 57428, 9)))
+SOCKET_CONNECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'CLIENT-IP-ADDR-FROM-CONNECTION-REQUEST'), BOOLEAN, scope=SOCKET_CONNECTION, documentation='If set to true the Server “learns“ the client IP address on connection request. This means that the statically configured IP Address of the related client shall be ignored. If set to false the Server only accepts statically configured IP address, e.g. 192.168.1.2. This means that the statically configured IP Address of the Client shall be used.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 57428, 9)))
 
-SOCKET_CONNECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'CLIENT-PORT-FROM-CONNECTION-REQUEST'), BOOLEAN, scope=SOCKET_CONNECTION, documentation='If set to true the Server \u201clearns\u201c the client Port on connection request. This means that the statically configured Port of the related client shall be ignored. If set to false the Server only accepts statically configured Port. This means that the statically configured Port of the Client shall be used.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 57434, 9)))
+SOCKET_CONNECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'CLIENT-PORT-FROM-CONNECTION-REQUEST'), BOOLEAN, scope=SOCKET_CONNECTION, documentation='If set to true the Server “learns“ the client Port on connection request. This means that the statically configured Port of the related client shall be ignored. If set to false the Server only accepts statically configured Port. This means that the statically configured Port of the Client shall be used.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 57434, 9)))
 
 SOCKET_CONNECTION._AddElement(pyxb.binding.basis.element(pyxb.namespace.ExpandedName(Namespace, 'CLIENT-PORT-REF'), CTD_ANON_1359, scope=SOCKET_CONNECTION, documentation='Client Port for TCP/UDP connection in an abstract communication sense. The client is the major requester of the communication. Please note that the client may also produce data.', location=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 57440, 9)))
 
@@ -586508,175 +586508,93 @@ def _BuildAutomaton_1627 ():
     import pyxb.utils.fac as fac
 
     counters = set()
-    cc_0 = fac.CounterCondition(min=0, max=None, metadata=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 60519, 6))
+    cc_0 = fac.CounterCondition(min=0, max=None, metadata=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 60471, 9))
     counters.add(cc_0)
-    cc_1 = fac.CounterCondition(min=0, max=None, metadata=pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 60471, 9))
-    counters.add(cc_1)
     states = []
     final_update = set()
     final_update.add(fac.UpdateInstruction(cc_0, False))
-    final_update.add(fac.UpdateInstruction(cc_1, False))
     symbol = pyxb.binding.content.ElementUse(SW_VALUES._UseForTag(pyxb.namespace.ExpandedName(Namespace, 'VTF')), pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 60472, 12))
     st_0 = fac.State(symbol, is_initial=True, final_update=final_update, is_unordered_catenation=False)
     states.append(st_0)
     final_update = set()
     final_update.add(fac.UpdateInstruction(cc_0, False))
-    final_update.add(fac.UpdateInstruction(cc_1, False))
     symbol = pyxb.binding.content.ElementUse(SW_VALUES._UseForTag(pyxb.namespace.ExpandedName(Namespace, 'VF')), pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 60481, 12))
     st_1 = fac.State(symbol, is_initial=True, final_update=final_update, is_unordered_catenation=False)
     states.append(st_1)
     final_update = set()
     final_update.add(fac.UpdateInstruction(cc_0, False))
-    final_update.add(fac.UpdateInstruction(cc_1, False))
     symbol = pyxb.binding.content.ElementUse(SW_VALUES._UseForTag(pyxb.namespace.ExpandedName(Namespace, 'VT')), pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 60487, 12))
     st_2 = fac.State(symbol, is_initial=True, final_update=final_update, is_unordered_catenation=False)
     states.append(st_2)
     final_update = set()
     final_update.add(fac.UpdateInstruction(cc_0, False))
-    final_update.add(fac.UpdateInstruction(cc_1, False))
     symbol = pyxb.binding.content.ElementUse(SW_VALUES._UseForTag(pyxb.namespace.ExpandedName(Namespace, 'V')), pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 60493, 12))
     st_3 = fac.State(symbol, is_initial=True, final_update=final_update, is_unordered_catenation=False)
     states.append(st_3)
     final_update = set()
     final_update.add(fac.UpdateInstruction(cc_0, False))
-    final_update.add(fac.UpdateInstruction(cc_1, False))
     symbol = pyxb.binding.content.ElementUse(SW_VALUES._UseForTag(pyxb.namespace.ExpandedName(Namespace, 'VG')), pyxb.utils.utility.Location('AUTOSAR_4-2-2.xsd', 60499, 12))
     st_4 = fac.State(symbol, is_initial=True, final_update=final_update, is_unordered_catenation=False)
     states.append(st_4)
     transitions = []
     transitions.append(fac.Transition(st_0, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_0, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_1, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_1, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_2, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_2, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_3, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_3, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_4, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_4, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     st_0._set_transitionSet(transitions)
     transitions = []
     transitions.append(fac.Transition(st_0, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_0, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_1, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_1, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_2, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_2, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_3, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_3, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_4, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_4, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     st_1._set_transitionSet(transitions)
     transitions = []
     transitions.append(fac.Transition(st_0, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_0, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_1, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_1, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_2, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_2, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_3, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_3, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_4, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_4, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     st_2._set_transitionSet(transitions)
     transitions = []
     transitions.append(fac.Transition(st_0, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_0, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_1, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_1, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_2, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_2, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_3, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_3, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_4, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_4, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     st_3._set_transitionSet(transitions)
     transitions = []
     transitions.append(fac.Transition(st_0, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_0, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_1, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_1, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_2, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_2, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_3, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_3, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     transitions.append(fac.Transition(st_4, [
-        fac.UpdateInstruction(cc_0, True),
-        fac.UpdateInstruction(cc_1, False) ]))
-    transitions.append(fac.Transition(st_4, [
-        fac.UpdateInstruction(cc_1, True) ]))
+        fac.UpdateInstruction(cc_0, True) ]))
     st_4._set_transitionSet(transitions)
     return fac.Automaton(states, counters, True, containing_state=None)
 SW_VALUES._Automaton = _BuildAutomaton_1627()
