@@ -1221,7 +1221,7 @@ class model_namedcontainer(model_container):
 			if len(self._missingDests[self.name()])==0:
 				del self._missingDests[self.name()]		
 	def references(self):
-		return self._refs
+		return ModelList(self._refs)
 	@property
 	def ecuc(self):
 		if hasattr(self,'_ecuc'):
