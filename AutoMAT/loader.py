@@ -21,6 +21,7 @@ import sys
 import xml
 from pyxb.exceptions_ import ValidationError
 import signal
+import os
 
 #must be top level function to make it picklable
 def _readFile(arg):
@@ -260,13 +261,11 @@ if __name__ == '__main__':
 	loader=None
 	if args.client_mode is False:
 		for dir in args.dirs:
-			import os
 			files = (os.path.join(dir, name)
 	             for name in os.listdir(dir)
 	             if name.endswith(".arxml"))
 			args.arxml.extend(files)
 		for dir in args.basedirs:
-			import os
 			files = (os.path.join(root, name)
 	             for root, dirs, files in os.walk(dir)
 	             for name in files
@@ -308,7 +307,8 @@ if __name__ == '__main__':
 				vprint('execute :' + script)
 				script = script.split()
 				loader.configureAutoMAT()
-				mymodule = SourceFileLoader('script', script[0]).load_module()
+				scriptname=os.path.abspath(script[0])
+				mymodule = SourceFileLoader('script', scriptname).load_module()
 				if hasattr(mymodule,'main'):
 					ret=mymodule.main(script[1:])
 					if isinstance(ret,int) and ret > 0:

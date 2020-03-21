@@ -127,7 +127,7 @@ class ModelList (list):
 			setattr(val,name,value)
 	def __getattr__(self, name):
 		if len(self) == 0:
-			return ModelNone
+			return ModelList()
 		try:
 			attr = getattr(self[0],name)
 			if not isinstance(attr, ModelList) and callable(attr):
@@ -1046,8 +1046,10 @@ class model_ref(modelbase,modelbase_value):
 	def _value2string(cls, value):
 		return str(value)
 		
+if __debug__:
+	_debug_cnt=0
 class model_container(modelbase):
-	__slots__=('_siblings',)
+	__slots__=('_siblings')
 	#_siblings=None
 	def _set_sibling(self,oc):
 		name=oc.values().__iter__().__next__().elementDeclaration.id()
@@ -1168,18 +1170,28 @@ class model_container(modelbase):
 		return ret
 
 	def __getattr__(self,name):
-		ret=ModelList(x for x in self._siblings if x.type_name()==name)
-		if len(ret) > 0:
-			if next(iter(ret[0]._content.values())).elementDeclaration.isPlural():
-				if isinstance(ret[0],model_namedcontainer):
-					return NamedContainerList(ret)
-				return ret
+		try:
+			if __debug__:
+				global _debug_cnt
+				_debug_cnt+=1
+				if _debug_cnt > 100:
+					raise AssertionError(f'Recursive call of __getattr__, trying to get a member called {name} from a object of type {type(self).__str__()}')
+			ret=ModelList(x for x in self._siblings if x.type_name()==name)
+			if len(ret) > 0:
+				if next(iter(ret[0]._content.values())).elementDeclaration.isPlural():
+					if isinstance(ret[0],model_namedcontainer):
+						ret=NamedContainerList(ret)
+				else:
+					ret=ret[0]
 			else:
-				return ret[0]
-		else:
-			if name in self.sibling_type_names():
-				return ModelNone
-		return super().__getattr__(name)
+				if name in self.sibling_type_names():
+					ret=ModelNone
+				else:
+					ret=super().__getattr__(name)
+			return ret
+		finally:
+			if __debug__:
+				_debug_cnt-=1
 
 class model_referencebasecontainer(model_container):
 	__slots__=('_relrefs')
@@ -1290,6 +1302,7 @@ class model_mixed(model_container,modelbase_value):
 		return f'"{str(self.value)}"**<{self.type_name()}@{self.abspath()}>**'
 	def __init__(self,ocs,parent):
 		self._values={}
+		model_container.__init__(self,ocs,parent)
 		for fileInfo,oc in ocs.items():
 			val=next((o for o in oc.value.orderedContent() if type(o) == pyxb.binding.basis.NonElementContent), None)
 			if val!=None:
@@ -1300,7 +1313,6 @@ class model_mixed(model_container,modelbase_value):
 						continue
 				self._values[fileInfo]=val
 				continue
-		model_container.__init__(self,ocs,parent)
 		
 	def _merge(self, oc,fileInfo):
 		val=next((o for o in oc.value.orderedContent() if type(o) == pyxb.binding.basis.NonElementContent), None)
@@ -1726,7 +1738,7 @@ class modelbase_conf():
 	def __eq__(self,other):
 		return type(self) is type(other) and self._xml is other._xml
 	def __ne__(self, obj):
-		return not self == ob
+		return not self == obj
 class _modelbase_conf_containerbase_metaclass(type):
 	def __dir__(cls):
 		ret=set()

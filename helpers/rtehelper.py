@@ -25,18 +25,21 @@ def RunnableApiClose():
 	return '#endif // RTE_RUNNABLEAPI\n'
 
 def TYPE(_type, internalBehavior=None):
-	if _type.type_name() == 'MODE-DECLARATION-GROUP':
+	if isinstance(_type,autosar_r4p0.MODE_DECLARATION_GROUP):
 		return _VALUE_TYPE(_type, internalBehavior)
-	elif _type.type_name() == 'SW-BASE-TYPE':
+	elif isinstance(_type,autosar_r4p0.SW_BASE_TYPE):
 		return _BASE_TYPE(_type,internalBehavior)
 	type_ref=_type
-	while type_ref.CATEGORY.value() == 'TYPE_REFERENCE':
-		type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest()
-	if type_ref.CATEGORY.value() == 'VALUE':
+	while type_ref.CATEGORY.value == 'TYPE_REFERENCE':
+		type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest
+	CATEGORY=type_ref.CATEGORY.value
+	if CATEGORY in ('VALUE','BOOLEAN'):
 		return _VALUE_TYPE(_type, internalBehavior)
-	elif type_ref.CATEGORY.value() == 'ARRAY':
+	elif CATEGORY=='ARRAY':
 		return _ARRAY_TYPE(_type, internalBehavior)
-	elif type_ref.CATEGORY.value() == 'DATA_REFERENCE':
+	elif CATEGORY in ('COM_AXIS','CURVE','MAP'):
+		return _CALIB_ARRAY_TYPE(_type, internalBehavior)
+	elif CATEGORY == 'DATA_REFERENCE':
 		return _PTR_TYPE(_type, internalBehavior)
 	else:
 		print(f'Error: unsupported type {_type.name()}')
@@ -47,7 +50,7 @@ class _TYPE():
 	_type=None
 	#_int_beh=None
 	def isAppl(self):
-		return self._type.type_name() is not 'IMPLEMENTATION-DATA-TYPE'
+		return not isinstance(self._type,autosar_r4p0.IMPLEMENTATION_DATA_TYPE)
 	def name(self):
 		return self._type.name()
 	def impl_name(self):
@@ -59,20 +62,21 @@ class _VALUE_TYPE(_TYPE):
 	def __init__(self,type_ref, internalBehavior=None):
 		self._type=type_ref
 		# internalBehaviour only needed for application data types
-		if type_ref.type_name() == 'APPLICATION-PRIMITIVE-DATA-TYPE':
-			self._compu=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
-			if internalBehavior is not None:
-				type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
-		elif type_ref.type_name() == 'MODE-DECLARATION-GROUP':
-			if internalBehavior is not None:
-				type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().MODE_REQUEST_TYPE_MAPS.MODE_REQUEST_TYPE_MAP.next(lambda self: self.MODE_GROUP_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
+		if isinstance(type_ref,autosar_r4p0.APPLICATION_PRIMITIVE_DATA_TYPE):
+			self._compu=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest
+			if internalBehavior is None:
+				assert internalBehavior is not None
+			type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest.DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest
+		elif isinstance(type_ref,autosar_r4p0.MODE_DECLARATION_GROUP):
+			assert internalBehavior is not None
+			type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest.MODE_REQUEST_TYPE_MAPS.MODE_REQUEST_TYPE_MAP.next(lambda self: self.MODE_GROUP_REF.dest == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest
 		else:
 			self._compu=ModelList()
-		#if type_ref.CATEGORY.value() == 'ARRAY' and 
+		#if type_ref.CATEGORY.value == 'ARRAY' and 
 		self._impl_type=type_ref
-		while type_ref.CATEGORY.value() == 'TYPE_REFERENCE':
-			type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest()
-		self._type_base=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
+		while type_ref.CATEGORY.value == 'TYPE_REFERENCE':
+			type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest
+		self._type_base=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest
 		#self._int_beh=internalBehavior
 	def isArray(self):
 		return False
@@ -81,32 +85,38 @@ class _VALUE_TYPE(_TYPE):
 	def isPrimitive(self):
 		return True
 	def isAtomic(self):
-		return int(self._type_base.BASE_TYPE_SIZE.value()) <= 64
+		return int(self._type_base.BASE_TYPE_SIZE.value) <= 64
 	def base_isSigned(self):
-		return self._type_base.BASE_TYPE_ENCODING.value() in ('2C','IEEE754')
+		return self._type_base.BASE_TYPE_ENCODING.value in ('2C','IEEE754')
 	def base_isFloat(self):
-		return self._type_base.BASE_TYPE_ENCODING.value() == 'IEEE754'
+		return self._type_base.BASE_TYPE_ENCODING.value == 'IEEE754'
 	def base_isBoolean(self):
-		return self._type_base.BASE_TYPE_ENCODING.value() == 'BOOLEAN'
+		return self._type_base.BASE_TYPE_ENCODING.value == 'BOOLEAN'
 	def base_size(self):
-		return int(self._type_base.BASE_TYPE_SIZE.value())
+		try:
+			return int(self._type_base.BASE_TYPE_SIZE.value)
+		except:
+			raise
 	def scale_val(self,val):
-		if self._compu.CATEGORY.value() == 'LINEAR':
-			toF = float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
-			toO=float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value().default('0')) / float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+		if self._compu.CATEGORY.value == 'LINEAR':
+			val=float(val)
+			toF = float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value.default('1')) / float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value.default('1'))
+			toO=float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value.default('0')) / float(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value.default('1'))
 			val=(val+toO)/toF
-		return val
-	def str2val(self,valuestring):
-		if self.base_isFloat():
-			return float(valuestring.default('0'))
-		elif self.base_isBoolean():
-			val = valuestring.default('False').lower()
-			if val in ('true','false'):
-				return val=='true'
-			else:
-				return int(val,0)
+			if not self.base_isFloat():
+				val=round(val)
 		else:
-			return int(valuestring.default('0'),0)
+			if self.base_isFloat():
+				val=float(val.default('0'))
+			elif self.base_isBoolean():
+				val=val.default('False').lower()
+				if val in ('true','false'):
+					val=val=='true'
+				else:
+					val=int(val,0)
+			else:
+				val=int(val.default('0'),0)
+		return val
 	def print_val(self,val):
 		if self.base_isFloat():
 			return str(val)
@@ -119,22 +129,20 @@ class _VALUE_TYPE(_TYPE):
 		
 	def VALUE2str(self,VALUE_SPEC):
 		while not VALUE_SPEC.CONSTANT_REFERENCE.isNone():
-			VALUE_SPEC=VALUE_SPEC.CONSTANT_REFERENCE.CONSTANT_REF.dest().VALUE_SPEC
+			VALUE_SPEC=VALUE_SPEC.CONSTANT_REFERENCE.CONSTANT_REF.dest.VALUE_SPEC
 		if not VALUE_SPEC.APPLICATION_VALUE_SPECIFICATION.isNone():
-			val=self.str2val(VALUE_SPEC.APPLICATION_VALUE_SPECIFICATION.VALUE.value())
-			val=self.scale_val(val)
+			val=self.scale_val(VALUE_SPEC.APPLICATION_VALUE_SPECIFICATION.SW_VALUE_CONT.SW_VALUES_PHYS.V[0].value)
 		elif not VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.isNone():
-			val=self.str2val(VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value())
-			val=self.scale_val(val)
+			val=self.scale_val(VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value)
 		else:
 			val=0.0
 		return self.print_val(val)
 	def isLinear(self):
 		if self._compu.isNone():
 			return True
-		if self._compu.CATEGORY.value() == 'LINEAR':
+		if self._compu.CATEGORY.value == 'LINEAR':
 			return True
-		if self._compu.CATEGORY.value() == 'RATIONAL':
+		if self._compu.CATEGORY.value == 'RATIONAL':
 			if(self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V.__len__() <= 2 and
 			   self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V.__len__() <= 1):
 				return True
@@ -147,9 +155,9 @@ class _VALUE_TYPE(_TYPE):
 		if fromT.isLinear() and self.isLinear():
 			fromCoffs=fromT._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0]
 			toCoffs=self._compu.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0]
-			if(fromCoffs.COMPU_NUMERATOR.V[0].value().default('0') != toCoffs.COMPU_NUMERATOR.V[0].value().default('0') or
-			   fromCoffs.COMPU_NUMERATOR.V[1].value().default('1') != toCoffs.COMPU_NUMERATOR.V[1].value().default('1') or
-			   fromCoffs.COMPU_DENOMINATOR.V[0].value().default('1') != toCoffs.COMPU_DENOMINATOR.V[0].value().default('1')):
+			if(fromCoffs.COMPU_NUMERATOR.V[0].value.default('0') != toCoffs.COMPU_NUMERATOR.V[0].value.default('0') or
+			   fromCoffs.COMPU_NUMERATOR.V[1].value.default('1') != toCoffs.COMPU_NUMERATOR.V[1].value.default('1') or
+			   fromCoffs.COMPU_DENOMINATOR.V[0].value.default('1') != toCoffs.COMPU_DENOMINATOR.V[0].value.default('1')):
 				return True
 			else:
 				return False
@@ -164,10 +172,10 @@ class _VALUE_TYPE(_TYPE):
 		toC=toT._compu
 		res=f'({toT.impl_name()})('
 		if fromT.isLinear() and toT.isLinear():
-			fromF = float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
-			toF = float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value().default('1')) / float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
-			fromO=float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value().default('0')) / float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
-			toO=float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value().default('0')) / float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value().default('1'))
+			fromF = float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value.default('1')) / float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value.default('1'))
+			toF = float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[1].value.default('1')) / float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value.default('1'))
+			fromO=float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value.default('0')) / float(fromC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value.default('1'))
+			toO=float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_NUMERATOR.V[0].value.default('0')) / float(toC.COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE.COMPU_RATIONAL_COEFFS[0].COMPU_DENOMINATOR.V[0].value.default('1'))
 			offset = (fromO-toO)/toF
 			if fromT.base_isFloat() or toT.base_isFloat():
 				if fromF != toF:
@@ -206,15 +214,61 @@ class _VALUE_TYPE(_TYPE):
 		res+=')'
 		return res
 
+class _CALIB_ARRAY_TYPE(_VALUE_TYPE):
+	_elementType=None
+	_size=0
+	def __init__(self,type_ref, internalBehavior=None):
+		self._type=type_ref
+		# internalBehaviour only needed for application data types
+		assert isinstance(type_ref,autosar_r4p0.APPLICATION_PRIMITIVE_DATA_TYPE),f'Only primitive appl types may have a category {type_ref.CATEGORY.value}'
+		if type_ref.CATEGORY.value=='COM_AXIS':
+			self._compu=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].SW_CALPRM_AXIS_SET.SW_CALPRM_AXIS[0].SW_AXIS_INDIVIDUAL.COMPU_METHOD_REF.dest
+		elif type_ref.CATEGORY.value=='CURVE':
+			self._compu=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest
+		elif type_ref.CATEGORY.value=='MAP':
+			self._compu=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest
+		assert internalBehavior is not None
+		type_ref=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest.DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest
+		#if type_ref.CATEGORY.value == 'ARRAY' and 
+		self._impl_type=type_ref
+		while type_ref.CATEGORY.value=='TYPE_REFERENCE':
+			type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest
+		assert type_ref.CATEGORY.value=='ARRAY'
+		self._size=int(type_ref.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].ARRAY_SIZE.value)
+		self._elementType=TYPE(type_ref.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest)
+		self._elementType._compu=self._compu
+		self._type_base=self._elementType._type_base
+	def isArray(self):
+		return True
+	def isPrimitive(self):
+		return False
+	def isAtomic(self):
+		return False
+	def element_type(self):
+		return self._elementType
+	def VALUE2str(self,VALUE_SPEC):
+		while not VALUE_SPEC.CONSTANT_REFERENCE.isNone():
+			VALUE_SPEC=VALUE_SPEC.CONSTANT_REFERENCE.CONSTANT_REF.dest.VALUE_SPEC
+		vals=[]
+		if not VALUE_SPEC.APPLICATION_VALUE_SPECIFICATION.isNone():
+			for physval in VALUE_SPEC.APPLICATION_VALUE_SPECIFICATION.SW_VALUE_CONT.SW_VALUES_PHYS.siblings():
+				val=self.scale_val(physval.value)
+				vals.append(str(val))
+		elif not VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.isNone():
+			val=self.scale_val(VALUE_SPEC.NUMERICAL_VALUE_SPECIFICATION.VALUE.value)
+		else:
+			raise AssertionError('Unsupported data type')
+		return f'{{{", ".join(vals)}}}'
+
 class _PTR_TYPE(_VALUE_TYPE):
 	# todo: implement full support for ptr elements
 	_ptr_type=None
 	def __init__(self,type_ref, internalBehavior=None):
 		swdatadefprops=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].SW_POINTER_TARGET_PROPS
-		if swdatadefprops.TARGET_CATEGORY.value()=='VALUE':
-			self._ptr_type=TYPE(swdatadefprops.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest(),internalBehavior)
-		elif swdatadefprops.TARGET_CATEGORY.value()=='TYPE_REFERENCE':
-			self._ptr_type=TYPE(swdatadefprops.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest(),internalBehavior)
+		if swdatadefprops.TARGET_CATEGORY.value in ('VALUE','BOOLEAN'):
+			self._ptr_type=TYPE(swdatadefprops.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest,internalBehavior)
+		elif swdatadefprops.TARGET_CATEGORY.value=='TYPE_REFERENCE':
+			self._ptr_type=TYPE(swdatadefprops.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest,internalBehavior)
 		else:
 			print('Error: Not supported pointer ref element type')
 		self._type=type_ref
@@ -234,19 +288,25 @@ class _ARRAY_TYPE(_TYPE):
 	def __init__(self,type_ref, internalBehavior):
 		self._type=type_ref
 		# internalBehaviour only needed for application data types
-		if type_ref.type_name() == 'APPLICATION-ARRAY-DATA-TYPE':
-			#self._compu=type_ref.ELEMENT.TYPE_TREF.dest().SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest()
-			self._elementType=TYPE(type_ref.ELEMENT.TYPE_TREF.dest(),internalBehavior)
-			self._size=int(type_ref.ELEMENT.MAX_NUMBER_OF_ELEMENTS.value())
+		if isinstance(type_ref,autosar_r4p0.APPLICATION_ARRAY_DATA_TYPE):
+			#self._compu=type_ref.ELEMENT.TYPE_TREF.dest.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest
+			self._elementType=TYPE(type_ref.ELEMENT.TYPE_TREF.dest,internalBehavior)
+			self._size=int(type_ref.ELEMENT.MAX_NUMBER_OF_ELEMENTS.value)
 			if internalBehavior is not None:
-				self._impl_type=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest().DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest() == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest()
+				self._impl_type=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest.DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest
+		elif isinstance(type_ref,autosar_r4p0.APPLICATION_PRIMITIVE_DATA_TYPE):
+			#self._compu=type_ref.ELEMENT.TYPE_TREF.dest.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest
+			self._elementType=TYPE(type_ref.ELEMENT.TYPE_TREF.dest,internalBehavior)
+			self._size=int(type_ref.ELEMENT.MAX_NUMBER_OF_ELEMENTS.value)
+			if internalBehavior is not None:
+				self._impl_type=internalBehavior.DATA_TYPE_MAPPING_REFS.DATA_TYPE_MAPPING_REF.dest.DATA_TYPE_MAPS.DATA_TYPE_MAP.next(lambda self: self.APPLICATION_DATA_TYPE_REF.dest == type_ref).IMPLEMENTATION_DATA_TYPE_REF.dest
 		else:
 			self._impl_type=type_ref
-			while type_ref.CATEGORY.value() == 'TYPE_REFERENCE':
-				type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest()
-			self._size=int(type_ref.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].ARRAY_SIZE.value())
-			self._elementType=TYPE(type_ref.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest())
-		#self._type_base=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest()
+			while type_ref.CATEGORY.value == 'TYPE_REFERENCE':
+				type_ref = type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest
+			self._size=int(type_ref.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].ARRAY_SIZE.value)
+			self._elementType=TYPE(type_ref.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[0].SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest)
+		#self._type_base=type_ref.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest
 		#self._int_beh=internalBehavior
 	def isArray(self):
 		return True
@@ -258,25 +318,13 @@ class _ARRAY_TYPE(_TYPE):
 		return False
 	def element_type(self):
 		return self._elementType
-	def str2val(self,valuestring):
-		if self.base_isFloat():
-			return float(valuestring.default('0'))
-		elif self.base_isBoolean():
-			val = valuestring.default('False').lower()
-			if val in ('true','false'):
-				return val=='true'
-			else:
-				return int(val,0)
-		else:
-			return int(valuestring.default('0'),0)
 		
 	def VALUE2str(self,VALUE_SPEC):
 		while not VALUE_SPEC.CONSTANT_REFERENCE.isNone():
-			VALUE_SPEC=VALUE_SPEC.CONSTANT_REFERENCE.CONSTANT_REF.dest().VALUE_SPEC
+			VALUE_SPEC=VALUE_SPEC.CONSTANT_REFERENCE.CONSTANT_REF.dest.VALUE_SPEC
 		vals=[]
 		for val in VALUE_SPEC.ARRAY_VALUE_SPECIFICATION.ELEMENTS.NUMERICAL_VALUE_SPECIFICATION:
-			val=self._elementType.str2val(val.VALUE.value())
-			val=self._elementType.scale_val(val)
+			val=self._elementType.scale_val(val.VALUE.value)
 			vals.append(self._elementType.print_val(val))
 		return f'{{{", ".join(vals)}}}'
 			
@@ -300,7 +348,7 @@ def ReferencedObjects(obj):
 	def CreateRefs(obj, reflist):
 		reflist[obj.type_name()].append(obj)
 		if type(obj) is AutoMAT._model_ref:
-			CreateRefs(obj.dest(), reflist)
+			CreateRefs(obj.dest, reflist)
 		else:
 			for sibling in obj.siblings():
 				CreateRefs(sibling,reflist)
@@ -314,7 +362,7 @@ class OsTask():
 	_tasks={}
 	def __init__(self, task):
 		self._task=task
-		self.prio=task.OsTaskPriority.value()
+		self.prio=task.OsTaskPriority.value
 	@staticmethod
 	def get(task):
 		if task in OsTask._tasks:
