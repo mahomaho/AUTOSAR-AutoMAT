@@ -581,10 +581,8 @@ class CSV():
 		reftypes.extend(self._internal_behavior.siblings().PARAMETER_DATA_PROTOTYPE.TYPE_TREF.dest)
 		refs={}
 		for reftype in reftypes:
-			refs[reftype.name()]=reftype
-		
-
-		
+			if reftype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest.CATEGORY.value=='TEXTTABLE':
+				refs[reftype.name()]=reftype
 		#refs=ReferencedObjects(self._internal_behavior)
 		scales={}
 		#for scale in (refs['APPLICATION-PRIMITIVE-DATA-TYPE'] + refs['IMPLEMENTATION-DATA-TYPE']).SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL.COMPU_METHOD_REF.dest.select(lambda e:e.CATEGORY.value == 'TEXTTABLE').COMPU_INTERNAL_TO_PHYS.COMPU_SCALES.COMPU_SCALE:
@@ -606,9 +604,6 @@ class CSV():
 				#define {name} {val}
 				#endif // {name}
 				'''
-		c << f'''
-#endif // RTE_{self._csv.name().upper()}_TYPE_H
-'''
 		# get all the used mode ports
 		refmodedeclgroups=set(interfaces.MODE_GROUP.TYPE_TREF.dest)
 		for modedeclgroup in refmodedeclgroups:
@@ -629,6 +624,9 @@ class CSV():
 				#define RTE_TRANSITION_{modedeclgroup.name()} {len(modedeclgroup.MODE_DECLARATIONS.MODE_DECLARATION)}
 				#endif'''
 
+		c << f'''
+			#endif // RTE_{self._csv.name().upper()}_TYPE_H
+			'''
 		c.close()
 		
 	def Write_Rte_SWC_h(self):
