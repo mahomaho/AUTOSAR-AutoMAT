@@ -1389,13 +1389,17 @@ c = CWriter('Rte_Main.c')
 c << '''#include "Rte_Main.h"
 
 Std_ReturnType Rte_Start(void) {
+	return E_OK;
 }
-Std_ReturnType Rte_Stop(void);
+Std_ReturnType Rte_Stop(void) {
+	return E_OK;
+}
 //void Rte_PartitionTerminated_<PID>(void)
 //void Rte_PartitionRestarting_<PID>(void)
 //Std_ReturnType Rte_RestartPartition_<PID>(void)
 //void Rte_Init_<InitContainer>(void)
-void Rte_StartTiming(void);
+void Rte_StartTiming(void) {
+}
 '''
 c.close()
 
