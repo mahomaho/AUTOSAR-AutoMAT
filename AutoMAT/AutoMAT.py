@@ -494,10 +494,7 @@ class modeleditor():
 		else:
 			return ret
 	def __delattr__(self,name):
-		self._clearproperty()
-		if name in self._model.__dir__():
-			object.__setattr__(self,'_property',name)
-			self.delete()
+		self.__getattr__(name).delete()
 	def save(self):
 		'''Save all files of current object'''
 		self._clearproperty()
