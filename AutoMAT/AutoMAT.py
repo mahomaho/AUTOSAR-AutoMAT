@@ -1271,7 +1271,8 @@ class model_rootcontainer(model_namedcontainer):
 		xmlcontent={}
 		for name,fileInfo in FileInfo._fileInfos.items():
 			xmlcontent[fileInfo]=self._orderedContentSim(fileInfo._xml)
-		model_container.__init__(self,xmlcontent,None)
+		if len(xmlcontent)>0:
+			model_container.__init__(self,xmlcontent,None)
 	def abspath(self):
 		return '/'
 	def getRef(self,path):
