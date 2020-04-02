@@ -22,6 +22,29 @@ import argparse
 
 
 class WordIterator():
+	class RefSaver():
+		def __init__(self,keyiter):
+			self.name=ref(next(keyiter))
+			self.file=keyiter.file
+			self.line=keyiter._lineidx
+			self.curpos=keyiter._curpos
+		def get_ref(self,bases):
+			try:
+				return bases.get(self.name)
+			except Exception as e:
+				fileline=''
+				with open(self.file) as f:
+					fileline=f.readlines()[self.line-1]
+				raise AssertionError(f'Error: {e.__str__()}.\nFile {self.file} line {self.line} col {self.curpos}::{fileline}')
+		def set_ref(self,ref2set,bases):
+			ref=self.get_ref(bases)
+			try:
+				ref2set.dest=ref
+			except Exception as e:
+				fileline=''
+				with open(self.file) as f:
+					fileline=f.readlines()[self.line-1]
+				raise AssertionError(f'Error: {e.__str__()}.\nFile {self.file} line {self.line} col {self.curpos}::{fileline}')
 	_buf=None
 	_lineiter=None
 	_lineidx=1
@@ -48,6 +71,8 @@ class WordIterator():
 		ret._idx=self._idx
 		ret.file=self.file
 		return ret
+	def next_ref(self):
+		return self.RefSaver(self)
 	def __next__(self):
 		while(True):
 			m=self._wordsearch.match(self._buf, self._idx)
@@ -80,7 +105,7 @@ class WordIterator():
 					self._lineidx+=1
 				continue
 			return nextword
-					
+
 class RefsToSet():
 	def __init__(self):
 		self._refs=[]
@@ -777,7 +802,11 @@ class InternalBehavior():
 					nextkey=next(keyiter)
 			elif nextkey=='portAPIOption':
 				portAPIOption=self.path.PORT_API_OPTIONS.PORT_API_OPTION[-1]
-				portAPIOption.PORT_REF.dest=getattr(self.path._model.parent(),shortName(next(keyiter)))
+				nextkey=next(keyiter)
+				if nextkey=='enableTakeAddress':
+					portAPIOption.ENABLE_TAKE_ADDRESS.value=True
+					nextkey=next(keyiter)
+				portAPIOption.PORT_REF.dest=getattr(self.path._model.parent(),shortName(nextkey))
 				nextkey=next(keyiter)
 				if nextkey=='{':
 					while True:
@@ -903,7 +932,7 @@ class ArrayType():
 		nextkey=next(keyiter)
 		if nextkey=='impl':
 			self.typeoftype=nextkey
-			self.elementtype=ref(next(keyiter))
+			self.elementtype=keyiter.next_ref()
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
 			self.path=package.ELEMENTS.IMPLEMENTATION_DATA_TYPE[name]
@@ -914,7 +943,7 @@ class ArrayType():
 		elif nextkey=='app':
 			self.typeoftype=nextkey
 			nextkey=next(keyiter)
-			self.elementtype=ref(nextkey)
+			self.elementtype=keyiter.next_ref()
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
 			self.path=package.ELEMENTS.APPLICATION_ARRAY_DATA_TYPE[name]
@@ -926,7 +955,7 @@ class ArrayType():
 		else:
 			if nextkey=='default':
 				nextkey=next(keyiter)
-			self.elementtype=ref(nextkey)
+			self.elementtype=keyiter.next_ref()
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
 			self.path=package.ELEMENTS.APPLICATION_ARRAY_DATA_TYPE[name]
@@ -945,23 +974,23 @@ class ArrayType():
 			map.IMPLEMENTATION_DATA_TYPE_REF.dest=self.implpath
 		return next(keyiter,None)
 	def complete(self,referencebases):
-		reftype=referencebases.get(self.elementtype)
+		reftype=self.elementtype.get_ref(referencebases)
 		if self.typeoftype == 'impl':
 			if reftype.type_name()=='IMPLEMENTATION_DATA_TYPE':
 				self.element.CATEGORY.value='TYPE_REFERENCE'
-				self.element.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
+				self.elementtype.set_ref(self.element.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF,referencebases)
 			elif reftype.type_name()=='SW_BASE_TYPE':
 				self.element.CATEGORY.value='VALUE'
-				self.element.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest=reftype
+				self.elementtype.set_ref(self.element.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF,referencebases)
 			else:
 				raise AssertionError(f'Error: Implementation datatype array {self.path.name()} must have elements of BaseType or Implementationtype, not {reftype.type_name()}')
 		elif self.typeoftype == 'app':
 			self.element.CATEGORY.value='VALUE'
-			self.element.TYPE_TREF.dest=reftype
+			self.elementtype.set_ref(self.element.TYPE_TREF,referencebases)
 		else:
 			self.element.CATEGORY.value='VALUE'
-			self.element.TYPE_TREF.dest=reftype
-			reftype=referencebases.get(self.elementtype+'Impl')
+			self.elementtype.set_ref(self.element.TYPE_TREF,referencebases)
+			reftype=referencebases.get(self.elementtype.name+'Impl')
 			self.implelement.CATEGORY.value='TYPE_REFERENCE'
 			self.implelement.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
 		
@@ -1041,10 +1070,10 @@ class Type():
 					maxtype=nextkey
 					nextkey=next(keyiter,None)
 			elif nextkey=='extends':
-				self.extend=ref(next(keyiter))
+				self.extend=keyiter.next_ref()
 				nextkey=next(keyiter,None)
 			elif min is None and max is None and self.constraint is None and nextkey=='constraint':
-				self.constraint=ref(next(keyiter))
+				self.constraint=keyiter.next_ref()
 				nextkey=next(keyiter,None)
 			elif nextkey=='invalidValue':
 				self.invalidValue=str2val(next(keyiter))
@@ -1126,22 +1155,19 @@ class Type():
 		return nextkey
 	def complete(self,referencebases):
 		if self.extend is not None:
-			reftype=referencebases.get(self.extend)
 			if self.implpath is None:
 				#typeref must be an impl type
 				map=self.package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet'].DATA_TYPE_MAPS.DATA_TYPE_MAP[-1]
 				map.APPLICATION_DATA_TYPE_REF.dest=self.path
-				map.IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
-			elif reftype.type_name()=='IMPLEMENTATION_DATA_TYPE':
+				self.extend.set_ref(map.IMPLEMENTATION_DATA_TYPE_REF,referencebases)
+			elif self.extend.get_ref(referencebases)=='IMPLEMENTATION_DATA_TYPE':
 				self.implpath.CATEGORY.value='TYPE_REFERENCE'
-				self.implpath.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
+				self.extend.set_ref(self.implpath.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF,referencebases)
 			else:
 				self.implpath.CATEGORY.value='VALUE'
-				self.implpath.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF.dest=reftype
+				self.extend.set_ref(self.implpath.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF,referencebases)
 		if self.constraint is not None:
-			constr=referencebases.get(self.constraint)
-			self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].DATA_CONSTR_REF.dest=constr
-				
+			self.constraint.set_ref(self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].DATA_CONSTR_REF,referencebases)				
 
 class DataConstraint():	
 	def interpret(self,package,keyiter):

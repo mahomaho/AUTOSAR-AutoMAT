@@ -434,7 +434,7 @@ class modeleditor():
 				if isinstance(val,modeleditor):
 					val=val._model
 				if type(val).__name__ not in modelclass.dest_types():
-					raise AssertionError(f'invalid dest type {type(val).__name__}, expected one of {modelclass.dest_types()}')
+					raise AssertionError(f'Trying to set {self._model.abspath()+("."+self._property if self._property is not None else "")} to {val.abspath()}. Invalid dest type {type(val).__name__}, expected one of {modelclass.dest_types()}')
 			if self._property is not None:
 				model=getattr(self._model,self._property)
 				if isinstance(model,ModelList):

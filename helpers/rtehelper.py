@@ -324,7 +324,7 @@ class _ARRAY_TYPE(_TYPE):
 			VALUE_SPEC=VALUE_SPEC.CONSTANT_REFERENCE.CONSTANT_REF.dest.VALUE_SPEC
 		vals=[]
 		for val in VALUE_SPEC.ARRAY_VALUE_SPECIFICATION.ELEMENTS.NUMERICAL_VALUE_SPECIFICATION:
-			val=self._elementType.scale_val(val.VALUE.value)
+			val=self._elementType.scale_val(val.VALUE.value) #todo: instead of looping over num vals, handle each value as a value and convert is liek that
 			vals.append(self._elementType.print_val(val))
 		return f'{{{", ".join(vals)}}}'
 			
