@@ -947,6 +947,7 @@ class ArrayType():
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
 			self.path=package.ELEMENTS.APPLICATION_ARRAY_DATA_TYPE[name]
+			self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].SW_CALIBRATION_ACCESS.value='READ-ONLY'
 			self.element=self.path.ELEMENT
 			self.element.SHORT_NAME.value=name
 			self.path.CATEGORY.value='ARRAY'
@@ -959,6 +960,7 @@ class ArrayType():
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
 			self.path=package.ELEMENTS.APPLICATION_ARRAY_DATA_TYPE[name]
+			self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].SW_CALIBRATION_ACCESS.value='READ-ONLY'
 			self.element=self.path.ELEMENT
 			self.element.SHORT_NAME.value=name
 			self.path.CATEGORY.value='ARRAY'
@@ -1036,12 +1038,14 @@ class Type():
 			name=shortName(nextkey)
 			self.path=package.ELEMENTS.APPLICATION_PRIMITIVE_DATA_TYPE[name]
 			self.path.CATEGORY.value='VALUE'
+			self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].SW_CALIBRATION_ACCESS.value='READ-ONLY'
 			self.implpath=None
 		else:
 			if nextkey=='default':
 				nextkey=next(keyiter)
 			name=shortName(nextkey)
 			self.path=package.ELEMENTS.APPLICATION_PRIMITIVE_DATA_TYPE[name]
+			self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].SW_CALIBRATION_ACCESS.value='READ-ONLY'
 			self.path.CATEGORY.value='VALUE'
 			self.implpath=package.ELEMENTS.IMPLEMENTATION_DATA_TYPE[name+'Impl']
 			map=package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet'].DATA_TYPE_MAPS.DATA_TYPE_MAP[-1]
