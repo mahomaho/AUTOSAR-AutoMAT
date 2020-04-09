@@ -1149,9 +1149,9 @@ class Type():
 			from fractions import Fraction
 			f=Fraction.from_float(slope)
 			num=coeffs.COMPU_NUMERATOR
-			num.V[0].value=f.denominator*bias
-			num.V[1].value=f.numerator
-			coeffs.COMPU_DENOMINATOR.V[0].value=f.denominator
+			num.V[0].value=bias
+			num.V[1].value=slope
+			coeffs.COMPU_DENOMINATOR.V[0].value=1
 		if compu is not None:
 			self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest=compu
 		if dc is not None:
