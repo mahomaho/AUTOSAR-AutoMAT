@@ -247,6 +247,7 @@ if __name__ == '__main__':
 	parser.add_argument('-p', '--path', nargs='?',help='merged model path to save', default='\\')
 	parser.add_argument('-c', '--client_mode', action='store_true',help='connect to remote server instead of local model', default=False)
 	parser.add_argument('-S', '--start_server', action='store_true',help='start remote connection server', default=False)
+	parser.add_argument('-R', '--autosar_release', choices=['AUTOSAR_4-2-2.xsd', 'AUTOSAR_00046.xsd'],default='AUTOSAR_4-2-2.xsd',help='AUTOSAR release schema version')
 
 	args = parser.parse_args()
 	if args.enironment_debug:args.debug=True
@@ -254,6 +255,7 @@ if __name__ == '__main__':
 	def dummyprint(*args,**kwargs):
 		pass
 	vprint=print if args.verbose else dummyprint
+	sys.path.append(os.path.abspath(os.path.dirname(sys.argv[0])+'/'+args.autosar_release[:-4]))
 	import AutoMAT
 	if args.debug:
 		import faulthandler

@@ -509,7 +509,7 @@ class modeleditor():
 				bds.declareNamespace(xsi)
 				dom=root.toDOM(bds,None,'AUTOSAR')
 				dom.documentElement.setAttributeNS(xmlns.uri(), 'xmlns:xsi', xsi.uri())
-				bds.addAttribute(dom.documentElement, xsi.createExpandedName('schemaLocation'), "http://autosar.org/schema/r4.0 AUTOSAR_4-2-2.xsd")
+				bds.addAttribute(dom.documentElement, xsi.createExpandedName('schemaLocation'), "http://autosar.org/schema/r4.0 "+AUTOSAR.AUTOSAR.xsdLocation().locationBase)
 				xml=dom.toprettyxml('  ', '\n', encoding="utf-8")
 				import re
 				xml = re.sub(b'\<([a-zA-Z0-9\-]+)\s*/\>',b'<\g<1>></\g<1>>',xml)
