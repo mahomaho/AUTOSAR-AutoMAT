@@ -1164,7 +1164,7 @@ class Type():
 				map=self.package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet'].DATA_TYPE_MAPS.DATA_TYPE_MAP[-1]
 				map.APPLICATION_DATA_TYPE_REF.dest=self.path
 				self.extend.set_ref(map.IMPLEMENTATION_DATA_TYPE_REF,referencebases)
-			elif self.extend.get_ref(referencebases)=='IMPLEMENTATION_DATA_TYPE':
+			elif type(self.extend.get_ref(referencebases))==autosar_r4p0.IMPLEMENTATION_DATA_TYPE:
 				self.implpath.CATEGORY.value='TYPE_REFERENCE'
 				self.extend.set_ref(self.implpath.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF,referencebases)
 			else:
