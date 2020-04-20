@@ -1135,7 +1135,7 @@ class Type():
 		else:
 			if min is not None or max is not None:
 				dc=package.ELEMENTS.DATA_CONSTR['DC_'+name]
-				pc=dc.DATA_CONSTR_RULES.DATA_CONSTR_RULE[-1].PHYSICAL_CONSTRS
+				pc=dc.DATA_CONSTR_RULES.DATA_CONSTR_RULE[-1].PHYS_CONSTRS
 				if min is not None:
 					pc.LOWER_LIMIT.value=min
 					pc.LOWER_LIMIT.INTERVAL_TYPE=mintype.upper()
