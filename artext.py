@@ -71,6 +71,9 @@ class WordIterator():
 		ret._idx=self._idx
 		ret.file=self.file
 		return ret
+	def current_ref(self):
+		self._idx=self._curpos
+		return self.RefSaver(self)
 	def next_ref(self):
 		return self.RefSaver(self)
 	def __next__(self):
@@ -936,13 +939,13 @@ class ArrayType():
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
 			self.path=package.ELEMENTS.IMPLEMENTATION_DATA_TYPE[name]
+			self.implpath = self.path
 			self.element=self.path.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[name]
 			self.path.CATEGORY.value='ARRAY'
 			self.element.ARRAY_SIZE.value=len
 			self.element.ARRAY_SIZE_SEMANTICS.value='FIXED-SIZE'
 		elif nextkey=='app':
 			self.typeoftype=nextkey
-			nextkey=next(keyiter)
 			self.elementtype=keyiter.next_ref()
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
@@ -956,7 +959,7 @@ class ArrayType():
 		else:
 			if nextkey=='default':
 				nextkey=next(keyiter)
-			self.elementtype=keyiter.next_ref()
+			self.elementtype=keyiter.current_ref()
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
 			self.path=package.ELEMENTS.APPLICATION_ARRAY_DATA_TYPE[name]
@@ -974,7 +977,16 @@ class ArrayType():
 			map=package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet'].DATA_TYPE_MAPS.DATA_TYPE_MAP[-1]
 			map.APPLICATION_DATA_TYPE_REF.dest=self.path
 			map.IMPLEMENTATION_DATA_TYPE_REF.dest=self.implpath
-		return next(keyiter,None)
+		nextkey=next(keyiter,None)
+		typeEmitter=None
+		if self.typeoftype!='app' and nextkey=='typeEmitter' and typeEmitter is None:
+			nextkey=next(keyiter,None)
+			ASSERT_EQ(nextkey[0],'"')
+			ASSERT_EQ(nextkey[-1],'"')
+			typeEmitter=nextkey[1:-1]
+			self.implpath.TYPE_EMITTER.value=typeEmitter
+			nextkey=next(keyiter,None)
+		return nextkey
 	def complete(self,referencebases):
 		reftype=self.elementtype.get_ref(referencebases)
 		if self.typeoftype == 'impl':
@@ -1058,6 +1070,7 @@ class Type():
 		bias=0.0
 		min=None
 		max=None
+		typeEmitter=None
 		while True:
 			if min is None and self.constraint is None and nextkey=='min':
 				min=str2val(next(keyiter))
@@ -1089,6 +1102,13 @@ class Type():
 				nextkey=next(keyiter,None)
 			elif typeclass=='real' and nextkey=='allowNaN':
 				self.allowNaN=True
+				nextkey=next(keyiter,None)
+			elif self.typeoftype!='app' and nextkey=='typeEmitter' and typeEmitter is None:
+				nextkey=next(keyiter,None)
+				ASSERT_EQ(nextkey[0],'"')
+				ASSERT_EQ(nextkey[-1],'"')
+				typeEmitter=nextkey[1:-1]
+				self.implpath.TYPE_EMITTER.value=typeEmitter
 				nextkey=next(keyiter,None)
 			elif typeclass=='fixed' and nextkey=='slope':
 				slope=floatval(next(keyiter))
@@ -1131,7 +1151,7 @@ class Type():
 					ic.LOWER_LIMIT.INTERVAL_TYPE=mintype.upper()
 				if max is not None:
 					ic.UPPER_LIMIT.value=max
-					ic.UPPER_LIMIT.INTERVAL_TYPE=maxtype.upper()		
+					ic.UPPER_LIMIT.INTERVAL_TYPE=maxtype.upper()
 		else:
 			if min is not None or max is not None:
 				dc=package.ELEMENTS.DATA_CONSTR['DC_'+name]
@@ -1391,7 +1411,7 @@ def LoadArtext(packagelist,filename,outfile):
 				else:
 					raise AssertionError(f'Invalid package content {nextkey}')					
 		except StopIteration as e:
-			raise AssertionError('Invalid end of file')
+			raise AssertionError(f'Invalid end of file {filename}')
 		except AssertionError as e:
 			args=list(e.args)
 			args[0]=f'Error: {e.args[0]} in file {filename} line {keyiter._lineidx} col {keyiter._curpos} {keyiter._buf}'
@@ -1410,7 +1430,7 @@ def FinishArtext(packagelist):
 			try:
 				intbeh.interpret(package,intbeh.keyiter)
 			except StopIteration as e:
-				raise AssertionError('Error: Invalid end of file')
+				raise AssertionError(f'Error: Invalid end of file {intbeh.keyiter.file}')
 			except Exception as e:
 				args=list(e.args)
 				args[0]=f'Error: {e.args[0]} in file {intbeh.keyiter.file} line {intbeh.keyiter._lineidx} col {intbeh.keyiter._curpos} {intbeh.keyiter._buf}'
