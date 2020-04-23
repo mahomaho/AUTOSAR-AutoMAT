@@ -689,43 +689,57 @@ class Value():
 				raise AssertionError('Not implemented yet')
 			else:
 				raise AssertionError(f'type category {_type.CATEGORY.value} not supported')
-		elif _type.type() is autosar_r4p0.APPLICATION_PRIMITIVE_DATA_TYPE and _type.CATEGORY.value in ('VALUE','BOOLEAN'):
-			val=path.APPLICATION_VALUE_SPECIFICATION
-			if idx is not None:
-				val=val[idx]
-			if nextkey[0]==':':
-				val.SW_VALUE_CONT.SW_VALUES_PHYS.VT[0].value=nextkey[1:]
-			else:
-				val.SW_VALUE_CONT.SW_VALUES_PHYS.V[0].value=nextkey
-			val.CATEGORY.value=_type.CATEGORY.value
 		elif _type.type() is autosar_r4p0.APPLICATION_PRIMITIVE_DATA_TYPE:
-			ASSERT_EQ(nextkey, '{')
-			nextkey=next(self._keyiter)
-			val=path.APPLICATION_VALUE_SPECIFICATION
-			if idx is not None:
-				val=val[idx]
-			val.CATEGORY.value=_type.CATEGORY.value
-			val=val.SW_VALUE_CONT.SW_VALUES_PHYS
-			idx=0
-			numEnumVals=0
-			numIntVals=0
-			while True:
+			if _type.CATEGORY.value in ('VALUE','BOOLEAN'):
+				val=path.APPLICATION_VALUE_SPECIFICATION
+				if idx is not None:
+					val=val[idx]
+				swDataDefProps=_type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0]
+				if not swDataDefProps.COMPU_METHOD_REF.dest.UNIT_REF.dest.isNone():
+					val.SW_VALUE_CONT.UNIT_REF.dest=swDataDefProps.COMPU_METHOD_REF.dest.UNIT_REF.dest
+				elif not swDataDefProps.UNIT_REF.dest.isNone():
+					val.SW_VALUE_CONT.UNIT_REF.dest=swDataDefProps.UNIT_REF.dest
 				if nextkey[0]==':':
-					val.VT[-1].value=nextkey[1:]
-					numEnumVals+=1
+					val.SW_VALUE_CONT.SW_VALUES_PHYS.VT[0].value=nextkey[1:]
 				else:
-					val.V[-1].value=nextkey
-					numIntVals+=1
-				idx+=1
+					val.SW_VALUE_CONT.SW_VALUES_PHYS.V[0].value=nextkey
+				val.CATEGORY.value=_type.CATEGORY.value
+			else:
+				ASSERT_EQ(nextkey, '{')
 				nextkey=next(self._keyiter)
-				if nextkey==',':
+				val=path.APPLICATION_VALUE_SPECIFICATION
+				if _type.CATEGORY.value=='COM_AXIS':
+					swDataDefProps=_type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL.SW_CALPRM_AXIS_SET.SW_CALPRM_AXIS.SW_AXIS_INDIVIDUAL
+				else:
+					swDataDefProps=_type.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0]
+				if not swDataDefProps.COMPU_METHOD_REF.dest.UNIT_REF.dest.isNone():
+					val.SW_VALUE_CONT.UNIT_REF.dest=swDataDefProps.COMPU_METHOD_REF.dest.UNIT_REF.dest
+				elif not swDataDefProps.UNIT_REF.dest.isNone():
+					val.SW_VALUE_CONT.UNIT_REF.dest=swDataDefProps.UNIT_REF.dest
+				if idx is not None:
+					val=val[idx]
+				val.CATEGORY.value=_type.CATEGORY.value
+				val=val.SW_VALUE_CONT.SW_VALUES_PHYS
+				idx=0
+				numEnumVals=0
+				numIntVals=0
+				while True:
+					if nextkey[0]==':':
+						val.VT[-1].value=nextkey[1:]
+						numEnumVals+=1
+					else:
+						val.V[-1].value=nextkey
+						numIntVals+=1
+					idx+=1
 					nextkey=next(self._keyiter)
-					continue
-				ASSERT_EQ(nextkey,'}')
-				break
-				if numIntVals!=0 and numEnumVals!=0:
-					raise AssertionError('Cannot mix initialization with enum vals and value vals')
-			path.APPLICATION_VALUE_SPECIFICATION.SW_VALUE_CONT.SW_ARRAYSIZE.V[0].value=str(idx)
+					if nextkey==',':
+						nextkey=next(self._keyiter)
+						continue
+					ASSERT_EQ(nextkey,'}')
+					break
+					if numIntVals!=0 and numEnumVals!=0:
+						raise AssertionError('Cannot mix initialization with enum vals and value vals')
+				path.APPLICATION_VALUE_SPECIFICATION.SW_VALUE_CONT.SW_ARRAYSIZE.V[0].value=str(idx)
 		elif _type.type() is autosar_r4p0.APPLICATION_ARRAY_DATA_TYPE:
 			ASSERT_EQ(nextkey, '{')
 			nextkey=next(self._keyiter)
@@ -917,6 +931,37 @@ class Interface():
 		self.path.IS_SERVICE.value=service
 		return next(keyiter,None)
 
+class Unit():
+	path=None
+	element=None
+	typeoftype='default'
+	elementtype=None
+	def _getlen(self,keyiter):
+		if next(keyiter) != '[':
+			raise AssertionError('Invalid array, expected [')
+		arraylen=intval(next(keyiter))
+		if next(keyiter) != ']':
+			raise AssertionError('Invalid array, expected ]')
+		return arraylen
+	def interpret(self,package,keyiter):
+		name=shortName(next(keyiter))
+		self.path=package.ELEMENTS.UNIT[name]
+		nextkey=next(keyiter,None)
+		factorSiToUnit=1.0
+		offsetSiToUnit=0.0
+		while True:
+			if nextkey=='factorSiToUnit':
+				factorSiToUnit=floatval(next(keyiter))
+				nextkey=next(keyiter,None)
+			elif nextkey=='offsetSiToUnit':
+				offsetSiToUnit=floatval(next(keyiter))
+				nextkey=next(keyiter,None)
+			else:
+				break
+		self.path.FACTOR_SI_TO_UNIT.value=factorSiToUnit
+		self.path.OFFSET_SI_TO_UNIT.value=offsetSiToUnit
+		return nextkey
+
 class ArrayType():
 	path=None
 	element=None
@@ -1021,6 +1066,7 @@ class Type():
 	invalidValue=None
 	encoding=None
 	allowNaN=False
+	unit=None
 	def interpret(self,package,keyiter,typeclass):
 		# always create a datatype mappingset when types in package
 		package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet']
@@ -1089,6 +1135,9 @@ class Type():
 			elif nextkey=='extends':
 				self.extend=keyiter.next_ref()
 				nextkey=next(keyiter,None)
+			elif nextkey=='unit':
+				self.unit=keyiter.next_ref()
+				nextkey=next(keyiter,None)
 			elif min is None and max is None and self.constraint is None and nextkey=='constraint':
 				self.constraint=keyiter.next_ref()
 				nextkey=next(keyiter,None)
@@ -1145,7 +1194,7 @@ class Type():
 		if self.typeoftype=='impl':
 			if min is not None or max is not None:
 				dc=package.ELEMENTS.DATA_CONSTR['DC_'+name]
-				ic=dc.DATA_CONSTR_RULES.DATA_CONSTR_RULE[-1].INTERNAL_CONSTRS
+				ic=dc.DATA_CONSTR_RULES.DATA_CONSTR_RULE[0].INTERNAL_CONSTRS
 				if min is not None:
 					ic.LOWER_LIMIT.value=min
 					ic.LOWER_LIMIT.INTERVAL_TYPE=mintype.upper()
@@ -1155,7 +1204,7 @@ class Type():
 		else:
 			if min is not None or max is not None:
 				dc=package.ELEMENTS.DATA_CONSTR['DC_'+name]
-				pc=dc.DATA_CONSTR_RULES.DATA_CONSTR_RULE[-1].PHYS_CONSTRS
+				pc=dc.DATA_CONSTR_RULES.DATA_CONSTR_RULE[0].PHYS_CONSTRS
 				if min is not None:
 					pc.LOWER_LIMIT.value=min
 					pc.LOWER_LIMIT.INTERVAL_TYPE=mintype.upper()
@@ -1191,7 +1240,17 @@ class Type():
 				self.implpath.CATEGORY.value='VALUE'
 				self.extend.set_ref(self.implpath.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].BASE_TYPE_REF,referencebases)
 		if self.constraint is not None:
-			self.constraint.set_ref(self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].DATA_CONSTR_REF,referencebases)				
+			self.constraint.set_ref(self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].DATA_CONSTR_REF,referencebases)
+		compu=self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.dest
+		if self.unit is not None:
+			if not compu.isNone() and compu.UNIT_REF.isNone():
+				self.unit.set_ref(compu.edit().UNIT_REF,referencebases)
+			self.unit.set_ref(self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].UNIT_REF,referencebases)
+			constr=self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].DATA_CONSTR_REF.dest
+			if self.constraint is None and not constr.isNone():
+				# autogenerated contraints, set unit
+				for phys_constr in constr.DATA_CONSTR_RULES.DATA_CONSTR_RULE.PHYS_CONSTRS:
+					self.unit.set_ref(phys_constr.edit().UNIT_REF,referencebases)
 
 class DataConstraint():	
 	def interpret(self,package,keyiter):
@@ -1319,6 +1378,7 @@ class ArPackage():
 		self.refs2set=RefsToSet()
 		self.refs2set_1=RefsToSet()
 		self.referencebases=[]
+		self.units=[]
 		self.types=[]
 		self.intbehaviors=[]
 		self.dataTypeMappingSets=[]
@@ -1346,6 +1406,10 @@ class ArPackage():
 			elif nextkey == 'interface':
 				interface=Interface()
 				nextkey=interface.interpret(self, keyiter)
+			elif nextkey == 'unitDeclaration':
+				unit=Unit()
+				self.units.append(unit)
+				nextkey=unit.interpret(self.path, keyiter)
 			elif nextkey == 'array':
 				datatype=ArrayType()
 				self.types.append(datatype)
