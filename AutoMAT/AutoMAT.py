@@ -252,6 +252,8 @@ class modeleditorlist():
 			delattr(modeleditor(e,file=self._fileInfo,undo=self._undo),name)
 	def model(self):
 		return getattr(self._model,self._arg)
+	def abspath(self):
+		return self._model.abspath()+'/'+self._arg
 	def __getitem__(self,key):
 		siblings=getattr(self._model,self._arg)
 		if isinstance(key,int):
@@ -364,6 +366,11 @@ class modeleditor():
 			return self._model
 		else:
 			return getattr(self._model,self._property)
+	def abspath(self):
+		ret=self._model.abspath()
+		if self._property is not None:
+			ret+='/'+self._property
+		return ret
 	def delete(self):
 		self._clearproperty()
 		if self.type_name()=='SHORT_NAME':
@@ -517,7 +524,7 @@ class modeleditor():
 					f.write(xml)
 				fileInfo.modified=False
 	def __repr__(self):
-		ret= f'<editor{"" if self._fileInfo is None else " of "+self._fileInfo.fileName}> {self._model.__repr__()[:-3]}{"."+self._property if self._property is not None else ""}>**'
+		ret= f'<editor{"" if self._fileInfo is None else " of "+self._fileInfo.fileName}> {self._model.__repr__()[:-3]}{"/"+self._property if self._property is not None else ""}>**'
 		return ret
 
 class modelbase(object):

@@ -1014,8 +1014,8 @@ class ArrayType():
 			self.path.CATEGORY.value='ARRAY'
 			self.element.ARRAY_SIZE_SEMANTICS.value='FIXED-SIZE'
 			self.element.MAX_NUMBER_OF_ELEMENTS.value=len
-			self.implpath=package.ELEMENTS.IMPLEMENTATION_DATA_TYPE[name+'Impl']
-			self.implelement=self.implpath.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[name+'Impl']
+			self.implpath=package.AR_PACKAGES.AR_PACKAGE['ImplementationDataTypes'].ELEMENTS.IMPLEMENTATION_DATA_TYPE[name]
+			self.implelement=self.implpath.SUB_ELEMENTS.IMPLEMENTATION_DATA_TYPE_ELEMENT[name]
 			self.implpath.CATEGORY.value='ARRAY'
 			self.implelement.ARRAY_SIZE.value=len
 			self.implelement.ARRAY_SIZE_SEMANTICS.value='FIXED-SIZE'
@@ -1049,7 +1049,7 @@ class ArrayType():
 		else:
 			self.element.CATEGORY.value='VALUE'
 			self.elementtype.set_ref(self.element.TYPE_TREF,referencebases)
-			reftype=referencebases.get(self.elementtype.name+'Impl')
+			reftype=referencebases.get('ImplementationDataTypes.'+self.elementtype.name)
 			self.implelement.CATEGORY.value='TYPE_REFERENCE'
 			self.implelement.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest=reftype
 		
@@ -1105,7 +1105,8 @@ class Type():
 			self.path=package.ELEMENTS.APPLICATION_PRIMITIVE_DATA_TYPE[name]
 			self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].SW_CALIBRATION_ACCESS.value='READ-ONLY'
 			self.path.CATEGORY.value='VALUE'
-			self.implpath=package.ELEMENTS.IMPLEMENTATION_DATA_TYPE[name+'Impl']
+			self.implpath=package.AR_PACKAGES.AR_PACKAGE['ImplementationDataTypes'].ELEMENTS.IMPLEMENTATION_DATA_TYPE[name]
+			self.implpath.CATEGORY.value='VALUE'
 			map=package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet'].DATA_TYPE_MAPS.DATA_TYPE_MAP[-1]
 			map.APPLICATION_DATA_TYPE_REF.dest=self.path
 			map.IMPLEMENTATION_DATA_TYPE_REF.dest=self.implpath
