@@ -320,6 +320,8 @@ if __name__ == '__main__':
 						if args.stop_on_error:
 							sys.exit(exitcode)
 				del sys.modules['script']
+		except SystemExit as e:
+			raise
 		except:
 			print(traceback.format_exc())
 			numerrs+=1

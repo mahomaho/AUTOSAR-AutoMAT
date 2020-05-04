@@ -20,6 +20,7 @@ from AutoMAT import _vprint as vprint
 import itertools
 import os
 import argparse
+import sys
 
 
 class WordIterator():
@@ -1545,7 +1546,7 @@ def main(argv):
 	except AssertionError as e:
 		import traceback
 		vprint(traceback.format_exc())
-		sys.stderr.write(e.args[0])
+		sys.stderr.write('\n'+e.args[0]+'\n')
 		return 1
 
 	autosar.edit().save()
