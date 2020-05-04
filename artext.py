@@ -16,6 +16,7 @@
 
 import re
 from AutoMAT import *
+from AutoMAT import _vprint as vprint
 import itertools
 import os
 import argparse
@@ -1530,15 +1531,22 @@ def main(argv):
 	_args = _parser.parse_args(argv)
 
 	packagelist=ModelList()
-	for file in _args.files:
-		if _args.outputFile is None:
-			if _args.outputDir is not None:
-				outfile=_args.outputDir+'/'+os.path.basename(file).rsplit('.',1)[0]+'.arxml'
+	try:
+		for file in _args.files:
+			if _args.outputFile is None:
+				if _args.outputDir is not None:
+					outfile=_args.outputDir+'/'+os.path.basename(file).rsplit('.',1)[0]+'.arxml'
+				else:
+					outfile=file.rsplit('.',1)[0]+'.arxml'
 			else:
-				outfile=file.rsplit('.',1)[0]+'.arxml'
-		else:
-			outfile=_args.outputFile
-		LoadArtext(packagelist,file,outfile)
-	FinishArtext(packagelist)
+				outfile=_args.outputFile
+			LoadArtext(packagelist,file,outfile)
+		FinishArtext(packagelist)
+	except AssertionError as e:
+		import traceback
+		vprint(traceback.format_exc())
+		sys.stderr.write(e.args[0])
+		return 1
+
 	autosar.edit().save()
-	print('done')
+	vprint('done')
