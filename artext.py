@@ -1429,6 +1429,7 @@ class ArPackage():
 				if nextkey=='initial':
 					initial=shortName(next(keyiter))
 					nextkey=next(keyiter)
+				modeGroup.CATEGORY.value='ALPHABETIC_ORDER'
 				ASSERT_EQ(nextkey,'{')
 				nextkey=next(keyiter)
 				while True:
@@ -1506,12 +1507,9 @@ def FinishArtext(packagelist):
 				#raise AssertionError(f'Error: {e.args[0]} in file {intbeh.keyiter.file} line {intbeh.keyiter._lineidx} col {intbeh.keyiter._curpos} {intbeh.keyiter._buf}')
 		package.intbehaviors=None
 
-	try:
-		for package in packagelist:
-			package.complete()
-		package=None
-	except AssertionError as e:
-		raise AssertionError(f'Error: {e.args[0]}')
+	for package in packagelist:
+		package.complete()
+	package=None
 	try:
 		for value in Value._values:
 			value.complete()
