@@ -343,6 +343,8 @@ class modeleditor():
 					newroot=AUTOSAR.AUTOSAR_()
 					file._xml=newroot
 					file.modified=True
+					if file._abspath == 'C:\\tEngineering\\EN_Build\\EN_BSW\RTA_CAR\\arxml\\RteConfiguration.arxml':
+						raise AssertionError('Modifying wrong file')
 					newroot._setNamespaceContext(AUTOSAR.Namespace)
 					autosar._merge(newroot,self._fileInfo)
 				items=[]
@@ -419,6 +421,8 @@ class modeleditor():
 					getattr(parent,oc.elementDeclaration.id()).remove(oc.value)
 				else:
 					setattr(parent,oc.elementDeclaration.id(),None)
+				if fileInfo._abspath == 'C:\\tEngineering\\EN_Build\\EN_BSW\RTA_CAR\\arxml\\RteConfiguration.arxml':
+					raise AssertionError('Modifying wrong file')
 				fileInfo.modified=True
 	def __setattr__(self,name,val):
 		if self._property is None:
@@ -429,7 +433,7 @@ class modeleditor():
 			self._clearproperty()
 			if self._fileInfo is not None and len(self._model._content)>1:
 				raise AssertionError('Cannot set attribute to merged element when file is specified')
-			self._model._set_attribute(name,self._undo,val)
+			self._model._set_attribute(name,self._undo,self._fileInfo,val)
 			return
 		elif issubclass(modelclass, modelbase_value) and name in ('value','dest'):
 			if name=='value':
@@ -614,6 +618,8 @@ class modelbase(object):
 					raise AssertionError(f'shortname {str(val)} already taken in {parent.abspath()}')
 				xml=ed.elementBinding().compatibleValue(str(val))
 			xml._setNamespaceContext(AUTOSAR.Namespace)
+			if fileInfo._abspath == 'C:\\tEngineering\\EN_Build\\EN_BSW\RTA_CAR\\arxml\\RteConfiguration.arxml':
+				raise AssertionError('Modifying wrong file')
 			fileInfo.modified=True
 			ed.setOrAppend(parentxml,xml)
 			oc = next(oc for oc in parentxml.orderedContent() if oc.value is xml)
@@ -655,6 +661,8 @@ class modelbase(object):
 		ed.setOrAppend(parentxml,xml)
 		oc = next(oc for oc in parentxml.orderedContent() if oc.value == xml)
 		self._content[fileInfo]=oc
+		if fileInfo._abspath == 'C:\\tEngineering\\EN_Build\\EN_BSW\RTA_CAR\\arxml\\RteConfiguration.arxml':
+			raise AssertionError('Modifying wrong file')
 		fileInfo.modified=True
 		if undo is not None:
 			undo.append(UndoCreate(self,self._fileInfo))
@@ -698,22 +706,36 @@ class modelbase(object):
 					valobj._Content__value=self._value2string(val)
 			else:
 				xml._setValue(self._value2string(val))
+			if fileInfo._abspath == 'C:\\tEngineering\\EN_Build\\EN_BSW\RTA_CAR\\arxml\\RteConfiguration.arxml':
+				raise AssertionError('Modifying wrong file')
 			fileInfo.modified=True
 		if isinstance(self._parent,model_referencebasecontainer):
 			self._parent._update()
-	def _set_attribute(self,name,undo,val):
+	def _set_attribute(self,name,undo,fileInfo,val):
+		if fileInfo is not None:
+			for fileInfo_,oc in self._content.items():
+				if fileInfo_==fileInfo:
+					continue
+				if getattr(oc.value,name)!=val:
+					raise AssertionError('Cannot set attribute to merged model element without changing content of all files')
+			fileInfos=((fileInfo,self._content[fileInfo]),)
+		else:
+			fileInfos=self._content.items()
 		if undo is not None:
 			class Undo():
 				_path=self.abspath()
 				_val=getattr(self,name)
 				_par=name
+				_file=fileInfo.fileName
 				def redo(self,undo=None):
-					setattr(modeleditor(autosar.getRef(self._path),undo=undo),self._par,self._val)
+					setattr(modeleditor(autosar.getRef(self._path),undo=undo),self._par,self._val,file=self._file)
 			undo.append(Undo())
 		if not val is None:
 			val=str(val)
-		for fileInfo,oc in self._content.items():
+		for fileInfo,oc in fileInfos:
 			setattr(oc.value,name,val)
+			if fileInfo._abspath == 'C:\\tEngineering\\EN_Build\\EN_BSW\RTA_CAR\\arxml\\RteConfiguration.arxml':
+				raise AssertionError('Modifying wrong file')
 			fileInfo.modified=True
 	def __repr__(self):
 		ret= f'**<{self.type_name()}@{self.abspath()}>**'
@@ -1000,7 +1022,7 @@ class model_ref(modelbase,modelbase_value):
 					self._base._relrefs.remove(self)
 					desttype._missingDests[value.rsplit('/',1)[-1]].remove(self)
 					self._base=None
-	def _set_attribute(self,name,undo,val):
+	def _set_attribute(self,name,undo,fileInfo,val):
 		if undo is not None:
 			class Undo():
 				_path=self.abspath()
@@ -1012,16 +1034,14 @@ class model_ref(modelbase,modelbase_value):
 		if name == 'DEST':
 			val.replace('_','-')
 		self._remove_ref()
-		for fileInfo,oc in self._content.items():
-			ed=self._ed(name).set(oc.value,str(val))
-			fileInfo.modified=True
+		modelbase._set_attribute(self,name,undo,fileInfo,val)
 		self._update_ref()
 	def _set(self,undo,fileInfo,val):
 		self._remove_ref()
 		try:
 			if isinstance(val, modelbase):
-				super()._set_attribute('BASE', undo, None)
-				super()._set_attribute('DEST', undo, type(val).__name__.replace('_','-'))
+				super()._set_attribute('BASE', undo, fileInfo, None)
+				super()._set_attribute('DEST', undo, fileInfo, type(val).__name__.replace('_','-'))
 				val=val.abspath()
 			if self.value!=val:
 				super()._set(undo,fileInfo,val)
