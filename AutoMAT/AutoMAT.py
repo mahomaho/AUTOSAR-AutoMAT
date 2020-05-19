@@ -544,7 +544,7 @@ class modelbase(object):
 		ret=set()
 		for base in type(self).__mro__: # loop over all classes inherited to self
 			ret.update(set(name for name in base.__dict__.keys() if not name.startswith('_')))
-		return list(ret)+self.attributes()
+		return list(ret)+self.attributes().keys()
 	def _remove(self,fileInfo):
 		if fileInfo not in self._content:
 			return
@@ -652,7 +652,7 @@ class modelbase(object):
 		else:
 			xml=self._pyxb.Factory()
 		fromxml=next(iter(self._content.values())).value
-		for name in self.attributes():
+		for name in self.attributes().keys():
 			if name!='UUID':
 				setattr(xml,name,getattr(fromxml,name))
 		xml._setNamespaceContext(AUTOSAR.Namespace)
@@ -798,7 +798,25 @@ class modelbase(object):
 			model=model.parent()
 		return '/'.join(reversed(names))
 	def attributes(self):
-		return ModelList(x.id() for x in self._pyxb._AttributeMap.values())
+		class ModelAttributeDict(object):
+			__slots__=('_model')
+			def __init__(self,model):
+				self._model=model
+			def __dir__(self):
+				return ['items','values','keys']
+			def items(self):
+				ret=ModelList()
+				for name in self.keys():
+					ret.append((name,self[name]))
+				return ret
+			def values(self):
+				return ModelList(getattr(self._model,name) for name in self.values())
+			def keys(self):
+				return ModelList([x.id() for x in self._model._xml_type()._AttributeMap.values()])
+			def __getitem__(self, n):
+				assert(n in self.keys())
+				return getattr(self._model,n)	
+		return ModelAttributeDict(self)
 	def __getattr__(self,name):
 		if name in (x.id() for x in self._pyxb._AttributeMap.values()):
 			return getattr(self._content.values().__iter__().__next__().value,name)
@@ -1182,9 +1200,33 @@ class model_container(modelbase):
 	def conf(self):
 		return model_conf(self)
 	def siblings(self):
-		return ModelList(self._siblings)
-	def sibling_type_names(self):
-		return ModelList([x.id() for x in self._xml_type()._ElementMap.values()])
+		class ModelSiblingDict(object):
+			__slots__=('_model')
+			def __init__(self,model):
+				self._model=model
+			def __dir__(self):
+				ret={'items','values','keys'}
+				ret.update(dir(self.values()))
+				return list(ret)
+			def items(self):
+				ret=list()
+				for name in self.keys():
+					ret.append((name,self[name]))
+				return ret
+			def values(self):
+				return ModelList(self._model._siblings)
+			def keys(self):
+				return ModelList([x.id() for x in self._model._xml_type()._ElementMap.values()])
+			def __getitem__(self, n):
+				if isinstance(n,integer):
+					return self.values()[n]
+				assert(n in self.keys())
+				return getattr(self._model,n)
+			def __getattr__(self,name):
+				return getattr(self.values(),name)
+			def __hash__(self):
+				return self.values().__hash__(self)
+		return ModelSiblingDict(self)
 	def __dir__(self):
 		ret = super().__dir__() + list(set(s.type_name() for s in self._siblings))
 		if 'DEFINITION_REF' not in ret:
@@ -1206,7 +1248,7 @@ class model_container(modelbase):
 				else:
 					ret=ret[0]
 			else:
-				if name in self.sibling_type_names():
+				if name in self.siblings().keys():
 					ret=ModelNone
 				else:
 					ret=super().__getattr__(name)
@@ -1802,10 +1844,33 @@ class modelbase_conf_containerbase(modelbase_conf,metaclass=_modelbase_conf_cont
 	def __repr__(self):
 		return f'{self.abspath()}**<{self.definition().abspath()}>**'
 	def siblings(self):
-		return self._xml.siblings().select(lambda e:isinstance(e,model_container)).siblings().select(lambda e,_def:e.DEFINITION_REF.dest.parent() == _def,self._def).conf()
-	@classmethod
-	def sibling_type_names(cls):
-		return ModelList(cls.definition()._subs.keys())
+		class ModelSiblingDict(object):
+			__slots__=('_xml')
+			def __init__(self,model):
+				self._xml=model
+			def __dir__(self):
+				ret={'items','values','keys'}
+				ret.update(dir(self.values()))
+				return list(ret)
+			def items(self):
+				ret=list()
+				for name in self.keys():
+					ret.append((name,self[name]))
+				return ret
+			def values(self):
+				return self._xml.siblings().select(lambda e:isinstance(e,model_container)).siblings().select(lambda e,_def:e.DEFINITION_REF.dest.parent() == _def,self._def).conf()
+			def keys(self):
+				return ModelList(cls.definition()._subs.keys())
+			def __getitem__(self, n):
+				if isinstance(n,integer):
+					return self.values()[n]
+				assert(n in self.keys())
+				return getattr(self._xml.conf(),n)
+			def __getattr__(self,name):
+				return getattr(self.values(),name)
+			def __hash__(self):
+				return self.values().__hash__(self)
+		return ModelSiblingDict(self._xml)
 	def count(self,name):
 		p = self.definition()._subs[name]
 		# found
@@ -1863,9 +1928,6 @@ class model_conf_parambase(modelbase_conf):
 			return self._string2value(val)
 		except Exception as e:
 			return ModelNone
-	@classmethod
-	def sibling_type_names(cls):
-		return ModelNone
 	@classmethod
 	def default_val(cls):
 		try:
@@ -1979,9 +2041,6 @@ class model_conf_referencebase(modelbase_conf):
 	@classmethod
 	def default_val(cls):
 		return cls.values()[0]
-	@classmethod
-	def sibling_type_names(cls):
-		return ModelNone
 	def __getattr__(self, name):
 		raise AttributeError
 	@classmethod

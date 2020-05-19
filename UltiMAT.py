@@ -120,7 +120,7 @@ class BswConfigTree(ttk.Treeview):
 				sortedbytypename[sibling.type_name()].append(sibling)
 			#sortedbytypename=list(sortedbytypename.items())
 			#sortedbytypename.sort(key=lambda e:e[0])
-			for type_name in conf.sibling_type_names().sort(lambda e:e):
+			for type_name in conf.siblings.keys().sort(lambda e:e):
 				l=sortedbytypename[str(type_name)]
 #			for type_name,l in sortedbytypename:
 				if issubclass(conf.type(type_name),modelbase_conf_containerbase):
@@ -269,7 +269,7 @@ class BswConfigTree(ttk.Treeview):
 			conf=obj.conf()
 			popup_menu.add_command(label="Info", command=lambda : self.show_conf_help(conf))
 			add_menu = tk.Menu(self, tearoff=0)
-			for name in conf.sibling_type_names():
+			for name in conf.siblings.keys():
 				if issubclass(conf.type(name),modelbase_conf_containerbase):
 					uppermult=conf.upperMultiplicity(name)
 					if uppermult > conf.count(name):
@@ -386,7 +386,7 @@ class BswConfigParamsTree(ttk.Treeview):
 		if isinstance(parents[0].config(),model_namedcontainer):
 			self.insert('', "end", open=True, text='SHORT_NAME', values=list(parents.name()), tags=('param',))
 		siblings=list(parent.siblings() for parent in parents)
-		for sname in parents[0].sibling_type_names().sort(lambda e:e):
+		for sname in parents[0].siblings.keys().sort(lambda e:e):
 			stype=getattr(parents[0].definition(),sname)
 			if not stype.type_name().endswith('PARAM_DEF') and not stype.type_name().endswith('_REFERENCE_DEF'):
 				continue
