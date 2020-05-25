@@ -104,6 +104,7 @@ autosar.edit().test2.SHORT_NAME.value='test3'
 autosar.edit().save()
 autosar.edit(file='test3.xml').test3.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest.edit(file='test3.xml').save()
 autosar.edit().save()
+autosar.test3.edit(file='merged.xml').merge()
 autosar.edit(file='test4.xml').AR_PACKAGES.AR_PACKAGE['somethingnew']
 assert not os.path.exists('test4.xml')
 autosar.edit(file='test4.xml').delete()
@@ -114,7 +115,6 @@ autosar.edit(file='test4.xml').somethingnew.delete()
 assert os.path.exists('test4.xml')
 autosar.edit(file='test4.xml').delete()
 assert not os.path.exists('test4.xml')
-
 autosar.edit(file='test_conf1.xml').AR_PACKAGES.AR_PACKAGE['MyConf'].ELEMENTS.ECUC_MODULE_CONFIGURATION_VALUES['Com'].DEFINITION_REF.dest=autosar.AUTOSAR.EcucDefs.Com
 Com=autosar.edit(file='test_conf1.xml').MyConf.Com.conf().edit(file='test_conf1.xml')
 Com.__dir__()
@@ -143,6 +143,8 @@ autosar.edit(file='test_conf1.xml').AR_PACKAGES.AR_PACKAGE['Extract'].ELEMENTS.I
 autosar.edit(file='test_conf1.xml').AR_PACKAGES.AR_PACKAGE['Extract'].ELEMENTS.I_SIGNAL_I_PDU['MyIpdu'].I_SIGNAL_TO_PDU_MAPPINGS.I_SIGNAL_TO_I_PDU_MAPPING['MyISignalMapping'].I_SIGNAL_REF.dest=autosar.Extract.MyISignal
 Com.ComConfig.ComSignal['sig1'].ComSystemTemplateSystemSignalRef.dest=autosar.Extract.MyIpdu.MyISignalMapping
 Com.save()
+
+autosar.MyConf.edit(file='merged.xml').merge().save()
 pass
 
 #import readline

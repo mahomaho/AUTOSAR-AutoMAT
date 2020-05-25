@@ -324,6 +324,9 @@ class modeleditor():
 			ret.extend(x.id() for x in self._model.type()._pyxb._AttributeMap.values())
 			if isinstance(self._model, model_namedcontainer):
 				ret.extend(self._model._subs.keys())
+		ret.extend(('model','delete','save'))
+		if self._fileInfo is not None:
+			ret.append('merge')
 		return ret
 	def __init__(self,_model,undo=None,file=None,property=None):
 		object.__setattr__(self,'_model',_model)
@@ -361,6 +364,12 @@ class modeleditor():
 							if self._fileInfo not in sibling._content:
 								sibling._addfile(undo=self._undo,fileInfo=self._fileInfo)
 					m._addfile(undo=self._undo,fileInfo=self._fileInfo)
+	def merge(self):
+		assert self._fileInfo is not None,'Cannot merge model without specifying the target file'
+		if isinstance(self._model,model_container):
+			for sibling in self._model.siblings().values():
+				modeleditor(sibling,undo=self._undo,file=self._fileInfo).merge()
+		return self
 	def model(self):
 		if self._property is None:
 			return self._model
@@ -441,7 +450,7 @@ class modeleditor():
 					raise AssertionError('Cannot set value to array')
 			elif name=='dest':
 				if isinstance(val,modeleditor):
-					val=val._model
+					val=val.model()
 				if type(val).__name__ not in modelclass.dest_types():
 					raise AssertionError(f'Trying to set {self._model.abspath()+("."+self._property if self._property is not None else "")} to {val.abspath()}. Invalid dest type {type(val).__name__}, expected one of {modelclass.dest_types()}')
 			if self._property is not None:
