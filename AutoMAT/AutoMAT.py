@@ -344,8 +344,6 @@ class modeleditor():
 					newroot=AUTOSAR.AUTOSAR_()
 					file._xml=newroot
 					file.modified=True
-					if file._abspath == 'C:\\tEngineering\\EN_Build\\EN_BSW\RTA_CAR\\arxml\\RteConfiguration.arxml':
-						raise AssertionError('Modifying wrong file')
 					newroot._setNamespaceContext(AUTOSAR.Namespace)
 					autosar._merge(newroot,self._fileInfo)
 				items=[]
@@ -366,9 +364,14 @@ class modeleditor():
 					m._addfile(undo=self._undo,fileInfo=self._fileInfo)
 	def merge(self):
 		assert self._fileInfo is not None,'Cannot merge model without specifying the target file'
-		if isinstance(self._model,model_container):
-			for sibling in self._model.siblings().values():
-				modeleditor(sibling,undo=self._undo,file=self._fileInfo).merge()
+		self._clearproperty()
+		def merge_siblings(model):
+			if isinstance(model,model_container):
+				for sibling in model.siblings().values():
+					if self._fileInfo not in sibling._content:
+						sibling._addfile(undo=self._undo,fileInfo=self._fileInfo)
+					merge_siblings(sibling)
+		merge_siblings(self._model)
 		return self
 	def model(self):
 		if self._property is None:
@@ -428,8 +431,6 @@ class modeleditor():
 					getattr(parent,oc.elementDeclaration.id()).remove(oc.value)
 				else:
 					setattr(parent,oc.elementDeclaration.id(),None)
-				if fileInfo._abspath == 'C:\\tEngineering\\EN_Build\\EN_BSW\RTA_CAR\\arxml\\RteConfiguration.arxml':
-					raise AssertionError('Modifying wrong file')
 				fileInfo.modified=True
 	def __setattr__(self,name,val):
 		if self._property is None:
@@ -553,7 +554,7 @@ class modelbase(object):
 		ret=set()
 		for base in type(self).__mro__: # loop over all classes inherited to self
 			ret.update(set(name for name in base.__dict__.keys() if not name.startswith('_')))
-		return list(ret)+self.attributes().keys()
+		return list(ret)+list(self.attributes().keys())
 	def _remove(self,fileInfo):
 		if fileInfo not in self._content:
 			return
@@ -625,8 +626,6 @@ class modelbase(object):
 					raise AssertionError(f'shortname {str(val)} already taken in {parent.abspath()}')
 				xml=ed.elementBinding().compatibleValue(str(val))
 			xml._setNamespaceContext(AUTOSAR.Namespace)
-			if fileInfo._abspath == 'C:\\tEngineering\\EN_Build\\EN_BSW\RTA_CAR\\arxml\\RteConfiguration.arxml':
-				raise AssertionError('Modifying wrong file')
 			fileInfo.modified=True
 			ed.setOrAppend(parentxml,xml)
 			oc = next(oc for oc in parentxml.orderedContent() if oc.value is xml)
@@ -660,16 +659,13 @@ class modelbase(object):
 				pass
 		else:
 			xml=self._pyxb.Factory()
-		fromxml=next(iter(self._content.values())).value
-		for name in self.attributes().keys():
-			if name!='UUID':
-				setattr(xml,name,getattr(fromxml,name))
+		for name,val in self.attributes().items():
+			if val!=None:
+				setattr(xml,name,val)
 		xml._setNamespaceContext(AUTOSAR.Namespace)
 		ed.setOrAppend(parentxml,xml)
 		oc = next(oc for oc in parentxml.orderedContent() if oc.value == xml)
 		self._content[fileInfo]=oc
-		if fileInfo._abspath == 'C:\\tEngineering\\EN_Build\\EN_BSW\RTA_CAR\\arxml\\RteConfiguration.arxml':
-			raise AssertionError('Modifying wrong file')
 		fileInfo.modified=True
 		if undo is not None:
 			undo.append(UndoCreate(self,self._fileInfo))
@@ -713,8 +709,6 @@ class modelbase(object):
 					valobj._Content__value=self._value2string(val)
 			else:
 				xml._setValue(self._value2string(val))
-			if fileInfo._abspath == 'C:\\tEngineering\\EN_Build\\EN_BSW\RTA_CAR\\arxml\\RteConfiguration.arxml':
-				raise AssertionError('Modifying wrong file')
 			fileInfo.modified=True
 		if isinstance(self._parent,model_referencebasecontainer):
 			self._parent._update()
@@ -741,8 +735,6 @@ class modelbase(object):
 			val=str(val)
 		for fileInfo,oc in fileInfos:
 			setattr(oc.value,name,val)
-			if fileInfo._abspath == 'C:\\tEngineering\\EN_Build\\EN_BSW\RTA_CAR\\arxml\\RteConfiguration.arxml':
-				raise AssertionError('Modifying wrong file')
 			fileInfo.modified=True
 	def __repr__(self):
 		ret= f'**<{self.type_name()}@{self.abspath()}>**'
@@ -814,14 +806,11 @@ class modelbase(object):
 			def __dir__(self):
 				return ['items','values','keys']
 			def items(self):
-				ret=ModelList()
-				for name in self.keys():
-					ret.append((name,self[name]))
-				return ret
+				return ((x.id(),getattr(self._model,x.id())) for x in self._model._xml_type()._AttributeMap.values())
 			def values(self):
-				return ModelList(getattr(self._model,name) for name in self.values())
+				return (getattr(self._model,x.id()) for x in self._model._xml_type()._AttributeMap.values())
 			def keys(self):
-				return ModelList([x.id() for x in self._model._xml_type()._AttributeMap.values()])
+				return (x.id() for x in self._model._xml_type()._AttributeMap.values())
 			def __getitem__(self, n):
 				assert(n in self.keys())
 				return getattr(self._model,n)	
@@ -854,7 +843,7 @@ class model_enum(modelbase,modelbase_value):
 	def __getattr__(self,name):
 		if name[0:2] == 'is':
 			return lambda : re.sub(r'[^a-zA-Z0-9_]','_',self.value) == name[2:]
-		raise AttributeError
+		return modelbase.__getattr__(self,name)
 	@classmethod
 	def values(cls):
 		return ModelList(cls._pyxb._TypeDefinition.values())
