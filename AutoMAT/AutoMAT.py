@@ -532,7 +532,7 @@ class modeleditor():
 				xml=dom.toprettyxml('  ', '\n', encoding="utf-8")
 				import re
 				xml = re.sub(b'\<([a-zA-Z0-9\-]+)\s*/\>',b'<\g<1>></\g<1>>',xml)
-				with open(fileInfo.fileName,"wb") as f:
+				with open(fileInfo.fileName,"w",encoding='utf-8') as f:
 					f.write(xml)
 				fileInfo.modified=False
 	def __repr__(self):

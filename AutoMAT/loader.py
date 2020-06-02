@@ -38,9 +38,9 @@ def _readFile(arg):
 		pyxb.RequireValidWhenParsing(validate)
 		from AUTOSAR import CreateFromDocument
 		#from AutoMAT import FileInfo
-		txt = open(name).read()
-		if txt.startswith('\xef\xbb\xbf'):
-			txt=txt[3:] #remove BOM
+		txt = open(name,encoding='utf-8').read()
+		#if txt.startswith('\xef\xbb\xbf'):
+		#	txt=txt[3:] #remove BOM
 		root = CreateFromDocument(txt,location_base=name)
 		return root
 	except (pyxb.SimpleFacetValueError, pyxb.MissingAttributeError, pyxb.MixedContentError, pyxb.SimpleContentAbsentError) as e:
