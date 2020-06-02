@@ -388,7 +388,7 @@ class modeleditor():
 		if self.type_name()=='SHORT_NAME':
 			raise AssertionError('Cannot delete a container SHORT_NAME, it is a required property')
 		if self._fileInfo is None:
-			content=self._model._content.items()
+			content=list(self._model._content.items())
 		else:
 			content=((self._fileInfo,self._model._content[self._fileInfo]),)
 		for fileInfo,oc in content:
@@ -532,7 +532,7 @@ class modeleditor():
 				xml=dom.toprettyxml('  ', '\n', encoding="utf-8")
 				import re
 				xml = re.sub(b'\<([a-zA-Z0-9\-]+)\s*/\>',b'<\g<1>></\g<1>>',xml)
-				with open(fileInfo.fileName,"w",encoding='utf-8') as f:
+				with open(fileInfo.fileName,"wb") as f:
 					f.write(xml)
 				fileInfo.modified=False
 	def __repr__(self):
@@ -1216,10 +1216,12 @@ class model_container(modelbase):
 			def keys(self):
 				return ModelList([x.id() for x in self._model._xml_type()._ElementMap.values()])
 			def __getitem__(self, n):
-				if isinstance(n,integer):
+				if isinstance(n,int):
 					return self.values()[n]
 				assert(n in self.keys())
 				return getattr(self._model,n)
+			def __iter__(self):
+				return self.values().__iter__()
 			def __getattr__(self,name):
 				return getattr(self.values(),name)
 			def __hash__(self):
@@ -1816,7 +1818,7 @@ class _modelbase_conf_containerbase_metaclass(type):
 class modelbase_conf_containerbase(modelbase_conf,metaclass=_modelbase_conf_containerbase_metaclass):
 	_confgroup='SUB_CONTAINERS'
 	def __dir__(self):
-		return super().__dir__()+list(self._xml._subs.keys())+list(set(self._xml.siblings().select(lambda e:isinstance(e,model_container)).siblings().select(lambda e,_def:e.DEFINITION_REF.dest.parent() == _def,self._def).conf().type_name()))
+		return list(set(super().__dir__()+list(self._xml._subs.keys())+self._xml.siblings().select(lambda e:isinstance(e,model_container)).siblings().select(lambda e,_def:e.DEFINITION_REF.dest.parent() == _def,self._def).conf().type_name()))
 	def __getattr__(self, name):
 		if name in self._def._subs:
 			if self.upperMultiplicity(name) == 1:
@@ -1860,10 +1862,12 @@ class modelbase_conf_containerbase(modelbase_conf,metaclass=_modelbase_conf_cont
 			def keys(self):
 				return ModelList(cls.definition()._subs.keys())
 			def __getitem__(self, n):
-				if isinstance(n,integer):
+				if isinstance(n,int):
 					return self.values()[n]
 				assert(n in self.keys())
 				return getattr(self._xml.conf(),n)
+			def __iter__(self):
+				return self.values().__iter__()
 			def __getattr__(self,name):
 				return getattr(self.values(),name)
 			def __hash__(self):
