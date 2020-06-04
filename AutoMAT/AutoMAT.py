@@ -346,16 +346,16 @@ class modeleditor():
 					file.modified=True
 					newroot._setNamespaceContext(AUTOSAR.Namespace)
 					autosar._merge(newroot,self._fileInfo)
-				items=[]
+				items=[] # list all parents without file, since the whole path needs to be merged
 				if hasattr(_model,'SHORT_NAME') and not _model.SHORT_NAME.isNone():
-					mod=_model.SHORT_NAME
+					mod=_model.SHORT_NAME # ensure that short name gets merged to file
 				else:
 					mod=_model
 				while self._fileInfo not in mod._content:
 					items.append(mod)
 					mod=mod._parent
 				for m in reversed(items):
-					if not isinstance(m,model_namedcontainer) and m._content.values().__iter__().__next__().elementDeclaration.isPlural():
+					if not isinstance(m,model_namedcontainer) and 'DEFINITION_REF' not in m._xml_type().__dict__ and m._content.values().__iter__().__next__().elementDeclaration.isPlural():
 						for sibling in getattr(m.enclosing_container(),m.type_name()):
 							if sibling is m:
 								break
@@ -1592,6 +1592,13 @@ class modeleditorlist_conf():
 		else:
 			editor=getattr(self._modeleditor,rettype._confgroup)
 		return getattr(editor,rettype._confcontainer).select(lambda e:e.DEFINITION_REF.dest.ecuc is rettype)
+	def __getattr__(self,name):
+		res=getattr(getattr(self._modeleditor._model.conf(),self._property),name)
+		if isinstance(res, modelbase_conf):
+			return modeleditor_conf(modeleditor(res._model,undo=self._modeleditor._undo,file=self._modeleditor._fileInfo))
+		return getattr(ModelList(modeleditor_conf(x) for x in self._getconf()),name)
+	def __dir__(self):
+		return ['todo']
 	def __iter__(self):
 		return iter(modeleditor_conf(x) for x in self._getconf())
 	def __repr__(self):
@@ -1621,7 +1628,7 @@ class modeleditor_conf():
 				editor=conf.type(self._property)._create(self._property,self._modeleditor)
 			else:
 				editor=modeleditor(res.config(),undo=self._undo,file=self._fileInfo)
-				editor.DEFINITION_REF
+				editor.DEFINITION_REF # ensure that def gets merged
 			object.__setattr__(self,'_modeleditor',editor)
 			object.__setattr__(self,'_property',None)
 	def default(self, value):
@@ -1676,6 +1683,9 @@ class modeleditor_conf():
 				return res
 			editor=modeleditor(res.config(),undo=self._modeleditor._undo,file=self._modeleditor._fileInfo)
 			editor.DEFINITION_REF  #ensure that def is merged to this file
+			if hasattr(res,'_value_name'):
+				getattr(editor,res._value_name)  #ensure that def is merged to this file
+				
 			return modeleditor_conf(editor)
 		else:
 			return res
