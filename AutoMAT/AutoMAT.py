@@ -1966,7 +1966,7 @@ class model_conf_ECUC_BOOLEAN_PARAM_DEF(model_conf_parambase):
 	_confcontainer='ECUC_NUMERICAL_PARAM_VALUE'
 	@classmethod
 	def _value2string(cls,value: bool) -> str:
-		return str(_str2bool(str(value)))
+		return str(_str2bool(str(value))).lower()
 	@staticmethod
 	def _string2value(_string):
 		return model_boolean.bool_val(_string)
