@@ -27,8 +27,8 @@ import os
 def _readFile(arg):
 	(name, validate,verbose) = arg
 	try:
-		import gc
-		gc.collect()
+		#import gc
+		#gc.collect()
 		if verbose:
 			print('parsing file ' + name)
 		sys.setrecursionlimit(10000)
@@ -304,8 +304,8 @@ if __name__ == '__main__':
 			else:
 				loader.connect()
 			for script in args.scripts:
-				import gc
-				gc.collect()
+				#import gc
+				#gc.collect()
 				vprint('execute :' + script)
 				script = script.split()
 				loader.configureAutoMAT()
