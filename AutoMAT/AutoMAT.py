@@ -1330,6 +1330,9 @@ class model_rootcontainer(model_namedcontainer):
 	def _merge(self, xml,file):
 		super()._merge(self._orderedContentSim(xml),file)
 	def __init__(self):
+		self._siblings=list()
+		self._subs=OrderedDict()
+		self._content={}
 		global autosar
 		assert(autosar is None)
 		autosar=self
@@ -1340,9 +1343,6 @@ class model_rootcontainer(model_namedcontainer):
 			xmlcontent[fileInfo]=self._orderedContentSim(fileInfo._xml)
 		if len(xmlcontent)>0:
 			model_container.__init__(self,xmlcontent,None)
-		self._siblings=list()
-		self._subs=OrderedDict()
-		self._content={}
 	def abspath(self):
 		return '/'
 	def getRef(self,path):
