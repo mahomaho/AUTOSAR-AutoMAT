@@ -1239,7 +1239,7 @@ class model_container(modelbase):
 				global _debug_cnt
 				_debug_cnt+=1
 				if _debug_cnt > 100:
-					raise AssertionError(f'Recursive call of __getattr__, trying to get a member called {name} from a object of type {type(self).__str__()}')
+					raise AssertionError(f'Recursive call of __getattr__, trying to get a member called {name} from a object of type {type(self).__name__}')
 			ret=ModelList(x for x in self._siblings if x.type_name()==name)
 			if len(ret) > 0:
 				if next(iter(ret[0]._content.values())).elementDeclaration.isPlural():
@@ -1340,6 +1340,9 @@ class model_rootcontainer(model_namedcontainer):
 			xmlcontent[fileInfo]=self._orderedContentSim(fileInfo._xml)
 		if len(xmlcontent)>0:
 			model_container.__init__(self,xmlcontent,None)
+		self._siblings=list()
+		self._subs=OrderedDict()
+		self._content={}
 	def abspath(self):
 		return '/'
 	def getRef(self,path):
