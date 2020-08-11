@@ -2092,12 +2092,12 @@ class model_conf_ECUC_REFERENCE_DEF(model_conf_referencebase):
 	def _set(self,editor,val):
 		if isinstance(val,str):
 			val=self._string2value(val)
-		if isinstance(val,modelbase_conf) and type(val).__name__ in self.dest_types():
+		if isinstance(val,modelbase_conf) and val.definition().abspath() in self.dest_types():
 			val=val.config()
 		elif hasattr(val,'DEFINITION_REF') and val.DEFINITION_REF.dest_name() in self.dest_types():
 			pass
 		else:
-			raise AssertionError(f'invalid dest type, received {type(val).__name__} expected config of type {self.dest_types()}')
+			raise AssertionError(f'invalid dest type, received {val.definition().abspath()} expected config of type {self.dest_types()}')
 		getattr(editor,self._value_name).dest=val
 		#getattr(editor,self._value_name).value=self._value2string(val)
 		return editor
@@ -2129,7 +2129,7 @@ class model_conf_ECUC_FOREIGN_REFERENCE_DEF(model_conf_referencebase):
 		getattr(editor,self._value_name).dest=val
 		#getattr(editor,self._value_name).value=self._value2string(val)
 		return editor
-class model_conf_ECUC_CHOICE_REFERENCE_DEF(model_conf_ECUC_FOREIGN_REFERENCE_DEF):
+class model_conf_ECUC_CHOICE_REFERENCE_DEF(model_conf_ECUC_REFERENCE_DEF):
 	@classmethod
 	def dest_types(cls):
 		return cls.definition().DESTINATION_REFS.DESTINATION_REF.value
