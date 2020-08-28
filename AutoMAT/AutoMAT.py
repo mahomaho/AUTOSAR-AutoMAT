@@ -1160,19 +1160,23 @@ class model_container(modelbase):
 					for oss in sortedByName.values():
 						getattr(type(self),name)(oss,self)
 				elif os[0][1].elementDeclaration.isPlural():
-					sortedByFile=defaultdict(list)
-					for file,o in os:
-						sortedByFile[file].append(o)
-					idx=0
-					while True:
-						oc={}
-						for file,o in sortedByFile.items():
-							if len(o)>idx:
-								oc[file]=o[idx]
-						if len(oc)==0:
-							break
-						getattr(type(self),name)(oc,self)
-						idx+=1
+					if os[0][1].value._ContentTypeTag!=pyxb.binding.basis.complexTypeDefinition._CT_ELEMENT_ONLY:
+						for file,o in os:
+							getattr(type(self),name)({file:o},self)
+					else:
+						sortedByFile=defaultdict(list)
+						for file,o in os:
+							sortedByFile[file].append(o)
+						idx=0
+						while True:
+							oc={}
+							for file,o in sortedByFile.items():
+								if len(o)>idx:
+									oc[file]=o[idx]
+							if len(oc)==0:
+								break
+							getattr(type(self),name)(oc,self)
+							idx+=1
 				else:
 					#merge
 					merged={}
