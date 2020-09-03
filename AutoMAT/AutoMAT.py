@@ -948,7 +948,7 @@ class model_string(modelbase,modelbase_value):
 				name=val.value
 			else:
 				name=str(val)
-			del self._parent.parent()._subs[self.value]
+			del self._parent.parent()._subs[str(self.value)]
 			self._parent.parent()._subs[name]=self._parent
 			super()._set(undo,fileInfo,val)
 			rename(self._parent)
@@ -1287,13 +1287,16 @@ class model_namedcontainer(model_container):
 		self._parent=parent
 		self._content=oc
 		self.parent()._subs[next(iter(oc.values())).value.SHORT_NAME.value()]=self
+		self._refs=ModelList()
 		self._get_missingDests()
 		super().__init__(oc,parent)
 	def _get_missingDests(self):
 		path=self.abspath()
-		self._refs=self._missingDests.pop(path,ModelList())
-		for ref in self._refs:
-			ref._dest=self
+		if path in self._missingDests:
+			refs=self._missingDests.pop(path)
+			for ref in refs:
+				ref._dest=self
+			self._refs.extend(refs)
 		if self.name() in self._missingDests:
 			for dest in self._missingDests[self.name()][:]:
 				dest._remove_ref()
