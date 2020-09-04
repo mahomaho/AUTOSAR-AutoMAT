@@ -1583,15 +1583,16 @@ class modeleditorlist_conf():
 			else:
 				raise ValueError('Index out of range')
 		else:
-			res=getattr(self._modeleditor._model.conf(),self._property)[key]
+			res=getattr(self._modeleditor._model.conf(),key,ModelNone)
+			rettype=self._modeleditor._model.conf().type(self._property)
 			if res.isNone():
-				rettype=self._modeleditor._model.conf().type(self._property)
 				if not issubclass(rettype,modelbase_conf_containerbase):
 					raise AttributeError('this is not a list of named containers, index must be integer')
 				else:
 					# create namedContainer with name key
 					sibling=rettype._create(self._property,self._modeleditor,val=key)
 			else:
+				assert res.type()==rettype, f'Trying to create a container of type {self._property} with an existing name {key} of different type {res.type().__name__}'
 				sibling=modeleditor(res.config(),undo=self._modeleditor._undo,file=self._modeleditor._fileInfo)
 		return modeleditor_conf(sibling)
 	def _getconf(self):

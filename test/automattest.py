@@ -120,6 +120,10 @@ Com=autosar.edit(file='test_conf1.xml').MyConf.Com.conf().edit(file='test_conf1.
 Com.__dir__()
 Com.ComConfig.__dir__()
 Com.ComConfig.ComIPdu['ipdu']
+try:
+	Com.ComConfig.ComIPduGroup['ipdu']
+	raise AssertionError('Shall not be possible to create another named container with different type but same name')
+except:pass
 Com.ComConfig.ipdu.ComIPduHandleId.value=2
 Com.ComConfig.ipdu.rename('ipdu1')
 Com.ComConfig.ipdu1.ComIPduCallout.__dir__()
