@@ -1734,7 +1734,7 @@ class modeleditor_conf():
 					#either unset property or array element, add container
 					editor=modelclass._create(self._property,self._modeleditor,val)
 				else:
-					editor=res._set(self._modeleditor,value)
+					editor=res._set(self._modeleditor,val)
 				object.__setattr__(self,'_modeleditor',editor)
 				object.__setattr__(self,'_property',None)
 			else:
@@ -2135,8 +2135,13 @@ class model_conf_ECUC_FOREIGN_REFERENCE_DEF(model_conf_referencebase):
 			val=self._string2value(val)
 		if not isinstance(val,modelbase):
 			raise AssertionError('invalid dest type, expected model element')
-		if type(val).__name__ not in self.dest_types():
-			raise AssertionError(f'invalid dest type {type(val).__name__}, expected one of {self.dest_types()}')
+		try:
+			desttypes=self.dest_types()
+		except:
+			desttypes=[type(val).__name__]
+			_vprint(f'Cannot validate ref type when setting ref for {self.type_name()}')
+		if type(val).__name__ not in desttypes:
+			raise AssertionError(f'invalid dest type {type(val).__name__}, expected one of {desttypes}')
 		getattr(editor,self._value_name).dest=val
 		#getattr(editor,self._value_name).value=self._value2string(val)
 		return editor

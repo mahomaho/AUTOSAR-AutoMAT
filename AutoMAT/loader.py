@@ -250,7 +250,9 @@ if __name__ == '__main__':
 	parser.add_argument('-R', '--autosar_release', choices=['AUTOSAR_4-2-2.xsd', 'AUTOSAR_00046.xsd'],default='AUTOSAR_4-2-2.xsd',help='AUTOSAR release schema version')
 
 	args = parser.parse_args()
-	if args.enironment_debug:args.debug=True
+	if args.enironment_debug:
+		args.debug=True
+		args.stop_on_error=False
 	global vprint
 	def dummyprint(*args,**kwargs):
 		pass
