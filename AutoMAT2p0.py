@@ -1,0 +1,519 @@
+import lxml.etree as ET
+import re
+import itertools
+import sys
+import keyword
+import math
+import io
+
+tree = ET.parse('AutoMAT/AUTOSAR_4-2-2/AUTOSAR_4-2-2.xsd')
+
+class iostream:
+	def __init__(self,file=sys.stdout):
+		self._file=file
+	def __lshift__(self,other):
+		print(other,end='',file=self._file)
+		if self._file is not sys.stdout: 
+			print(other,end='')
+		return self
+
+simpleprinter=iostream(open('automat2p0/SimpleTypes.py',mode='wt',encoding='utf-8'))
+groupprinter=iostream(open('automat2p0/Group.py',mode='wt',encoding='utf-8'))
+printer=iostream(open('automat2p0/AutoMAT.py',mode='wt',encoding='utf-8'))
+groupinit=iostream(io.StringIO())
+
+class Annotation:
+	def __init__(self,element):
+		annotation=element.find('{http://www.w3.org/2001/XMLSchema}annotation')
+		doc=annotation.find('{http://www.w3.org/2001/XMLSchema}documentation')
+		self.doc='"""'+doc.text.replace('"', r'\"')+'"""' if doc is not None else '""'
+		self.stereotypes=[]
+		self.maxOccurs=1
+		self.minOccurs=0
+		self.Splitkey=()
+		#self.doc
+		for appinfo in annotation.iterfind('{http://www.w3.org/2001/XMLSchema}appinfo'):
+			if appinfo.attrib['source']=="tags":
+				for param,val in zip((' '+appinfo.text).split('"')[0::2],appinfo.text.split('"')[1::2]):
+					#for tag in appinfo.text.split(';'):
+					#param,val=tag.strip().split('=')
+					param=param[1:-1]
+					if param=='mmt.qualifiedName':
+						self.name=val.strip()
+					elif param=='atp.Splitkey':
+						self.Splitkey=tuple((val.split(', ')))
+					elif param=='pureMM.maxOccurs':
+						try:
+							self.maxOccurs=int(val.strip('" '))
+							if self.maxOccurs < 0:
+								self.maxOccurs=4294967295
+						except:
+							pass
+					elif param=='pureMM.minOccurs':
+						try:
+							self.minOccurs=int(val.strip('" '))
+						except:
+							pass
+					elif param=='xml.sequenceOffset':
+						try:
+							self.sequenceOffset=int(val.strip('" '))
+						except:
+							self.sequenceOffset=1000000
+			elif appinfo.attrib['source']=="stereotypes":
+				self.stereotypes=appinfo.text.split(',')
+
+unnamedcounter=0
+
+class Element:
+	elements=[]
+	def __init__(self,element,parent):
+		self.parent=parent
+		try:
+			self.annotation=Annotation(element)
+		except:
+			self.xml=element
+		Element.elements.append(self)				
+			#element.
+		self.xmlname=element.attrib['name']
+		if 'type' in element.attrib:
+			self.xmltypename=element.attrib['type']
+		else:
+			complexType=element.find('{http://www.w3.org/2001/XMLSchema}complexType')
+			if complexType is not None:
+				self.type=ComplexType(complexType)
+				if not hasattr(self,'annotation') and len(self.type.elements)==1 and hasattr(self.type.elements[0],'annotation'):
+					self.annotation=self.type.elements[0].annotation
+			else:
+				sdjfhksjdh
+				simpleType=element.find('{http://www.w3.org/2001/XMLSchema}simpleType')
+				if complexType is not None:
+					self.type=ComplexType(complexType)
+				else:
+					dsjdh
+	def gettype(self):
+		if hasattr(self,'xmltypename'):
+			if self.xmltypename in ComplexType.types:
+				return ComplexType.types[self.xmltypename]
+			else:
+				class dummycomplex:
+					simple=True
+					mixed=False
+					elements=[]
+					attrib=[]
+					attribGroups=[]
+					baseclasses=[]
+					simpletype=self.xmltypename
+					generate=ComplexType.generate
+					getelements=ComplexType.getelements
+					getattribs=ComplexType.getattribs
+					#def getattribs(self):
+					#	return []
+				self.type=dummycomplex()
+				del self.xmltypename
+				return self.gettype()
+		elif hasattr(self,'type') and self.type.simple:
+			global unnamedcounter
+			self.type.xmlname='UNNAMED-ELEMENT-TYPE-NR'+str(unnamedcounter)
+			class dummy:
+				doc='""'
+				name='_unnamedElementTypeNr'+str(unnamedcounter)
+			self.type.annotation=dummy()
+			unnamedcounter+=1
+			self.xmltypename='AR:'+self.type.xmlname
+			if self.type.simpletype not in SimpleType.types:
+				basetype=ComplexType.types[self.type.simpletype]
+				self.type.annotation.doc=basetype.annotation.doc
+				self.type.annotation.stereotypes=basetype.annotation.stereotypes
+				self.type.annotation.Splitkey=basetype.annotation.Splitkey
+				self.type.simpletype=basetype.simpletype
+				self.type.attrib.extend(basetype.attrib)
+				self.type.attribGroups.extend(basetype.attribGroups)
+				self.type.baseclasses.extend(basetype.baseclasses)
+			ComplexType.types[self.xmltypename]=self.type
+			return self.type
+		else:
+			return self.type
+	def generate(self,printer,parent):
+		try:
+			typen,name=self.annotation.name.split('.')
+		except:
+			# fix for some elements without specified base
+			typen=parent.annotation.name
+			name=self.annotation.name
+		if name in keyword.kwlist:
+			name+='_'
+		if typen!=parent.annotation.name and len(list(g for g in Group.types.values() if g.annotation.name==typen))!=1:
+			# find complex type
+			#c=next(c for c in ComplexType.types.values() if 'AR:'+parent.xmlname in c.baseclasses)
+			# find referencing element
+			#el=next(e for e in Element.elements if hasattr(e,'xmltypename') and e.xmltypename=='AR:'+c.xmlname)
+			# find element using type
+			#e=next(e for e in Element.elements if hasattr(e,'type') and e.type==el.parent)
+			typen=parent.annotation.name
+		etype=self.gettype()
+		#if typen=='ClientServerOperation' and name=='possibleError':
+		#	a=4
+		if self.annotation.maxOccurs==1:
+			if etype.simple:
+				printer << f'''
+	{typen}.{name}=complexbase.SimpleElement('{name}',{self.annotation.minOccurs},"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},"_{typen}__{name}_child",{self.annotation.doc})'''
+				groupprinter << f'''
+		self.__{name}_child=None'''
+			elif not hasattr(self,'type'):
+				printer << f'''
+	{typen}.{name}=complexbase.Element('{name}',{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},"_{typen}__{name}_child",{self.annotation.doc})'''
+				groupprinter << f'''
+		self.__{name}_child=None'''
+			else:
+				printer << f'''
+	{typen}.{name}=complexbase.ElementSelector('{name}',{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},{{{','.join('"'+element.xmlname+'":AutoMAT.'+element.gettype().annotation.name for element in self.gettype().getelements())}}},"_{typen}__{name}_child",{self.annotation.doc})'''
+				groupprinter << f'''
+		self.__{name}_child=[]'''
+		elif etype.simple or hasattr(self,'type') and etype.getelements()[0].gettype().simple:
+			if hasattr(self,'type'):
+				printer << f'''
+	{typen}.{name}=complexbase.SimpleElements('{name}',{self.annotation.minOccurs},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":AutoMAT.'+element.gettype().annotation.name for element in etype.getelements())}}},"_{typen}__{name}_children",{self.annotation.doc})'''
+			else:
+				printer << f'''
+	{typen}.{name}=complexbase.SimpleElements('{name}',{self.annotation.minOccurs},{self.annotation.maxOccurs},"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},"_{typen}__{name}_children",{self.annotation.doc})'''
+			groupprinter << f'''
+		self.__{name}_children=[]'''
+#		elif etype.elements[0].gettype().simple:
+#			assert len(etype.elements)==1
+#			printer << f'''
+#	{typen}.{name}=complexbase.SimpleElements('{name}',{self.annotation.minOccurs},{self.annotation.maxOccurs},"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},{self.annotation.doc})'''
+		else:
+			if hasattr(self,'type'):
+				printer << f'''
+	{typen}.{name}=complexbase.Elements('{name}',{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},{{{','.join('"'+element.xmlname+'":AutoMAT.'+element.gettype().annotation.name for element in etype.getelements())}}},"_{typen}__{name}_children",{self.annotation.doc})'''
+			else:
+				printer << f'''
+	{typen}.{name}=complexbase.Elements('{name}',{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},AutoMAT.{etype.annotation.name},"_{typen}__{name}_children",{self.annotation.doc})'''
+			groupprinter << f'''
+		self.__{name}_children=[]'''
+		self.childref=f'"{self.xmlname}":Group.{typen}.__dict__["{name}"]'
+
+class Attrib:
+	def __init__(self,attrib):
+		try:
+			self.annotation=Annotation(attrib)
+		except:
+			class dummyAttribAnnotation:
+				name="dummyAttrib."+attrib.attrib['name'].replace('-','_')
+				doc='""'
+			self.annotation=dummyAttribAnnotation()
+		try:
+			self.xmlname=attrib.attrib['name']
+			self.xmltype=attrib.attrib['type']
+		except:
+			if attrib.attrib['ref']=='xml:space':
+				self.xmlname='space'
+				self.xmltype='AR:STRING--SIMPLE'
+			else:
+				raise
+		self.required=attrib.attrib.get('use','')=='required'
+
+class AttributeGroup:
+	types={}
+	def __init__(self,attribg):
+		try:
+			self.annotation=Annotation(attribg)
+		except:pass
+		self.xmlname=attribg.attrib['name']
+		self.types['AR:'+self.xmlname]=self
+		self.attribute=[]
+		for attr in attribg.iterfind('{http://www.w3.org/2001/XMLSchema}attribute'):
+			self.attribute.append(Attrib(attr))
+		
+		
+class SimpleType:
+	types={}
+	def __init__(self,simple):
+		try:
+			self.annotation=Annotation(simple)
+		except:
+			class dummyAnnotation:
+				doc='""'
+				name=simple.attrib['name'].replace('-','_')
+			self.annotation=dummyAnnotation()
+		self.xmlname=simple.attrib['name']
+		self.types['AR:'+self.xmlname]=self
+		restriction=simple.find('{http://www.w3.org/2001/XMLSchema}restriction')
+		self.base=restriction.attrib['base']
+		pattern=restriction.find('{http://www.w3.org/2001/XMLSchema}pattern')
+		if pattern is not None:
+			self.pattern=pattern.attrib['value']
+		self.enumeration=[]
+		for enumeration in restriction.iterfind('{http://www.w3.org/2001/XMLSchema}enumeration'):
+			value=enumeration.attrib['value']
+			try:
+				annotation=Annotation(enumeration)
+			except:
+				annotation=None
+			self.enumeration.append((value,annotation))
+	def generate(self):
+		if len(self.enumeration)>0 and self.enumeration[0][1] is not None:
+			simpleprinter << f'''
+
+class {self.xmlname.replace('-','_')}(simplebase.Enum):'''
+			for val,an in self.enumeration:
+				ename=an.name.split('.')[1]
+				ename=ename.replace('/','_')
+				if ename in keyword.kwlist:
+					ename+='_'
+				simpleprinter << f'''
+	{ename} = {"'"+val+"'"}, {an.doc}'''
+		
+		elif len(self.enumeration)>0:
+			simpleprinter << f'''
+
+class {self.xmlname.replace('-','_')}(simplebase.SimpleStringSelectionElement):
+	_validStrings=("{'","'.join(value for value,annotation in self.enumeration)}",)'''
+		elif hasattr(self, 'pattern'):
+			base='SimpleStringElement'
+			if re.fullmatch(self.pattern,'g') is None:
+				if re.fullmatch(self.pattern,'0.1') is not None:
+					base='SimpleFloatElement'
+				elif re.fullmatch(self.pattern,'-1') is not None:
+					base='SimpleIntegerElement'
+				elif re.fullmatch(self.pattern,'true') is not None:
+					base='SimpleBoolElement'
+				elif re.fullmatch(self.pattern,'1') is not None:
+					base='SimpleIntegerElement'
+			self._base=base
+			simpleprinter << f'''
+
+class {self.xmlname.replace('-','_')}(simplebase.{base}):
+	_regex="{self.pattern}"'''
+		elif self.base=="xsd:double":
+			simpleprinter << f'''
+
+class {self.xmlname.replace('-','_')}(simplebase.SimpleUnlimitedFloatElement):
+	pass'''			
+		else:
+			simpleprinter << f'''
+
+class {self.xmlname.replace('-','_')}(simplebase.SimpleUnlimitedStringElement):
+	pass'''			
+	
+
+class ComplexType:
+	types={}
+	simple=False
+	def __init__(self,complex):
+		try:
+			self.annotation=Annotation(complex)
+			if 'complex type for class' in complex.getprevious().text:
+				# workaround for some classes with strange name
+				self.annotation.name=re.split('::', complex.getprevious().text)[1].strip()
+		except:
+			pass
+		if 'name' in complex.attrib:
+			self.xmlname=complex.attrib['name']
+			self.types['AR:'+self.xmlname]=self
+		self.mixed=complex.attrib.get('mixed','false')=='true'
+		self.baseclasses=[]
+		self.elements=[]
+		self.attribGroups=[]
+		self.attrib=[]
+		for element in complex.iterfind('{http://www.w3.org/2001/XMLSchema}choice/{http://www.w3.org/2001/XMLSchema}element'):
+			self.elements.append(Element(element,self))
+		simple=complex.find('{http://www.w3.org/2001/XMLSchema}simpleContent')
+		if simple is not None:
+			self.simple=True
+			ext=simple.find('{http://www.w3.org/2001/XMLSchema}extension')
+			self.simpletype=ext.attrib['base']
+			for attrib in ext.iterfind('{http://www.w3.org/2001/XMLSchema}attribute'):
+				self.attrib.append(Attrib(attrib))
+			for attribGroup in ext.iterfind('{http://www.w3.org/2001/XMLSchema}attributeGroup'):
+				self.attribGroups.append(attribGroup.attrib['ref'])
+		for element in itertools.chain(complex.iterfind('{http://www.w3.org/2001/XMLSchema}sequence/{http://www.w3.org/2001/XMLSchema}group'),complex.iterfind('{http://www.w3.org/2001/XMLSchema}choice/{http://www.w3.org/2001/XMLSchema}group')):
+			self.baseclasses.append(element.attrib['ref'])
+		for attribGroup in complex.iterfind('{http://www.w3.org/2001/XMLSchema}attributeGroup'):
+			self.attribGroups.append(attribGroup.attrib['ref'])
+
+	def getelements(self):
+		ret=self.elements[:]
+		for base in self.baseclasses:
+			ret.extend(Group.types[base].elements)
+		return ret
+	def getattribs(self):
+		attribs={}
+		for group in (AttributeGroup.types[name] for name in self.attribGroups):
+			for attrib in group.attribute:
+				attribs[attrib.xmlname]=attrib
+		for attrib in self.attrib:
+			attribs[attrib.xmlname]=attrib
+		return list(attribs.values())
+	def generate(self):
+		baseclasses=['Group.'+Group.types[name].annotation.name for name in self.baseclasses]
+		if self.simple:
+			simpletype=SimpleType.types[self.simpletype]
+			reftype=None
+			try:
+				reftype=SimpleType.types[next(attrib for attrib in self.getattribs() if attrib.xmlname=='DEST').xmltype]
+			except:
+				pass
+			if len(simpletype.enumeration)>0 and simpletype.enumeration[0][1] is not None:
+				baseclasses.append('complexbase.SimpleEnumTypeBase')
+			elif hasattr(simpletype,'_base') and simpletype._base!='SimpleStringElement':
+				baseclasses.append('complexbase.SimpleNumericalTypeBase')
+			elif reftype is not None:
+				baseclasses.append('complexbase.ReferenceBase')
+			else:
+				baseclasses.append('complexbase.SimpleTypeBase')
+		else:
+			baseclasses.append('complexbase.ComplexTypeBase')
+		printer << f'''
+
+class {self.annotation.name}({','.join(b for b in baseclasses)}):
+	{self.annotation.doc}'''
+		attribnames=[]
+		for attrib in self.getattribs():
+			atypename,aname=attrib.annotation.name.split('.')
+			aname=aname.replace('/','_')
+			if aname in keyword.kwlist:
+				aname+='_'
+			attribnames.append((attrib.xmlname,aname))
+			printer << f'''
+	{aname}=complexbase.Attribute(SimpleTypes.{attrib.xmltype[3:].replace('-','_')},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
+		printer << f'''
+	_attribs={{{','.join('"'+xml+'":'+name for xml,name in attribnames)}}}'''
+
+		if self.simple and reftype is not None:
+			printer << f'''
+	_dests={{{','.join(('"'+e[0]+'":Group.'+Group.types['AR:'+e[0]].annotation.name for e in reftype.enumeration))}}}'''				
+		elif self.simple:
+			printer << f'''
+	_simpleType=SimpleTypes.{SimpleType.types[self.simpletype].annotation.name}'''
+		printer << f'''
+	def __init__(self,parent=None):
+		self._parent=parent
+		{"""
+		""".join(baseclass+'.__init__(self)' for baseclass in baseclasses[1:])}'''
+		for element in self.elements:
+			try:
+				typen,name=element.annotation.name.split('.')
+				if name in keyword.kwlist:
+					name+='_'
+			except:
+				groupprinter << '\n# todo\n'
+				continue
+			if typen==self.annotation.name:
+				printer << f'''
+		self.{name}=complexbase.Element(self,)
+		self._children['{element.xmlname}']=self.{name}'''
+			else:
+				printer << f'''
+		cont=self
+		while not isinstance(cont,AutoMAT.{typen}):
+			cont=cont._parent
+		cont.{name}=complexbase.Element(self,)
+		self._children['{element.xmlname}']=cont.{name}'''
+		
+	
+class Group:
+	types={}
+	def __init__(self,group):
+		self.annotation=Annotation(group)
+		if 'element group for class' in group.getprevious().text:
+			# workaround for some classes with strange name
+			self.annotation.name=re.split('::', group.getprevious().text)[1].strip()
+		self.xmlname=group.attrib['name']
+		self.types['AR:'+self.xmlname]=self
+		self.elements=[]
+		self.attribGroups=[]
+		self.attrib=[]
+		for child in group.iterfind('{http://www.w3.org/2001/XMLSchema}sequence/{http://www.w3.org/2001/XMLSchema}element'):
+			self.elements.append(Element(child,self))
+
+	def generate(self):
+		groupprinter << f'''
+
+class {self.annotation.name}(groupBase):
+	{self.annotation.doc}'''
+		if len(self.elements)>0:
+			groupprinter << f'''
+	def __init__(self):'''
+		for element in self.elements:
+			element.generate(groupinit,self)
+		
+
+	
+for element in tree.getroot():#.iter('{*}group'):
+	if element.tag=='{http://www.w3.org/2001/XMLSchema}group':
+		Group(element)
+	elif element.tag=='{http://www.w3.org/2001/XMLSchema}complexType':
+		ComplexType(element)
+	elif element.tag=='{http://www.w3.org/2001/XMLSchema}attributeGroup':
+		AttributeGroup(element)
+	elif element.tag=='{http://www.w3.org/2001/XMLSchema}simpleType':
+		SimpleType(element)
+	elif element.tag=='{http://www.w3.org/2001/XMLSchema}complexType':
+		ComplexType(element)
+	else:
+		continue
+
+#for xmlname,g in list(Group.types.items()):
+#	if xmlname in ComplexType.types:
+#		c=ComplexType.types[xmlname]
+#		if xmlname in c.baseclasses:
+#			c.elements.extend(g.elements)
+#			c.baseclasses.remove(xmlname)
+#			del Group.types[xmlname]
+simpleprinter << '''
+from  automat2p0.support import simplebase
+'''
+
+groupprinter << '''
+from automat2p0 import SimpleTypes
+from automat2p0.support.groupbase import *
+from automat2p0.support import complexbase
+'''
+
+printer << '''
+from automat2p0 import Group
+from automat2p0 import SimpleTypes
+from automat2p0.support import complexbase
+'''
+
+for t in SimpleType.types.values():
+	t.generate()
+
+for g in Group.types.values():
+	g.generate()
+
+for t in ComplexType.types.values():
+	t.generate()
+
+printer << '''
+
+Group._init()
+complexbase._init()
+'''
+for t in ComplexType.types.values():
+	if not t.simple:
+		elist=[]
+		for element in t.getelements():
+			elist.append(element.childref)
+		printer << f'''
+{t.annotation.name}._children={{{','.join(elist)}}}'''
+
+groupprinter << f'''
+def _init():
+	from automat2p0 import AutoMAT{groupinit._file.getvalue()}
+'''
+
+printer._file.close()
+groupprinter._file.close()
+simpleprinter._file.close()
+
+from enum import Enum
+class AA(Enum):
+	AA='123'
+	BB='432'
+x=AA.AA
+
+import automat2p0.AutoMAT
+
+	
