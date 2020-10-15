@@ -2,7 +2,6 @@ import time
 starttime=time.perf_counter()
 
 from automat2p0.support.support import *
-
 from automat2p0.AutoMAT import *
 
 import lxml.etree as ET
@@ -18,9 +17,9 @@ def LoadFile(file,root):
 	try:
 		schema.assertValid(tree)
 	except ET.DocumentInvalid:
-		print("Validation error(s):")
+		print(f"Error in  file {schema.error_log[0].filename}:")
 		for error in schema.error_log:
-			print(f"Error {error.type}:{error.type_name} in file {error.filename} Line {error.line}: {error.message}")
+			print(f"\tline {error.line}: Error {error.type},{error.type_name}: {error.message}")
 	model=AUTOSAR()
 	model._setxml(tree.getroot(),None)
 	root._merge(model)
@@ -31,6 +30,7 @@ files=files.split()
 
 autosar=AUTOSAR()
 autosar._xml=[]
+autosar._children=[]
 
 startloadtime=time.perf_counter()
 
@@ -41,7 +41,7 @@ for file in files:
 LoadFile('OsConfig.arxml_',autosar)
 duration = time.perf_counter()-startloadtime
 autosar._setup()
-print(f'It took {time.perf_counter()-starttime}s to load code and files, {duration}s to just load the {len(files)} files, {duration/len(files)}s per file and {time.perf_counter()-startloadtime-duration} to setup code')
+print(f'It took {startloadtime-starttime}s to load code and files, {duration}s to just load the {len(files)} files, {duration/len(files)}s per file and {time.perf_counter()-startloadtime-duration} to setup code')
 a=autosar.arPackage
 b=a.path()
 print(b[0])
@@ -50,14 +50,11 @@ print(b.path()[0])
 #autosar._setxml(tree.getroot())
 #tree=
 LoadFile('osNeeds.arxml_',autosar)
-#autosar2=AUTOSAR()
-#autosar2._setxml(tree.getroot())
-#print(len(autosar.arPackage[0].element[0].container))
-#x=autosar.arPackage[0].element[0].container[54].referenceValue
-#autosar._merge(autosar2)
-#y=autosar.arPackage[0].element[0].container[54].referenceValue
-#print(len(autosar.arPackage[0].element[0].container))
+
 import automat2p0
+q=autosar.SystemWeaver.CommunicationClusters.P_CAN.EMS_P_CAN
+
+autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.__dir__()
 autosar.AATD_pkg.AATD_if.AITDve_T_AirIntakeTemp.references()
 autosar.AATD_pkg.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.references()
 a=default(2).autosar.AATD_pkg.AATD_dt.Boolean.category

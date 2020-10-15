@@ -149,8 +149,6 @@ class ModelList:
 		return list(ret)
 	def __init__(self,generator):#todo ,*args,**kwargs):
 		self._g=generator
-#		self_args=args
-#		self._kwargs=kwargs
 	def __hash__(self):
 		vals=tuple(self.__iter__())
 		if len(vals)==0:
@@ -161,15 +159,15 @@ class ModelList:
 	def __getitem__(self,key):
 		if isinstance(key,int) or isinstance(key,slice):
 			vals=tuple(self.__iter__())
-			try:
-				return vals[key]
-			except:
-				return ModelNone
+			return vals[key]
 		else:
 			def generator():
+				called=False
 				for i in self.__iter__():
+					called=True
 					if i._matchkey(key):
 						yield i
+				assert called, 'Cannot get item from empty list'
 			return ModelList(generator)
 	def __len__(self):
 		return sum(1 for _ in self.__iter__())
@@ -184,23 +182,29 @@ class ModelList:
 			return False		
 	def __getattr__(self,val):
 		def generator():
-			for i in self:
+			called=False
+			for i in self.__iter__():
+				called=True
 				res=getattr(i,val)
 				if isinstance(res,ModelList):
 					for j in res:
 						yield j
 				else:
 					yield res
+			assert called, 'Cannot get attribute from empty list'
 		return ModelList(generator)
 	def __call__(self,*args,**kwargs):
 		res=tuple(i(*args,**kwargs) for i in self.__iter__())
 		def generator():
+			called=False
 			for i in res:
+				called=True
 				if isinstance(i,ModelList):
 					for j in i:
 						yield j
 				else:
 					yield i
+			assert called, 'Cannot call empty list'
 		return ModelList(generator)
 	def __repr__(self):
 		vals=list(self.__iter__())
@@ -216,7 +220,7 @@ class ModelNoneType(ModelList):
 	def __iter__(self):
 		return ().__iter__()
 	def __getitem__(self,key):
-		return ModelNone
+		raise KeyError('Cannot get item from ModelNone')
 	def __len__(self):
 		return 0
 	def __bool__(self):
@@ -224,15 +228,15 @@ class ModelNoneType(ModelList):
 	def __contains__(self,val):
 		return False
 	def __getattr__(self,val):
-		return ModelNone
+		raise AttributeError('Cannot get attribute from ModelNone')
 	def __call__(self,*args,**kwargs):
-		return ModelNone
+		raise AssertionError('Cannot call ModelNone')
 	def __repr__(self):
 		return 'ModelNone'
 	def __eq__(self,val):
-		return val is ModelNone or val is None
-	def __neq__(self,val):
-		return val is not ModelNone and val is not None
+		return hash(val)==hash(None)
+	def __ne__(self,val):
+		return hash(val)!=hash(None)
 	def __instancecheck__(self,cls):
 		return cls is ModelNoneType or cls is type(None)
 

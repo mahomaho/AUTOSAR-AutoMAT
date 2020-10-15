@@ -5,6 +5,7 @@ import automat2p0
 import lxml.etree as ET
 from collections import defaultdict
 from operator import __getitem__
+from test.pyclbr_input import Other
 
 def no_ns(tag):
 	return tag.replace('{http://autosar.org/schema/r4.0}','')
@@ -108,7 +109,7 @@ This primitive is used by the meta-model tools to create the references."""
 		autosar=self._parent
 		while autosar._parent!=None:
 			autosar=autosar._parent
-		return eval(self._value(),{'autosar':autosar})
+		return reduce(getattr,self._value().split('.'),autosar) #eval(self._value(),{'autosar':autosar})
 	def _value(self):
 		"get absolute path to reference if possible, else throw exeption"
 		cont=self._xml[0].text
@@ -119,7 +120,7 @@ This primitive is used by the meta-model tools to create the references."""
 	def __eq__(self,other):
 		if isinstance(other,ReferenceBase):
 			return repr(other)==repr(self)
-	def __neq__(self,other):
+	def __ne__(self,other):
 		return not self.__eq__(other)
 	def __str__(self):
 		try:
@@ -215,30 +216,48 @@ class ComplexTypeBase(ContainerBase):
 	_xml=()
 	def _setup(self):
 		self.instances.append(self)
-		for element in self._children.values():
-			element._setup(self)
+		for element in self._xmlchildren.values():
+			me=self
+			while not isinstance(me,element._parenttype):
+				me=me._parent
+			element._setup(me)
 	def _setxml(self,xml,parent):
+		self._children=[]
 		self._xml=(xml,)
 		self._binding=parent
 		for child in xml.iterchildren():
 			tag=child.tag.replace('{http://autosar.org/schema/r4.0}','')
-			if tag in self._children:
-				self._children[tag]._setxml(self,child)
+			if tag in self._xmlchildren:
+				element=self._xmlchildren[tag]
+				me=self
+				while not isinstance(me,element._parenttype):
+					me=me._parent
+				element._setxml(me,child)
 	def _appendxml(self,other):
 		self._xml=(*self._xml,other._xml)
-		for element in self._children.values():
-			element._appendxml(self,other)
+		for element in self._xmlchildren.values():
+			me=self
+			that=Other
+			while not isinstance(me,element._parenttype):
+				me=me._parent
+				that=that._parent
+			element._appendxml(me,that)
 	def _merge(self,other,splitkey=None):
 		if splitkey is not None:
 			splitelements= tuple(key.split('.')[0] for key in splitkey)
 		else:
 			splitelements=()
 		self._xml=(*self._xml,other._xml)
-		for element in self._children.values():
+		for element in self._xmlchildren.values():
+			me=self
+			that=other
+			while not isinstance(me,element._parenttype):
+				me=me._parent
+				that=that._parent
 			if element._name in splitelements:
-				element._appendxml(self,other)
+				element._appendxml(me,that)
 			else:
-				element._merge(self,other)
+				element._merge(me,that)
 	def _matchkey(self,*key):
 		try:
 			splitkeys=iter(self._binding._splitkey)
@@ -267,25 +286,10 @@ class ComplexTypeBase(ContainerBase):
 def _init():
 	def __dir__shortName(self):
 		ret=[o for o in object.__dir__(self) if o[0]!='_' and getattr(self,o) is not ModelNone]
-		for child in self._children.values():
-			e=getattr(self,child._name)
-			if isinstance(e,Group.Referrable):
-				ret.append(str(e.shortName))
-			elif isinstance(e,ModelList):
-				names=(str(i.shortName) for i in e if isinstance(i,Group.Referrable))
-				ret.extend(names)
+		ret.extend(str(c.shortName) for c in self._children if isinstance(c,Group.Referrable))
 		return ret
 	def __getattr__shortName(self,name):
-		for child in self._children.values():
-			e=getattr(self,child._name)
-			if isinstance(e,Group.Referrable):
-				if e.shortName==name:
-					return e
-			elif isinstance(e,ModelList):
-				for i in e:
-					if isinstance(i,Group.Referrable) and i.shortName==name:
-						return i
-		return ModelNone
+		return next((child for child in self._children if isinstance(child,Group.Referrable) and child.shortName==name),ModelNone)
 	Group.Referrable.__dir__=__dir__shortName
 	Group.Referrable.__getattr__=__getattr__shortName
 	Group.AUTOSAR.__dir__=__dir__shortName
@@ -300,12 +304,13 @@ def _init():
 	
 class SimpleElement(object):
 	_splitable=True
-	__slots__=('_name','_numInstancesMin','_xmlname','_desttype','_childname','__doc__')
+	__slots__=('_parenttype','_name','_numInstancesMin','_xmlname','_desttype','_childname','__doc__')
 	def _setup(self,parent):
 		child=parent.__dict__[self._childname]
 		if child!=ModelNone:
 			child._setup()
-	def __init__(self,name,numInstancesMin,xmlname,desttype,childname,doc):
+	def __init__(self,parenttype,name,numInstancesMin,xmlname,desttype,childname,doc):
+		self._parenttype=parenttype
 		self._name=name
 		self._numInstancesMin=numInstancesMin
 		self._xmlname        =xmlname
@@ -314,10 +319,12 @@ class SimpleElement(object):
 		self.__doc__=doc
 	def _setxml(self,instance,xml):
 		childobj=self._desttype(instance)
+		instance.__dict__[self._childname]=childobj
 		try:
 			childobj._setxml(xml,self)
-			setattr(instance,self._childname,childobj)
+			instance._children.append(childobj)
 		except:
+			instance.__dict__[self._childname]=ModelNone
 			print(f'Invalid content at {instance.path()}.{self._name}, object will be ignored')
 	def _appendxml(self,to,other):
 		otherval=other.__dict__[self._childname]
@@ -327,6 +334,7 @@ class SimpleElement(object):
 		toval=to.__dict__[self._childname]
 		if toval==ModelNone:
 			to.__dict__[self._childname]=otherval
+			to._children.append(otherval)
 			return
 		toval._appendxml(otherval)
 	def _merge(self,to,other):
@@ -337,6 +345,7 @@ class SimpleElement(object):
 		toval=to.__dict__[self._childname]
 		if toval==ModelNone:
 			to.__dict__[self._childname]=otherval
+			to._children.append(otherval)
 			return
 		if not self._splitable:
 			assert issubclass(self._desttype,SimpleTypeBase), f'Trying to merge unmergeable content {self._xmlname} in class {to.__class__.__name__}'
@@ -348,13 +357,14 @@ class SimpleElement(object):
 		ret=instance.__dict__[self._childname]
 		return ret
 class SimpleElements(object):
-	__slots__=('_name','_numInstancesMin','_numInstancesMax','_xmlname','_childtypes','_childname','__doc__')
+	__slots__=('_parenttype','_name','_numInstancesMin','_numInstancesMax','_xmlname','_childtypes','_childname','__doc__')
 	_splitable=False
 	def _setup(self,parent):
 		children=parent.__dict__[self._childname]
 		for child in children:
 			child._setup()
-	def __init__(self,name,numInstancesMin,numInstancesMax,xmlname,desttype,childname,doc):
+	def __init__(self,parenttype,name,numInstancesMin,numInstancesMax,xmlname,desttype,childname,doc):
+		self._parenttype=parenttype
 		self._name=name
 		self._numInstancesMin=numInstancesMin
 		self._numInstancesMax=numInstancesMax
@@ -365,6 +375,7 @@ class SimpleElements(object):
 	def _setxml(self,instance,xml):
 		if isinstance(self._childtypes,dict):
 			children=[]
+			instance.__dict__[self._childname]=children
 			for child in xml.iterchildren():
 				tag=no_ns(child.tag)
 				if tag in self._childtypes:
@@ -372,16 +383,23 @@ class SimpleElements(object):
 					childtype=self._childtypes[tag]
 					childobj=childtype(instance)
 					try:
-						childobj._setxml(child,self)
 						children.append(childobj)
+						childobj._setxml(child,self)
 					except:
+						children.pop()
 						print(f'Invalid content at {instance.path()}, object will be ignored')
-			instance.__dict__[self._childname]=children
+			instance._children.extend(children)
 		else:
-			assert len(instance.__dict__[self._childname]) < self._numInstancesMax, f'To many child instances in {no_ns(xml.tag)}, file {child.base}, line {child.sourceline}'
+			children=instance.__dict__[self._childname]
+			assert len(children) < self._numInstancesMax, f'To many child instances in {no_ns(xml.tag)}, file {child.base}, line {child.sourceline}'
 			childobj=self._childtypes(instance)
-			instance.__dict__[self._childname].append(childobj)
-			childobj._setxml(xml,self)
+			try:
+				children.append(childobj)
+				childobj._setxml(xml,self)
+				instance._children.append(childobj)
+			except:
+				children.pop()
+				print(f'Invalid content at {instance.path()}, object will be ignored')
 	def _appendxml(self,to,other):
 		otherval=other.__dict__[self._childname]
 		if len(otherval)==0:
@@ -391,6 +409,7 @@ class SimpleElements(object):
 		toval=to.__dict__[self._childname]
 		if len(toval)==0:
 			to.__dict__[self._childname]=otherval
+			to._children.extend(otherval)
 			return
 		assert 0,f'Trying to merge unmergeable content'
 	def _merge(self,to,other):
@@ -402,6 +421,7 @@ class SimpleElements(object):
 		toval=to.__dict__[self._childname]
 		if len(toval)==0:
 			to.__dict__[self._childname]=otherval
+			to._children.extend(otherval)
 			return
 		assert 0,f'Trying to merge unmergeable content'
 	def __get__(self, instance, owner):
@@ -411,12 +431,13 @@ class SimpleElements(object):
 		return ModelList(generator)
 
 class Element(object):
-	__slots__=('_name','_numInstancesMin','_splitable','_splitkey','_xmlname','_desttype','_childname','__doc__')
+	__slots__=('_parenttype','_name','_numInstancesMin','_splitable','_splitkey','_xmlname','_desttype','_childname','__doc__')
 	def _setup(self,parent):
 		child=parent.__dict__[self._childname]
 		if child!=ModelNone:
 			child._setup()
-	def __init__(self,name,numInstancesMin,splitable,splitkey,xmlname,desttype,childname,doc):
+	def __init__(self,parenttype,name,numInstancesMin,splitable,splitkey,xmlname,desttype,childname,doc):
+		self._parenttype=parenttype
 		self._name=name
 		self._numInstancesMin=numInstancesMin
 		self._splitable     =splitable     
@@ -430,6 +451,7 @@ class Element(object):
 		childobj=self._desttype(instance)
 		instance.__dict__[self._childname]=childobj
 		childobj._setxml(xml,self)
+		instance._children.append(childobj)
 	def _appendxml(self,to,other):
 		otherval=other.__dict__[self._childname]
 		if otherval==ModelNone:
@@ -438,16 +460,21 @@ class Element(object):
 		toval=to.__dict__[self._childname]
 		if toval==ModelNone:
 			to.__dict__[self._childname]=otherval
+			to._children.append(otherval)
 			return
 		toval._appendxml(otherval)
 	def _merge(self,to,other):
-		otherval=other.__dict__[self._childname]
+		try:
+			otherval=other.__dict__[self._childname]
+		except:
+			print('here')
 		if otherval==ModelNone:
 			return
 		otherval._parent=to
 		toval=to.__dict__[self._childname]
 		if toval==ModelNone:
 			to.__dict__[self._childname]=otherval
+			to._children.append(otherval)
 			return
 		if not self._splitable:
 			assert issubclass(self._desttype,SimpleTypeBase), f'Trying to merge unmergeable content {self._xmlname} in class {to.__class__.__name__}'
@@ -460,13 +487,19 @@ class Element(object):
 		ret=instance.__dict__[self._childname]
 		return ret
 
-class _ElementsBase(object):
-	__slots__=('_name','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_childtypes','_childname','__doc__')
+class Elements(object):
+	__slots__=('_parenttype','_name','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_childtypes','_childname','__doc__')
+	def __get__(self, instance, owner):
+		def generator():
+			for i in instance.__dict__[self._childname]:
+				yield i
+		return ModelList(generator)
 	def _setup(self,parent):
 		children=parent.__dict__[self._childname]
 		for child in children:
 			child._setup()
-	def __init__(self,name,numInstancesMin,splitable,splitkey,numInstancesMax,childtypes,childname,doc):
+	def __init__(self,parenttype,name,numInstancesMin,splitable,splitkey,numInstancesMax,childtypes,childname,doc):
+		self._parenttype=parenttype
 		self._name=name
 		self._numInstancesMin=numInstancesMin
 		self._splitable     =splitable     
@@ -484,6 +517,7 @@ class _ElementsBase(object):
 		toval=to.__dict__[self._childname]
 		if len(toval)==0:
 			to.__dict__[self._childname]=otherval
+			to._children.extend(otherval)
 			return
 		assert 0,f'Trying to merge unmergeable content'
 	def _merge(self,to,other):
@@ -495,6 +529,7 @@ class _ElementsBase(object):
 		toval=to.__dict__[self._childname]
 		if len(toval)==0:
 			to.__dict__[self._childname]=otherval
+			to._children.extend(otherval)
 			return
 		assert self._splitable,f'Trying to merge unmergeable content'
 		merge={}
@@ -504,22 +539,25 @@ class _ElementsBase(object):
 			for key in splitkey:
 				ret=val
 				for spl in key.split('.'):
-					ret=getattr(ret,spl)
+					ret=getattr(ret,spl,ModelNone)
 				yield ret
 		for t in toval:
 			key=tuple(generator(t,self._splitkey))
-			assert key not in merge, f'Mergeble content within file without unique split key'
+			#assert key not in merge, f'Mergeble content within file without unique split key'
 			merge[key]=t
-		otherkeys=set()
+		#otherkeys=set()
 		for o in otherval:
 			key=tuple(generator(o,self._splitkey))
-			assert key not in otherkeys,f'Mergeable content within file without unique split key'
-			otherkeys.add(key)
+			#assert key not in otherkeys,f'Mergeable content within file without unique split key'
+			#otherkeys.add(key)
 			if key in merge:
 				merge[key]._merge(o,self._splitkey)
 			else:
 				merge[key]=o
-		to.__dict__[self._childname]=list(merge.values())
+		children=list(merge.values())
+		assert len(children) <= self._numInstancesMax, f'To many child instances ({len(children)} > {self._numInstancesMax}) of {self._name} in {to.path()} after merge'
+		to.__dict__[self._childname]=children
+		to._children.extend(children)
 
 	def _setxml(self,instance,xml):
 		#self._xml=(xml,)
@@ -533,32 +571,20 @@ class _ElementsBase(object):
 					assert len(children) < self._numInstancesMax, f'To many child instances in {no_ns(xml.tag)}, file {child.base}, line {child.sourceline}'
 					childtype=self._childtypes[tag]
 					childobj=childtype(instance)
-					children.append(childobj)
 					childobj._setxml(child,self)
+					children.append(childobj)
+			instance._children.extend(children)
 		else:
+			children=instance.__dict__[self._childname]
+			assert len(children) < self._numInstancesMax, f'To many child instances in {no_ns(xml.tag)}, file {child.base}, line {child.sourceline}'
 			childtype=self._childtypes
 			childobj=childtype(instance)
-			if not isinstance(instance.__dict__[self._childname],list):
-				instance.__dict__[self._childname]=[]
-			instance.__dict__[self._childname].append(childobj)
+			#if not isinstance(instance.__dict__[self._childname],list):
+			#	instance.__dict__[self._childname]=[]
+			children.append(childobj)
 			childobj._setxml(xml,self)
-			assert len(instance.__dict__[self._childname]) < self._numInstancesMax, f'To many child instances in {no_ns(xml.tag)}, file {child.base}, line {child.sourceline}'
+			instance._children.append(childobj)
 			
-
-class Elements(_ElementsBase):
-	def __get__(self, instance, owner):
-		def generator():
-			for i in instance.__dict__[self._childname]:
-				yield i
-		return ModelList(generator)
-			
-
-class ElementSelector(_ElementsBase):
-	def __get__(self, instance, owner):
-		array=instance.__dict__[self._childname]
-		if len(array)==0:
-			return ModelNone
-		return array[0]
 
 class Attribute:
 	def __init__(self,simpletype,xmlname,required,doc):
