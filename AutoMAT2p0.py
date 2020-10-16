@@ -388,7 +388,7 @@ class ComplexType:
 
 class {self.annotation.name}({','.join(b for b in baseclasses)}):
 	{self.annotation.doc}
-	instances=[]{"""
+	_instances=[]{"""
 	_references=defaultdict(list)""" if 'Group.Referrable' in baseclasses else ''}'''
 		if self.annotation.name=='AUTOSAR':
 			printer << f'''

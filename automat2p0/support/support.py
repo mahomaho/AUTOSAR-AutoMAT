@@ -142,6 +142,9 @@ class default:
 		return ceil(self.__stat)
 
 class ModelList:
+	@property
+	def __doc__(self):
+		return self._g.__doc__
 	def __dir__(self):
 		ret=set()
 		for i in self.__iter__():
@@ -211,6 +214,11 @@ class ModelList:
 		if len(vals)==1:
 			return repr(vals[0])
 		return repr(vals)
+	def __str__(self):
+		vals=list(self.__iter__())
+		if len(vals)==1:
+			return str(vals[0])
+		return str(vals)
 
 class ModelNoneType(ModelList):
 	def __init__(self):
@@ -228,7 +236,7 @@ class ModelNoneType(ModelList):
 	def __contains__(self,val):
 		return False
 	def __getattr__(self,val):
-		raise AttributeError('Cannot get attribute from ModelNone')
+		raise AttributeError(f'Cannot get attribute {val} from ModelNone')
 	def __call__(self,*args,**kwargs):
 		raise AssertionError('Cannot call ModelNone')
 	def __repr__(self):
@@ -243,10 +251,13 @@ class ModelNoneType(ModelList):
 ModelNone=ModelNoneType()	
 
 class singleiterator:
-	__slots__=()
-	_called=False
+	__slots__=('_ret','_called')
 	def __init__(self,ret):
+		self._called=False
 		self._ret=ret
+	@property
+	def __doc__(self):
+		return self._ret.__doc__
 	def __next__(self):
 		if self._called:
 			raise StopIteration()

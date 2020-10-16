@@ -52,10 +52,24 @@ print(b.path()[0])
 LoadFile('osNeeds.arxml_',autosar)
 
 import automat2p0
-q=autosar.SystemWeaver.CommunicationClusters.P_CAN.EMS_P_CAN
+q=autosar.SystemWeaver.CommunicationClusters.P_CAN.EMS_P_CAN.APMAX1.iSignal.Ref
 
 autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.__dir__()
 autosar.AATD_pkg.AATD_if.AITDve_T_AirIntakeTemp.references()
+
+a=autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.edit()
+a.swIsVirtual=True
+print(str(a.swIsVirtual))
+a.swIsVirtual=False
+
+
+del autosar.AATD_pkg.AATD_if.edit().AITDve_T_AirIntakeTemp
+a=autosar.edit().AATD_pkg
+b=a.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.providedComSpec
+b.__dir__()
+b=b.initValue
+b.shortLabel='pelle'
+
 autosar.AATD_pkg.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.references()
 a=default(2).autosar.AATD_pkg.AATD_dt.Boolean.category
 a=default(2).autosar.AATD_pkg.AATD_dt.Boolean.shortNameFragment
