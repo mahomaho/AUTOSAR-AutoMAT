@@ -21,7 +21,7 @@ def LoadFile(file,root):
 		for error in schema.error_log:
 			print(f"\tline {error.line}: Error {error.type},{error.type_name}: {error.message}")
 	model=AUTOSAR()
-	model._setxml(tree.getroot(),None)
+	model._setxml(tree.getroot(),None,None)
 	root._merge(model)
 	#return tree
 
@@ -29,6 +29,7 @@ files='../../Utilities/BswTypes/src/AUTOSAR_Blueprint_addons.arxml ../../Utiliti
 files=files.split()
 
 autosar=AUTOSAR()
+autosar._parent=None
 autosar._xml=[]
 autosar._children=[]
 
@@ -54,6 +55,8 @@ LoadFile('osNeeds.arxml_',autosar)
 import automat2p0
 q=autosar.SystemWeaver.CommunicationClusters.P_CAN.EMS_P_CAN.APMAX1.iSignal.Ref
 
+print(autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.dataConstr.Ref.dataConstrRule.internalConstrs.lowerLimit.intervalType.validvalues())
+autosar.AATD_pkg.arPackage.select.__dir__()
 autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.__dir__()
 autosar.AATD_pkg.AATD_if.AITDve_T_AirIntakeTemp.references()
 
@@ -67,9 +70,14 @@ del autosar.AATD_pkg.AATD_if.edit().AITDve_T_AirIntakeTemp
 a=autosar.edit().AATD_pkg
 b=a.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.providedComSpec
 b.__dir__()
-b=b.initValue
+b=b.initValue[0]
 b.shortLabel='pelle'
-
+b.variationPoint.__dir__()
+b.variationPoint.shortLabel='sdf'
+b.variationPoint.postBuildVariantCondition[0].__dir__()
+a=b.variationPoint.postBuildVariantCondition[0].matchingCriterion
+b.variationPoint.postBuildVariantCondition[0].value.shortLabel='gfhfgh'
+print(b.variationPoint.postBuildVariantCondition[0].value.shortLabel)
 autosar.AATD_pkg.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.references()
 a=default(2).autosar.AATD_pkg.AATD_dt.Boolean.category
 a=default(2).autosar.AATD_pkg.AATD_dt.Boolean.shortNameFragment
@@ -83,4 +91,167 @@ e=autosar.arPackage['SystemWeaver']
 e.path().__repr__()
 a=b.shortName
 autosar.arPackage[0].shortName
+
+print(f'It took {time.perf_counter()-starttime}s to run whole test')
+
+
+from PySide2.QtWidgets import QApplication, QWidget, QMainWindow
+from PySide2.QtCore import QAbstractItemModel, QModelIndex
+from PySide2.QtCore import QFile
+from PySide2.QtUiTools import QUiLoader
+from PySide2.QtCore import Qt
+import sys
+import os
+import ctypes
+
+# class DataModel(QAbstractItemModel):
+# 	def index(self, row, column , parent):
+# 		e=parent.internalId()
+# 		if e == 0:
+# 			id=autosar
+# 		else:
+# 			e=ctypes.cast(e, ctypes.py_object).value
+# 			if isinstance(e,list):
+# 				id=e[row]
+# 			else:
+# 				element=list(e.__dict__.values())[row]
+# 				child=e.__dict__[element._childname]
+# 				if isinstance(child,list):
+# 					e=child
+# 		return self.createIndex(row, column, e)
+# 	def parent(self,child):
+# 		e=child.internalId()
+# 		if e==0:
+# 			return QModelIndex()
+# 		e=ctypes.cast(e, ctypes.py_object).value
+# 		p=e._parent
+# 		if p is None:
+# 			p=0
+# 		return self.createIndex(0, 0, p)
+# 	def rowCount(self,parent):
+# 		e=parent.internalId()
+# 		if e == 0:
+# 			return 1
+# 		e=ctypes.cast(e, ctypes.py_object).value
+# 		if isinstance(e,list):
+# 			return len(e)
+# 		return len(e.__dict__)
+# 	def columnCount(self,parent):
+# 		e=parent.internalId()
+# 		if e == 0:
+# 			return 2
+# 		return 2
+# 	def data(self,index, role):
+# 		if role!=Qt.DisplayRole:
+# 			return None
+# 		e=index.internalId()
+# 		if e == 0:
+# 			e=id(autosar)
+# 			if index.column() == 1:
+# 				return 'AUTOSAR'
+# 			return 'autosar'
+# 		e=ctypes.cast(e, ctypes.py_object).value
+# 		if isinstance(e,list):
+# 			e=e[index.row()]
+# 			if hasattr(e,'shortName'):
+# 				if index.column() == 0:
+# 					return str(e.shortName)
+# 				return e.__class__.__name__
+# 			elif not hasattr(e,'_children'):
+# 				if index.column()==0:
+# 					return str(e)
+# 				else:
+# 					return e.__class__.__name__
+# 			else:
+# 				if index.column()==0:
+# 					return e.__class__.__name__
+# 				else:
+# 					return ''
+# 		else:
+# 			name,element=list(e.__dict__.items())[index.row()]
+# 			e=element.__get__(e)
+# 			if hasattr(e,'shortName'):
+# 				if index.column() == 0:
+# 					return str(e.shortName)
+# 				return e.__class__.__name__
+# 			elif not hasattr(e,'_children'):
+# 				if index.column()==0:
+# 					return str(e)
+# 				else:
+# 					return name
+# 			else:
+# 				if index.column()==0:
+# 					return name
+# 				else:
+# 					return e.__class__.__name__
+
+class DataModel_2(QAbstractItemModel):
+	def index(self, row, column , parent):
+		e=parent.internalId()
+		if e == 0:
+			id=autosar
+		else:
+			e=ctypes.cast(e, ctypes.py_object).value
+			id=e._children[row]
+		return self.createIndex(row, column, id)
+	def parent(self,child):
+		e=child.internalId()
+		if e==0:
+			return QModelIndex()
+		e=ctypes.cast(e, ctypes.py_object).value
+		p=e._parent
+		if p is None:
+			return QModelIndex()
+		return self.createIndex(list(p.children()).index(e), 0, p)
+	def rowCount(self,parent):
+		e=parent.internalId()
+		if e == 0:
+			return 1
+		e=ctypes.cast(e, ctypes.py_object).value
+		if hasattr(e,'_children'):
+			return len(e._children)
+		return 0
+	def columnCount(self,parent):
+		return 4
+	def data(self,index, role):
+		if role!=Qt.DisplayRole:
+			return None
+		e=index.internalId()
+		if e == 0:
+			e=id(autosar)
+			if index.column() == 1:
+				return 'AUTOSAR'
+			return 'autosar'
+		e=ctypes.cast(e, ctypes.py_object).value
+		if index.column() == 0:
+			if hasattr(e,'shortName'):
+				return f'{e.shortName}'
+			elif e._binding is None:
+				return 'autosar'
+			else:
+				return e._binding._name
+		if index.column() == 1:
+			if not hasattr(e,'_children'):
+				return str(e)
+			return None
+		if index.column()==2:
+			return type(e).__name__
+			if hasattr(e,'_children'):
+				return None
+			return str(e)
+		return str(e.file())
+	
+app = QApplication([])
+#mainwindow=themain()
+loader = QUiLoader()
+path = os.path.join(os.path.dirname(__file__), "mainwindow.ui")
+ui_file = QFile(path)
+ui_file.open(QFile.ReadOnly)
+mainwindow=loader.load(ui_file)
+ui_file.close()
+#mainwindow.treeView.setModel(DataModel())
+mainwindow.treeView_2.setModel(DataModel_2())
+mainwindow.show()
+sys.exit(app.exec_())
+
 pass

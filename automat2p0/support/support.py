@@ -141,12 +141,59 @@ class default:
 	def __ceil__(self):
 		return ceil(self.__stat)
 
+class Select:
+	def __init__(self,containerlist):
+		self._contList=containerlist
+	def findall(self, function, *args,default=None,**kwargs):
+		def generator():
+			for cont in self._contList:
+				if function(cont,*args,**kwargs):
+					yield cont
+		return ModelList(generator)
+	def findfirst(self, function, *args,default=None,**kwargs):
+		for cont in self._contList:
+			if function(cont,*args,**kwargs):
+				return cont
+		if default is not None:
+			return default
+		raise StopIteration()
+	def __dir__(self):
+		ret=list((e for e in object.__dir__(self) if e[0]!='_'))
+		# check if elementlist
+		if hasattr(self._contList,'_element') and isinstance(self._contList._element._desttype,dict):
+			ret.extend((t.__name__+'s' for t in self._contList._element._desttype.values()))
+			#for cont in self._contList:
+			#	if isinstance(cont._binding._desttype,dict):
+			#		ret.update((dtype.__name__+'s' for dtype in cont._binding._desttype.values()))
+			#	else:
+			#		ret.add('select'+cont._binding._desttype.__name__)
+		return list(ret)
+	def __getattr__(self,name):
+		if not hasattr(self._contList,'_element') or name[:-1] not in self._contList._element._desttype.values():
+			raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'")
+		#if name not in self.__dir__():
+		#	raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'")
+		def op():
+			def generator():
+				for cont in self._contList:
+					if type(cont).__name__==name[:-1]:
+						yield cont
+			ret=ModelList(generator)
+			ret._selected=name[0:-1]
+			ret._element=self._contList._element
+			ret._instance=self._contList._instance
+			return ret
+		return op
+
 class ModelList:
 	@property
 	def __doc__(self):
 		return self._g.__doc__
+	@property
+	def select(self):
+		return Select(self)
 	def __dir__(self):
-		ret=set()
+		ret=set(('select',))
 		for i in self.__iter__():
 			ret.update(dir(i))
 		return list(ret)
@@ -184,30 +231,30 @@ class ModelList:
 		except:
 			return False		
 	def __getattr__(self,val):
+		first=next(self.__iter__(),None)
+		assert first is not None, 'Cannot get attribute from empty list'
+		try:
+			if callable(getattr(type(first),val)):
+				def call(*args,**kwargs):
+					def generator():
+						for i in self.__iter__():
+							res=getattr(i,val)(*args,**kwargs)
+							if isinstance(res,ModelList):
+								for r in res:
+									yield r
+							else:
+								yield res
+					return ModelList(generator)
+				return call
+		except:pass
 		def generator():
-			called=False
 			for i in self.__iter__():
-				called=True
 				res=getattr(i,val)
 				if isinstance(res,ModelList):
 					for j in res:
 						yield j
 				else:
 					yield res
-			assert called, 'Cannot get attribute from empty list'
-		return ModelList(generator)
-	def __call__(self,*args,**kwargs):
-		res=tuple(i(*args,**kwargs) for i in self.__iter__())
-		def generator():
-			called=False
-			for i in res:
-				called=True
-				if isinstance(i,ModelList):
-					for j in i:
-						yield j
-				else:
-					yield i
-			assert called, 'Cannot call empty list'
 		return ModelList(generator)
 	def __repr__(self):
 		vals=list(self.__iter__())
@@ -237,8 +284,6 @@ class ModelNoneType(ModelList):
 		return False
 	def __getattr__(self,val):
 		raise AttributeError(f'Cannot get attribute {val} from ModelNone')
-	def __call__(self,*args,**kwargs):
-		raise AssertionError('Cannot call ModelNone')
 	def __repr__(self):
 		return 'ModelNone'
 	def __eq__(self,val):
@@ -251,15 +296,17 @@ class ModelNoneType(ModelList):
 ModelNone=ModelNoneType()	
 
 class singleiterator:
-	__slots__=('_ret','_called')
+	__slots__=('_ret')
+	def __iter__(self):
+		return self
 	def __init__(self,ret):
-		self._called=False
 		self._ret=ret
 	@property
 	def __doc__(self):
 		return self._ret.__doc__
 	def __next__(self):
-		if self._called:
+		if self._ret is None:
 			raise StopIteration()
-		self._called=True
-		return self._ret
+		ret=self._ret
+		self._ret=None
+		return ret

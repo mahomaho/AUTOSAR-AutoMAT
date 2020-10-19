@@ -40,6 +40,18 @@ class Annotation:
 					param=param[1:-1]
 					if param=='mmt.qualifiedName':
 						self.name=val.strip()
+						if '.' in self.name:
+							containername,elementname=self.name.split('.')
+							containername=containername.replace('/','_')
+							if containername in keyword.kwlist:
+								containername+='_'
+							self.containername=containername
+						else:
+							elementname=self.name
+						elementname=elementname.replace('/','_')
+						if elementname in keyword.kwlist:
+							elementname+='_'
+						self.elementname=elementname
 					elif param=='atp.Splitkey':
 						self.Splitkey=tuple((val.split(', ')))
 					elif param=='pureMM.maxOccurs':
@@ -106,6 +118,7 @@ class Element:
 					generate=ComplexType.generate
 					getelements=ComplexType.getelements
 					getattribs=ComplexType.getattribs
+					getattriblist=ComplexType.getattriblist
 					#def getattribs(self):
 					#	return []
 				self.type=dummycomplex()
@@ -186,31 +199,27 @@ class Element:
 		if self.annotation.maxOccurs==1:
 			if etype.simple:
 				printer << f'''
-	{typen}.{name}=complexbase.SimpleElement({typen},'{name}',{self.annotation.minOccurs},"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},"_{name}_child",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Element({typen},'{name}',True,{self.annotation.minOccurs},True,(),"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},"_{name}_child",{self.annotation.doc})'''
 			elif not hasattr(self,'type'):
 				printer << f'''
-	{typen}.{name}=complexbase.Element({typen},'{name}',{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},"_{name}_child",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Element({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},"_{name}_child",{self.annotation.doc})'''
 			else:
 				printer << f'''
-	{typen}.{name}=complexbase.Elements({typen},'{name}',{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},{{{','.join('"'+element.xmlname+'":AutoMAT.'+element.gettype().annotation.name for element in self.gettype().getelements())}}},"_{name}_child",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Elements({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":AutoMAT.'+element.gettype().annotation.name for element in self.gettype().getelements())}}},"_{name}_child",{self.annotation.doc})'''
 		elif etype.simple or hasattr(self,'type') and etype.getelements()[0].gettype().simple:
 			if hasattr(self,'type'):
 				printer << f'''
-	{typen}.{name}=complexbase.SimpleElements({typen},'{name}',{self.annotation.minOccurs},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":AutoMAT.'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Elements({typen},'{name}',True,{self.annotation.minOccurs},False,(),{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":AutoMAT.'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
 			else:
 				printer << f'''
-	{typen}.{name}=complexbase.SimpleElements({typen},'{name}',{self.annotation.minOccurs},{self.annotation.maxOccurs},"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},"_{name}_children",{self.annotation.doc})'''
-#		elif etype.elements[0].gettype().simple:
-#			assert len(etype.elements)==1
-#			printer << f'''
-#	{typen}.{name}=complexbase.SimpleElements('{name}',{self.annotation.minOccurs},{self.annotation.maxOccurs},"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Elements({typen},'{name}',True,{self.annotation.minOccurs},False,(),{self.annotation.maxOccurs},"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},"_{name}_children",{self.annotation.doc})'''
 		else:
 			if hasattr(self,'type'):
 				printer << f'''
-	{typen}.{name}=complexbase.Elements({typen},'{name}',{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},{{{','.join('"'+element.xmlname+'":AutoMAT.'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Elements({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":AutoMAT.'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
 			else:
 				printer << f'''
-	{typen}.{name}=complexbase.Elements({typen},'{name}',{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},AutoMAT.{etype.annotation.name},"_{name}_children",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Elements({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",AutoMAT.{etype.annotation.name},"_{name}_children",{self.annotation.doc})'''
 		self.childref=f'"{self.xmlname}":Group.{typen}.__dict__["{name}"]'
 
 class Attrib:
@@ -220,6 +229,7 @@ class Attrib:
 		except:
 			class dummyAttribAnnotation:
 				name="dummyAttrib."+attrib.attrib['name'].replace('-','_')
+				elementname=attrib.attrib['name'].replace('-','_')
 				doc='""'
 			self.annotation=dummyAttribAnnotation()
 		try:
@@ -235,6 +245,7 @@ class Attrib:
 
 class AttributeGroup:
 	types={}
+	ingroup=None
 	def __init__(self,attribg):
 		try:
 			self.annotation=Annotation(attribg)
@@ -360,18 +371,31 @@ class ComplexType:
 	def getattribs(self):
 		attribs={}
 		for group in (AttributeGroup.types[name] for name in self.attribGroups):
-			for attrib in group.attribute:
-				attribs[attrib.xmlname]=attrib
+			if group.ingroup is None:
+				for attrib in group.attribute:
+					attribs[attrib.xmlname]=attrib
 		for attrib in self.attrib:
 			attribs[attrib.xmlname]=attrib
 		return list(attribs.values())
+	def getattriblist(self):
+		attribnames=[]
+		for group in (AttributeGroup.types[name] for name in self.attribGroups):
+			if group.ingroup is not None:
+				for attrib in group.attribute:
+					attribnames.append(f'"{attrib.xmlname}":Group.{group.ingroup.annotation.name}.{attrib.annotation.elementname}')
+			else:
+				for attrib in group.attribute:
+					attribnames.append(f'"{attrib.xmlname}":{attrib.annotation.elementname}')
+		for attrib in self.attrib:
+			attribnames.append(f'"{attrib.xmlname}":{attrib.annotation.elementname}')
+		return '{'+','.join(attribnames)+'}'
 	def generate(self):
 		baseclasses=['Group.'+Group.types[name].annotation.name for name in self.baseclasses]
 		if self.simple:
 			simpletype=SimpleType.types[self.simpletype]
 			reftype=None
 			try:
-				reftype=SimpleType.types[next(attrib for attrib in self.getattribs() if attrib.xmlname=='DEST').xmltype]
+				reftype=SimpleType.types[next(attrib for attrib in self.attrib if attrib.xmlname=='DEST').xmltype]
 			except:
 				pass
 			if len(simpletype.enumeration)>0 and simpletype.enumeration[0][1] is not None:
@@ -379,7 +403,7 @@ class ComplexType:
 			elif hasattr(simpletype,'_base') and simpletype._base!='SimpleStringElement':
 				baseclasses.append('complexbase.SimpleNumericalTypeBase')
 			elif reftype is not None:
-				baseclasses.append('complexbase.ReferenceBase')
+				baseclasses.extend(('Group.ARObject','complexbase.ModelReference'))
 			else:
 				baseclasses.append('complexbase.SimpleTypeBase')
 		else:
@@ -394,17 +418,15 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 			printer << f'''
 	def path(self):
 		return "autosar"'''
-		attribnames=[]
 		for attrib in self.getattribs():
 			atypename,aname=attrib.annotation.name.split('.')
 			aname=aname.replace('/','_')
 			if aname in keyword.kwlist:
 				aname+='_'
-			attribnames.append((attrib.xmlname,aname))
 			printer << f'''
 	{aname}=complexbase.Attribute(SimpleTypes.{attrib.xmltype[3:].replace('-','_')},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
 		printer << f'''
-	_attribs={{{','.join('"'+xml+'":'+name for xml,name in attribnames)}}}'''
+	_attribs={self.getattriblist()}'''
 
 		if self.simple and reftype is not None:
 			printer << f'''
@@ -412,31 +434,31 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 		elif self.simple:
 			printer << f'''
 	_simpleType=SimpleTypes.{SimpleType.types[self.simpletype].annotation.name}'''
-		printer << f'''
-	def __init__(self,parent=None):
-		self._parent=parent
+		if len(baseclasses) > 1:
+			printer << f'''
+	def __init__(self):
 		{"""
 		""".join(baseclass+'.__init__(self)' for baseclass in baseclasses[1:])}'''
-		for element in self.elements:
-			asdf
-			try:
-				typen,name=element.annotation.name.split('.')
-				if name in keyword.kwlist:
-					name+='_'
-			except:
-				groupprinter << '\n# todo\n'
-				continue
-			if typen==self.annotation.name:
-				printer << f'''
-		self.{name}=complexbase.Element(self,)
-		self._children['{element.xmlname}']=self.{name}'''
-			else:
-				printer << f'''
-		cont=self
-		while not isinstance(cont,AutoMAT.{typen}):
-			cont=cont._parent
-		cont.{name}=complexbase.Element(self,)
-		self._children['{element.xmlname}']=cont.{name}'''
+# 		for element in self.elements:
+# 			asdf
+# 			try:
+# 				typen,name=element.annotation.name.split('.')
+# 				if name in keyword.kwlist:
+# 					name+='_'
+# 			except:
+# 				groupprinter << '\n# todo\n'
+# 				continue
+#  			if typen==self.annotation.name:
+#  				printer << f'''
+# 		self.{name}=complexbase.Element(self,)
+# 		self._children['{element.xmlname}']=self.{name}'''
+# 			else:
+# 				printer << f'''
+# 		cont=self
+# 		while not isinstance(cont,AutoMAT.{typen}):
+# 			cont=cont._parent
+# 		cont.{name}=complexbase.Element(self,)
+# 		self._children['{element.xmlname}']=cont.{name}'''
 		
 	
 class Group:
@@ -462,6 +484,14 @@ class Group:
 
 class {self.annotation.name}(groupBase):
 	{self.annotation.doc}'''
+		for attrib in (attrib for attribGroup in self.attribGroups for attrib in attribGroup.attribute):
+			atypename,aname=attrib.annotation.name.split('.')
+			aname=aname.replace('/','_')
+			if aname in keyword.kwlist:
+				aname+='_'
+			groupprinter << f'''
+	{aname}=complexbase.Attribute(SimpleTypes.{attrib.xmltype[3:].replace('-','_')},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
+		
 		if self.initstr._file.getvalue()!='':
 			groupprinter << '''
 	def __init__(self):'''
@@ -515,6 +545,11 @@ for e in Element.elements:
 	
 for t in SimpleType.types.values():
 	t.generate()
+
+for xag,ag in AttributeGroup.types.items():
+	if xag in Group.types:
+		ag.ingroup=Group.types[xag]
+		Group.types[xag].attribGroups.append(ag)
 
 for g in Group.types.values():
 	g.generate()

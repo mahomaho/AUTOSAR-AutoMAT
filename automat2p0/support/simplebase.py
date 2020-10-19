@@ -78,3 +78,10 @@ class Enum(enum.Enum):
 		if doc is not None:
 			self.__doc__ = doc
 		return self
+	@classmethod
+	def validvalues(cls):
+		return list(cls.__members__.values())
+	def __str__(self):
+		return self.name
+	def __repr__(self):
+		return enum.Enum.__str__(self)
