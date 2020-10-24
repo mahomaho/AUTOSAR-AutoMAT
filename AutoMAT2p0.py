@@ -17,9 +17,9 @@ class iostream:
 			print(other,end='')
 		return self
 
-simpleprinter=iostream(open('automat2p0/SimpleTypes.py',mode='wt',encoding='utf-8'))
-groupprinter=iostream(open('automat2p0/Group.py',mode='wt',encoding='utf-8'))
-printer=iostream(open('automat2p0/AutoMAT.py',mode='wt',encoding='utf-8'))
+simpleprinter=iostream(open('AutoMAT/AUTOSAR_4-2-2/autosar_r4p0/SimpleTypes.py',mode='wt',encoding='utf-8'))
+groupprinter=iostream(open('AutoMAT/AUTOSAR_4-2-2/autosar_r4p0/Group.py',mode='wt',encoding='utf-8'))
+printer=iostream(open('AutoMAT/AUTOSAR_4-2-2/autosar_r4p0/Autosar.py',mode='wt',encoding='utf-8'))
 groupinit=iostream(io.StringIO())
 
 class Annotation:
@@ -199,27 +199,27 @@ class Element:
 		if self.annotation.maxOccurs==1:
 			if etype.simple:
 				printer << f'''
-	{typen}.{name}=complexbase.Element({typen},'{name}',True,{self.annotation.minOccurs},True,(),"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},"_{name}_child",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Element({typen},'{name}',True,{self.annotation.minOccurs},True,(),"{self.xmlname}",Autosar.{self.gettype().annotation.name},"_{name}_child",{self.annotation.doc})'''
 			elif not hasattr(self,'type'):
 				printer << f'''
-	{typen}.{name}=complexbase.Element({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},"_{name}_child",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Element({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},"{self.xmlname}",Autosar.{self.gettype().annotation.name},"_{name}_child",{self.annotation.doc})'''
 			else:
 				printer << f'''
-	{typen}.{name}=complexbase.Elements({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":AutoMAT.'+element.gettype().annotation.name for element in self.gettype().getelements())}}},"_{name}_child",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Elements({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":Autosar.'+element.gettype().annotation.name for element in self.gettype().getelements())}}},"_{name}_child",{self.annotation.doc})'''
 		elif etype.simple or hasattr(self,'type') and etype.getelements()[0].gettype().simple:
 			if hasattr(self,'type'):
 				printer << f'''
-	{typen}.{name}=complexbase.Elements({typen},'{name}',True,{self.annotation.minOccurs},False,(),{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":AutoMAT.'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Elements({typen},'{name}',True,{self.annotation.minOccurs},False,(),{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":Autosar.'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
 			else:
 				printer << f'''
-	{typen}.{name}=complexbase.Elements({typen},'{name}',True,{self.annotation.minOccurs},False,(),{self.annotation.maxOccurs},"{self.xmlname}",AutoMAT.{self.gettype().annotation.name},"_{name}_children",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Elements({typen},'{name}',True,{self.annotation.minOccurs},False,(),{self.annotation.maxOccurs},"{self.xmlname}",Autosar.{self.gettype().annotation.name},"_{name}_children",{self.annotation.doc})'''
 		else:
 			if hasattr(self,'type'):
 				printer << f'''
-	{typen}.{name}=complexbase.Elements({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":AutoMAT.'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Elements({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":Autosar.'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
 			else:
 				printer << f'''
-	{typen}.{name}=complexbase.Elements({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",AutoMAT.{etype.annotation.name},"_{name}_children",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Elements({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",Autosar.{etype.annotation.name},"_{name}_children",{self.annotation.doc})'''
 		self.childref=f'"{self.xmlname}":Group.{typen}.__dict__["{name}"]'
 
 class Attrib:
@@ -455,7 +455,7 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 # 			else:
 # 				printer << f'''
 # 		cont=self
-# 		while not isinstance(cont,AutoMAT.{typen}):
+# 		while not isinstance(cont,Autosar.{typen}):
 # 			cont=cont._parent
 # 		cont.{name}=complexbase.Element(self,)
 # 		self._children['{element.xmlname}']=cont.{name}'''
@@ -522,21 +522,21 @@ for element in tree.getroot():#.iter('{*}group'):
 #			c.baseclasses.remove(xmlname)
 #			del Group.types[xmlname]
 simpleprinter << '''
-from  automat2p0.support import simplebase
+from  ..support import simplebase
 '''
 
 groupprinter << '''
-from automat2p0.support.support import *
-from automat2p0 import SimpleTypes
-from automat2p0.support.groupbase import *
-from automat2p0.support import complexbase
+from ..support.support import *
+from . import SimpleTypes
+from ..support.groupbase import *
+from ..support import complexbase
 '''
 
 printer << '''
-from automat2p0.support.support import *
-from automat2p0 import Group
-from automat2p0 import SimpleTypes
-from automat2p0.support import complexbase
+from ..support.support import *
+from . import Group
+from . import SimpleTypes
+from ..support import complexbase
 from collections import defaultdict
 '''
 
@@ -572,13 +572,13 @@ for t in ComplexType.types.values():
 
 groupprinter << f'''
 def _init():
-	from automat2p0 import AutoMAT{groupinit._file.getvalue()}
+	from . import Autosar{groupinit._file.getvalue()}
 '''
 
 printer._file.close()
 groupprinter._file.close()
 simpleprinter._file.close()
 
-import automat2p0.AutoMAT
+import AutoMAT
 
 	
