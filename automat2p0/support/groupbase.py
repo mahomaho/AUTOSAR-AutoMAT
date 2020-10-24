@@ -1,2 +1,0 @@
-class groupBase(object):
-	pass
