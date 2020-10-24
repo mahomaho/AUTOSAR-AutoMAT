@@ -373,6 +373,7 @@ class Element(object):
 		if toval==ModelNone:
 			to.__dict__[self._childname]=otherval
 			to._children.append(otherval)
+			otherval._setup()
 			return
 		toval._appendxml(otherval)
 	def _merge(self,to,other):
@@ -384,6 +385,7 @@ class Element(object):
 		if toval==ModelNone:
 			to.__dict__[self._childname]=otherval
 			to._children.append(otherval)
+			otherval._setup()
 			return
 		assert self._splitable, f'Trying to merge unmergeable content {self._xmlname} in class {to.__class__.__name__}'
 		toval._merge(otherval)
@@ -435,6 +437,8 @@ class Elements(object):
 		if len(toval)==0:
 			to.__dict__[self._childname]=otherval
 			to._children.extend(otherval)
+			for v in otherval:
+				v._setup()
 			return
 		assert 0,f'Trying to merge unmergeable content'
 	def _merge(self,to,other):
@@ -447,6 +451,8 @@ class Elements(object):
 		if len(toval)==0:
 			to.__dict__[self._childname]=otherval
 			to._children.extend(otherval)
+			for v in otherval:
+				v._setup()
 			return
 		assert self._splitable,f'Trying to merge unmergeable content'
 		merge={}
@@ -471,6 +477,7 @@ class Elements(object):
 				merge[key]._merge(o,self._splitkey)
 			else:
 				to._children.append(o)
+				o._setup()
 				merge[key]=o
 		children=list(merge.values())
 		assert len(children) <= self._numInstancesMax, f'To many child instances ({len(children)} > {self._numInstancesMax}) of {self._name} in {to.path()} after merge'

@@ -20,7 +20,7 @@ for file in files:
 LoadFile('OsConfig.arxml_')
 LoadFile('osNeeds.arxml_')
 duration = time.perf_counter()-startloadtime
-autosar._setup()
+#autosar._setup()
 print(f'It took {startloadtime-starttime}s to load code and files, {duration}s to just load the {len(files)} files, {duration/len(files)}s per file and {time.perf_counter()-startloadtime-duration} to setup code')
 a=autosar.arPackage
 b=a.path()

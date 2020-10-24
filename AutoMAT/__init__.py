@@ -1,22 +1,17 @@
-
-#from .AUTOSAR_4p2p2 import AutoMAT as autosar_r4p0
-#from .AUTOSAR_4p2p2 import SimpleTypes as SimpleTypes
-#from .AUTOSAR_4p2p2 import AutoMAT as autosar_r4p0
 from .support.support import *
 import lxml.etree as _ET
 import os as _os
 __path__.append(_os.path.join(_os.path.dirname(__file__), './AUTOSAR_4-2-2'))
 
-from . import autosar_r4p0
+from . import autosar_r4p0,files
+
+__path__=[]
 
 autosar=autosar_r4p0.AUTOSAR()
 autosar._parent=None
 autosar._xml=[]
 autosar._children=[]
 
-#import re
-#import itertools
-#import sys
 
 _ET.register_namespace('AR',"http://autosar.org/schema/r4.0")
 _schema=_ET.XMLSchema(file=_os.path.join(_os.path.dirname(__file__), './AUTOSAR_4-2-2/AUTOSAR_4-2-2.xsd'))
