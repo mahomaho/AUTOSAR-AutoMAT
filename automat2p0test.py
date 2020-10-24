@@ -104,86 +104,100 @@ import sys
 import os
 import ctypes
 
-# class DataModel(QAbstractItemModel):
-# 	def index(self, row, column , parent):
-# 		e=parent.internalId()
-# 		if e == 0:
-# 			id=autosar
-# 		else:
-# 			e=ctypes.cast(e, ctypes.py_object).value
-# 			if isinstance(e,list):
-# 				id=e[row]
-# 			else:
-# 				element=list(e.__dict__.values())[row]
-# 				child=e.__dict__[element._childname]
-# 				if isinstance(child,list):
-# 					e=child
-# 		return self.createIndex(row, column, e)
-# 	def parent(self,child):
-# 		e=child.internalId()
-# 		if e==0:
-# 			return QModelIndex()
-# 		e=ctypes.cast(e, ctypes.py_object).value
-# 		p=e._parent
-# 		if p is None:
-# 			p=0
-# 		return self.createIndex(0, 0, p)
-# 	def rowCount(self,parent):
-# 		e=parent.internalId()
-# 		if e == 0:
-# 			return 1
-# 		e=ctypes.cast(e, ctypes.py_object).value
-# 		if isinstance(e,list):
-# 			return len(e)
-# 		return len(e.__dict__)
-# 	def columnCount(self,parent):
-# 		e=parent.internalId()
-# 		if e == 0:
-# 			return 2
-# 		return 2
-# 	def data(self,index, role):
-# 		if role!=Qt.DisplayRole:
-# 			return None
-# 		e=index.internalId()
-# 		if e == 0:
-# 			e=id(autosar)
-# 			if index.column() == 1:
-# 				return 'AUTOSAR'
-# 			return 'autosar'
-# 		e=ctypes.cast(e, ctypes.py_object).value
-# 		if isinstance(e,list):
-# 			e=e[index.row()]
-# 			if hasattr(e,'shortName'):
-# 				if index.column() == 0:
-# 					return str(e.shortName)
-# 				return e.__class__.__name__
-# 			elif not hasattr(e,'_children'):
-# 				if index.column()==0:
-# 					return str(e)
-# 				else:
-# 					return e.__class__.__name__
-# 			else:
-# 				if index.column()==0:
-# 					return e.__class__.__name__
-# 				else:
-# 					return ''
-# 		else:
-# 			name,element=list(e.__dict__.items())[index.row()]
-# 			e=element.__get__(e)
-# 			if hasattr(e,'shortName'):
-# 				if index.column() == 0:
-# 					return str(e.shortName)
-# 				return e.__class__.__name__
-# 			elif not hasattr(e,'_children'):
-# 				if index.column()==0:
-# 					return str(e)
-# 				else:
-# 					return name
-# 			else:
-# 				if index.column()==0:
-# 					return name
-# 				else:
-# 					return e.__class__.__name__
+class DataModel(QAbstractItemModel):
+	def index(self, row, column , parent):
+		e=parent.internalId()
+		if e == 0:
+			id=autosar
+		else:
+			e=ctypes.cast(e, ctypes.py_object).value
+			if type(e) is list:
+				id=e[parent.row()]
+			else:
+				id=list(i for name,i in e.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child'))[parent.row()]
+		ret=self.createIndex(row, column, id)
+		return ret
+	def parent(self,child):
+		e=child.internalId()
+		if e==0:
+			return QModelIndex()
+		e=ctypes.cast(e, ctypes.py_object).value
+		if type(e) is list:
+			parent=e[0]._parent
+			row=0
+			for element in (i for name,i in parent.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')):
+				if element is e:
+					break
+				row+=1
+		else:
+			if e._binding is None:
+				return QModelIndex()
+			parent=e._parent.__dict__[e._binding._childname]
+			if type(parent) is list:
+				row=parent.index(e)
+			else:
+				row=0
+				for element in (i for name,i in e._parent.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')):
+					if element is e:
+						break
+					row+=1
+				parent=e._parent
+		return self.createIndex(row, 0, parent)
+	def rowCount(self,parent):
+		e=parent.internalId()
+		if e == 0:
+			return len(list(0 for name,i in autosar.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
+		else:
+			e=ctypes.cast(e, ctypes.py_object).value
+		if type(e) is list:
+			e=e[parent.row()]
+			return len(list(0 for name,i in e.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
+		elements=list((i for name,i in e.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
+		child=elements[parent.row()]
+		if type(child) is list:
+			return len(child)
+		if child is ModelNone:
+			return 0
+		else:
+			return len(list(0 for name,i in child.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
+		return len(e.__dict__)
+	def columnCount(self,parent):
+		return 4
+	def data(self,index, role):
+		if role!=Qt.DisplayRole:
+			return None
+		e=index.internalId()
+		if e==0:
+			e=autosar
+		else:
+			e=ctypes.cast(e, ctypes.py_object).value
+
+		if type(e) is list:
+			e=e[index.row()]
+		else:
+			child,name=list(((i,name) for name,i in e.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))[index.row()]
+			if type(child) is list or child is ModelNone:
+				if index.column()==0:
+					return name.rsplit('_',1)[0][1:]
+				return None
+				
+			e=child
+		if index.column() == 0:
+			#if hasattr(e,'shortName'):
+			#	return f'{e.shortName}'
+			if e._binding is None:
+				return 'autosar'
+			elif len(e._binding._splitkey)>0:
+				return str(eval('e.'+e._binding._splitkey[0],{'e':e})).rsplit('.')[-1]
+			else:
+				return e._binding._name
+		if index.column() == 1:
+			if not hasattr(e,'_children'):
+				return str(e)
+			return None
+		if index.column()==2:
+			return type(e).__name__
+		return str(e.file())
 
 class DataModel_2(QAbstractItemModel):
 	def index(self, row, column , parent):
@@ -213,21 +227,36 @@ class DataModel_2(QAbstractItemModel):
 		return 0
 	def columnCount(self,parent):
 		return 4
+	def headerData(self,section, orientation,role):
+		if role!=Qt.DisplayRole:
+			return None
+		if orientation!=Qt.Horizontal:
+			return None
+		if section==0:
+			return 'Model element'
+		if section==1:
+			return 'value'
+		if section==2:
+			return 'type'
+		if section==3:
+			return 'file'
 	def data(self,index, role):
 		if role!=Qt.DisplayRole:
 			return None
 		e=index.internalId()
-		if e == 0:
-			e=id(autosar)
-			if index.column() == 1:
-				return 'AUTOSAR'
-			return 'autosar'
+# 		if e == 0:
+# 			e=id(autosar)
+# 			if index.column() == 1:
+# 				return 'AUTOSAR'
+# 			return 'autosar'
 		e=ctypes.cast(e, ctypes.py_object).value
 		if index.column() == 0:
-			if hasattr(e,'shortName'):
-				return f'{e.shortName}'
-			elif e._binding is None:
+			#if hasattr(e,'shortName'):
+			#	return f'{e.shortName}'
+			if e._binding is None:
 				return 'autosar'
+			elif len(e._binding._splitkey)>0:
+				return str(eval('e.'+e._binding._splitkey[0],{'e':e})).rsplit('.')[-1]
 			else:
 				return e._binding._name
 		if index.column() == 1:
@@ -249,7 +278,7 @@ ui_file = QFile(path)
 ui_file.open(QFile.ReadOnly)
 mainwindow=loader.load(ui_file)
 ui_file.close()
-#mainwindow.treeView.setModel(DataModel())
+mainwindow.treeView.setModel(DataModel())
 mainwindow.treeView_2.setModel(DataModel_2())
 mainwindow.show()
 sys.exit(app.exec_())
