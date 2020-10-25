@@ -1,3 +1,19 @@
+# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# Copyright (c) 2020 Mattias Holmqvist.
+# 
+# AutoMAT is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+# 
+# AutoMAT is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU General Public License
+# along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
+
 from lxml import etree as ET
 from .complexbase import *
 from .support import *
@@ -11,63 +27,82 @@ def _dirmembers(cont):
 	return ret
 
 def _getparent(cont,element):
-	parentlist=(cont,)
+	parentlist=((type(cont),[]),)
 	while True:
 		nextlist=[]
-		for parent in parentlist:
-			if isinstance(parent,ComplexTypeBase):
-				xmlname=next((xmlname for xmlname,e in parent._xmlchildren.items() if e is element),None)
-				if xmlname is not None:
-					break
-				nextlist.extend(parent._children)
-		if xmlname is not None:
-			break
-		assert len(nextlist)>0,'Parent does not exist, create it first'
+		for parent,path in parentlist:
+			for xmlname,e in parent._xmlchildren.items():
+				if e is element:
+					return path,xmlname
+				elif type(e._desttype) is dict:
+					if len(e._desttype)==1:
+						desttype=e._desttype.values().__iter__().__next__()
+						nextlist.append((desttype,(*path,(e._name,desttype))))
+				elif issubclass(e._desttype,ComplexTypeBase):
+					nextlist.append((e._desttype,(*path,(e._name,e._desttype))))
+		assert len(nextlist) > 0, 'bug in automat'
 		parentlist=nextlist
+				
+# 				xmlname=next((xmlname for xmlname,e in parent._xmlchildren.items() if e is element),None)
+# 				if xmlname is not None:
+# 					break
+# 				nextlist.extend(parent._children)
+# 		if xmlname is not None:
+# 			break
+# 		assert len(nextlist)>0,'Parent does not exist, create it first'
+# 		parentlist=nextlist
 		#todo: ensure file in parent
 	return parent,xmlname
 
 def _complement(cont,file):
 	if file in (xml.base for xml in cont._xml):
 		return
-	if cont._parent is None:
-		create.file
-		return
+	assert cont._parent is not None,'automat error'
 	assert cont._binding._splitable, 'current action will result in creation of a container split for a non splitable container'
 
-	val=None
-	if len(cont._xml) > 0:
-		val=cont._xml[0]
+	assert len(cont._xml) > 0, 'automat error'
+	val=cont._xml[0]
 	newcont=_create(cont._parent,cont._binding,file,val,type(cont))
-	cont._appendxml(e)
+	cont._appendxml(newcont)
 	
 def _create(parent,element,file,val=None,newtype=None):
 	# find xml parent
-	xmlparent,xmlname=_getparent(parent,element)
+	path,xmlname=_getparent(parent,element)
+	xmlparent=parent
 	_complement(xmlparent,file)
+	for p,desttype in path:
+		ret=getattr(xmlparent,p)
+		if ret==ModelNone:
+			xmlparent=_create(xmlparent,getattr(type(xmlparent),p),file,newtype=desttype)
+		else:
+			if isinstance(ret,ModelList):
+				xmlparent=ret[0]
+			else:
+				xmlparent=ret				
+			_complement(xmlparent,file)
+	#_complement(xmlparent,file)
 	parentxml=next((xml for xml in xmlparent._xml if xml.base==file))
 	if isinstance(element,Elements):
 		# add eventual group
 		if isinstance(element._desttype,dict):
 			assert newtype is not None,'Cannot create child to node where multiple types are supported without type specified'
-			if parentxml.find(xmlname,AR) is None:
-				parentxml=ET.SubElement(parentxml,xmlname)
-			newxml=ET.SubElement(parentxml,next((xname for xname,atype in element._desttype.items() if atype is newtype)))
+			if parentxml.find(AR_NS+xmlname) is None:
+				parentxml=ET.SubElement(parentxml,AR_NS+xmlname)
+			newxml=ET.SubElement(parentxml,AR_NS+next((xname for xname,atype in element._desttype.items() if atype is newtype)))
 		else:
 			newtype=element._desttype
-			newxml=ET.SubElement(parentxml,xmlname)
+			newxml=ET.SubElement(parentxml,AR_NS+xmlname)
 	else:
 		newtype=element._desttype
-		newxml=ET.SubElement(parentxml,xmlname)
+		newxml=ET.SubElement(parentxml,AR_NS+xmlname)
 	if val is not None:
 		if type(val) is ET._Element:
-			newxml.text=val.add_text
-			newxml.attrib=deepcopy(val.attrib)
+			newxml.text=val.text
+			newxml.attrib.update(val.attrib)
 			for key in element._splitkey:
-				root=key.split('.')[0]
-				elem=cont.__dict__[key]
-				xmlname=next(xmlname for xmlname,e in cont._xmlchildren.items() if e is elem)
-				subelement=val.find(xmlname,AR)
+				keyroot=key.split('.')[0]
+				elem=getattr(newtype,keyroot)
+				subelement=val.find(AR_NS+elem._xmlname)
 				if subelement is not None:
 					newxml.append(deepcopy(subelement))
 		else:
@@ -78,11 +113,41 @@ def _create(parent,element,file,val=None,newtype=None):
 # 			setbase(subchild)
 # 	setbase(newxml)
 	e=newtype()
+	childref=parent.__dict__[element._childname]
+	if type(childref) is list:
+		childref.append(e)
+	else:
+		parent.__dict__[element._childname]=e
 	e._setxml(newxml,element,parent)
 	return e
 		
 	
 class Editor(object):
+	def save(self):
+		if self._file:
+			with open(str(self._file),'wb') as file:
+				file.write(ET.tostring(self._file._root,pretty_print=True, xml_declaration=True, encoding='utf-8'))
+		else:
+			from .. import files
+			filenames=set((xml.base for cont in self._cont for xml in cont._xml))
+			for filename in filenames:
+				fileH=files.get(filename)
+				with open(str(fileH),'wb') as file:
+					file.write(ET.tostring(fileH._root,pretty_print=True, xml_declaration=True, encoding='utf-8'))
+	def delete(self):
+		if self._file is not None:
+			files=(self._file,)
+		else:
+			files=(xml.base for xml in self._xml)
+		for file in files:
+			if self._cont._binding is not None:
+				editor=Editor(self._cont._parent,self._file,self._undo)
+				eval('del editor.'+self._cont.__iter__().__next__().path().rsplit('.')[-1],{'editor':editor})
+			else:
+				for child in self._cont._xmlchildren.values():
+					self.__delattr__(child._name)
+				self._cont._xml=tuple((xml for xml in self._cont._xml if xml.base!=file._file))
+				file.delete()
 	def _createchild(self, cont,element,val=None,newtype=None):
 		if isinstance(element._desttype,dict):
 			if newtype==None:
@@ -158,9 +223,7 @@ class Editor(object):
 					for child in children:
 						delcont(child,file)
 			if len(remaining)==0:
-				type(cont)._instances.remove(cont)
-				if isinstance(cont,ModelReference):
-					cont._dests[cont.DEST]._references[cont._value()].remove(cont.path())
+				cont._unsetup()
 				cont._parent._children.remove(cont)
 				c=cont._parent.__dict__[cont._binding._childname]
 				if isinstance(c,list):
@@ -171,11 +234,7 @@ class Editor(object):
 				cont._binding=None
 			cont._xml=remaining
 		for child in getattr(self._cont,name):
-			xmls=child._xml
 			delcont(child,self._file)
-			for xml in xmls:
-				if not self._file or xml.base==self._file:
-					xml.getparent().remove(xml)
 	def __setattr__(self,name,val):
 		'''
 		To be handled:
@@ -238,22 +297,32 @@ class Editor(object):
 		'''
 		if not isinstance(self._cont, ModelList) or '_scalar' in self._cont.__dict__:
 			raise TypeError(f'{type(next(self._cont.__iter__()))} is not subscriptable')
+		cont=list(self._cont.__iter__())
 		if isinstance(key,int):
-			cont=list(self._cont.__iter__())
 			if key==-1 or key==len(cont):
 				element=self._cont.__dict__['_element']
 				instance=self._cont.__dict__['_instance']
 				assert not element._simple, 'Operation will result in creation of a simple element without value specified'
-				assert element._numInstancesMax > len(cont)
+				assert element._numInstancesMax > len(cont),'Max number of children reached'
 				newtype=self._cont.__dict__.get('_selected',None)
 				res=self._createchild(instance,element,newtype=newtype)
 				return Editor(res,self._file,self._undo)
 			assert key >=0 and key < len(cont),'Index out of range'
 			return Editor(cont[key],self._file,self._undo)
-		elif '_selected' in self._cont.__dict__:
-			fdhh
 		else:
-			asdf
+			assert isinstance(key,str),f'Cannot index element with {type(key)}' 
+			if self._cont!=ModelNone:
+				dest=self._cont[key]
+				if dest!=ModelNone:
+					return Editor(dest,self._file,self._undo)
+			binding=self._cont.__dict__['_element']
+			instance=self._cont.__dict__['_instance']
+			assert binding._numInstancesMax > len(cont),'Max number of children reached'
+			newtype=self._cont.__dict__.get('_selected',None)
+			res=self._createchild(instance,binding,newtype=newtype)
+			self._createchild(res,type(res).shortName,key)
+			return Editor(res,self._file,self._undo)
+
 	def __getattr__(self,name):
 		'''
 		To be handled:
@@ -262,28 +331,8 @@ class Editor(object):
 		name is attribute
 		name is element array
 		'''
-		if name in self._dirshortName():
-			cont=getattr(self._cont,name)
-			def generator():
-				if self._file is not None:
-					_complement(cont,self._file)
-				for c in cont:
-					yield c
-			l=ModelList(generator)
-			if len(cont)==1:
-				l._scalar=True
-			return Editor(l,self._file,self._undo)
-		if isinstance(self._cont,ModelList):
-			if '_scalar' in self._cont.__dict__:
-				self.__dict__['_cont']=next(self._cont.__iter__())
-				first=self._cont
-			else:
-				first=next(self._cont.__iter__(),None)
-				assert first is not None, 'Cannot get attribute from empty list'
-		else:
-			first=self._cont
-		element=getattr(type(first),name)
-		if callable(element):
+		cont=getattr(self._cont,name)
+		if callable(cont):#callable(element):
 			def call(*args,**kwargs):
 				ret=getattr(self._cont,name)(*args,**kwargs)
 				if self._file is None:
@@ -301,9 +350,32 @@ class Editor(object):
 					l._selected=ret._selected
 				return Editor(l,self._file,self._undo)
 			return call
-		elif type(element) is Attribute:
-			return getattr(self._cont,name)
-		elif not isinstance(self._cont,ModelList):
+		elif isinstance(cont,Group.Referrable) and cont.shortName==name:
+			def generator():
+				if self._file is not None:
+					_complement(cont,self._file)
+				for c in cont:
+					yield c
+			l=ModelList(generator)
+			if len(cont)==1:
+				l._scalar=True
+			return Editor(l,self._file,self._undo)
+		if isinstance(self._cont,ModelList):
+			if '_scalar' in self._cont.__dict__:
+				self.__dict__['_cont']=next(self._cont.__iter__())
+				#iscallable=callable(getattr(self._cont,name))
+			else:
+				if name=='select':
+					return Editor(self._cont.select,self._file,self._undo)
+				#first=next(self._cont.__iter__(),None)
+				#if first is not None
+				#assert first is not None, 'Cannot get attribute from empty list'
+		#else:
+			#iscallable=callable(getattr(self._cont,name))
+		#element=getattr(type(first),name)
+		#elif type(element) is Attribute:
+		#	return getattr(self._cont,name).todoChangeToGenericWithElements
+		if not isinstance(self._cont,ModelList):
 			element=getattr(type(self._cont),name)
 			if isinstance(element,Element):
 				res=getattr(self._cont,name)
@@ -321,15 +393,9 @@ class Editor(object):
 				res._scalar=True
 				return Editor(res,self._file,self._undo)
 			else:
-				if self._file is not None:
-					def generator():
-						res=getattr(self._cont,name)
-						for i in res:
-							_complement(i, self._file)
-							yield i
-					res=ModelList(generator)
-				else:
-					res=getattr(self._cont,name)
+				res=getattr(self._cont,name)
+				res._element=element
+				res._instance=self._cont
 				return Editor(res,self._file,self._undo)
 		else:
 			cont=list(self._cont.__iter__())
@@ -358,5 +424,6 @@ class Editor(object):
 						if self._file is not None:
 							_complement(a,self._file)
 						yield a
-			generator.__doc__=getattr(type(cont[0]),name).__doc__
+			if len(cont)>0:
+				generator.__doc__=getattr(type(cont[0]),name).__doc__
 			return Editor(ModelList(generator),self._file,self._undo)

@@ -1,3 +1,19 @@
+# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# Copyright (c) 2020 Mattias Holmqvist.
+# 
+# AutoMAT is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+# 
+# AutoMAT is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU General Public License
+# along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
+
 from .support.support import *
 import lxml.etree as _ET
 import os as _os
@@ -20,8 +36,21 @@ def LoadFile(file):
 	from . import files
 	fileH=files.get(file)
 	if hasattr(fileH,'_root'):
-		return
-	tree = _ET.parse(file)
+		return fileH
+	try:
+		tree = _ET.parse(file)
+	except (OSError,_ET.XMLSyntaxError):
+		xsi = "http://www.w3.org/2001/XMLSchema-instance"
+		tree = _ET.Element(
+			"{"+autosar_r4p0.AR_NS+"}AUTOSAR",
+			attrib={"{" + xsi + "}schemaLocation": autosar_r4p0.schemaLocation},
+			nsmap={'xsi': xsi, None: autosar_r4p0.AR_NS}
+		)
+		fileH._root=_ET.ElementTree(tree)
+		tree=fileH._root
+		with open(file, 'wb') as f:
+			f.write(_ET.tostring(fileH._root,pretty_print=True, xml_declaration=True, encoding='utf-8'))
+		tree = _ET.parse(file)
 	try:
 		_schema.assertValid(tree)
 	except _ET.DocumentInvalid:
@@ -31,5 +60,5 @@ def LoadFile(file):
 	model=autosar_r4p0.AUTOSAR()
 	model._setxml(tree.getroot(),None,None)
 	autosar._merge(model)
-	fileH=tree
-
+	fileH._root=tree
+	return fileH

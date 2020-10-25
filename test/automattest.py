@@ -1,3 +1,18 @@
+# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# Copyright (c) 2020 Mattias Holmqvist.
+# 
+# AutoMAT is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+# 
+# AutoMAT is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU General Public License
+# along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
 import re
 from AutoMAT import *
@@ -22,31 +37,34 @@ autosar.edit(file='test1.xml').delete()
 autosar.edit(file='test2.xml').delete()
 autosar.edit(file='test3.xml').delete()
 autosar.edit(file='test_conf1.xml').delete()
-autosar.edit(file='test1.xml').AR_PACKAGES.AR_PACKAGE['test1']
+autosar.edit(file='test1.xml').arPackage['test1']
 
 autosar.test1
 autosar.edit().__dir__()
 autosar.edit().test1
 
-datatype=autosar.edit().test1.ELEMENTS.IMPLEMENTATION_DATA_TYPE['mytype']
+datatype=autosar.edit().test1.element.select.ImplementationDataTypes()['mytype']
 
 #set simple string
-datatype.CATEGORY.value='VALUE'
-datatype.CATEGORY.value='BOOLEAN'
-datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].ADDITIONAL_NATIVE_TYPE_QUALIFIER
-datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].DISPLAY_FORMAT.value ='%12.0f'
-datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].INVALID_VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value='gf'
-datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].INVALID_VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value='gg'
-datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].INVALID_VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.__dir__()
-assert 'gg'==datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].INVALID_VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value
-datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].STEP_SIZE.value=1.1
-datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].STEP_SIZE.value+=2.6
-datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.type()
-datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest=datatype
-assert datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].IMPLEMENTATION_DATA_TYPE_REF.dest.CATEGORY.value=='BOOLEAN'
-datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.value='/ghgf/ghfhgf/hgfhgf'
-datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.DEST='COMPU-METHOD'
-datatype.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].COMPU_METHOD_REF.value='/ghgf/ghfhgf/hgfhgf/hgfhgf'
+datatype.category='VALUE'
+datatype.category='BOOLEAN'
+datatype.swDataDefProps.additionalNativeTypeQualifier
+datatype.save()
+datatype.swDataDefProps.displayFormat='%12.0f'
+datatype.save()
+datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications()[0].value='gf'
+datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications()[0].value='gg'
+datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications()[0].value.__dir__()
+datatype.save()
+assert 'gg'==datatype.swDataDefProps.INVALID_VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value
+datatype.swDataDefProps.stepSize=1.1
+datatype.swDataDefProps.STEP_SIZE.value+=2.6
+datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.type()
+datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.dest=datatype
+assert datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.dest.CATEGORY.value=='BOOLEAN'
+datatype.swDataDefProps.COMPU_METHOD_REF.value='/ghgf/ghfhgf/hgfhgf'
+datatype.swDataDefProps.COMPU_METHOD_REF.DEST='COMPU-METHOD'
+datatype.swDataDefProps.COMPU_METHOD_REF.value='/ghgf/ghfhgf/hgfhgf/hgfhgf'
 datatype.ANNOTATIONS.ANNOTATION[0].type()
 datatype.ANNOTATIONS.ANNOTATION[1].type()
 datatype.ANNOTATIONS.ANNOTATION[2]

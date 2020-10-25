@@ -1,3 +1,19 @@
+# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# Copyright (c) 2020 Mattias Holmqvist.
+# 
+# AutoMAT is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+# 
+# AutoMAT is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU General Public License
+# along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
+
 from .support import *
 import lxml.etree as ET
 from collections import defaultdict
@@ -16,19 +32,26 @@ class ContainerBase(object):
 		return 1
 	def __bool__(self):
 		return True
+	def edit(self,file=None,undo=None):
+		#todo: get fileInfo
+		from . import edit
+		if file is not None:
+			from .. import LoadFile
+			file=LoadFile(file)
+		return edit.Editor(self,file,undo)
 	def path(self):
 		names=[]
 		cont=self
 		from ..autosar_r4p0 import Group
-		while not isinstance(cont,Group.Identifiable):
-			child=cont._parent.__dict__[cont._binding._childname]
-			if child is cont:
-				names.append(cont._binding._name)
-			else:
-				names.append(cont._binding._name+'['+str(child.index(cont))+']')
-			cont=cont._parent
 		while cont._parent is not None:
-			names.append(cont._xml[0].find('{http://autosar.org/schema/r4.0}SHORT-NAME').text)
+			if isinstance(cont,Group.Identifiable):
+				names.append(cont._xml[0].find('{http://autosar.org/schema/r4.0}SHORT-NAME').text)
+			else:
+				child=cont._parent.__dict__[cont._binding._childname]
+				if child is cont:
+					names.append(cont._binding._name)
+				else:
+					names.append(cont._binding._name+'['+str(child.index(cont))+']')
 			cont=cont._parent
 		names.append('autosar')
 		return '.'.join(reversed(names))
@@ -50,6 +73,8 @@ class SimpleTypeBase(ContainerBase):
 		self._xml=()
 	def _setup(self):
 		self._instances.append(self)
+	def _unsetup(self):
+		self._instances.remove(self)
 	def __lt__(self, other):
 		return self._value()<other
 	def __le__(self, other):
@@ -70,10 +95,16 @@ class SimpleTypeBase(ContainerBase):
 		if parent is not None:
 			parent._children.append(self)
 	def _appendxml(self,other):
-		assert self==other,f'Cannot merge simple content {self} != {other}'
+		if self._xml[0].text!=other._xml[0].text:
+			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].text}:{self._xml[0].base} != {other._xml[0].text}:{other._xml[0].base}')
+		if self._xml[0].attrib!=other._xml[0].attrib:
+			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].attrib}:{self._xml[0].base} != {other._xml[0].attrib}:{other._xml[0].base}')
 		self._xml=(*self._xml,other._xml[0])
 	def _merge(self,other,splitkey=None):
-		assert self==other,f'Cannot merge simple content {self} != {other}'
+		if self._xml[0].text!=other._xml[0].text:
+			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].text}:{self._xml[0].base} != {other._xml[0].text}:{other._xml[0].base}')
+		if self._xml[0].attrib!=other._xml[0].attrib:
+			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].attrib}:{self._xml[0].base} != {other._xml[0].attrib}:{other._xml[0].base}')
 		self._xml=(*self._xml,other._xml[0])
 	@property
 	def __class__(cls):
@@ -110,7 +141,10 @@ This primitive is used by the meta-model tools to create the references."""
 	_simpleType=SimpleTypes.REF__SIMPLE
 	def _setup(self):
 		self._instances.append(self)
-		self._dests[self.DEST]._references[self._value()].append(self.path())
+		self._dests[self.DEST]._references[self._value()].append(self)
+	def _unsetup(self):
+		self._instances.remove(self)
+		self._dests[self.DEST]._references[self._value()].remove(self)	
 	@property
 	def __class__(self):
 		return ModelReference
@@ -122,16 +156,13 @@ This primitive is used by the meta-model tools to create the references."""
 	#	return self._dests[dest]
 	@property
 	def Ref(self):
-		autosar=self._parent
-		while autosar._parent!=None:
-			autosar=autosar._parent
+		from .. import autosar
 		return reduce(getattr,self._value()[8:].split('.'),autosar)
 	def _value(self):
 		"get absolute path to reference if possible, else throw exeption"
 		cont=self._xml[0].text
 		if cont[0]!='/':
-			#todo
-			raise AssertionError()
+			return cont.rsplit('.',1)[-1]
 		return 'autosar'+cont.replace('/','.')
 	def __eq__(self,other):
 		if isinstance(other,ModelReference):
@@ -140,7 +171,7 @@ This primitive is used by the meta-model tools to create the references."""
 		return not self.__eq__(other)
 	def __str__(self):
 		try:
-			return self._value()
+			return str(self._value())
 		except:
 			return self._xml[0].text
 	def __repr__(self):
@@ -239,10 +270,6 @@ class ComplexTypeBase(ContainerBase):
 			for c in self._children:
 				yield c
 		return ModelList(generator)
-	def edit(self,file=None,undo=None):
-		#todo: get fileInfo
-		from . import edit
-		return edit.Editor(self,file,undo)
 	def _setup(self):
 		self._instances.append(self)
 		for element in self._xmlchildren.values():
@@ -250,11 +277,18 @@ class ComplexTypeBase(ContainerBase):
 			while not isinstance(me,element._parenttype):
 				me=me._parent
 			element._setup(me)
+	def _unsetup(self):
+		self._instances.remove(self)
+		for element in self._xmlchildren.values():
+			me=self
+			while not isinstance(me,element._parenttype):
+				me=me._parent
+			element._unsetup(me)	
 	def _setxml(self,xml,binding,parent=None):
 		self._xml=(xml,)
 		self._binding=binding
 		self._parent=parent
-		for child in xml.iterchildren():
+		for child in xml.iterchildren('{*}*'):
 			tag=child.tag.replace('{http://autosar.org/schema/r4.0}','')
 			if tag in self._xmlchildren:
 				element=self._xmlchildren[tag]
@@ -331,7 +365,13 @@ def _init():
 	Group.AUTOSAR.__dir__=__dir__shortName
 	Group.AUTOSAR.__getattr__=__getattr__shortName
 	def references(self):
-		return self._references.get(self.path(),[])
+		def generator():
+			path=self.path()
+			for base in type(self).__mro__[1:-4]: # ignore self class, and obj and complexbase, groupbase and containerbase
+				if hasattr(base,'_references'):
+					for ref in base._references.get(path,()):
+						yield ref
+		return ModelList(generator)
 	Group.Referrable.references=references
 	class InstanceRef:
 		def __get__(self,instance,owner):
@@ -345,6 +385,10 @@ class Element(object):
 		child=parent.__dict__[self._childname]
 		if child!=ModelNone:
 			child._setup()
+	def _unsetup(self,parent):
+		child=parent.__dict__[self._childname]
+		if child!=ModelNone:
+			child._unsetup()
 	def __init__(self,parenttype,name,simple,numInstancesMin,splitable,splitkey,xmlname,desttype,childname,doc):
 		self._parenttype=parenttype
 		self._name=name
@@ -387,7 +431,9 @@ class Element(object):
 			to._children.append(otherval)
 			otherval._setup()
 			return
-		assert self._splitable, f'Trying to merge unmergeable content {self._xmlname} in class {to.__class__.__name__}'
+		if not self._splitable:
+			print(f'Error: Trying to merge unmergeable content at {toval.path()} from files {[otherval._xml[0].base,*(xml.base for xml in toval._xml)]}')
+			return
 		toval._merge(otherval)
 	def __get__(self, instance, owner):
 		if instance is None:
@@ -414,6 +460,10 @@ class Elements(object):
 		children=parent.__dict__[self._childname]
 		for child in children:
 			child._setup()
+	def _unsetup(self,parent):
+		children=parent.__dict__[self._childname]
+		for child in children:
+			child._unsetup()
 	def __get__(self, instance, owner):
 		if instance is None:
 			return self
@@ -454,7 +504,9 @@ class Elements(object):
 			for v in otherval:
 				v._setup()
 			return
-		assert self._splitable,f'Trying to merge unmergeable content'
+		if not self._splitable:
+			print(f'Error: Trying to merge unmergeable content arrays at {to.path}.{self._name}, content from {otherval[0]._xml[0].base} will be ignored')
+			return
 		merge={}
 		tolist=defaultdict(list)
 		def generator(val,splitkey):
@@ -485,7 +537,7 @@ class Elements(object):
 	def _setxml(self,instance,xml):
 		if isinstance(self._desttype,dict):
 			children=instance.__dict__[self._childname]
-			for child in xml.iterchildren():
+			for child in xml.iterchildren('{*}*'):
 				tag=no_ns(child.tag)
 				if tag in self._desttype:
 					assert len(children) < self._numInstancesMax, f'To many child instances in {no_ns(xml.tag)}, file {child.base}, line {child.sourceline}'

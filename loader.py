@@ -1,5 +1,5 @@
 # This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
-# Copyright (c) 2019 Mattias Holmqvist.
+# Copyright (c) 2020 Mattias Holmqvist.
 # 
 # AutoMAT is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -18,6 +18,7 @@ from collections import defaultdict, OrderedDict
 import sys
 import signal
 import os
+from AutoMAT import *
 
 	
 if __name__ == '__main__':
@@ -63,7 +64,6 @@ if __name__ == '__main__':
              if name.endswith(".arxml"))
 		args.arxml.extend(files)
 	
-	from . import *
 	for arxml in args.arxml:
 		LoadFile(arxml)
 		
@@ -78,7 +78,7 @@ if __name__ == '__main__':
 			#gc.collect()
 			vprint('execute :' + script)
 			script = script.split()
-			loader.configureAutoMAT()
+			#loader.configureAutoMAT()
 			scriptname=os.path.abspath(script[0])
 			mymodule = SourceFileLoader('script', scriptname).load_module()
 			if hasattr(mymodule,'main'):

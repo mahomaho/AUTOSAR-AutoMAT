@@ -1,3 +1,19 @@
+# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# Copyright (c) 2020 Mattias Holmqvist.
+# 
+# AutoMAT is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+# 
+# AutoMAT is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU General Public License
+# along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
+
 import lxml.etree as ET
 import re
 import itertools
@@ -17,9 +33,30 @@ class iostream:
 			print(other,end='')
 		return self
 
+header='''
+# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# Copyright (c) 2020 Mattias Holmqvist.
+# 
+# AutoMAT is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+# 
+# AutoMAT is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU General Public License
+# along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
+
+'''
 simpleprinter=iostream(open('AutoMAT/AUTOSAR_4-2-2/autosar_r4p0/SimpleTypes.py',mode='wt',encoding='utf-8'))
+simpleprinter << header
 groupprinter=iostream(open('AutoMAT/AUTOSAR_4-2-2/autosar_r4p0/Group.py',mode='wt',encoding='utf-8'))
+groupprinter << header
 printer=iostream(open('AutoMAT/AUTOSAR_4-2-2/autosar_r4p0/Autosar.py',mode='wt',encoding='utf-8'))
+printer << header
 groupinit=iostream(io.StringIO())
 
 class Annotation:
@@ -412,8 +449,7 @@ class ComplexType:
 
 class {self.annotation.name}({','.join(b for b in baseclasses)}):
 	{self.annotation.doc}
-	_instances=[]{"""
-	_references=defaultdict(list)""" if 'Group.Referrable' in baseclasses else ''}'''
+	_instances=[]'''
 		if self.annotation.name=='AUTOSAR':
 			printer << f'''
 	def path(self):
@@ -430,7 +466,7 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 
 		if self.simple and reftype is not None:
 			printer << f'''
-	_dests={{{','.join(('"'+e[0]+'":'+ComplexType.types['AR:'+e[0]].annotation.name for e in reftype.enumeration if 'AR:'+e[0] in ComplexType.types))}}}'''	 # removes all possible dests that refer to a group, should it really be possible to set these values?			
+	_dests={{{','.join(('"'+e[0]+'":Group.'+Group.types['AR:'+e[0]].annotation.name for e in reftype.enumeration))}}}'''		
 		elif self.simple:
 			printer << f'''
 	_simpleType=SimpleTypes.{SimpleType.types[self.simpletype].annotation.name}'''
@@ -491,7 +527,9 @@ class {self.annotation.name}(groupBase):
 				aname+='_'
 			groupprinter << f'''
 	{aname}=complexbase.Attribute(SimpleTypes.{attrib.xmltype[3:].replace('-','_')},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
-		
+		if self.xmlname in (v[0] for v in SimpleType.types['AR:REFERRABLE--SUBTYPES-ENUM'].enumeration):
+			groupprinter << f'''
+	_references=defaultdict(list)'''
 		if self.initstr._file.getvalue()!='':
 			groupprinter << '''
 	def __init__(self):'''
@@ -530,6 +568,7 @@ from ..support.support import *
 from . import SimpleTypes
 from ..support.groupbase import *
 from ..support import complexbase
+from collections import defaultdict
 '''
 
 printer << '''

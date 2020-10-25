@@ -13,6 +13,7 @@ files=files.split()
 
 startloadtime=time.perf_counter()
 
+LoadFile('test/AUTOSAR_MOD_ECUConfigurationParameters.arxml_')
 for file in files:
 	LoadFile(file)
 	
@@ -36,7 +37,7 @@ q=autosar.SystemWeaver.CommunicationClusters.P_CAN.EMS_P_CAN.APMAX1.iSignal.Ref
 print(autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.dataConstr.Ref.dataConstrRule.internalConstrs.lowerLimit.intervalType.validvalues())
 autosar.AATD_pkg.arPackage.select.__dir__()
 autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.__dir__()
-autosar.AATD_pkg.AATD_if.AITDve_T_AirIntakeTemp.references()
+r=autosar.AATD_pkg.AATD_if.AITDve_T_AirIntakeTemp.references()
 
 a=autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.edit()
 a.swIsVirtual=True
