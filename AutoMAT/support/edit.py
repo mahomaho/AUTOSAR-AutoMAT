@@ -273,7 +273,7 @@ class Editor(object):
 				child=cont.__dict__[element._childname]
 				if not isinstance(child,list):
 					if element._simple:
-						val=element._desttype._simpleType(val)
+						val=element._desttype._valueType(val)
 						if child==ModelNone:
 							self._createchild(cont,element,val)
 						else:
@@ -350,7 +350,14 @@ class Editor(object):
 					l._selected=ret._selected
 				return Editor(l,self._file,self._undo)
 			return call
-		elif isinstance(cont,Group.Referrable) and cont.shortName==name:
+		if isinstance(self._cont,ModelList):
+			if '_scalar' in self._cont.__dict__:
+				self.__dict__['_cont']=next(self._cont.__iter__())
+			else:
+				if name=='select':
+					return Editor(self._cont.select,self._file,self._undo)
+		#if isinstance(cont,Group.Referrable) and cont.shortName==name:
+		if name in self._dirshortName():
 			def generator():
 				if self._file is not None:
 					_complement(cont,self._file)
@@ -360,21 +367,6 @@ class Editor(object):
 			if len(cont)==1:
 				l._scalar=True
 			return Editor(l,self._file,self._undo)
-		if isinstance(self._cont,ModelList):
-			if '_scalar' in self._cont.__dict__:
-				self.__dict__['_cont']=next(self._cont.__iter__())
-				#iscallable=callable(getattr(self._cont,name))
-			else:
-				if name=='select':
-					return Editor(self._cont.select,self._file,self._undo)
-				#first=next(self._cont.__iter__(),None)
-				#if first is not None
-				#assert first is not None, 'Cannot get attribute from empty list'
-		#else:
-			#iscallable=callable(getattr(self._cont,name))
-		#element=getattr(type(first),name)
-		#elif type(element) is Attribute:
-		#	return getattr(self._cont,name).todoChangeToGenericWithElements
 		if not isinstance(self._cont,ModelList):
 			element=getattr(type(self._cont),name)
 			if isinstance(element,Element):

@@ -25,7 +25,33 @@ def no_ns(tag):
 	return tag.replace(AR_NS,'')
 
 class ContainerBase(object):
-	__slots__=()
+	__slots__=('_xml','_parent','_binding')
+	def __init__(self):
+		self._xml=()
+	def _setup(self):
+		self._instances.append(self)
+	def _unsetup(self):
+		self._instances.remove(self)
+	def _setxml(self,xml,binding,parent=None):
+		self._parent=parent
+		self._valueType(xml.text)
+		self._xml=(xml,)
+		self._binding=binding
+		if parent is not None:
+			parent._children.append(self)
+	def _appendxml(self,other):
+		if self._xml[0].text!=other._xml[0].text:
+			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].text}:{self._xml[0].base} != {other._xml[0].text}:{other._xml[0].base}')
+		if self._xml[0].attrib!=other._xml[0].attrib:
+			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].attrib}:{self._xml[0].base} != {other._xml[0].attrib}:{other._xml[0].base}')
+		self._xml=(*self._xml,other._xml[0])
+	def _merge(self,other,splitkey=None):
+		if self._xml[0].text!=other._xml[0].text:
+			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].text}:{self._xml[0].base} != {other._xml[0].text}:{other._xml[0].base}')
+		if self._xml[0].attrib!=other._xml[0].attrib:
+			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].attrib}:{self._xml[0].base} != {other._xml[0].attrib}:{other._xml[0].base}')
+		self._xml=(*self._xml,other._xml[0])
+
 	def __iter__(self):
 		return singleiterator(self)
 	def __len__(self):
@@ -66,15 +92,8 @@ class ContainerBase(object):
 					print(f'aaaaaaa {self.path()}, {self._xml}')
 		return ModelList(generator)
 
-class SimpleTypeBase(ContainerBase):
-	__slots__=('_xml','_parent','_binding')
-	_instances=[]
-	def __init__(self):
-		self._xml=()
-	def _setup(self):
-		self._instances.append(self)
-	def _unsetup(self):
-		self._instances.remove(self)
+class ValueTypeBase():
+	__slots__=()
 	def __lt__(self, other):
 		return self._value()<other
 	def __le__(self, other):
@@ -87,30 +106,11 @@ class SimpleTypeBase(ContainerBase):
 		return self._value()>other
 	def __ge__(self, other):
 		return self._value()>=other
-	def _setxml(self,xml,binding,parent=None):
-		self._parent=parent
-		self._simpleType(xml.text)
-		self._xml=(xml,)
-		self._binding=binding
-		if parent is not None:
-			parent._children.append(self)
-	def _appendxml(self,other):
-		if self._xml[0].text!=other._xml[0].text:
-			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].text}:{self._xml[0].base} != {other._xml[0].text}:{other._xml[0].base}')
-		if self._xml[0].attrib!=other._xml[0].attrib:
-			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].attrib}:{self._xml[0].base} != {other._xml[0].attrib}:{other._xml[0].base}')
-		self._xml=(*self._xml,other._xml[0])
-	def _merge(self,other,splitkey=None):
-		if self._xml[0].text!=other._xml[0].text:
-			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].text}:{self._xml[0].base} != {other._xml[0].text}:{other._xml[0].base}')
-		if self._xml[0].attrib!=other._xml[0].attrib:
-			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].attrib}:{self._xml[0].base} != {other._xml[0].attrib}:{other._xml[0].base}')
-		self._xml=(*self._xml,other._xml[0])
 	@property
 	def __class__(cls):
-		return cls._simpleType
+		return cls._valueType
 	def _value(self):
-		return self._simpleType(self._xml[0].text)
+		return self._valueType(self._xml[0].text)
 	def __str__(self):
 		return str(self._value())
 	def __repr__(self):
@@ -126,7 +126,7 @@ class SimpleTypeBase(ContainerBase):
 	def __getattr__(self,name):
 		return getattr(self._value(),name)
 
-class ModelReference(SimpleTypeBase):
+class ModelReference(ValueTypeBase):
 	__slots__=()
 	"""This primitive denotes a name based reference. For detailed syntax see the xsd.pattern.
 
@@ -138,7 +138,7 @@ This primitive is used by the meta-model tools to create the references."""
 #	def __init__(self,val):
 #		pass
 	from ..autosar_r4p0 import SimpleTypes
-	_simpleType=SimpleTypes.REF__SIMPLE
+	_valueType=SimpleTypes.REF__SIMPLE
 	def _setup(self):
 		self._instances.append(self)
 		self._dests[self.DEST]._references[self._value()].append(self)
@@ -177,12 +177,12 @@ This primitive is used by the meta-model tools to create the references."""
 	def __repr__(self):
 		return type(self).__name__+': '+self.__str__()+' ['+self._dests[self.DEST].__name__+']'
 
-class SimpleEnumTypeBase(SimpleTypeBase):
+class EnumTypeBase(ValueTypeBase):
 	__slots__=()
 	def __hash__(self):
 		return hash(self._value())
 
-class SimpleNumericalTypeBase(SimpleTypeBase):
+class NumericalTypeBase(ValueTypeBase):
 	__slots__=()
 	def __hash__(self):
 		return hash(self._value())
@@ -383,7 +383,7 @@ class Element(object):
 	__slots__=('_parenttype','_name','_simple','_numInstancesMin','_splitable','_splitkey','_xmlname','_desttype','_childname','__doc__')
 	def _setup(self,parent):
 		child=parent.__dict__[self._childname]
-		if child!=ModelNone:
+		if child is not ModelNone:
 			child._setup()
 	def _unsetup(self,parent):
 		child=parent.__dict__[self._childname]

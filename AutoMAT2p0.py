@@ -436,13 +436,18 @@ class ComplexType:
 			except:
 				pass
 			if len(simpletype.enumeration)>0 and simpletype.enumeration[0][1] is not None:
-				baseclasses.append('complexbase.SimpleEnumTypeBase')
+				baseclasses.extend(('complexbase.EnumTypeBase','complexbase.ContainerBase'))
 			elif hasattr(simpletype,'_base') and simpletype._base!='SimpleStringElement':
-				baseclasses.append('complexbase.SimpleNumericalTypeBase')
+				baseclasses.extend(('complexbase.NumericalTypeBase','complexbase.ContainerBase'))
 			elif reftype is not None:
-				baseclasses.extend(('Group.ARObject','complexbase.ModelReference'))
+				baseclasses.extend(('Group.ARObject','complexbase.ModelReference','complexbase.ContainerBase'))
 			else:
-				baseclasses.append('complexbase.SimpleTypeBase')
+				baseclasses.extend(('complexbase.ValueTypeBase','complexbase.ContainerBase'))
+		elif self.mixed:
+			if self.annotation.name in ('BooleanValueVariationPoint','FloatValueVariationPoint','IndexEntry','IntegerValueVariationPoint','LimitValueVariationPoint','NumericalValueVariationPoint','PositiveIntegerValueVariationPoint','UnlimitedIntegerValueVariationPoint',):
+				baseclasses.extend(('complexbase.NumericalTypeBase','complexbase.ComplexTypeBase'))
+			else:
+				baseclasses.extend(('complexbase.ValueTypeBase','complexbase.ComplexTypeBase'))
 		else:
 			baseclasses.append('complexbase.ComplexTypeBase')
 		printer << f'''
@@ -469,7 +474,20 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 	_dests={{{','.join(('"'+e[0]+'":Group.'+Group.types['AR:'+e[0]].annotation.name for e in reftype.enumeration))}}}'''		
 		elif self.simple:
 			printer << f'''
-	_simpleType=SimpleTypes.{SimpleType.types[self.simpletype].annotation.name}'''
+	_valueType=SimpleTypes.{SimpleType.types[self.simpletype].annotation.name}'''
+		elif self.mixed:
+			if self.annotation.name in ('BooleanValueVariationPoint',):
+				printer << f'''
+	_valueType=SimpleTypes.BOOLEAN__SIMPLE'''				
+			elif self.annotation.name in ('FloatValueVariationPoint','LimitValueVariationPoint','NumericalValueVariationPoint'):
+				printer << f'''
+	_valueType=SimpleTypes.FLOAT__SIMPLE'''				
+			elif self.annotation.name in ('IndexEntry','IntegerValueVariationPoint','PositiveIntegerValueVariationPoint','UnlimitedIntegerValueVariationPoint',):
+				printer << f'''
+	_valueType=SimpleTypes.INTEGER__SIMPLE'''				
+			else: 
+				printer << f'''
+	_valueType=SimpleTypes.STRING__SIMPLE'''				
 		if len(baseclasses) > 1:
 			printer << f'''
 	def __init__(self):
