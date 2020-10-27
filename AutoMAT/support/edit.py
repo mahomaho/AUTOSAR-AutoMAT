@@ -121,9 +121,147 @@ def _create(parent,element,file,val=None,newtype=None):
 	e._setxml(newxml,element,parent)
 	return e
 		
-	
+
+class Select:
+	def __init__(self,containerlist,file,undo):
+		self._contList=containerlist
+		self._file=file
+		self._undo=undo
+	def findall(self, function, *args,default=None,**kwargs):
+		def generator():
+			for cont in self._contList:
+				if function(cont,*args,**kwargs):
+					if self._file is not None:
+						_complement(cont,self._file)
+					yield cont
+		return Editor(ModelList(generator),self._file,self._undo)
+	def findfirst(self, function, *args,default=None,**kwargs):
+		for cont in self._contList:
+			if function(cont,*args,**kwargs):
+				if self._file is not None:
+					_complement(cont,self._file)
+				return Editor(cont,self._file,self._undo)
+		if default is not None:
+			return default
+		raise StopIteration()
+	def __dir__(self):
+		ret=list((e for e in object.__dir__(self) if e[0]!='_'))
+		# check if elementlist
+		if hasattr(self._contList,'_element') and isinstance(self._contList._element._desttype,dict):
+			ret.extend((t.__name__+'s' for t in self._contList._element._desttype.values()))
+		return list(ret)
+	def __getattr__(self,name):			
+		def op():
+			vals=tuple(getattr(self._contList.select,name)())
+			if hasattr(self._contList,'_element') and self._contList._element._numInstancesMax==1:
+				if len(vals)==0:
+					files=iter((xml.base for xml in self._contList._instance._xml) if self._file is None else (self._file,))
+					newtype=next((t for t in self._contList._element._desttype.values() if t.__name__==name[:-1]),None)
+					assert newtype is not None, f'The selected type {name[:-1]} is not a valid type under {vals[0].path()}'
+					newcont=_create(self._contList._instance,self._contList._element,next(files),newtype=newtype)
+					for file in files:
+						_complement(newcont,file)
+					newcont._setup()
+					return Editor(newcont,self._file,self._undo)
+				else:
+					return Editor(vals[0],self._file,self._undo)
+			else:
+				def generator():
+					for cont in vals:
+						yield cont
+				ret=ModelList(generator)
+				ret._selected=name[0:-1]
+				ret._element=self._contList._element
+				ret._instance=self._contList._instance
+				return Editor(ret,self._file,self._undo)
+		return op
+
+
 class Editor(object):
+	def _content(self):
+		if isinstance(self._cont,ModelList):
+			if '_scalar' in self._cont.__dict__ or '_element' in self._cont.__dict__ and self._cont._element._numInstancesMax==1 and len(self._cont)==1:
+				self.__dict__['_cont']=next(self._cont.__iter__())
+		return self._cont		
+	def __lt__(self, other):
+		return self._content()<other
+	def __le__(self, other):
+		return self._content()<=other
+	def __eq__(self, other):
+		return self._content()==other
+	def __ne__(self, other):
+		return self._content()!=other
+	def __gt__(self, other):
+		return self._content()>other
+	def __ge__(self, other):
+		return self._content()>=other
+	def __hash__(self):
+		return hash(self._content())
+	def __add__(self, other):
+		return self._content()+other
+	def __sub__(self, other):
+		return self._content()-other
+	def __mul__(self, other):
+		return self._content()*other
+	def __truediv__(self, other):
+		return self._content()/other
+	def __floordiv__(self, other):
+		return self._content()//other
+	def __mod__(self, other):
+		return self._content()%other
+	def __divmod__(self, other):
+		return divmod(self._content(),other)
+	def __pow__(self, other, *modulo):
+		return pow(self._content(),float(other),*modulo)
+	def __lshift__(self, other):
+		return int(self._content())<<int(other)
+	def __rshift__(self, other):
+		return int(self._content())>>int(other)
+	def __and__(self, other):
+		return int(self._content())&int(other)
+	def __xor__(self, other):
+		return int(self._content())^int(other)
+	def __or__(self, other):
+		return int(self._content())|int(other)
+	def __radd__(self, other):
+		return other+self._content()
+	def __rsub__(self, other):
+		return other-self._content()
+	def __rmul__(self, other):
+		return other*self._content()
+	def __rtruediv__(self, other):
+		return other/self._content()
+	def __rfloordiv__(self, other):
+		return other//self._content()
+	def __rmod__(self, other):
+		return other%self._content()
+	def __rdivmod__(self, other):
+		return divmod(other,self._content())
+	def __rpow__(self, other, *modulo):
+		return pow(other,float(other),*modulo)
+	def __rlshift__(self, other):
+		return int(other)<<int(self._content())
+	def __rrshift__(self, other):
+		return int(other)>>int(self._content())
+	def __rand__(self, other):
+		return int(other)&int(self._content())
+	def __rxor__(self, other):
+		return int(other)^int(self._content())
+	def __ror__(self, other):
+		return int(other)|int(self._content())
+	def __neg__(self):
+		return -self._content()
+	def __abs__(self):
+		return abs(self._content())
+	def __invert__(self):
+		return 1/self._content()
+	def __complex__(self):
+		return complex(self._content())
+
 	def save(self):
+		# ensure that all content written
+		for cont in self._cont:
+			pass
 		if self._file:
 			with open(str(self._file),'wb') as file:
 				file.write(ET.tostring(self._file._root,pretty_print=True, xml_declaration=True, encoding='utf-8'))
@@ -148,6 +286,22 @@ class Editor(object):
 					self.__delattr__(child._name)
 				self._cont._xml=tuple((xml for xml in self._cont._xml if xml.base!=file._file))
 				file.delete()
+	def set(self,value):
+		vals=tuple(self._cont)
+		assert len(vals)>0,'Cannot set value to non existing element'
+		for val in vals:
+			assert val._binding._property,'Cannot set value to non property elements'
+			toval=val._valueType(value)
+			if toval==val:
+				continue
+			if self._file is not None:
+				assert len(val._xml)==1 and self._file==val._xml[0].base,'Cannot set splitted property when not all variants are updated'
+			if val._binding._name=='shortName':
+				val._parent._unsetup()
+			for xml in val._xml:
+				xml.text=str(toval)
+			if val._binding._name=='shortName':
+				val._parent._setup()
 	def _createchild(self, cont,element,val=None,newtype=None):
 		if isinstance(element._desttype,dict):
 			if newtype==None:
@@ -157,15 +311,11 @@ class Editor(object):
 				newtype=next(t for t in element._desttype.values() if t.__name__==newtype)
 		else:
 			newtype=element._desttype
-		files=iter(xml.base for xml in cont._xml if self._file is None or xml.base==self._file)
+		files=iter((xml.base for xml in cont._xml) if self._file is None else (self._file,))
 		newcont=_create(cont,element,next(files),val,newtype)
 		for file in files:
 			_complement(newcont,file)
 		newcont._setup()
-		if type(cont.__dict__[element._childname]) is not list:
-			cont.__dict__[element._childname]=newcont
-		else:
-			cont.__dict__[element._childname].append(newcont)
 		return newcont
 
 	def __init__(self,container,file=None,undo=None):
@@ -255,24 +405,24 @@ class Editor(object):
 		
 		set attribute to value		
 		'''
-		assert not isinstance(self._cont,ModelList) or '_scalar' in self._cont.__dict__ != isinstance(val,list), 'A list can only be assigned to a list and a scalar to a scalar'
+		if isinstance(self._cont,ModelList):
+			if '_scalar' in self._cont.__dict__ or '_element' in self._cont.__dict__ and self._cont._element._numInstancesMax==1 and len(self._cont)==1:
+				self.__dict__['_cont']=next(self._cont.__iter__())
+		assert not isinstance(self._cont,ModelList) != isinstance(val,list), 'A list can only be assigned to a list and a scalar to a scalar'
 		containers=list(self._cont.__iter__())
 		values=val if isinstance(val,list) else (val,)
 		assert len(containers)==len(values), 'Can only assign a list to a list of equal size'
-		if name=='shortName':
-			#todo: update all references
-			sgfd
 		for cont,val in zip(containers,values):
 			element=getattr(type(cont),name)
 			if type(element) is Attribute:
-				val=element._simpletype(val)
-				assert self._file is None or len(cont._xml)==1,'Element attributes are not splitable, they must be same in all files'
+				val=element._valueType(val)
+				assert self._file is None or len(cont._xml)==1 and cont._xml[0].base==self._file,'Element attributes are not splitable, they must be same in all files'
 				for xml in cont._xml:
 					xml.attrib[element._xmlname]=str(val)
 			else:
 				child=cont.__dict__[element._childname]
 				if not isinstance(child,list):
-					if element._simple:
+					if element._property:
 						val=element._desttype._valueType(val)
 						if child==ModelNone:
 							self._createchild(cont,element,val)
@@ -280,8 +430,12 @@ class Editor(object):
 							if val==child:
 								# nothing to do. return
 								return
+							if child._binding._name=='shortName':
+								cont._unsetup()
 							for xml in child._xml:
 								xml.text=str(val)
+							if child._binding._name=='shortName':
+								cont._setup()
 	@property
 	def __doc__(self):
 		return self._cont.__doc__
@@ -302,7 +456,7 @@ class Editor(object):
 			if key==-1 or key==len(cont):
 				element=self._cont.__dict__['_element']
 				instance=self._cont.__dict__['_instance']
-				assert not element._simple, 'Operation will result in creation of a simple element without value specified'
+				assert not element._property, 'Operation will result in creation of a property element without value specified'
 				assert element._numInstancesMax > len(cont),'Max number of children reached'
 				newtype=self._cont.__dict__.get('_selected',None)
 				res=self._createchild(instance,element,newtype=newtype)
@@ -351,11 +505,10 @@ class Editor(object):
 				return Editor(l,self._file,self._undo)
 			return call
 		if isinstance(self._cont,ModelList):
-			if '_scalar' in self._cont.__dict__:
+			if name=='select':
+				return Select(self._cont,self._file,self._undo)
+			if '_scalar' in self._cont.__dict__ or '_element' in self._cont.__dict__ and self._cont._element._numInstancesMax==1 and len(self._cont)==1:
 				self.__dict__['_cont']=next(self._cont.__iter__())
-			else:
-				if name=='select':
-					return Editor(self._cont.select,self._file,self._undo)
 		#if isinstance(cont,Group.Referrable) and cont.shortName==name:
 		if name in self._dirshortName():
 			def generator():
@@ -371,7 +524,7 @@ class Editor(object):
 			element=getattr(type(self._cont),name)
 			if isinstance(element,Element):
 				res=getattr(self._cont,name)
-				if res is ModelNone and element._simple:
+				if res is ModelNone and element._property:
 					return ModelNone
 				def generator():
 					res=getattr(self._cont,name)
@@ -384,6 +537,8 @@ class Editor(object):
 				res=ModelList(generator)
 				res._scalar=True
 				return Editor(res,self._file,self._undo)
+			elif isinstance(element,Attribute):
+				return getattr(self._cont,name)
 			else:
 				res=getattr(self._cont,name)
 				res._element=element
@@ -402,7 +557,7 @@ class Editor(object):
 							yield aa
 					elif a==ModelNone:
 						# create container
-						assert not element._simple, 'Operation will result in creation of a simple child without content specified'
+						assert not element._property, 'Operation will result in creation of a property child without content specified'
 						if not self._file:
 							assert element._splitable or len(i._xml)==1,'Operation will result in a creation of a child to a splited parent without file specified'
 						newcont=element._desttype()

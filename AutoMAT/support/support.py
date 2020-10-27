@@ -177,11 +177,6 @@ class Select:
 		# check if elementlist
 		if hasattr(self._contList,'_element') and isinstance(self._contList._element._desttype,dict):
 			ret.extend((t.__name__+'s' for t in self._contList._element._desttype.values()))
-			#for cont in self._contList:
-			#	if isinstance(cont._binding._desttype,dict):
-			#		ret.update((dtype.__name__+'s' for dtype in cont._binding._desttype.values()))
-			#	else:
-			#		ret.add('select'+cont._binding._desttype.__name__)
 		return list(ret)
 	def __getattr__(self,name):
 		if not hasattr(self._contList,'_element') or name[:-1] not in (t.__name__ for t in self._contList._element._desttype.values()):
@@ -194,9 +189,6 @@ class Select:
 					if type(cont).__name__==name[:-1]:
 						yield cont
 			ret=ModelList(generator)
-			ret._selected=name[0:-1]
-			ret._element=self._contList._element
-			ret._instance=self._contList._instance
 			return ret
 		return op
 
@@ -297,6 +289,8 @@ class ModelNoneType(ModelList):
 		return False
 	def __contains__(self,val):
 		return False
+	def __setattr__(self,name,val):
+		raise AttributeError(f'Cannot set attributes on ModelNone')
 	def __getattr__(self,val):
 		raise AttributeError(f'Cannot get attribute {val} from ModelNone')
 	def __repr__(self):

@@ -49,18 +49,17 @@ datatype=autosar.edit().test1.element.select.ImplementationDataTypes()['mytype']
 datatype.category='VALUE'
 datatype.category='BOOLEAN'
 datatype.swDataDefProps.additionalNativeTypeQualifier
-datatype.save()
 datatype.swDataDefProps.displayFormat='%12.0f'
-datatype.save()
-datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications()[0].value='gf'
-datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications()[0].value='gg'
-datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications()[0].value.__dir__()
-datatype.save()
-assert 'gg'==datatype.swDataDefProps.INVALID_VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE.value
+datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value=3.6
+datatype.swDataDefProps.invalidValue.__dir__()
+datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value=2.7
+datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value.__dir__()
+assert 2.7==datatype.swDataDefProps.invalidValue.value
 datatype.swDataDefProps.stepSize=1.1
-datatype.swDataDefProps.STEP_SIZE.value+=2.6
-datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.type()
-datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.dest=datatype
+datatype.save()
+datatype.swDataDefProps.stepSize+=2.6
+#datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.type()
+datatype.swDataDefProps.implementationDataType.ref=datatype
 assert datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.dest.CATEGORY.value=='BOOLEAN'
 datatype.swDataDefProps.COMPU_METHOD_REF.value='/ghgf/ghfhgf/hgfhgf'
 datatype.swDataDefProps.COMPU_METHOD_REF.DEST='COMPU-METHOD'

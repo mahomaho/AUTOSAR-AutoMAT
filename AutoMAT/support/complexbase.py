@@ -94,6 +94,16 @@ class ContainerBase(object):
 
 class ValueTypeBase():
 	__slots__=()
+	def valuetype(self):
+		return self._valueType
+	def _value(self):
+		return self._valueType(self._xml[0].text)
+	def __str__(self):
+		return str(self._value())
+	def __repr__(self):
+		return type(self).__name__+': '+repr(self._value())
+	def __hash__(self):
+		return hash(self._value())
 	def __lt__(self, other):
 		return self._value()<other
 	def __le__(self, other):
@@ -106,25 +116,66 @@ class ValueTypeBase():
 		return self._value()>other
 	def __ge__(self, other):
 		return self._value()>=other
-	@property
-	def __class__(cls):
-		return cls._valueType
-	def _value(self):
-		return self._valueType(self._xml[0].text)
-	def __str__(self):
-		return str(self._value())
-	def __repr__(self):
-		return type(self).__name__+': '+repr(self._value())
-	def __hash__(self):
-		return hash(self._value())
-	def replace(self,*arg):
-		return str(self).replace(*arg)
-	def __getitem__(self,key):
-		return self._value()[key]
-	def __len__(self):
-		return len(self._value())
-	def __getattr__(self,name):
-		return getattr(self._value(),name)
+	def __add__(self, other):
+		return self._value()+other
+	def __sub__(self, other):
+		return self._value()-other
+	def __mul__(self, other):
+		return self._value()*other
+	def __truediv__(self, other):
+		return self._value()/other
+	def __floordiv__(self, other):
+		return self._value()//other
+	def __mod__(self, other):
+		return self._value()%other
+	def __divmod__(self, other):
+		return divmod(self._value(),other)
+	def __pow__(self, other, *modulo):
+		return pow(self._value(),float(other),*modulo)
+	def __lshift__(self, other):
+		return self._value()<<other
+	def __rshift__(self, other):
+		return self._value()>>other
+	def __and__(self, other):
+		return self._value()&other
+	def __xor__(self, other):
+		return self._value()^other
+	def __or__(self, other):
+		return self._value()|other
+	def __radd__(self, other):
+		return other+self._value()
+	def __rsub__(self, other):
+		return other-self._value()
+	def __rmul__(self, other):
+		return other*self._value()
+	def __rtruediv__(self, other):
+		return other/self._value()
+	def __rfloordiv__(self, other):
+		return other//self._value()
+	def __rmod__(self, other):
+		return other%self._value()
+	def __rdivmod__(self, other):
+		return divmod(other,self._value())
+	def __rpow__(self, other, *modulo):
+		return pow(other,other,*modulo)
+	def __rlshift__(self, other):
+		return other<<self._value()
+	def __rrshift__(self, other):
+		return other>>self._value()
+	def __rand__(self, other):
+		return other&self._value()
+	def __rxor__(self, other):
+		return other^self._value()
+	def __ror__(self, other):
+		return other|self._value()
+	def __neg__(self):
+		return -self._value()
+	def __abs__(self):
+		return abs(self._value())
+	def __invert__(self):
+		return 1/self._value()
+	def __complex__(self):
+		return complex(self._value())
 
 class ModelReference(ValueTypeBase):
 	__slots__=()
@@ -135,8 +186,6 @@ class ModelReference(ValueTypeBase):
 * a sequence of slashes and Identifiers [optional]
 
 This primitive is used by the meta-model tools to create the references."""
-#	def __init__(self,val):
-#		pass
 	from ..autosar_r4p0 import SimpleTypes
 	_valueType=SimpleTypes.REF__SIMPLE
 	def _setup(self):
@@ -155,7 +204,7 @@ This primitive is used by the meta-model tools to create the references."""
 	#	dest=self._xml.attrib['DEST']
 	#	return self._dests[dest]
 	@property
-	def Ref(self):
+	def ref(self):
 		from .. import autosar
 		return reduce(getattr,self._value()[8:].split('.'),autosar)
 	def _value(self):
@@ -179,85 +228,36 @@ This primitive is used by the meta-model tools to create the references."""
 
 class EnumTypeBase(ValueTypeBase):
 	__slots__=()
-	def __hash__(self):
-		return hash(self._value())
+	def _value(self):
+		return self._valueType(self._xml[0].text).name
+	def values(self):
+		''' returns all valid values supported by type'''
+		return list(e.name for e in self._valueType)
 
-class NumericalTypeBase(ValueTypeBase):
+class StringTypeBase(ValueTypeBase):
 	__slots__=()
-	def __hash__(self):
-		return hash(self._value())
-	def __add__(self, other):
-		return self._value()+other
-	def __sub__(self, other):
-		return self._value()-other
-	def __mul__(self, other):
-		return self._value()*other
-	def __truediv__(self, other):
-		return self._value()/other
-	def __floordiv__(self, other):
-		return self._value()//other
-	def __mod__(self, other):
-		return self._value()%other
-	def __divmod__(self, other):
-		return divmod(self._value(),other)
-	def __pow__(self, other, *modulo):
-		return pow(self._value(),float(other),*modulo)
-	def __lshift__(self, other):
-		return int(self._value())<<int(other)
-	def __rshift__(self, other):
-		return int(self._value())>>int(other)
-	def __and__(self, other):
-		return int(self._value())&int(other)
-	def __xor__(self, other):
-		return int(self._value())^int(other)
-	def __or__(self, other):
-		return int(self._value())|int(other)
-	def __radd__(self, other):
-		return other+self._value()
-	def __rsub__(self, other):
-		return other-self._value()
-	def __rmul__(self, other):
-		return other*self._value()
-	def __rtruediv__(self, other):
-		return other/self._value()
-	def __rfloordiv__(self, other):
-		return other//self._value()
-	def __rmod__(self, other):
-		return other%self._value()
-	def __rdivmod__(self, other):
-		return divmod(other,self._value())
-	def __rpow__(self, other, *modulo):
-		return pow(other,float(other),*modulo)
-	def __rlshift__(self, other):
-		return int(other)<<int(self._value())
-	def __rrshift__(self, other):
-		return int(other)>>int(self._value())
-	def __rand__(self, other):
-		return int(other)&int(self._value())
-	def __rxor__(self, other):
-		return int(other)^int(self._value())
-	def __ror__(self, other):
-		return int(other)|int(self._value())
-	def __neg__(self):
-		return -self._value()
-	def __abs__(self):
-		return abs(self._value())
-	def __invert__(self):
-		return 1/self._value()
-	def __complex__(self):
-		return complex(self._value())
+	def _value(self):
+		return self._xml[0].text
+
+class IntegerTypeBase(ValueTypeBase):
+	__slots__=()
 	def __int__(self):
 		return int(self._value())
+
+class BooleanTypeBase(ValueTypeBase):
+	__slots__=()
+	def values(self):
+		return ('true','false')
+	def __int__(self):
+		return int(self._value())
+
+class FloatTypeBase(ValueTypeBase):
+	__slots__=()
+	def _value(self):
+		return float(self._xml[0].text)
 	def __float__(self):
 		return float(self._value())
-	def __round__(self, *ndigits):
-		return round(self._value(),*ndigits)
-	def __trunc__(self):
-		return trunc(self._value())
-	def __floor__(self):
-		return floor(self._value())
-	def __ceil__(self):
-		return ceil(self._value())
+
 
 class ComplexTypeBase(ContainerBase):
 	_xml=()
@@ -380,7 +380,7 @@ def _init():
 	
 class Element(object):
 	_numInstancesMax=1
-	__slots__=('_parenttype','_name','_simple','_numInstancesMin','_splitable','_splitkey','_xmlname','_desttype','_childname','__doc__')
+	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_xmlname','_desttype','_childname','__doc__')
 	def _setup(self,parent):
 		child=parent.__dict__[self._childname]
 		if child is not ModelNone:
@@ -389,10 +389,10 @@ class Element(object):
 		child=parent.__dict__[self._childname]
 		if child!=ModelNone:
 			child._unsetup()
-	def __init__(self,parenttype,name,simple,numInstancesMin,splitable,splitkey,xmlname,desttype,childname,doc):
+	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,xmlname,desttype,childname,doc):
 		self._parenttype=parenttype
 		self._name=name
-		self._simple=simple
+		self._property=property
 		self._numInstancesMin=numInstancesMin
 		self._splitable     =splitable     
 		self._splitkey       =splitkey
@@ -443,11 +443,11 @@ class Element(object):
 		raise AttributeError() # to make it a data descriptor
 
 class Elements(object):
-	__slots__=('_parenttype','_name','_simple','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_xmlname','_desttype','_childname','__doc__')
-	def __init__(self,parenttype,name,simple,numInstancesMin,splitable,splitkey,numInstancesMax,xmlname,childtypes,childname,doc):
+	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_xmlname','_desttype','_childname','__doc__')
+	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,numInstancesMax,xmlname,childtypes,childname,doc):
 		self._parenttype=parenttype
 		self._name=name
-		self._simple=simple
+		self._property=property
 		self._numInstancesMin=numInstancesMin
 		self._splitable=splitable     
 		self._splitkey=splitkey
@@ -561,17 +561,20 @@ class Elements(object):
 				print(f'Invalid content at {instance.path()}, object will be ignored')			
 
 class Attribute:
-	def __init__(self,simpletype,xmlname,required,doc):
-		self._simpletype=simpletype
+	__slots__=('_valueType','_xmlname','_required','__doc__')
+	def __init__(self,valuetype,xmlname,required,doc):
+		self._valueType=valuetype
 		self._xmlname   =xmlname
 		self._required  =required
 		self.__doc__=doc
+	def valuetype(self):
+		return self._valueType
 	def __get__(self, instance, owner):
 		if instance is None:
 			return self
 		xml=instance._xml[0]
 		if self._xmlname in xml.attrib:
-			return self._simpletype(xml.attrib[self._xmlname])
+			return self._valueType(xml.attrib[self._xmlname])
 		return ModelNone
 	def __set__(self,instance,value):
 		raise AttributeError() # to make it a data descriptor

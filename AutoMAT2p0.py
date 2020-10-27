@@ -239,10 +239,10 @@ class Element:
 	{typen}.{name}=complexbase.Element({typen},'{name}',True,{self.annotation.minOccurs},True,(),"{self.xmlname}",Autosar.{self.gettype().annotation.name},"_{name}_child",{self.annotation.doc})'''
 			elif not hasattr(self,'type'):
 				printer << f'''
-	{typen}.{name}=complexbase.Element({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},"{self.xmlname}",Autosar.{self.gettype().annotation.name},"_{name}_child",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Element({typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},"{self.xmlname}",Autosar.{self.gettype().annotation.name},"_{name}_child",{self.annotation.doc})'''
 			else:
 				printer << f'''
-	{typen}.{name}=complexbase.Elements({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":Autosar.'+element.gettype().annotation.name for element in self.gettype().getelements())}}},"_{name}_child",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Elements({typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":Autosar.'+element.gettype().annotation.name for element in self.gettype().getelements())}}},"_{name}_child",{self.annotation.doc})'''
 		elif etype.simple or hasattr(self,'type') and etype.getelements()[0].gettype().simple:
 			if hasattr(self,'type'):
 				printer << f'''
@@ -253,10 +253,10 @@ class Element:
 		else:
 			if hasattr(self,'type'):
 				printer << f'''
-	{typen}.{name}=complexbase.Elements({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":Autosar.'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Elements({typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":Autosar.'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
 			else:
 				printer << f'''
-	{typen}.{name}=complexbase.Elements({typen},'{name}',False,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",Autosar.{etype.annotation.name},"_{name}_children",{self.annotation.doc})'''
+	{typen}.{name}=complexbase.Elements({typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",Autosar.{etype.annotation.name},"_{name}_children",{self.annotation.doc})'''
 		self.childref=f'"{self.xmlname}":Group.{typen}.__dict__["{name}"]'
 
 class Attrib:
@@ -307,7 +307,7 @@ class SimpleType:
 		self.xmlname=simple.attrib['name']
 		self.types['AR:'+self.xmlname]=self
 		restriction=simple.find('{http://www.w3.org/2001/XMLSchema}restriction')
-		self.base=restriction.attrib['base']
+		self._base=restriction.attrib['base']
 		pattern=restriction.find('{http://www.w3.org/2001/XMLSchema}pattern')
 		if pattern is not None:
 			self.pattern=pattern.attrib['value']
@@ -353,7 +353,7 @@ class {self.xmlname.replace('-','_')}(simplebase.SimpleStringSelectionElement):
 
 class {self.xmlname.replace('-','_')}(simplebase.{base}):
 	_regex="{self.pattern}"'''
-		elif self.base=="xsd:double":
+		elif self._base=="xsd:double":
 			simpleprinter << f'''
 
 class {self.xmlname.replace('-','_')}(simplebase.SimpleUnlimitedFloatElement):
@@ -437,15 +437,26 @@ class ComplexType:
 				pass
 			if len(simpletype.enumeration)>0 and simpletype.enumeration[0][1] is not None:
 				baseclasses.extend(('complexbase.EnumTypeBase','complexbase.ContainerBase'))
-			elif hasattr(simpletype,'_base') and simpletype._base!='SimpleStringElement':
-				baseclasses.extend(('complexbase.NumericalTypeBase','complexbase.ContainerBase'))
 			elif reftype is not None:
 				baseclasses.extend(('Group.ARObject','complexbase.ModelReference','complexbase.ContainerBase'))
+			elif hasattr(simpletype,'_base'):
+				if simpletype._base in ('SimpleFloatElement','SimpleUnlimitedFloatElement','xsd:double'):
+					baseclasses.extend(('complexbase.FloatTypeBase','complexbase.ContainerBase'))
+				elif simpletype._base in ('SimpleIntegerElement',):
+					baseclasses.extend(('complexbase.IntegerTypeBase','complexbase.ContainerBase'))
+				elif simpletype._base in ('SimpleBoolElement',):
+					baseclasses.extend(('complexbase.BooleanTypeBase','complexbase.ContainerBase'))
+				else:
+					baseclasses.extend(('complexbase.StringTypeBase','complexbase.ContainerBase'))
 			else:
-				baseclasses.extend(('complexbase.ValueTypeBase','complexbase.ContainerBase'))
+				baseclasses.extend(('complexbase.StringTypeBase','complexbase.ContainerBase'))
 		elif self.mixed:
-			if self.annotation.name in ('BooleanValueVariationPoint','FloatValueVariationPoint','IndexEntry','IntegerValueVariationPoint','LimitValueVariationPoint','NumericalValueVariationPoint','PositiveIntegerValueVariationPoint','UnlimitedIntegerValueVariationPoint',):
-				baseclasses.extend(('complexbase.NumericalTypeBase','complexbase.ComplexTypeBase'))
+			if self.annotation.name in ('IndexEntry','IntegerValueVariationPoint','PositiveIntegerValueVariationPoint','UnlimitedIntegerValueVariationPoint',):
+				baseclasses.extend(('complexbase.IntegerTypeBase','complexbase.ComplexTypeBase'))
+			elif self.annotation.name in ('BooleanValueVariationPoint',):
+				baseclasses.extend(('complexbase.BooleanTypeBase','complexbase.ComplexTypeBase'))
+			elif self.annotation.name in ('FloatValueVariationPoint','LimitValueVariationPoint','NumericalValueVariationPoint'):
+				baseclasses.extend(('complexbase.FloatTypeBase','complexbase.ComplexTypeBase'))
 			else:
 				baseclasses.extend(('complexbase.ValueTypeBase','complexbase.ComplexTypeBase'))
 		else:

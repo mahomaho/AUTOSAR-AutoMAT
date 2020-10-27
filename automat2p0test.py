@@ -1,4 +1,81 @@
+
+class member:
+	'''SDdsasdadsfkj  asdff'''
+	def __get__(self, instance, owner):
+		if instance is None:
+			return self
+		print('get')
+		return instance._aa
+	def __set__(self,instance,value):
+		raise AttributeError()
+	
+class asr:
+	def __dir__(self):
+		print('asrdir')
+		return []
+	def __init__(self):
+		self._aa=12
+	member=member()
+	def __getitem__(self,key):
+		print('getitem')
+		return 23
+
+class editor():
+	def __init__(self, instance):
+		object.__setattr__(self,'instance',instance)
+	def __dir__(self):
+		print('dir')
+		#instance=object.__getattribute__(self,'instance')
+		ret= list((d for d in object.__dir__(self) if d[0]!='_'))
+		#ret+= list((d for d in object.__dir__(instance) if d[0]!='_'))
+		return ret
+	def __getattribute__(self,name):
+		instance=object.__getattribute__(self,'instance')
+		if name == '__class__':
+			return type(instance)
+		print('getattr '+name)
+		#completion
+		return object.__getattribute__(instance,name)
+	def __getitem__(self,key):
+		print('getitemeditor')
+		instance=object.__getattribute__(self,'instance')
+		return instance[key]
+		
+
+cont=asr()
+a=cont.member
+e=type('asrEditor', (editor,asr,),{})(cont)
+e=editor(cont)
+
+b=e.member
+
+
+class p(r):
+	def __init__(self):
+		pass
+	def __getattr__(self,name):
+		print('getattr')
+		return 4
+	
+qq=r()
+w=qq.bb
+q=p()
+w=q.bb
+
+class a(type):
+	aa=5
+	def __getattribute__(self,name):
+		return b()
+
+class c(object,metaclass=a):
+	aa=4
+
+z=c()
+f=z.h
+
+
 import time
+from PySide2.QtGui import QRegularExpressionValidator
 starttime=time.perf_counter()
 
 from AutoMAT import *
@@ -32,9 +109,9 @@ print(b.path()[0])
 #tree=
 
 #import automat2p0
-q=autosar.SystemWeaver.CommunicationClusters.P_CAN.EMS_P_CAN.APMAX1.iSignal.Ref
+q=autosar.SystemWeaver.CommunicationClusters.P_CAN.EMS_P_CAN.APMAX1.iSignal.ref
 
-print(autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.dataConstr.Ref.dataConstrRule.internalConstrs.lowerLimit.intervalType.validvalues())
+print(autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.dataConstr.ref.dataConstrRule.internalConstrs.lowerLimit.intervalType.validvalues())
 autosar.AATD_pkg.arPackage.select.__dir__()
 autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.__dir__()
 r=autosar.AATD_pkg.AATD_if.AITDve_T_AirIntakeTemp.references()
@@ -55,6 +132,7 @@ b.variationPoint.__dir__()
 b.variationPoint.shortLabel='sdf'
 b.variationPoint.postBuildVariantCondition[0].__dir__()
 a=b.variationPoint.postBuildVariantCondition[0].matchingCriterion
+b.variationPoint.postBuildVariantCondition[0].value=3
 b.variationPoint.postBuildVariantCondition[0].value.shortLabel='gfhfgh'
 print(b.variationPoint.postBuildVariantCondition[0].value.shortLabel)
 autosar.AATD_pkg.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.references()
@@ -74,8 +152,9 @@ autosar.arPackage[0].shortName
 print(f'It took {time.perf_counter()-starttime}s to run whole test')
 
 
-from PySide2.QtWidgets import QApplication, QWidget, QMainWindow
-from PySide2.QtCore import QAbstractItemModel, QModelIndex
+from PySide2.QtWidgets import QApplication, QWidget, QMainWindow,\
+	QStyledItemDelegate, QComboBox, QLineEdit
+from PySide2.QtCore import QAbstractItemModel, QModelIndex, QRegularExpression
 from PySide2.QtCore import QFile
 from PySide2.QtUiTools import QUiLoader
 from PySide2.QtCore import Qt
@@ -219,6 +298,14 @@ class DataModel_2(QAbstractItemModel):
 			return 'type'
 		if section==3:
 			return 'file'
+	def flags(self,index):
+		e=index.internalId()
+		e=ctypes.cast(e, ctypes.py_object).value
+		ret=Qt.ItemIsSelectable | Qt.ItemIsEnabled
+		if index.column()==1:
+			if hasattr(e,'valuetype'):
+				return ret | Qt.ItemIsEditable
+		return ret
 	def data(self,index, role):
 		if role!=Qt.DisplayRole:
 			return None
@@ -235,19 +322,59 @@ class DataModel_2(QAbstractItemModel):
 			if e._binding is None:
 				return 'autosar'
 			elif len(e._binding._splitkey)>0:
-				return str(eval('e.'+e._binding._splitkey[0],{'e':e})).rsplit('.')[-1]
+				ret=[]
+				for key in e._binding._splitkey:
+					try:
+						ret.append(str(eval('e.'+key,{'e':e})).rsplit('.')[-1])
+					except:
+						pass
+				return ' '.join(ret)
 			else:
 				return e._binding._name
 		if index.column() == 1:
-			if not hasattr(e,'_children'):
+			from AutoMAT.support.complexbase import ValueTypeBase
+			if isinstance(e,ValueTypeBase):
 				return str(e)
 			return None
 		if index.column()==2:
 			return type(e).__name__
-			if hasattr(e,'_children'):
-				return None
-			return str(e)
 		return str(e.file())
+
+class Delegate(QStyledItemDelegate):
+	def createEditor(self, parent, option, index):
+		e=index.internalId()
+		e=ctypes.cast(e, ctypes.py_object).value
+		if hasattr(e,'values'):
+			ret=QComboBox(parent)
+			ret.addItems(e.values())
+			ret.cont=e
+		else:
+			ret=QLineEdit(parent)
+			if hasattr(e.valuetype(),'_regex'):
+				rx=QRegularExpression(e.valuetype()._regex)
+				validator=QRegularExpressionValidator(rx,parent)
+				ret.setValidator(validator)
+		return ret
+	def setEditorData(self, editor, index):
+		e=index.internalId()
+		e=ctypes.cast(e, ctypes.py_object).value
+		if hasattr(editor,'setCurrentText'):
+			editor.setCurrentText(str(e))
+		else:
+			editor.setText(str(e))
+	def setModelData(self, editor, model, index):
+		e=index.internalId()
+		e=ctypes.cast(e, ctypes.py_object).value
+		from enum import Enum
+		if issubclass(e.valuetype(),Enum):
+			val=getattr(e.valuetype(),editor.currentText())
+		elif hasattr(editor,'currentText'):
+			val=e.valuetype()(editor.currentText())
+		else:
+			val=e.valuetype()(editor.text())
+		e.edit().set(val)
+	def updateEditorGeometry(self, editor, option, index):
+		editor.setGeometry(option.rect)
 	
 app = QApplication([])
 #mainwindow=themain()
@@ -259,6 +386,7 @@ mainwindow=loader.load(ui_file)
 ui_file.close()
 mainwindow.treeView.setModel(DataModel())
 mainwindow.treeView_2.setModel(DataModel_2())
+mainwindow.treeView_2.setItemDelegate(Delegate())
 mainwindow.show()
 sys.exit(app.exec_())
 

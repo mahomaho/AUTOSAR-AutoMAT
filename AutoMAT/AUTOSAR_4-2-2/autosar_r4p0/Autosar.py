@@ -753,7 +753,7 @@ class BlueprintPolicySingle(Group.ARObject,Group.BlueprintPolicy,Group.Blueprint
 		Group.BlueprintPolicySingle.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class BooleanValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.BooleanValueVariationPoint,complexbase.NumericalTypeBase,complexbase.ComplexTypeBase):
+class BooleanValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.BooleanValueVariationPoint,complexbase.BooleanTypeBase,complexbase.ComplexTypeBase):
 	"""This class represents an attribute value variation point for Boolean attributes.
 
 Note that this class might be used in the extended meta-model on"""
@@ -765,7 +765,7 @@ Note that this class might be used in the extended meta-model on"""
 		Group.SwSystemconstDependentFormula.__init__(self)
 		Group.AttributeValueVariationPoint.__init__(self)
 		Group.BooleanValueVariationPoint.__init__(self)
-		complexbase.NumericalTypeBase.__init__(self)
+		complexbase.BooleanTypeBase.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
 class Br(Group.ARObject,Group.Br,complexbase.ComplexTypeBase):
@@ -1429,7 +1429,7 @@ This is typically used to model a worst case activation scenario."""
 		Group.BurstPatternEventTriggering.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class CIdentifier(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class CIdentifier(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This datatype represents a string, that follows the rules of C-identifiers."""
 	_instances=[]
 	namePattern=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'NAME-PATTERN',False,"""This attribute represents a pattern which shall be used to define the value of the identifier if the CIdentifier in question is part of a blueprint. 
@@ -6486,7 +6486,7 @@ class FlexrayTpPduPool(Group.ARObject,Group.Referrable,Group.MultilanguageReferr
 		Group.FlexrayTpPduPool.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class FloatValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.FloatValueVariationPoint,complexbase.NumericalTypeBase,complexbase.ComplexTypeBase):
+class FloatValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.FloatValueVariationPoint,complexbase.FloatTypeBase,complexbase.ComplexTypeBase):
 	"""This class represents an attribute value variation point for Float attributes.
 
 Note that this class might be used in the extended meta-model only"""
@@ -6498,7 +6498,7 @@ Note that this class might be used in the extended meta-model only"""
 		Group.SwSystemconstDependentFormula.__init__(self)
 		Group.AttributeValueVariationPoint.__init__(self)
 		Group.FloatValueVariationPoint.__init__(self)
-		complexbase.NumericalTypeBase.__init__(self)
+		complexbase.FloatTypeBase.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
 class ForbiddenSignalPath(Group.ARObject,Group.SignalPathConstraint,Group.ForbiddenSignalPath,complexbase.ComplexTypeBase):
@@ -6510,7 +6510,7 @@ class ForbiddenSignalPath(Group.ARObject,Group.SignalPathConstraint,Group.Forbid
 		Group.ForbiddenSignalPath.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class ForeignModelReference(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class ForeignModelReference(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class represents the ability to express a late binding reference to a foreign model element. The foreign model element can be from every model. Even if it is modeled according to the association representation, it is not limited to refer to AUTOSAR model elements."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"BASE":Group.ForeignModelReference.base,"DEST":Group.ForeignModelReference.dest}
@@ -7109,7 +7109,7 @@ class ISignalTriggeringRefConditional(Group.ARObject,Group.ISignalTriggeringRefC
 		Group.ISignalTriggeringRefConditional.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Identifier(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class Identifier(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""An Identifier is a string with a number of constraints on its appearance, satisfying the requirements typical programming languages define for their Identifiers.
 
 This datatype represents a string, that can be used as a c-Identifier.
@@ -7237,14 +7237,14 @@ class IndentSample(Group.ARObject,Group.IndentSample,complexbase.ComplexTypeBase
 		Group.IndentSample.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class IndexEntry(Group.ARObject,Group.IndexEntry,complexbase.NumericalTypeBase,complexbase.ComplexTypeBase):
+class IndexEntry(Group.ARObject,Group.IndexEntry,complexbase.IntegerTypeBase,complexbase.ComplexTypeBase):
 	"""This class represents an index entry."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.INTEGER__SIMPLE
 	def __init__(self):
 		Group.IndexEntry.__init__(self)
-		complexbase.NumericalTypeBase.__init__(self)
+		complexbase.IntegerTypeBase.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
 class IndexedArrayElement(Group.ARObject,Group.IndexedArrayElement,complexbase.ComplexTypeBase):
@@ -7346,7 +7346,7 @@ class InstantiationTimingEventProps(Group.ARObject,Group.InstantiationRTEEventPr
 		Group.InstantiationTimingEventProps.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class IntegerValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.IntegerValueVariationPoint,complexbase.NumericalTypeBase,complexbase.ComplexTypeBase):
+class IntegerValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.IntegerValueVariationPoint,complexbase.IntegerTypeBase,complexbase.ComplexTypeBase):
 	"""This class represents an attribute value variation point for Integer attributes.
 
 Note that this class might be used in the extended meta-model only."""
@@ -7358,7 +7358,7 @@ Note that this class might be used in the extended meta-model only."""
 		Group.SwSystemconstDependentFormula.__init__(self)
 		Group.AttributeValueVariationPoint.__init__(self)
 		Group.IntegerValueVariationPoint.__init__(self)
-		complexbase.NumericalTypeBase.__init__(self)
+		complexbase.IntegerTypeBase.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
 class InternalConstrs(Group.ARObject,Group.InternalConstrs,complexbase.ComplexTypeBase):
@@ -7827,7 +7827,7 @@ class LifeCycleStateDefinitionGroup(Group.ARObject,Group.Referrable,Group.Multil
 		Group.LifeCycleStateDefinitionGroup.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Limit(complexbase.NumericalTypeBase,complexbase.ContainerBase):
+class Limit(complexbase.FloatTypeBase,complexbase.ContainerBase):
 	"""This class represents the ability to express a numerical limit.  Note that this is in fact a NumericalVariationPoint but has the additional attribute intervalType."""
 	_instances=[]
 	intervalType=complexbase.Attribute(SimpleTypes.INTERVAL_TYPE_ENUM__SIMPLE,'INTERVAL-TYPE',False,"""This specifies the type of the interval. If the attribute is missing the interval shall be considered as \"CLOSED\".""")
@@ -7836,7 +7836,7 @@ class Limit(complexbase.NumericalTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class LimitValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.AbstractNumericalVariationPoint,Group.LimitValueVariationPoint,complexbase.NumericalTypeBase,complexbase.ComplexTypeBase):
+class LimitValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.AbstractNumericalVariationPoint,Group.LimitValueVariationPoint,complexbase.FloatTypeBase,complexbase.ComplexTypeBase):
 	"""This class represents the ability to express a numerical limit.  Note that this is in fact a NumericalValuationPoint but has the additional attribute intervalType.
 
 Note that the xml.name is \"LIMIT\" for backward compatibility reasons."""
@@ -7849,7 +7849,7 @@ Note that the xml.name is \"LIMIT\" for backward compatibility reasons."""
 		Group.AttributeValueVariationPoint.__init__(self)
 		Group.AbstractNumericalVariationPoint.__init__(self)
 		Group.LimitValueVariationPoint.__init__(self)
-		complexbase.NumericalTypeBase.__init__(self)
+		complexbase.FloatTypeBase.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
 class LinCluster(Group.ARObject,Group.Referrable,Group.MultilanguageReferrable,Group.Identifiable,Group.CollectableElement,Group.PackageableElement,Group.FibexElement,Group.CommunicationCluster,Group.LinCluster,complexbase.ComplexTypeBase):
@@ -8630,7 +8630,7 @@ class Modification(Group.ARObject,Group.Modification,complexbase.ComplexTypeBase
 		Group.Modification.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class MsrQueryArg(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class MsrQueryArg(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This represents an argument to the query. Note that the arguments are not standardized and therefore subject to mutual agreement."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"SI":Group.MsrQueryArg.si}
@@ -8917,7 +8917,7 @@ Note that the numerical value is a variant, it can be computed by a formula."""
 		Group.NumericalValueSpecification.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class NumericalValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.AbstractNumericalVariationPoint,Group.NumericalValueVariationPoint,complexbase.NumericalTypeBase,complexbase.ComplexTypeBase):
+class NumericalValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.AbstractNumericalVariationPoint,Group.NumericalValueVariationPoint,complexbase.FloatTypeBase,complexbase.ComplexTypeBase):
 	"""This class represents an attribute value variation point for Numerical attributes.
 
 Note that this class might be used in the extended meta-model only."""
@@ -8930,7 +8930,7 @@ Note that this class might be used in the extended meta-model only."""
 		Group.AttributeValueVariationPoint.__init__(self)
 		Group.AbstractNumericalVariationPoint.__init__(self)
 		Group.NumericalValueVariationPoint.__init__(self)
-		complexbase.NumericalTypeBase.__init__(self)
+		complexbase.FloatTypeBase.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
 class NvBlockDataMapping(Group.ARObject,Group.NvBlockDataMapping,complexbase.ComplexTypeBase):
@@ -9629,7 +9629,7 @@ class PortPrototypeRefConditional(Group.ARObject,Group.PortPrototypeRefCondition
 		Group.PortPrototypeRefConditional.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class PositiveIntegerValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.PositiveIntegerValueVariationPoint,complexbase.NumericalTypeBase,complexbase.ComplexTypeBase):
+class PositiveIntegerValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.PositiveIntegerValueVariationPoint,complexbase.IntegerTypeBase,complexbase.ComplexTypeBase):
 	"""This class represents an attribute value variation point for positive Integer attributes.
 
 Note that this class might be used in the extended meta-model only."""
@@ -9641,7 +9641,7 @@ Note that this class might be used in the extended meta-model only."""
 		Group.SwSystemconstDependentFormula.__init__(self)
 		Group.AttributeValueVariationPoint.__init__(self)
 		Group.PositiveIntegerValueVariationPoint.__init__(self)
-		complexbase.NumericalTypeBase.__init__(self)
+		complexbase.IntegerTypeBase.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
 class PostBuildVariantCondition(Group.ARObject,Group.PostBuildVariantCondition,complexbase.ComplexTypeBase):
@@ -9909,7 +9909,7 @@ class RecordValueSpecification(Group.ARObject,Group.ValueSpecification,Group.Rec
 		Group.RecordValueSpecification.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Ref(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class Ref(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive denotes a name based reference. For detailed syntax see the xsd.pattern.
 
 * first slash (relative or absolute reference) [optional]
@@ -10279,7 +10279,7 @@ class ScaleConstr(Group.ARObject,Group.ScaleConstr,complexbase.ComplexTypeBase):
 		Group.ScaleConstr.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Sd(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class Sd(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This class represents a primitive element in a special data group."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"GID":Group.Sd.gid,"space":Group.Sd.xmlSpace}
@@ -11349,7 +11349,7 @@ class SymbolProps(Group.ARObject,Group.Referrable,Group.ImplementationProps,Grou
 		Group.SymbolProps.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class SymbolString(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class SymbolString(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class has the ability to contain a string plus an additional namePattern. Please note that this meta-class has only been introduced to fix an issue with the backwards compatibility between R4.0.3 and R4.1.1 in the context of McDataInstance"""
 	_instances=[]
 	namePattern=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'NAME-PATTERN',False,"""This attribute represents a pattern which shall be used to define the value of the identifier if the CIdentifier in question is part of a blueprint. 
@@ -12152,7 +12152,7 @@ class TriggerToSignalMapping(Group.ARObject,Group.DataMapping,Group.TriggerToSig
 		Group.TriggerToSignalMapping.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Tt(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class Tt(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class represents the ability to express specific technical terms.  The kind of term is denoted in the attribute \"type\"."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"TYPE":Group.Tt.type}
@@ -12349,7 +12349,7 @@ Note that the UnitGroup does not ensure the physical compliance of the units. Th
 		Group.UnitGroup.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class UnlimitedIntegerValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.UnlimitedIntegerValueVariationPoint,complexbase.NumericalTypeBase,complexbase.ComplexTypeBase):
+class UnlimitedIntegerValueVariationPoint(Group.ARObject,Group.FormulaExpression,Group.SwSystemconstDependentFormula,Group.AttributeValueVariationPoint,Group.UnlimitedIntegerValueVariationPoint,complexbase.IntegerTypeBase,complexbase.ComplexTypeBase):
 	"""This class represents an attribute value variation point for unlimited Integer attributes.
 
 Note that this class might be used in the extended meta-model only."""
@@ -12361,10 +12361,10 @@ Note that this class might be used in the extended meta-model only."""
 		Group.SwSystemconstDependentFormula.__init__(self)
 		Group.AttributeValueVariationPoint.__init__(self)
 		Group.UnlimitedIntegerValueVariationPoint.__init__(self)
-		complexbase.NumericalTypeBase.__init__(self)
+		complexbase.IntegerTypeBase.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Url(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class Url(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class specifies an Uniform Resource Locator (URL)."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"MIME-TYPE":Group.Url.mimeType}
@@ -12657,7 +12657,7 @@ class VariationPointProxy(Group.ARObject,Group.Referrable,Group.MultilanguageRef
 		Group.VariationPointProxy.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class VerbatimString(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class VerbatimString(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive represents a string in which white-space needs to be preserved."""
 	_instances=[]
 	xmlSpace=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'space',False,"""This attribute is used to signal an intention that in that element, white space should be preserved by applications. It is defined according to xml:space as declared by W3C.""")
@@ -12852,7 +12852,7 @@ class AdditionalBindingTimeEnum(complexbase.EnumTypeBase,complexbase.ContainerBa
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class Address(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class Address(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is used to specify an address within the CPU."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -12868,7 +12868,7 @@ class AlignEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class AlignmentType(complexbase.NumericalTypeBase,complexbase.ContainerBase):
+class AlignmentType(complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""This primitive represents the alignment of objects within a memory section. The value is in number of bits or UNKNOWN (deprecated), 8 , 16, 32 UNSPECIFIED or BOOLEAN. Typical values for numbers are 8, 16, 32."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -12920,7 +12920,7 @@ class ArraySizeSemanticsEnum(complexbase.EnumTypeBase,complexbase.ContainerBase)
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class AsamRecordLayoutSemantics(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class AsamRecordLayoutSemantics(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class is used to denote the semantics in particular in terms of the corresponding A2L-Keyword. This is to support the mapping of the more general record layouts in AUTOSAR/MSR to the specific A2L keywords. 
 
 It is possible to express the specific semantics of A2l RecordLayout keywords in SwRecordlayoutGroup but not always vice versa. Therefore the mapping is provided in this optional attribute.
@@ -12940,7 +12940,7 @@ class AutoCollectEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class AxisIndexType(complexbase.NumericalTypeBase,complexbase.ContainerBase):
+class AxisIndexType(complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""This meta-class specifies an axis in a curve/map data object. The index satisfies  the following convention:
 
 * 0 output \"axis\"
@@ -12960,7 +12960,7 @@ In addition to this, the Values STRING and ARRAY support specific iterations."""
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class BaseTypeEncodingString(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class BaseTypeEncodingString(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is the string denotion of a BaseType encoding. It may be refined by specific use-cases."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -12976,7 +12976,7 @@ class BindingTimeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class Boolean(complexbase.NumericalTypeBase,complexbase.ContainerBase):
+class Boolean(complexbase.BooleanTypeBase,complexbase.ContainerBase):
 	"""A Boolean value denotes a logical condition that is either 'true' or 'false'.
 It can be one of \"0\", \"1\", \"true\", \"false\""""
 	_instances=[]
@@ -13019,7 +13019,7 @@ ByteOrder is very important in case of communication between different PUs or EC
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class CIdentifierWithIndex(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class CIdentifierWithIndex(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This datatype represents a string, that follows the rules of C-identifiers with an index."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -13083,7 +13083,7 @@ class CanTpChannelModeType(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class CategoryString(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class CategoryString(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This represents the pattern applicable to categories.
 
 It is basically the same as Identifier but has a different semantics. Therefore it is modeled as a primitive of its own."""
@@ -13141,7 +13141,7 @@ class CouplingElementEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class CseCodeType(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class CseCodeType(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive represents an ASAM CSE (Codes for Scaling Units) based on the definition in the ASAM-MCD-2MC-ASAP2  specification.
 
 The particular semantics is specified in [TPS_GST_00354]."""
@@ -13199,7 +13199,7 @@ class DataTypePolicyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class DateTime(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class DateTime(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""A datatype representing a timestamp. The smallest granularity is 1 second.
 
 This datatype represents a timestamp in the format yyyy-mm-dd followed by an optional time. The lead-in character for the time is \"T\" and the format is hh:mm:ss. In addition, a time zone designator must be specified. The time zone designator can either be \"Z\" (for UTC) or the time offset to UTC, i.e. (+|-)hh:mm.
@@ -13233,7 +13233,7 @@ class DiagPduType(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class DiagRequirementIdString(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class DiagRequirementIdString(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This string denotes an Identifier for a requirement."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -13481,7 +13481,7 @@ class DiscoveryTechnologyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class DisplayFormatString(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class DisplayFormatString(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is a display format specifier for the display of values  e.g. in documents or in measurement and calibration systems. 
 
 The display format specifier is a subset of the ANSI C printf specifiers with the following
@@ -13680,7 +13680,7 @@ class ExecutionTimeTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class ExtIdClassEnum(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class ExtIdClassEnum(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is in fact an enumerator. The possible values are all legal XML names of identifiable objects even those of other XML files. 
 
 If the schemas of all questionable files are generated from a common meta-model, this is something like an IdentifiableSubtypesEnum. Maybe a future version of the Schema generator can generate such an enum.
@@ -13724,7 +13724,7 @@ class FlexrayNmScheduleVariant(complexbase.EnumTypeBase,complexbase.ContainerBas
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class Float(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class Float(complexbase.FloatTypeBase,complexbase.ContainerBase):
 	"""An instance of Float is an element from the set of real numbers. The value must comply with IEEE 754 and is limited to what can be expressed by a 64 bit binary representation."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -13836,7 +13836,7 @@ class IPduSignalProcessingEnum(complexbase.EnumTypeBase,complexbase.ContainerBas
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class Integer(complexbase.NumericalTypeBase,complexbase.ContainerBase):
+class Integer(complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""An instance of Integer is an element in the set of integer numbers ( ..., -2, -1, 0, 1, 2, ...).  
 
 The value can be expressed in decimal, octal, hexadecimal and binary representation. Negative numbers can only be expressed in decimal notation
@@ -13856,7 +13856,7 @@ class IntervalTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class Ip4AddressString(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class Ip4AddressString(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is used to specify an IP4 address. Notation: 255.255.255.255"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -13864,7 +13864,7 @@ class Ip4AddressString(complexbase.ValueTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class Ip6AddressString(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class Ip6AddressString(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is used to specify an IP6 address. 
 Notation:  FFFF:FFFF;FFFF;FFFF;FFFF;FFFF;FFFF;FFFF"""
 	_instances=[]
@@ -13953,7 +13953,7 @@ class ListEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class MacAddressString(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class MacAddressString(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive specifies a Mac Address."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -13993,7 +13993,7 @@ class MaximumMessageLengthType(complexbase.EnumTypeBase,complexbase.ContainerBas
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class McdIdentifier(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class McdIdentifier(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive denotes a name used for measurement and calibration systems and shall follow the restrictions for an ASAM ASAP2 ident. For detailed syntax see the xsd.pattern. The size limitations are not captured. 
 
 McdIdentifiers are random names which may contain characters A through Z, a through z, underscore (_), numerals 0 through 9, points (‘.’) and brackets ( ‘[‘,’]’ ).
@@ -14021,7 +14021,7 @@ class MemorySectionType(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class MimeTypeString(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class MimeTypeString(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive denotes the an Internet media type, originally called a MIME type after MIME and sometimes a Content-type after the name of a header in several protocols whose value is such a type, is a two-part identifier for file formats on the Internet."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -14061,7 +14061,7 @@ class MonotonyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class NameToken(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class NameToken(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is an identifier as used in xml, e.g. xml-names. Basic difference to Identifier is the fact that it can contain \"-\"."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -14069,7 +14069,7 @@ class NameToken(complexbase.ValueTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class NameTokens(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class NameTokens(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is a white-space separated list of name tokens."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -14077,7 +14077,7 @@ class NameTokens(complexbase.ValueTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class NativeDeclarationString(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class NativeDeclarationString(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This string contains a native data declaration of a data type in a programming language. It is basically a string, but white-space must be preserved."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -14109,7 +14109,7 @@ class NoteTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class Numerical(complexbase.NumericalTypeBase,complexbase.ContainerBase):
+class Numerical(complexbase.FloatTypeBase,complexbase.ContainerBase):
 	"""This primitive specifies a numerical value. It can be denoted in different formats such as Decimal, Octal, Hexadecimal, Float. See the xsd pattern for details.
 
 The value can be expressed in octal, hexadecimal, binary representation. Negative numbers can only be expressed in decimal or float notation."""
@@ -14186,7 +14186,7 @@ class PncGatewayTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class PositiveInteger(complexbase.NumericalTypeBase,complexbase.ContainerBase):
+class PositiveInteger(complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""This is a positive integer which can be denoted in decimal, octal and hexadecimal.
 The value is between 0 and 4294967295."""
 	_instances=[]
@@ -14195,7 +14195,7 @@ The value is between 0 and 4294967295."""
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class PositiveUnlimitedInteger(complexbase.NumericalTypeBase,complexbase.ContainerBase):
+class PositiveUnlimitedInteger(complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""This is a positive unlimited integer which can be denoted in decimal, octal and hexadecimal."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -14203,7 +14203,7 @@ class PositiveUnlimitedInteger(complexbase.NumericalTypeBase,complexbase.Contain
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class PrimitiveIdentifier(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class PrimitiveIdentifier(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class has the ability to contain a string. Please note that this meta-class has only been introduced to fix an issue with the generation of attributes on primitives in context with [TR_APRXML_00024]."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -14243,7 +14243,7 @@ class RamBlockStatusControlEnum(complexbase.EnumTypeBase,complexbase.ContainerBa
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class RecordLayoutIteratorPoint(complexbase.NumericalTypeBase,complexbase.ContainerBase):
+class RecordLayoutIteratorPoint(complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""This meta-class denotes a start / endpoint for the iteration of a SwRecordLayoutGroup. It can be an integer or one of the keywords MAX-TEXT-SIZE|ARRAY-SIZE. Note that negative numbers are counted backwards. Therefore e.g. -1 refers to the last value."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -14259,7 +14259,7 @@ class ReentrancyLevelEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class RegularExpression(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class RegularExpression(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is a regular expression as defined in 
 
 http://www.w3.org/TR/xmlschema-2
@@ -14311,7 +14311,7 @@ class ResumePosition(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class RevisionLabelString(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class RevisionLabelString(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive represents a revision label which identifies an engineering object. It represents a pattern which 
 
 * requires three integers representing from left to right MajorVersion, MinorVersion, PatchVersion.
@@ -14378,7 +14378,7 @@ class ScaleConstrValidityEnum(complexbase.EnumTypeBase,complexbase.ContainerBase
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class SectionInitializationPolicyType(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class SectionInitializationPolicyType(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""SectionInitializationPolicyType describes the intended initialization of MemorySections. 
 The following values are standardized in AUTOSAR Methodology:
 
@@ -14515,7 +14515,7 @@ class StorageConditionStatusEnum(complexbase.EnumTypeBase,complexbase.ContainerB
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class String(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class String(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This represents a String in which white-space must be normalized before processing. For example: in order to compare two Strings:
 
 * leading and trailing white-space needs to be removed
@@ -14526,7 +14526,7 @@ class String(complexbase.ValueTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class Superscript(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class Superscript(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is text which is rendered superscript or subscript depending on the role."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -14686,7 +14686,7 @@ class TDEventVariableDataPrototypeTypeEnum(complexbase.EnumTypeBase,complexbase.
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class TableSeparatorString(complexbase.NumericalTypeBase,complexbase.ContainerBase):
+class TableSeparatorString(complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""This represents the ability to denote a separator string within an OASIS exchange table.
 
 * '''0''': no line is displayed
@@ -14706,7 +14706,7 @@ class TimeSyncTechnologyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase)
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class TimeValue(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class TimeValue(complexbase.FloatTypeBase,complexbase.ContainerBase):
 	"""This primitive type is taken for expressing time values. The numerical value is supposed to be interpreted in the physical unit second."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -14754,7 +14754,7 @@ class TtcanTriggerType(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class UnlimitedInteger(complexbase.NumericalTypeBase,complexbase.ContainerBase):
+class UnlimitedInteger(complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""An instance of UnlimitedInteger is an element in the set of integer numbers ( ..., -2, -1, 0, 1, 2, ...). 
 
 The range is limited by constraint 2534.
@@ -14766,7 +14766,7 @@ The value can be expressed in decimal, octal, hexadecimal and binary representat
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class UriString(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class UriString(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""A Uniform Resource Identifier (URI), is a compact string of characters used to identify or name a resource."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -14790,7 +14790,7 @@ class VariableAccessScopeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class VerbatimStringPlain(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class VerbatimStringPlain(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive represents a string in which white-space needs to be preserved. 
 
 This primitive is applied in cases where xml:space attribute cannot be provided by the primitive type but needs to be provided by the container class. 
@@ -14802,7 +14802,7 @@ This is in particular the case in applications of TR_APRXML_00024."""
 	def __init__(self):
 		complexbase.ContainerBase.__init__(self)
 
-class ViewTokens(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class ViewTokens(complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive specifies the tokens to specify a documentation view."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -14854,7 +14854,7 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr2(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr2(complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
@@ -21324,7 +21324,7 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr362(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr362(complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
@@ -23744,7 +23744,7 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr497(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr497(complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
@@ -25570,7 +25570,7 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr599(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr599(complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
@@ -25902,7 +25902,7 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr618(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr618(complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
@@ -28322,7 +28322,7 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr753(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr753(complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
@@ -28402,7 +28402,7 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr758(complexbase.ValueTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr758(complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
