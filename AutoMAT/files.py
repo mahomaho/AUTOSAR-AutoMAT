@@ -43,3 +43,7 @@ def get(file):
 	ret=File(file)
 	_loaded[abspath]=ret
 	return ret
+
+def deleteallfiles():
+	for file in _loaded.values():
+		delete()

@@ -23,16 +23,31 @@ class SimpleStringSelectionElement(str):
 		return str.__new__(cls, val)
 	def __init__(self,val):
 		assert val in self._validStrings, f'"{self}" not in valid strings {self._validStrings}'
+	def value(self):
+		return str(self)
+	@classmethod
+	def valuetype(cls):
+		return str
 
 class SimpleUnlimitedStringElement(str):
 	__slots__=()
 	def __new__(cls, val):
 		return str.__new__(cls, val)
+	def value(self):
+		return str(self)
+	@classmethod
+	def valuetype(cls):
+		return str
 	
 class SimpleUnlimitedFloatElement(float):
 	__slots__=()
 	def __new__(cls, val):
 		return float.__new__(cls, val)
+	def value(self):
+		return float(self)
+	@classmethod
+	def valuetype(cls):
+		return float
 	
 class SimpleStringElement(str):
 	__slots__=()
@@ -43,6 +58,11 @@ class SimpleStringElement(str):
 			assert re.fullmatch(self._regex,str(val)), f'"{str(val)}" does not fulfill regular expression ("{self._regex}")'
 		except:
 			pass
+	def value(self):
+		return str(self)
+	@classmethod
+	def valuetype(cls):
+		return str
 
 class SimpleIntegerElement(int):
 	__slots__=()
@@ -53,6 +73,11 @@ class SimpleIntegerElement(int):
 	def __init__(self,val):
 		if isinstance(val, str):
 			assert re.fullmatch(self._regex,val), f'"{val}" does not fulfill regular expression ("{self._regex}")'
+	def value(self):
+		return int(self)
+	@classmethod
+	def valuetype(cls):
+		return int
 
 class SimpleFloatElement(float):
 	__slots__=()
@@ -63,6 +88,11 @@ class SimpleFloatElement(float):
 	def __init__(self,val):
 		if isinstance(val, str):
 			assert re.fullmatch(self._regex,val), f'"{val}" does not fulfill regular expression ("{self._regex}")'
+	def value(self):
+		return float(self)
+	@classmethod
+	def valuetype(cls):
+		return float
 
 class SimpleBoolElement(int):
 	__slots__=()
@@ -70,7 +100,9 @@ class SimpleBoolElement(int):
 		if isinstance(val, str):
 			if val in ('1','true'):
 				val=1
-			elif val in ('0','false'):
+			else:
+				if val not in ('0','false'):
+					assert val in ('0','false'),'Invalid boolean format'
 				val=0
 		assert val>=0 and val<=1, 'Invalid boolean value'
 		return int.__new__(cls, val)
@@ -85,6 +117,11 @@ class SimpleBoolElement(int):
 		if self==0:
 			return 'False'
 		return 'True'
+	def value(self):
+		return bool(self)
+	@classmethod
+	def valuetype(cls):
+		return bool
 
 class Enum(enum.Enum):
 	__slots__=()
@@ -95,9 +132,14 @@ class Enum(enum.Enum):
 			self.__doc__ = doc
 		return self
 	@classmethod
-	def validvalues(cls):
+	def valuetype(cls):
+		return cls
+	@classmethod
+	def values(cls):
 		return list(cls.__members__.values())
 	def __str__(self):
-		return self.value
+		return self.name
 	def __repr__(self):
 		return enum.Enum.__str__(self)
+	def value(self):
+		return self

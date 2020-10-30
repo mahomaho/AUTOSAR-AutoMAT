@@ -49,31 +49,6 @@ e=editor(cont)
 
 b=e.member
 
-
-class p(r):
-	def __init__(self):
-		pass
-	def __getattr__(self,name):
-		print('getattr')
-		return 4
-	
-qq=r()
-w=qq.bb
-q=p()
-w=q.bb
-
-class a(type):
-	aa=5
-	def __getattribute__(self,name):
-		return b()
-
-class c(object,metaclass=a):
-	aa=4
-
-z=c()
-f=z.h
-
-
 import time
 from PySide2.QtGui import QRegularExpressionValidator
 starttime=time.perf_counter()
@@ -109,9 +84,10 @@ print(b.path()[0])
 #tree=
 
 #import automat2p0
-q=autosar.SystemWeaver.CommunicationClusters.P_CAN.EMS_P_CAN.APMAX1.iSignal.ref
+q=autosar.SystemWeaver.CommunicationClusters.P_CAN.EMS_P_CAN.APMAX1.iSignal.ref()
+autosar.SystemWeaver.CommunicationClusters.P_CAN.EMS_P_CAN.APMAX1.__dir__()
 
-print(autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.dataConstr.ref.dataConstrRule.internalConstrs.lowerLimit.intervalType.validvalues())
+print(autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.dataConstr.ref().dataConstrRule.internalConstrs.lowerLimit.intervalType.values())
 autosar.AATD_pkg.arPackage.select.__dir__()
 autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.__dir__()
 r=autosar.AATD_pkg.AATD_if.AITDve_T_AirIntakeTemp.references()

@@ -173,24 +173,7 @@ class Select:
 			return default
 		raise StopIteration()
 	def __dir__(self):
-		ret=list((e for e in object.__dir__(self) if e[0]!='_'))
-		# check if elementlist
-		if hasattr(self._contList,'_element') and isinstance(self._contList._element._desttype,dict):
-			ret.extend((t.__name__+'s' for t in self._contList._element._desttype.values()))
-		return list(ret)
-	def __getattr__(self,name):
-		if not hasattr(self._contList,'_element') or name[:-1] not in (t.__name__ for t in self._contList._element._desttype.values()):
-			raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'")
-		#if name not in self.__dir__():
-		#	raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'")
-		def op():
-			def generator():
-				for cont in self._contList:
-					if type(cont).__name__==name[:-1]:
-						yield cont
-			ret=ModelList(generator)
-			return ret
-		return op
+		return list((e for e in object.__dir__(self) if e[0]!='_'))
 
 class ModelList:
 	@property
@@ -210,7 +193,10 @@ class ModelList:
 		vals=tuple(self.__iter__())
 		if len(vals)==0:
 			return hash(None)
-		return hash(vals)
+		try:
+			return hash(vals)
+		except:
+			raise
 	def __iter__(self):
 		return self._g()# todo*self._args,**self._kwargs)
 	def __getitem__(self,key):
@@ -239,7 +225,8 @@ class ModelList:
 			return False		
 	def __getattr__(self,val):
 		first=next(self.__iter__(),None)
-		assert first is not None, 'Cannot get attribute from empty list'
+		if first is None:
+			raise AttributeError('Cannot get attribute from empty list')
 		try:
 			if callable(getattr(type(first),val)):
 				def call(*args,**kwargs):
@@ -265,8 +252,6 @@ class ModelList:
 		return ModelList(generator)
 	def __repr__(self):
 		vals=list(self.__iter__())
-		if len(vals)==1:
-			return repr(vals[0])
 		return repr(vals)
 	def __str__(self):
 		vals=list(self.__iter__())

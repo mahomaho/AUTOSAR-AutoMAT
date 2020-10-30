@@ -94,88 +94,18 @@ class ContainerBase(object):
 
 class ValueTypeBase():
 	__slots__=()
+	def __hash__(self):
+		return id(self)
 	def valuetype(self):
 		return self._valueType
+	def value(self):
+		return self._value().value()
 	def _value(self):
 		return self._valueType(self._xml[0].text)
 	def __str__(self):
 		return str(self._value())
 	def __repr__(self):
 		return type(self).__name__+': '+repr(self._value())
-	def __hash__(self):
-		return hash(self._value())
-	def __lt__(self, other):
-		return self._value()<other
-	def __le__(self, other):
-		return self._value()<=other
-	def __eq__(self, other):
-		return self._value()==other
-	def __ne__(self, other):
-		return self._value()!=other
-	def __gt__(self, other):
-		return self._value()>other
-	def __ge__(self, other):
-		return self._value()>=other
-	def __add__(self, other):
-		return self._value()+other
-	def __sub__(self, other):
-		return self._value()-other
-	def __mul__(self, other):
-		return self._value()*other
-	def __truediv__(self, other):
-		return self._value()/other
-	def __floordiv__(self, other):
-		return self._value()//other
-	def __mod__(self, other):
-		return self._value()%other
-	def __divmod__(self, other):
-		return divmod(self._value(),other)
-	def __pow__(self, other, *modulo):
-		return pow(self._value(),float(other),*modulo)
-	def __lshift__(self, other):
-		return self._value()<<other
-	def __rshift__(self, other):
-		return self._value()>>other
-	def __and__(self, other):
-		return self._value()&other
-	def __xor__(self, other):
-		return self._value()^other
-	def __or__(self, other):
-		return self._value()|other
-	def __radd__(self, other):
-		return other+self._value()
-	def __rsub__(self, other):
-		return other-self._value()
-	def __rmul__(self, other):
-		return other*self._value()
-	def __rtruediv__(self, other):
-		return other/self._value()
-	def __rfloordiv__(self, other):
-		return other//self._value()
-	def __rmod__(self, other):
-		return other%self._value()
-	def __rdivmod__(self, other):
-		return divmod(other,self._value())
-	def __rpow__(self, other, *modulo):
-		return pow(other,other,*modulo)
-	def __rlshift__(self, other):
-		return other<<self._value()
-	def __rrshift__(self, other):
-		return other>>self._value()
-	def __rand__(self, other):
-		return other&self._value()
-	def __rxor__(self, other):
-		return other^self._value()
-	def __ror__(self, other):
-		return other|self._value()
-	def __neg__(self):
-		return -self._value()
-	def __abs__(self):
-		return abs(self._value())
-	def __invert__(self):
-		return 1/self._value()
-	def __complex__(self):
-		return complex(self._value())
 
 class ModelReference(ValueTypeBase):
 	__slots__=()
@@ -198,12 +128,7 @@ This primitive is used by the meta-model tools to create the references."""
 	def __class__(self):
 		return ModelReference
 	def __hash__(self):
-		return hash(repr(self))
-	#@property
-	#def DEST(self):
-	#	dest=self._xml.attrib['DEST']
-	#	return self._dests[dest]
-	@property
+		return id(self)
 	def ref(self):
 		from .. import autosar
 		return reduce(getattr,self._value()[8:].split('.'),autosar)
@@ -213,11 +138,12 @@ This primitive is used by the meta-model tools to create the references."""
 		if cont[0]!='/':
 			return cont.rsplit('.',1)[-1]
 		return 'autosar'+cont.replace('/','.')
-	def __eq__(self,other):
-		if isinstance(other,ModelReference):
-			return repr(other)==repr(self)
-	def __ne__(self,other):
-		return not self.__eq__(other)
+# 	def __eq__(self,other):
+# 		print('remove ref eq check?')
+# 		if isinstance(other,ModelReference):
+# 			return repr(other)==repr(self)
+# 	def __ne__(self,other):
+# 		return not self.__eq__(other)
 	def __str__(self):
 		try:
 			return str(self._value())
@@ -228,35 +154,29 @@ This primitive is used by the meta-model tools to create the references."""
 
 class EnumTypeBase(ValueTypeBase):
 	__slots__=()
-	def _value(self):
-		return self._valueType(self._xml[0].text).name
 	def values(self):
 		''' returns all valid values supported by type'''
-		return list(e.name for e in self._valueType)
+		return self._valueType.values()
 
 class StringTypeBase(ValueTypeBase):
 	__slots__=()
-	def _value(self):
-		return self._xml[0].text
 
 class IntegerTypeBase(ValueTypeBase):
 	__slots__=()
 	def __int__(self):
-		return int(self._value())
+		return self.value()
 
 class BooleanTypeBase(ValueTypeBase):
 	__slots__=()
 	def values(self):
 		return ('true','false')
-	def __int__(self):
-		return int(self._value())
+	def __bool__(self):
+		return self.value()
 
 class FloatTypeBase(ValueTypeBase):
 	__slots__=()
-	def _value(self):
-		return float(self._xml[0].text)
 	def __float__(self):
-		return float(self._value())
+		return self.value()
 
 
 class ComplexTypeBase(ContainerBase):
@@ -332,7 +252,7 @@ class ComplexTypeBase(ContainerBase):
 				ref=self
 				for cont in splitkey.split('.'):
 					ref=getattr(ref,cont)
-				if ref!=keyval:
+				if ref.value()!=keyval:
 					return False
 			return True
 		except StopIteration as e:
@@ -353,10 +273,10 @@ def _init():
 	from ..autosar_r4p0 import Group
 	def __dir__shortName(self):
 		ret=[o for o in object.__dir__(self) if o[0]!='_' and getattr(self,o)!=ModelNone]
-		ret.extend(str(c.shortName) for c in self._children if isinstance(c,Group.Referrable))
+		ret.extend(c.shortName.value() for c in self._children if isinstance(c,Group.Referrable))
 		return ret
 	def __getattr__shortName(self,name):
-		ret=next((child for child in self._children if isinstance(child,Group.Referrable) and child.shortName==name),None)
+		ret=next((child for child in self._children if isinstance(child,Group.Referrable) and child.shortName.value()==name),None)
 		if ret is None:
 			raise AttributeError(f'No subcontainer named {name}' in {self.path()})
 		return ret
@@ -442,6 +362,31 @@ class Element(object):
 	def __set__(self,instance,value):
 		raise AttributeError() # to make it a data descriptor
 
+class ElementSelect(Select):
+	def __dir__(self):
+		ret=list((e for e in object.__dir__(self) if e[0]!='_'))
+		ret.extend((t.__name__+'s' for t in self._contList._element._desttype.values()))
+		return list(ret)
+	def __getattr__(self,name):
+		if name[:-1] not in (t.__name__ for t in self._contList._element._desttype.values()):
+			raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'")
+		def op():
+			def generator():
+				for cont in self._contList:
+					if type(cont).__name__==name[:-1]:
+						yield cont
+			ret=ElementList(generator,self._contList._instance,self._contList._element)
+			ret._selected=name[:-1]
+			return ret
+		return op
+class ElementList(ModelList):
+	@property
+	def select(self):
+		return ElementSelect(self)
+	def __init__(self,generator,instance,element):
+		super().__init__(generator)
+		self._instance=instance
+		self._element=element
 class Elements(object):
 	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_xmlname','_desttype','_childname','__doc__')
 	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,numInstancesMax,xmlname,childtypes,childname,doc):
@@ -467,14 +412,13 @@ class Elements(object):
 	def __get__(self, instance, owner):
 		if instance is None:
 			return self
+		if self._numInstancesMax==1 and len(instance.__dict__[self._childname])==1:
+			return instance.__dict__[self._childname][0]
 		def generator():
 			for i in instance.__dict__[self._childname]:
 				yield i
 		generator.__doc__=self.__doc__
-		ret=ModelList(generator)
-		ret._instance=instance
-		ret._element=self
-		return ret
+		return ElementList(generator,instance,self)
 	def __set__(self,instance,value):
 		raise AttributeError() # to make it a data descriptor
 	def _appendxml(self,to,other):
@@ -567,8 +511,6 @@ class Attribute:
 		self._xmlname   =xmlname
 		self._required  =required
 		self.__doc__=doc
-	def valuetype(self):
-		return self._valueType
 	def __get__(self, instance, owner):
 		if instance is None:
 			return self

@@ -38,7 +38,7 @@ autosar.edit(file='test2.xml').delete()
 autosar.edit(file='test3.xml').delete()
 autosar.edit(file='test_conf1.xml').delete()
 autosar.edit(file='test1.xml').arPackage['test1']
-
+autosar.__dir__()
 autosar.test1
 autosar.edit().__dir__()
 autosar.edit().test1
@@ -52,15 +52,17 @@ datatype.swDataDefProps.additionalNativeTypeQualifier
 datatype.swDataDefProps.displayFormat='%12.0f'
 datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value=3.6
 datatype.swDataDefProps.invalidValue.__dir__()
-datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value=2.7
-datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value.__dir__()
-assert 2.7==datatype.swDataDefProps.invalidValue.value
+datatype.swDataDefProps.invalidValue.value=2.7
+#datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value=2.7
+datatype.swDataDefProps.invalidValue.value.__dir__()
+#datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value.__dir__()
+assert 2.7==datatype.swDataDefProps.invalidValue.value.value()
 datatype.swDataDefProps.stepSize=1.1
 datatype.save()
-datatype.swDataDefProps.stepSize+=2.6
+datatype.swDataDefProps.stepSize=datatype.swDataDefProps.stepSize.value()+2.6
 #datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.type()
-datatype.swDataDefProps.implementationDataType.ref=datatype
-assert datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.dest.CATEGORY.value=='BOOLEAN'
+datatype.swDataDefProps.implementationDataType=datatype
+assert datatype.swDataDefProps.implementationDataType.ref.category.value()=='BOOLEAN'
 datatype.swDataDefProps.COMPU_METHOD_REF.value='/ghgf/ghfhgf/hgfhgf'
 datatype.swDataDefProps.COMPU_METHOD_REF.DEST='COMPU-METHOD'
 datatype.swDataDefProps.COMPU_METHOD_REF.value='/ghgf/ghfhgf/hgfhgf/hgfhgf'
