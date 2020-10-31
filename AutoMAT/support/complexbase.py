@@ -32,7 +32,7 @@ class ContainerBase(object):
 		self._instances.append(self)
 	def _unsetup(self):
 		self._instances.remove(self)
-	def _setxml(self,xml,binding,parent=None):
+	def _setxml(self,xml,binding,parent,sort=False):
 		self._parent=parent
 		self._valueType(xml.text)
 		self._xml=(xml,)
@@ -120,10 +120,16 @@ This primitive is used by the meta-model tools to create the references."""
 	_valueType=SimpleTypes.REF__SIMPLE
 	def _setup(self):
 		self._instances.append(self)
-		self._dests[self.DEST]._references[self._value()].append(self)
+		try:
+			self._dests[self.DEST]._references[self._value()].append(self)
+		except:
+			pass
 	def _unsetup(self):
 		self._instances.remove(self)
-		self._dests[self.DEST]._references[self._value()].remove(self)	
+		try:
+			self._dests[self.DEST]._references[self._value()].remove(self)
+		except:
+			pass
 	@property
 	def __class__(self):
 		return ModelReference
@@ -132,6 +138,8 @@ This primitive is used by the meta-model tools to create the references."""
 	def ref(self):
 		from .. import autosar
 		return reduce(getattr,self._value()[8:].split('.'),autosar)
+	def value(self):
+		return self._xml[0].text
 	def _value(self):
 		"get absolute path to reference if possible, else throw exeption"
 		cont=self._xml[0].text
@@ -198,16 +206,29 @@ class ComplexTypeBase(ContainerBase):
 				me=me._parent
 			element._setup(me)
 	def _unsetup(self):
-		self._instances.remove(self)
+		try:
+			self._instances.remove(self)
+		except:
+			raise
 		for element in self._xmlchildren.values():
 			me=self
 			while not isinstance(me,element._parenttype):
 				me=me._parent
-			element._unsetup(me)	
-	def _setxml(self,xml,binding,parent=None):
+			element._unsetup(me)
+	def _sortxml(self,xml):
+		order=tuple(self._xmlchildren.keys())
+		def index(val):
+			try:
+				return order.index(no_ns(val.tag))
+			except:
+				return 0
+		xml[:]=sorted(xml,key=index)
+	def _setxml(self,xml,binding,parent,sort=False):
 		self._xml=(xml,)
 		self._binding=binding
 		self._parent=parent
+		if sort:
+			self._sortxml(xml)
 		for child in xml.iterchildren('{*}*'):
 			tag=child.tag.replace('{http://autosar.org/schema/r4.0}','')
 			if tag in self._xmlchildren:
@@ -215,7 +236,7 @@ class ComplexTypeBase(ContainerBase):
 				me=self
 				while not isinstance(me,element._parenttype):
 					me=me._parent
-				element._setxml(me,child)
+				element._setxml(me,child,sort)
 		if parent:
 			# replace with special solution for root element
 			parent._children.append(self)
@@ -276,9 +297,9 @@ def _init():
 		ret.extend(c.shortName.value() for c in self._children if isinstance(c,Group.Referrable))
 		return ret
 	def __getattr__shortName(self,name):
-		ret=next((child for child in self._children if isinstance(child,Group.Referrable) and child.shortName.value()==name),None)
+		ret=next((child for child in self._children if isinstance(child,Group.Referrable) and str(child.shortName)==name),None)
 		if ret is None:
-			raise AttributeError(f'No subcontainer named {name}' in {self.path()})
+			raise AttributeError(f'No subcontainer named {name} in {self.path()}')
 		return ret
 	Group.Referrable.__dir__=__dir__shortName
 	Group.Referrable.__getattr__=__getattr__shortName
@@ -320,11 +341,11 @@ class Element(object):
 		self._desttype       =desttype
 		self._childname=childname
 		self.__doc__=doc
-	def _setxml(self,instance,xml):
+	def _setxml(self,instance,xml,sort):
 		childobj=self._desttype()
 		try:
 			instance.__dict__[self._childname]=childobj # must be set to be able to get path
-			childobj._setxml(xml,self,instance)
+			childobj._setxml(xml,self,instance,sort)
 		except:
 			instance.__dict__[self._childname]=ModelNone
 			print(f'Invalid content at {instance.path()}.{self._name}, object will be ignored')
@@ -371,6 +392,8 @@ class ElementSelect(Select):
 		if name[:-1] not in (t.__name__ for t in self._contList._element._desttype.values()):
 			raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'")
 		def op():
+			if self._contList._element._numInstancesMax==1 and len(self._contList)==1:
+				return next(self._contList.__iter__())
 			def generator():
 				for cont in self._contList:
 					if type(cont).__name__==name[:-1]:
@@ -387,6 +410,10 @@ class ElementList(ModelList):
 		super().__init__(generator)
 		self._instance=instance
 		self._element=element
+	def __getattr__(self,val):
+		if self._element._numInstancesMax==1 and len(self)==1:
+			return getattr(next(self.__iter__()),val)
+		return super().__getattr__(val)
 class Elements(object):
 	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_xmlname','_desttype','_childname','__doc__')
 	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,numInstancesMax,xmlname,childtypes,childname,doc):
@@ -412,8 +439,6 @@ class Elements(object):
 	def __get__(self, instance, owner):
 		if instance is None:
 			return self
-		if self._numInstancesMax==1 and len(instance.__dict__[self._childname])==1:
-			return instance.__dict__[self._childname][0]
 		def generator():
 			for i in instance.__dict__[self._childname]:
 				yield i
@@ -435,6 +460,22 @@ class Elements(object):
 				v._setup()
 			return
 		assert 0,f'Trying to merge unmergeable content'
+	def _key(self,cont):
+		def generator(cont,splitkey):
+			yield type(cont).__name__
+			for key in splitkey:
+				ret=cont
+				for spl in key.split('.'):
+					ret=getattr(ret,spl,ModelNone)
+				yield str(ret)
+		return tuple(generator(cont,self._splitkey))
+	def _sortxml(self,instance):
+		if isinstance(self._desttype,dict):
+			children=instance.__dict__[self._childname]
+			if len(children)>1:
+				xml=children[0]._xml[0].getparent()
+				children.sort(key=lambda e:e._binding._key(e))
+				xml[:]=[child._xml[0] for child in children]
 	def _merge(self,to,other):
 		otherval=other.__dict__[self._childname]
 		if len(otherval)==0:
@@ -453,22 +494,11 @@ class Elements(object):
 			return
 		merge={}
 		tolist=defaultdict(list)
-		def generator(val,splitkey):
-			yield type(val)
-			for key in splitkey:
-				ret=val
-				for spl in key.split('.'):
-					ret=getattr(ret,spl,ModelNone)
-				yield ret
 		for t in toval:
-			key=tuple(generator(t,self._splitkey))
-			#assert key not in merge, f'Mergeble content within file without unique split key'
+			key=self._key(t)
 			merge[key]=t
-		#otherkeys=set()
 		for o in otherval:
-			key=tuple(generator(o,self._splitkey))
-			#assert key not in otherkeys,f'Mergeable content within file without unique split key'
-			#otherkeys.add(key)
+			key=self._key(o)
 			if key in merge:
 				merge[key]._merge(o,self._splitkey)
 			else:
@@ -478,7 +508,7 @@ class Elements(object):
 		children=list(merge.values())
 		assert len(children) <= self._numInstancesMax, f'To many child instances ({len(children)} > {self._numInstancesMax}) of {self._name} in {to.path()} after merge'
 		to.__dict__[self._childname]=children
-	def _setxml(self,instance,xml):
+	def _setxml(self,instance,xml,sort):
 		if isinstance(self._desttype,dict):
 			children=instance.__dict__[self._childname]
 			for child in xml.iterchildren('{*}*'):
@@ -489,17 +519,19 @@ class Elements(object):
 					childobj=childtype()
 					try:
 						children.append(childobj) # must be set to be able to get path
-						childobj._setxml(child,self,instance)
+						childobj._setxml(child,self,instance,sort)
 					except:
 						children.pop()
 						print(f'Invalid content at {instance.path()}, object will be ignored')
+			if sort:
+				self._sortxml(instance)
 		else:
 			children=instance.__dict__[self._childname]
 			assert len(children) < self._numInstancesMax, f'To many child instances in {no_ns(xml.tag)}, file {child.base}, line {child.sourceline}'
 			childobj=self._desttype()
 			try:
 				children.append(childobj) # must be set to be able to get path
-				childobj._setxml(xml,self,instance)
+				childobj._setxml(xml,self,instance,sort)
 			except:
 				children.pop()
 				print(f'Invalid content at {instance.path()}, object will be ignored')			

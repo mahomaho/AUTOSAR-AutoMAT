@@ -78,7 +78,7 @@ print(f'It took {startloadtime-starttime}s to load code and files, {duration}s t
 a=autosar.arPackage
 b=a.path()
 print(b[0])
-b=a.element
+b=a.arPackage.element
 print(b.path()[0])
 #autosar._setxml(tree.getroot())
 #tree=
@@ -115,7 +115,7 @@ autosar.AATD_pkg.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.references()
 a=default(2).autosar.AATD_pkg.AATD_dt.Boolean.category
 a=default(2).autosar.AATD_pkg.AATD_dt.Boolean.shortNameFragment
 c=autosar.arPackage[autosar_r4p0.ARPackage]
-q=autosar.BSW_pkg.Os.definition
+#q=autosar.BSW_pkg.Os.definition
 autosar.AATD_pkg.AATD_dt.Boolean.__dir__()
 q=autosar.AATD_pkg.AATD_swc.AATD.AATD.dataTypeMapping[0]
 d=autosar.arPackage[autosar_r4p0.ARPackage,'BSW_pkg']

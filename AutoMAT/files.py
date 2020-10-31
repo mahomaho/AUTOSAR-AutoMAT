@@ -45,5 +45,5 @@ def get(file):
 	return ret
 
 def deleteallfiles():
-	for file in _loaded.values():
-		delete()
+	for file in tuple(_loaded.values()):
+		file.delete()

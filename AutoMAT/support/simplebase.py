@@ -138,7 +138,7 @@ class Enum(enum.Enum):
 	def values(cls):
 		return list(cls.__members__.values())
 	def __str__(self):
-		return self.name
+		return self._value_
 	def __repr__(self):
 		return enum.Enum.__str__(self)
 	def value(self):

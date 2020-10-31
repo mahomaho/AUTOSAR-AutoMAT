@@ -26,7 +26,7 @@ except AttributeError as e:
 else:
 	raise AssertionError('Error 1:should lead to error')
 try:
-	autosar.edit().test1()
+	autosar.edit().test1
 except AttributeError as e:
 	pass
 else:
@@ -53,67 +53,66 @@ datatype.swDataDefProps.displayFormat='%12.0f'
 datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value=3.6
 datatype.swDataDefProps.invalidValue.__dir__()
 datatype.swDataDefProps.invalidValue.value=2.7
-#datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value=2.7
-datatype.swDataDefProps.invalidValue.value.__dir__()
-#datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value.__dir__()
-assert 2.7==datatype.swDataDefProps.invalidValue.value.value()
+datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value=2.7
+#datatype.swDataDefProps.invalidValue.value.__dir__()
+datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value.__dir__()
+assert 2.7==float(datatype.swDataDefProps.invalidValue.value)
 datatype.swDataDefProps.stepSize=1.1
-datatype.save()
 datatype.swDataDefProps.stepSize=datatype.swDataDefProps.stepSize.value()+2.6
 #datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.type()
 datatype.swDataDefProps.implementationDataType=datatype
-assert datatype.swDataDefProps.implementationDataType.ref.category.value()=='BOOLEAN'
-datatype.swDataDefProps.COMPU_METHOD_REF.value='/ghgf/ghfhgf/hgfhgf'
-datatype.swDataDefProps.COMPU_METHOD_REF.DEST='COMPU-METHOD'
-datatype.swDataDefProps.COMPU_METHOD_REF.value='/ghgf/ghfhgf/hgfhgf/hgfhgf'
-datatype.ANNOTATIONS.ANNOTATION[0].type()
-datatype.ANNOTATIONS.ANNOTATION[1].type()
-datatype.ANNOTATIONS.ANNOTATION[2]
-datatype.ANNOTATIONS.ANNOTATION[0].type()
+assert datatype.swDataDefProps.implementationDataType.ref().category.value()=='BOOLEAN'
+datatype.swDataDefProps.compuMethod='/ghgf/ghfhgf/hgfhgf'
+datatype.swDataDefProps.compuMethod.DEST='COMPU-METHOD'
+datatype.swDataDefProps.compuMethod='/ghgf/ghfhgf/hgfhgf/hgfhgf'
+datatype.annotation[0]
+datatype.annotation[1]
+datatype.annotation[2]
+datatype.annotation[0]
 # mixed string array
-datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[0].value='ggg'
-datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[0].L='EN'
-datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[1].value='rrr'
-datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[1].L='EN'
-datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].value='qqq'
-datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].L='EN'
-datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[1].value='qwe'
-datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[-1].value='third'
-datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[3].L='EN'
+datatype.annotation[1].annotationText
+datatype.annotation[1].annotationText.p[0].l1[0]='ggg'
+datatype.annotation[1].annotationText.p[0].l1[0].l='EN'
+datatype.annotation[1].annotationText.p[0].l1[1]='rrr'
+datatype.annotation[1].annotationText.p[0].l1[1].l='EN'
+datatype.annotation[1].annotationText.p[0].l1[2]='qqq'
+datatype.annotation[1].annotationText.p[0].l1[2].l='EN'
+datatype.annotation[1].annotationText.p[0].l1[1]='qwe'
+datatype.annotation[1].annotationText.p[0].l1[-1]='third'
+datatype.annotation[1].annotationText.p[0].l1[3].l='EN'
 
-datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].IE[0].SUB[0].value='aassdd'
-datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].IE[0].SUB[1].value='ppppppp'
-datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].IE[0].SUB[1].value='ppprrrr'
-assert len(ModelList((datatype.model(),)).ANNOTATIONS.ANNOTATION)==2
-assert len(ModelList((datatype,)).ANNOTATIONS.ANNOTATION)==2
+datatype.annotation[1].annotationText.p[0].l1[2].ie=3
+datatype.annotation[1].annotationText.p[0].l1[2].ie.sub='aassdd'
+datatype.save()
+assert len(datatype.model().annotation)==3
 
-assert datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1.value == ['ggg','qwe','qqq','third']
-assert datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1.abspath() == ['/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[0]', '/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[1]', '/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[2]', '/test1/mytype/ANNOTATIONS/ANNOTATION[1]/ANNOTATION_TEXT/P[0]/L_1[3]']
+assert datatype.annotation[1].annotationText.p[0].l1.value() == ['ggg','qwe','qqq','third']
+assert datatype.annotation[1].annotationText.p[0].l1.path() == ['autosar.test1.mytype.annotation[1].annotationText.p[0].l1[0]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[1]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[2]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[3]']
 
-autosar.edit().test1.ELEMENTS.APPLICATION_SW_COMPONENT_TYPE['app_comp'].INTERNAL_BEHAVIORS.SWC_INTERNAL_BEHAVIOR['mybeh'].RUNNABLES.RUNNABLE_ENTITY['runnable'].CAN_ENTER_EXCLUSIVE_AREA_REFS.CAN_ENTER_EXCLUSIVE_AREA_REF[0].value='/can/enter'
-autosar.edit().test1.app_comp.mybeh.runnable.CAN_ENTER_EXCLUSIVE_AREA_REFS.CAN_ENTER_EXCLUSIVE_AREA_REF[0].DEST='EXCLUSIVE-AREA'
-autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[0].value='/runs/inside'
-autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[0].DEST='EXCLUSIVE-AREA'
-autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].value='/runs/inside2'
-autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].DEST='EXCLUSIVE-AREA'
-autosar.edit().test1.app_comp.mybeh.EXCLUSIVE_AREAS.EXCLUSIVE_AREA['exclarea']
-autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[2].dest=autosar.edit().test1.app_comp.mybeh.exclarea
-autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest=autosar.edit().test1.app_comp.mybeh.exclarea
-assert not autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest.isNone()
-assert not autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[2].dest.isNone()
-autosar.edit().test1.SHORT_NAME.value='anothername'
-assert autosar.edit().anothername.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest.isNone()
-assert autosar.edit().anothername.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[2].dest.isNone()
-autosar.edit().anothername.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest=autosar.edit().anothername.app_comp.mybeh.exclarea
-assert not autosar.edit().anothername.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest.isNone()
-autosar.edit().anothername.SHORT_NAME.value='test1'
-assert autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[1].dest.isNone()
-assert not autosar.edit().test1.app_comp.mybeh.runnable.RUNS_INSIDE_EXCLUSIVE_AREA_REFS.RUNS_INSIDE_EXCLUSIVE_AREA_REF[2].dest.isNone()
+autosar.edit().test1.element.select.ApplicationSwComponentTypes()['app_comp'].internalBehavior['mybeh'].runnable['Runnable'].canEnterExclusiveArea[0]='/can/enter'
+autosar.edit().test1.app_comp.mybeh.Runnable.canEnterExclusiveArea[0].DEST='EXCLUSIVE-AREA'
+autosar.edit().test1.app_comp.mybeh.Runnable.runsInsideExclusiveArea[0]='/runs/inside'
+autosar.edit().test1.app_comp.mybeh.Runnable.runsInsideExclusiveArea[0].DEST='EXCLUSIVE-AREA'
+autosar.edit().test1.app_comp.mybeh.Runnable.runsInsideExclusiveArea[1]='/runs/inside2'
+autosar.edit().test1.app_comp.mybeh.Runnable.runsInsideExclusiveArea[1].DEST='EXCLUSIVE-AREA'
+autosar.edit().test1.app_comp.mybeh.exclusiveArea['exclarea']
+autosar.edit().test1.app_comp.mybeh.Runnable.runsInsideExclusiveArea[2]=autosar.edit().test1.app_comp.mybeh.exclarea
+autosar.edit().test1.app_comp.mybeh.Runnable.runsInsideExclusiveArea[1]=autosar.edit().test1.app_comp.mybeh.exclarea
+assert not autosar.edit().test1.app_comp.mybeh.Runnable.runsInsideExclusiveArea[1].ref()==None
+assert not autosar.edit().test1.app_comp.mybeh.Runnable.runsInsideExclusiveArea[2].ref()==None
+autosar.edit().test1.shortName='anothername'
+assert default(None).autosar.edit().anothername.app_comp.mybeh.Runnable.runsInsideExclusiveArea[1].ref()==None
+assert default(None).autosar.edit().anothername.app_comp.mybeh.Runnable.runsInsideExclusiveArea[2].ref()==None
+autosar.edit().anothername.app_comp.mybeh.runnable.runsInsideExclusiveArea[1]=autosar.edit().anothername.app_comp.mybeh.exclarea
+assert not autosar.edit().anothername.app_comp.mybeh.runnable.runsInsideExclusiveArea[1].ref()==None
+autosar.edit().anothername.shortName='test1'
+assert default(None).autosar.edit().test1.app_comp.mybeh.runnable.runsInsideExclusiveArea[1].ref()==None
+assert not autosar.edit().test1.app_comp.mybeh.runnable.runsInsideExclusiveArea[2].ref()==None
 autosar.edit(file='test1.xml').save()
-autosar.edit().test1.SHORT_NAME.value='test2'
-autosar.edit().test2.ELEMENTS.APPLICATION_SW_COMPONENT_TYPE['app_comp'].INTERNAL_BEHAVIORS.SWC_INTERNAL_BEHAVIOR['mybeh'].RUNNABLES.RUNNABLE_ENTITY['runnable'].edit(file='test2.xml').CATEGORY.value='bla'
+autosar.edit().test1.shortName='test2'
+autosar.edit().test2.element.select.ApplicationSwComponentTypes()['app_comp'].internalBehavior['mybeh'].runnable['Runnable'].edit(file='test2.xml').category='bla'
 autosar.edit(file='test2.xml').save()
-autosar.edit(file='test2.xml').test2.app_comp.mybeh.SHORT_NAME.__dir__()
+autosar.edit(file='test2.xml').test2.app_comp.mybeh.shortName
 del autosar.edit(file='test2.xml').test2.app_comp.mybeh
 datatype.ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].edit(file='test2.xml')
 datatype.edit(file='test2.xml').ANNOTATIONS.ANNOTATION[1].ANNOTATION_TEXT.P[0].L_1[2].IE[0].SUB[1].value='ppprrrr'

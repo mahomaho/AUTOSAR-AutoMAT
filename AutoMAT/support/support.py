@@ -200,18 +200,14 @@ class ModelList:
 	def __iter__(self):
 		return self._g()# todo*self._args,**self._kwargs)
 	def __getitem__(self,key):
-		if isinstance(key,int) or isinstance(key,slice):
-			vals=tuple(self.__iter__())
+		vals=tuple(self.__iter__())
+		assert len(vals)>0,'Cannot get item from empty list'
+		if isinstance(key,int):
 			return vals[key]
+		elif isinstance(key,slice):
+			print('todo')
 		else:
-			def generator():
-				called=False
-				for i in self.__iter__():
-					called=True
-					if i._matchkey(key):
-						yield i
-				assert called, 'Cannot get item from empty list'
-			return ModelList(generator)
+			return next((i for i in vals if i._matchkey(key)),ModelNone)
 	def __len__(self):
 		return sum(1 for _ in self.__iter__())
 	def __contains__(self,val):
@@ -254,10 +250,23 @@ class ModelList:
 		vals=list(self.__iter__())
 		return repr(vals)
 	def __str__(self):
-		vals=list(self.__iter__())
-		if len(vals)==1:
-			return str(vals[0])
+		vals=list((str(i) for i in self.__iter__()))
 		return str(vals)
+	def __eq__(self,other):
+		try:
+			otheriter=iter(other)
+			for i in self.__iter__():
+				if i!=next(otheriter):
+					return False
+			try:
+				next(otheriter)
+			except:
+				return True
+		except:
+			pass
+		return False
+	def __ne__(self,other):
+		return not self==other
 
 class ModelNoneType(ModelList):
 	def __init__(self):

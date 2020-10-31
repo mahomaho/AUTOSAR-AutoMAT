@@ -67,6 +67,7 @@ class Annotation:
 		self.stereotypes=[]
 		self.maxOccurs=1
 		self.minOccurs=0
+		self.sequenceOffset=0
 		self.Splitkey=()
 		#self.doc
 		for appinfo in annotation.iterfind('{http://www.w3.org/2001/XMLSchema}appinfo'):
@@ -504,26 +505,6 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 	def __init__(self):
 		{"""
 		""".join(baseclass+'.__init__(self)' for baseclass in baseclasses[1:])}'''
-# 		for element in self.elements:
-# 			asdf
-# 			try:
-# 				typen,name=element.annotation.name.split('.')
-# 				if name in keyword.kwlist:
-# 					name+='_'
-# 			except:
-# 				groupprinter << '\n# todo\n'
-# 				continue
-#  			if typen==self.annotation.name:
-#  				printer << f'''
-# 		self.{name}=complexbase.Element(self,)
-# 		self._children['{element.xmlname}']=self.{name}'''
-# 			else:
-# 				printer << f'''
-# 		cont=self
-# 		while not isinstance(cont,Autosar.{typen}):
-# 			cont=cont._parent
-# 		cont.{name}=complexbase.Element(self,)
-# 		self._children['{element.xmlname}']=cont.{name}'''
 		
 	
 class Group:
@@ -542,6 +523,8 @@ class Group:
 		self.attrib=[]
 		self.initstr=iostream(io.StringIO())
 		for child in group.iterfind('{http://www.w3.org/2001/XMLSchema}sequence/{http://www.w3.org/2001/XMLSchema}element'):
+			self.elements.append(Element(child,self))
+		for child in group.iterfind('{http://www.w3.org/2001/XMLSchema}choice/{http://www.w3.org/2001/XMLSchema}choice/{http://www.w3.org/2001/XMLSchema}element'):
 			self.elements.append(Element(child,self))
 
 	def generate(self):
@@ -634,9 +617,11 @@ for t in ComplexType.types.values():
 	if not t.simple:
 		elist=[]
 		for element in t.getelements():
-			elist.append(element.childref)
+			elist.append((element.childref,element.annotation.sequenceOffset))
+		elist.sort(key=lambda e:e[0])
+		elist.sort(key=lambda e:e[1])
 		printer << f'''
-{t.annotation.name}._xmlchildren={{{','.join(elist)}}}'''
+{t.annotation.name}._xmlchildren={{{','.join((e for (e,idx) in elist))}}}'''
 
 groupprinter << f'''
 def _init():
