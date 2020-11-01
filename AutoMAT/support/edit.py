@@ -19,6 +19,8 @@ from .complexbase import *
 from .support import *
 from copy import deepcopy
 from ..autosar_r4p0 import Group
+from .. import files as fileH
+
 
 def _dirmembers(cont):
 	ret=set()
@@ -26,49 +28,29 @@ def _dirmembers(cont):
 		ret.update((d for d in object.__dir__(c) if d[0]!='_'))
 	return ret
 
-def _getparent(cont,element):
+def _createxml(cont,element,file,newtype,setup):
+	fileH.modified(file)
 	parentlist=((type(cont),[]),)
+	xmlparent=None
 	while True:
 		nextlist=[]
 		for parent,path in parentlist:
 			for xmlname,e in parent._xmlchildren.items():
 				if e is element:
-					return path,xmlname
+					xmlparent=xmlname
+					break
+					#return path,xmlname
 				elif type(e._desttype) is dict:
 					if len(e._desttype)==1:
 						desttype=e._desttype.values().__iter__().__next__()
 						nextlist.append((desttype,(*path,(e._name,desttype))))
 				elif issubclass(e._desttype,ComplexTypeBase):
 					nextlist.append((e._desttype,(*path,(e._name,e._desttype))))
+		if xmlparent is not None:
+			break
 		assert len(nextlist) > 0, 'bug in automat'
 		parentlist=nextlist
-				
-# 				xmlname=next((xmlname for xmlname,e in parent._xmlchildren.items() if e is element),None)
-# 				if xmlname is not None:
-# 					break
-# 				nextlist.extend(parent._children)
-# 		if xmlname is not None:
-# 			break
-# 		assert len(nextlist)>0,'Parent does not exist, create it first'
-# 		parentlist=nextlist
-		#todo: ensure file in parent
-	return parent,xmlname
-
-def _complement(cont,file):
-	if file in (xml.base for xml in cont._xml):
-		return
-	assert cont._parent is not None,'automat error'
-	assert cont._binding._splitable, 'current action will result in creation of a container split for a non splitable container'
-
-	assert len(cont._xml) > 0, 'automat error'
-	val=cont._xml[0]
-	newcont=_create(cont._parent,cont._binding,file,val,type(cont),setup=False)
-	cont._appendxml(newcont)
-	
-def _create(parent,element,file,val=None,newtype=None,setup=True):
-	# find xml parent
-	path,xmlname=_getparent(parent,element)
-	xmlparent=parent
+	xmlparent=cont
 	_complement(xmlparent,file)
 	for p,desttype in path:
 		ret=getattr(xmlparent,p)
@@ -80,39 +62,69 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 			else:
 				xmlparent=ret				
 			_complement(xmlparent,file)
-	#_complement(xmlparent,file)
+
 	parentxml=next((xml for xml in xmlparent._xml if xml.base==file))
 	if isinstance(element,Elements):
 		# add eventual group
 		if isinstance(element._desttype,dict):
-			assert newtype is not None,'Cannot create child to node where multiple types are supported without type specified'
 			groupparentxml=parentxml.find(AR_NS+xmlname)
 			if groupparentxml is None:
 				groupparentxml=ET.SubElement(parentxml,AR_NS+xmlname)
-			#xmlparent._sortxml(parentxml)
+			assert newtype is not None,'Cannot create child to node where multiple types are supported without type specified'
 			newxml=ET.SubElement(groupparentxml,AR_NS+next((xname for xname,atype in element._desttype.items() if atype is newtype)))
 			newxml.text=''
 		else:
 			newtype=element._desttype
 			newxml=ET.SubElement(parentxml,AR_NS+xmlname)
 			newxml.text=''
-			#xmlparent._sortxml(parentxml)
 	else:
 		newtype=element._desttype
 		newxml=ET.SubElement(parentxml,AR_NS+xmlname)
 		newxml.text=''
-		#xmlparent._sortxml(parentxml)
+	return newxml
+
+def _complement(cont,file):
+	if file in (xml.base for xml in cont._xml):
+		return
+	assert cont._parent is not None,'automat error'
+	assert cont._binding._splitable, f'current action will result in creation of a container split at {cont.path()} for a non splitable container'
+
+	assert len(cont._xml) > 0, 'automat error'
+	newxml=_createxml(cont._parent,cont._binding,file,type(cont),setup=False)
+	val=cont._xml[0]
+	newxml.text=val.text
+	newxml.attrib.update(val.attrib)
+	for key in cont._binding._splitkey:
+		keyroot=key.split('.')[0]
+		try:
+			elem=getattr(type(cont),keyroot)
+			subelement=val.find(AR_NS+elem._xmlname)
+			if subelement is not None:
+				newxml.append(deepcopy(subelement))
+		except:
+			#ignore splitkey if not exist
+			pass
+	e=type(cont)()
+	e._setxml(newxml,cont._binding,cont._parent)
+	cont._appendxml(e)
+	
+def _create(parent,element,file,val=None,newtype=None,setup=True):
+	newxml=_createxml(parent,element,file,newtype,setup=setup)
 	if val is not None:
-		if type(val) is ET._Element:
-			newxml.text=val.text
-			newxml.attrib.update(val.attrib)
-			for key in element._splitkey:
-				keyroot=key.split('.')[0]
-				elem=getattr(newtype,keyroot)
-				subelement=val.find(AR_NS+elem._xmlname)
-				if subelement is not None:
-					newxml.append(deepcopy(subelement))
-		elif issubclass(newtype,Group.Referrable):
+# 		if type(val) is ET._Element:
+# 			newxml.text=val.text
+# 			newxml.attrib.update(val.attrib)
+# 			for key in element._splitkey:
+# 				keyroot=key.split('.')[0]
+# 				try:
+# 					elem=getattr(newtype,keyroot)
+# 					subelement=val.find(AR_NS+elem._xmlname)
+# 					if subelement is not None:
+# 						newxml.append(deepcopy(subelement))
+# 				except:
+# 					#ignore splitkey if not exist
+# 					pass
+		if issubclass(newtype,Group.Referrable):
 			binding=getattr(newtype,'shortName')
 			val=binding._desttype._valueType(val)
 			shortName=ET.SubElement(newxml,AR_NS+'SHORT-NAME')
@@ -191,13 +203,13 @@ class Editor(object):
 				_complement(instance, file)
 			elif isinstance(instance, ElementList):
 				_complement(instance._instance,file)
-			else:
+			elif not isinstance(instance, ElementSelect):
 				for i in instance:
 					_complement(i,file)
 	def __dir__(self):
 		ret=list((d for d in object.__dir__(self) if d[0]!='_'))
 		ret+=self._instance.__dir__()
-		return ret
+		return list(set(ret))
 	def set(self,value):
 		vals=tuple(self._instance)
 		assert len(vals)==1,'Cannot set value to non existing element or array of elements'
@@ -210,14 +222,20 @@ class Editor(object):
 			if self._file is not None:
 				assert self._file in (xml.base for xml in val._xml), 'Automat error'
 				if len(val._xml)>1:
-					editor=Edit(val._parent._parent,self._file,self._undo)
-					xml=next(xml for xml in val._parent._xml if xml.base==str(self._file))
-					xml.find(AR_NS+'SHORT-NAME').text=str(value)
-					editor.__delattr__(str(val))
-					editor._createchild(val._parent._binding,xml,type(val._parent))
-					return
+					raise AssertionError('Currently no support for model copy by rename')
+# 					editor=Edit(val._parent,self._file,self._undo)
+# 					xml=next(xml for xml in val._parent._xml if xml.base==str(self._file))
+# 					newxml=deepcopy(xml)
+# 					newxml.find(AR_NS+'SHORT-NAME').text=str(value)
+# 					xml.getparent().append(newxml)
+# 					editor.delete()
+# 					newchild=type(val._parent)()
+# 					newchild._setxml(newxml,val._parent._binding,val._parent._parent)
+# 					val._parent._merge(newchild,val._parent._binding._splitkey)
+# 					return
 			val._parent._unsetup()
 			for xml in val._xml:
+				fileH.modified(xml.base)
 				xml.text=value
 			val._parent._setup()
 			return
@@ -229,11 +247,13 @@ class Editor(object):
 			assert xmlname is not None, f'{value} is not a valid destination for property'
 			value='/'+'/'.join(value.path().split('.')[1:])
 			for xml in val._xml:
+				fileH.modified(xml.base)
 				xml.text=value
 				xml.attrib['DEST']=xmlname			
 			val._setup()
 			return
 		for xml in val._xml:
+			fileH.modified(xml.base)
 			xml.text=str(toval)
 		val._setup()
 	def __getattr__(self,name):
@@ -248,14 +268,8 @@ class Editor(object):
 		elif isinstance(ret,ElementList) or isinstance(ret,ElementSelect):
 			return Editor(ret,self._file,self._undo)
 		elif type(ret) is ModelList:
-			if self._file is not None:
-				for i in ret:
-					if isinstance(i,ContainerBase):	
-						_complement(i,self._file)
 			return Editor(ret,self._file,self._undo)
 		elif isinstance(ret,ContainerBase):	
-			if self._file is not None:
-				_complement(ret,self._file)
 			return Editor(ret,self._file,self._undo)
 		elif ret==ModelNone:
 			assert isinstance(self._instance,ContainerBase),'Automat error'
@@ -280,6 +294,7 @@ class Editor(object):
 			assert self._file is None or len(self._instance._xml)==1 and self._file==self._instance._xml[0].base,'File selection makes it impossible to update attribute'
 			val=binding._valueType(value)
 			for xml in self._instance._xml:
+				fileH.modified(xml.base)
 				xml.attrib[binding._xmlname]=str(val)
 			return
 		assert type(binding) in (Element,Elements), f'{name} is not a valid property of container'
@@ -297,9 +312,6 @@ class Editor(object):
 			length=len(self._instance)
 			if key >=0 and key < length:
 				ret=self._instance[key]
-				if self._file:
-					for r in ret:
-						_complement(r,self._file)
 				return Editor(ret,self._file,self._undo)
 			assert key>=-1,'Index out of range, use -1 or arraylength to create new instance'
 			if key > 0:
@@ -310,9 +322,6 @@ class Editor(object):
 			try:
 				ret=self._instance[key]
 				if ret!=ModelNone:
-					if self._file:
-						for r in ret:
-							_complement(r,self._file)
 					return Editor(ret,self._file,self._undo)				
 			except:
 				ret=ModelNone
@@ -355,14 +364,16 @@ class Editor(object):
 			if self._file:
 				self._file.delete()
 			else:
-				from ..files import deleteallfiles
-				deleteallfiles()
+				fileH.deleteallfiles()
 	def _delete(self,cont):
 		if self._file:
+			fileH.modified(self._file)
 			remaining=tuple((x for x in cont._xml if x.base!=self._file))
 			if len(cont._xml)==len(remaining):
 				return
 		else:
+			for xml in cont._xml:
+				fileH.modified(xml.base)
 			remaining=()
 		if isinstance(cont,ComplexTypeBase):
 			for element in cont._xmlchildren.values():
@@ -388,17 +399,17 @@ class Editor(object):
 			Editor(child,self._file,self._undo).delete()
 	def save(self):
 		def savefile(file):
-			with open(str(file),'wb') as f:
-				from ..autosar_r4p0 import AUTOSAR
-				model=AUTOSAR()
-				model._setxml(file._root.getroot(),None,None,sort=True)
-				ET.indent(file._root, space="  ")
-				f.write(ET.tostring(file._root, xml_declaration=True, encoding='utf-8'))#,pretty_print=True
+			if fileH.clearmodified(file):
+				with open(str(file),'wb') as f:
+					from ..autosar_r4p0 import AUTOSAR
+					model=AUTOSAR()
+					model._setxml(file._root.getroot(),None,None,sort=True)
+					ET.indent(file._root, space="  ")
+					f.write(ET.tostring(file._root, xml_declaration=True, encoding='utf-8'))#,pretty_print=True
 		if self._file:
 			savefile(self._file)
 		else:
-			from .. import files
 			filenames=set((xml.base for cont in self._instance for xml in cont._xml))
 			for filename in filenames:
-				fileH=files.get(filename)
-				savefile(fileH)
+				file=fileH.get(filename)
+				savefile(file)

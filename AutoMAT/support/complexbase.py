@@ -31,7 +31,10 @@ class ContainerBase(object):
 	def _setup(self):
 		self._instances.append(self)
 	def _unsetup(self):
-		self._instances.remove(self)
+		try:
+			self._instances.remove(self)
+		except:
+			raise
 	def _setxml(self,xml,binding,parent,sort=False):
 		self._parent=parent
 		self._valueType(xml.text)
@@ -299,7 +302,7 @@ def _init():
 	def __getattr__shortName(self,name):
 		ret=next((child for child in self._children if isinstance(child,Group.Referrable) and str(child.shortName)==name),None)
 		if ret is None:
-			raise AttributeError(f'No subcontainer named {name} in {self.path()}')
+			raise AttributeError(f'No element named {name} in {self.path()}')
 		return ret
 	Group.Referrable.__dir__=__dir__shortName
 	Group.Referrable.__getattr__=__getattr__shortName

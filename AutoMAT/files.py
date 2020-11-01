@@ -17,11 +17,13 @@
 import os as _os
 
 _loaded={}
+_loadedabspath={}
 
 class File:
-	def __init__(self,file):
+	def __init__(self,file,abspath):
 		self._file=file
-		self._abspath=_os.path.abspath(_os.path.realpath(self._file))
+		self._abspath=abspath
+		self._modified=False
 	def __repr__(self):
 		return self._file
 	def __eq__(self,other):
@@ -34,14 +36,30 @@ class File:
 		return _os.path.abspath(_os.path.realpath(str(other)))!=self._abspath
 	def delete(self):
 		_os.remove(self._abspath)
-		_loaded.pop(self._abspath)
+		_loadedabspath.pop(self._abspath)
+		_loaded.pop(str(self))
+
+def clearmodified(file):
+	file=str(file)
+	f=_loaded[file]
+	ret=f._modified
+	f._modified=False
+	return ret
+def modified(file):
+	_loaded[str(file)]._modified=True
 
 def get(file):
+	file=str(file)
+	ret=_loaded.get(file,None)
+	if ret is not None:
+		return ret
 	abspath=_os.path.abspath(_os.path.realpath(str(file)))
-	if abspath in _loaded:
-		return _loaded[abspath]
-	ret=File(file)
-	_loaded[abspath]=ret
+	ret=_loadedabspath.get(abspath,None)
+	if ret is not None:
+		return ret
+	ret=File(file,abspath)
+	_loaded[file]=ret
+	_loadedabspath[abspath]=ret
 	return ret
 
 def deleteallfiles():
