@@ -159,11 +159,18 @@ class default:
 class Select:
 	def __init__(self,containerlist):
 		self._contList=containerlist
-	def findall(self, function, *args,default=None,**kwargs):
+	def findall(self, function, *args,**kwargs):
 		def generator():
 			for cont in self._contList:
 				if function(cont,*args,**kwargs):
 					yield cont
+		return ModelList(generator)
+	def foreach(self,function, *args,**kwargs):
+		def generator():
+			for cont in self._contList:
+				try:
+					yield function(cont,*args,**kwargs)
+				except:pass
 		return ModelList(generator)
 	def findfirst(self, function, *args,default=None,**kwargs):
 		for cont in self._contList:
@@ -239,7 +246,9 @@ class ModelList:
 		except:pass
 		def generator():
 			for i in self.__iter__():
-				res=getattr(i,val)
+				res=getattr(i,val,None)
+				if res is None:
+					continue
 				if isinstance(res,ModelList):
 					for j in res:
 						yield j
@@ -268,12 +277,15 @@ class ModelList:
 	def __ne__(self,other):
 		return not self==other
 
-class ModelNoneType(ModelList):
+class ModelNoneType:
+	_hash=hash(None)
 	def __init__(self):
 		assert 'ModelNone' not in globals()
-	def __hash__(self):
-		return hash(None)
-	def __iter__(self):
+	@classmethod
+	def __hash__(cls):
+		return cls._hash
+	@classmethod
+	def __iter__(cls):
 		return ().__iter__()
 	def __getitem__(self,key):
 		raise KeyError('Cannot get item from ModelNone')
@@ -289,10 +301,12 @@ class ModelNoneType(ModelList):
 		raise AttributeError(f'Cannot get attribute {val} from ModelNone')
 	def __repr__(self):
 		return 'ModelNone'
-	def __eq__(self,val):
-		return hash(val)==hash(None)
-	def __ne__(self,val):
-		return hash(val)!=hash(None)
+	@classmethod
+	def __eq__(cls,val):
+		return hash(val)==cls._hash
+	@classmethod
+	def __ne__(cls,val):
+		return hash(val)!=cls._hash
 	def __instancecheck__(self,cls):
 		return cls is ModelNoneType or cls is type(None)
 

@@ -58,10 +58,10 @@ datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value
 datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value.__dir__()
 assert 2.7==float(datatype.swDataDefProps.invalidValue.value)
 datatype.swDataDefProps.stepSize=1.1
-datatype.swDataDefProps.stepSize=datatype.swDataDefProps.stepSize.value()+2.6
+datatype.swDataDefProps.stepSize=datatype.swDataDefProps.stepSize.__float__()+2.6
 #datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.type()
 datatype.swDataDefProps.implementationDataType=datatype
-assert datatype.swDataDefProps.implementationDataType.ref().category.value()=='BOOLEAN'
+assert datatype.swDataDefProps.implementationDataType.ref().category=='BOOLEAN'
 datatype.swDataDefProps.compuMethod='/ghgf/ghfhgf/hgfhgf'
 datatype.swDataDefProps.compuMethod.DEST='COMPU-METHOD'
 datatype.swDataDefProps.compuMethod='/ghgf/ghfhgf/hgfhgf/hgfhgf'
@@ -86,7 +86,7 @@ datatype.annotation[1].annotationText.p[0].l1[2].ie.sub='aassdd'
 datatype.save()
 assert len(datatype.model().annotation)==3
 
-assert datatype.annotation[1].annotationText.p[0].l1.value() == ['ggg','qwe','qqq','third']
+assert datatype.annotation[1].annotationText.p[0].l1.__str__() == "['ggg', 'qwe', 'qqq', 'third']"
 assert datatype.annotation[1].annotationText.p[0].l1.path() == ['autosar.test1.mytype.annotation[1].annotationText.p[0].l1[0]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[1]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[2]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[3]']
 
 autosar.edit().test1.element.select.ApplicationSwComponentTypes()['app_comp'].internalBehavior['mybeh'].runnable['Runnable'].canEnterExclusiveArea[0]='/can/enter'
@@ -110,17 +110,32 @@ assert default(None).autosar.edit().test1.app_comp.mybeh.runnable.runsInsideExcl
 assert not autosar.edit().test1.app_comp.mybeh.runnable.runsInsideExclusiveArea[2].ref()==None
 autosar.edit(file='test1.xml').save()
 autosar.edit().test1.shortName='test2'
-autosar.edit().test2.element.select.ApplicationSwComponentTypes()['app_comp'].internalBehavior['mybeh'].runnable['Runnable'].edit(file='test2.xml').category='bla'
+autosar.edit().test2.element.select.ApplicationSwComponentTypes()['app_comp'].internalBehavior['mybeh'].runnable['Runnable'].edit(file='test2.xml').category='BOOLEAN'
 autosar.edit(file='test2.xml').save()
 autosar.edit(file='test2.xml').test2.app_comp.mybeh.shortName
 del autosar.edit(file='test2.xml').test2.app_comp.mybeh
+
+sr=autosar.edit(file='test2.xml').arPackage['SimpleArrayTest'].element.select.ApplicationPrimitiveDataTypes()['ApplPrimType']
+sr.shortNameFragment[0].fragment='asd'
+sr.shortNameFragment[0].fragment='fsd'
+sr.shortNameFragment[1].fragment='eff'
+sr.shortNameFragment[3].fragment='ljhj'
+sr2=autosar.edit(file='test2.xml').arPackage['SimpleArrayTest'].element.select.EcucModuleDefs()['kjkh']
+
+sr2.supportedConfigVariant[0]=autosar_r4p0.SimpleTypes.ECUC_CONFIGURATION_VARIANT_ENUM__SIMPLE.VariantPostBuild
+sr2.supportedConfigVariant[0]=autosar_r4p0.SimpleTypes.ECUC_CONFIGURATION_VARIANT_ENUM__SIMPLE.PreconfiguredConfiguration
+sr2.supportedConfigVariant[1]=autosar_r4p0.SimpleTypes.ECUC_CONFIGURATION_VARIANT_ENUM__SIMPLE.RecommendedConfiguration
+try:
+	sr2.supportedConfigVariant[3]=autosar_r4p0.SimpleTypes.ECUC_CONFIGURATION_VARIANT_ENUM__SIMPLE.PreconfiguredConfiguration
+	raise AssertionError('Should not be possible to create empty array properties')
+except:pass
 #datatype.annotation[1].annotationText.p[0].l1[2].edit(file='test2.xml')
 #datatype.edit(file='test2.xml').annotation[1].annotationText.p[0].l1[2].IE[0].SUB[1].value='ppprrrr'
 autosar.edit(file='test2.xml').save()
 autosar.edit().save()
 autosar.edit().test2.shortName='test3'
 autosar.edit().save()
-#autosar.edit(file='test3.xml').test3.app_comp.mybeh.Runnable.runsInsideExclusiveArea[1].edit(file='test3.xml').save()
+autosar.edit(file='test3.xml').test3.app_comp.mybeh.Runnable.save()#.runsInsideExclusiveArea[1].edit(file='test3.xml').save()
 autosar.edit().save()
 #autosar.test3.edit(file='merged.xml').merge()
 autosar.edit(file='test4.xml').arPackage['somethingnew']
@@ -134,7 +149,7 @@ assert os.path.exists('test4.xml')
 autosar.edit(file='test4.xml').delete()
 assert not os.path.exists('test4.xml')
 autosar.edit(file='test_conf1.xml').arPackage['MyConf'].element.select.EcucModuleConfigurationValuess()['Com'].definition=autosar.AUTOSAR.EcucDefs.Com
-Com=autosar.edit(file='test_conf1.xml').MyConf.Com.conf().edit(file='test_conf1.xml')
+Com=autosar.edit(file='test_conf1.xml').MyConf.Com
 Com.__dir__()
 Com.ComConfig.__dir__()
 Com.ComConfig.ComIPdu['ipdu']
@@ -142,31 +157,37 @@ try:
 	Com.ComConfig.ComIPduGroup['ipdu']
 	raise AssertionError('Shall not be possible to create another named container with different type but same name')
 except:pass
-Com.ComConfig.ipdu.ComIPduHandleId.value=2
-Com.ComConfig.ipdu.rename('ipdu1')
-Com.ComConfig.ipdu1.ComIPduCallout.__dir__()
-Com.ComConfig.ComIPdu['ipdu1'].ComIPduCallout.value='asd'
-assert Com.ComConfig.ipdu1.ComIPduDirection.values()==['RECEIVE','SEND']
-Com.ComConfig.ipdu1.ComIPduDirection.value='RECEIVE'
-Com.ComConfig.ipdu1.ComIPduDirection.value='SEND'
-assert Com.ComConfig.ipdu1.ComIPduDirection.value=='SEND'
-Com.ComConfig.ComIPduGroup['Group1'].ComIPduGroupHandleId.value
+Com.ComConfig.ipdu.ComIPduHandleId=2
+assert Com.ComConfig.ipdu.ComIPduHandleId==2
+Com.ComConfig.ipdu.shortName='ipdu1'
+try:
+	Com.ComConfig.ipdu1.ComIPduCallout.__dir__()
+	raise AssertionError('cannot create property without value')
+except:pass
+Com.ComConfig.ipdu1.ComIPduCallout='xcv'
+assert Com.ComConfig.ComIPdu['ipdu1'].ComIPduCallout=='xcv'
+Com.ComConfig.ComIPdu['ipdu1'].ComIPduCallout='asd'
+#todo assert Com.ComConfig.ipdu1.ComIPduDirection.values()==['RECEIVE','SEND']
+Com.ComConfig.ipdu1.ComIPduDirection='RECEIVE'
+Com.ComConfig.ipdu1.ComIPduDirection='SEND'
+assert Com.ComConfig.ipdu1.ComIPduDirection=='SEND'
+Com.ComConfig.ComIPduGroup['Group1']
 Com.ComConfig.ComIPduGroup['Group2']
-Com.ComConfig.ComIPduGroup['Group3'].ComIPduGroupHandleId.value=5
-Com.ComConfig.ComIPduGroup['Group4'].ComIPduGroupGroupRef[0].dest
-Com.config().conf().ComConfig.ComIPduGroup.__repr__()
-Com.config().conf().ComConfig.ComIPduGroup['Group1']
-Com.ComConfig.ipdu1.ComIPduGroupRef[0].dest=Com.ComConfig.Group2
-Com.ComConfig.ipdu1.ComIPduGroupRef[1].dest=Com.ComConfig.Group2
-Com.ComConfig.ipdu1.ComIPduGroupRef[0].dest=Com.ComConfig.Group1
-Com.ComConfig.ipdu1.ComIPduGroupRef[-1].dest=Com.ComConfig.Group3
+Com.ComConfig.ComIPduGroup['Group3'].ComIPduGroupHandleId=5
+Com.ComConfig.ComIPduGroup['Group4'].ComIPduGroupGroupRef
+Com.ComConfig.ComIPduGroup.__repr__()
+Com.ComConfig.ComIPduGroup['Group1']
+Com.ComConfig.ipdu1.ComIPduGroupRef[0]=Com.ComConfig.Group2
+Com.ComConfig.ipdu1.ComIPduGroupRef[1]=Com.ComConfig.Group2
+Com.ComConfig.ipdu1.ComIPduGroupRef[0]=Com.ComConfig.Group1
+Com.ComConfig.ipdu1.ComIPduGroupRef[-1]=Com.ComConfig.Group3
 #autosar.edit(file='test_conf1.xml').arPackage['Extract'].ELEMENTS.SYSTEM_SIGNAL['MySystemSignal']
-autosar.edit(file='test_conf1.xml').arPackage['Extract'].ELEMENTS.I_SIGNAL['MyISignal']
-autosar.edit(file='test_conf1.xml').arPackage['Extract'].ELEMENTS.I_SIGNAL_I_PDU['MyIpdu'].I_SIGNAL_TO_PDU_MAPPINGS.I_SIGNAL_TO_I_PDU_MAPPING['MyISignalMapping'].I_SIGNAL_REF.dest=autosar.Extract.MyISignal
-Com.ComConfig.ComSignal['sig1'].ComSystemTemplateSystemSignalRef.dest=autosar.Extract.MyIpdu.MyISignalMapping
+autosar.edit(file='test_conf1.xml').arPackage['Extract'].element.select.ISignals()['MyISignal']
+autosar.edit(file='test_conf1.xml').arPackage['Extract'].element.select.ISignalIPdus()['MyIpdu'].iSignalToPduMapping['MyISignalMapping'].iSignal=autosar.Extract.MyISignal
+Com.ComConfig.ComSignal['sig1'].ComSystemTemplateSystemSignalRef=autosar.Extract.MyIpdu.MyISignalMapping
 Com.save()
 
-autosar.MyConf.edit(file='merged.xml').merge().save()
+autosar.MyConf.edit(file='merged.xml').save()
 pass
 
 #import readline

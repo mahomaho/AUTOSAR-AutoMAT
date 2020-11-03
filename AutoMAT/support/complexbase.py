@@ -89,10 +89,7 @@ class ContainerBase(object):
 	def file(self):
 		def generator():
 			for xml in self._xml:
-				try:
-					yield xml.base
-				except:
-					print(f'aaaaaaa {self.path()}, {self._xml}')
+				yield xml.base
 		return ModelList(generator)
 
 class ValueTypeBase():
@@ -101,14 +98,32 @@ class ValueTypeBase():
 		return id(self)
 	def valuetype(self):
 		return self._valueType
-	def value(self):
-		return self._value().value()
+	def _xmlstr(self):
+		try:
+			return self._xml[0].text
+		except:
+			return ''
 	def _value(self):
-		return self._valueType(self._xml[0].text)
+		try:
+			return self._valueType(self._xmlstr())
+		except:
+			return ModelNone
 	def __str__(self):
 		return str(self._value())
 	def __repr__(self):
 		return type(self).__name__+': '+repr(self._value())
+	def __eq__(self,other):
+		if type(other) is type(self):
+			return other is self
+		if isinstance(other,self._basetype):
+			return self._basetype(self._value())==other
+		return super()==other
+	def __ne__(self,other):
+		if type(other) is type(self):
+			return other is not self
+		if isinstance(other,self._basetype):
+			return self._basetype(self._value())!=other
+		return super()!=other
 
 class ModelReference(ValueTypeBase):
 	__slots__=()
@@ -121,74 +136,89 @@ class ModelReference(ValueTypeBase):
 This primitive is used by the meta-model tools to create the references."""
 	from ..autosar_r4p0 import SimpleTypes
 	_valueType=SimpleTypes.REF__SIMPLE
+	_basetype=str
 	def _setup(self):
 		self._instances.append(self)
 		try:
-			self._dests[self.DEST]._references[self._value()].append(self)
+			self._dests[self.DEST]._references[self._valuepath()].append(self)
 		except:
 			pass
 	def _unsetup(self):
 		self._instances.remove(self)
 		try:
-			self._dests[self.DEST]._references[self._value()].remove(self)
+			self._dests[self.DEST]._references[self._valuepath()].remove(self)
 		except:
 			pass
-	@property
-	def __class__(self):
-		return ModelReference
 	def __hash__(self):
 		return id(self)
-	def ref(self):
-		from .. import autosar
-		return reduce(getattr,self._value()[8:].split('.'),autosar)
-	def value(self):
-		return self._xml[0].text
-	def _value(self):
+	def values(self):
+		ret=[]
+		for group in self._dests.values():
+			for cls in group.__subclasses__():
+				ret.extend((ref.path()[7:].replace('.','/') for ref in cls._instances))
+		return ret
+	def _valuepath(self):
 		"get absolute path to reference if possible, else throw exeption"
-		cont=self._xml[0].text
+		cont=self._xmlstr()
 		if cont[0]!='/':
 			return cont.rsplit('.',1)[-1]
 		return 'autosar'+cont.replace('/','.')
-# 	def __eq__(self,other):
-# 		print('remove ref eq check?')
-# 		if isinstance(other,ModelReference):
-# 			return repr(other)==repr(self)
-# 	def __ne__(self,other):
-# 		return not self.__eq__(other)
+	def ref(self):
+		from .. import autosar
+		return reduce(getattr,self._value().split('/')[1:],autosar)
 	def __str__(self):
 		try:
-			return str(self._value())
+			return str(self._xmlstr())
 		except:
-			return self._xml[0].text
+			return self._xmlstr()
 	def __repr__(self):
-		return type(self).__name__+': '+self.__str__()+' ['+self._dests[self.DEST].__name__+']'
+		return type(self).__name__+': '+self._valuepath()+' ['+self._dests[self.DEST].__name__+']'
 
 class EnumTypeBase(ValueTypeBase):
 	__slots__=()
+	_basetype=str
 	def values(self):
 		''' returns all valid values supported by type'''
 		return self._valueType.values()
 
 class StringTypeBase(ValueTypeBase):
 	__slots__=()
+	_basetype=str
 
 class IntegerTypeBase(ValueTypeBase):
 	__slots__=()
+	_basetype=int
 	def __int__(self):
-		return self.value()
+		return int(self._value())
 
 class BooleanTypeBase(ValueTypeBase):
 	__slots__=()
+	_basetype=int
 	def values(self):
 		return ('true','false')
 	def __bool__(self):
-		return self.value()
+		return bool(self._value())
 
 class FloatTypeBase(ValueTypeBase):
 	__slots__=()
+	_basetype=float
 	def __float__(self):
-		return self.value()
+		return float(self._value())
 
+class NumericalTypeBase(ValueTypeBase):
+	__slots__=()
+	@property
+	def _basetype(self):
+		try:
+			return self._value()._valtype
+		except:
+			return float
+	def __float__(self):
+		return float(self._value())
+	def __int__(self):
+		return int(self._value())
+	#def _value(self):
+	#	return self._valueType(self._xml[0].text)
 
 class ComplexTypeBase(ContainerBase):
 	_xml=()
@@ -202,6 +232,8 @@ class ComplexTypeBase(ContainerBase):
 				yield c
 		return ModelList(generator)
 	def _setup(self):
+		#if self.path()=='autosar.test3.mytype.annotation[1].annotationText.p[0].l1[0]':
+		#	print('\n\n\nsetup\n\n\n')
 		self._instances.append(self)
 		for element in self._xmlchildren.values():
 			me=self
@@ -209,10 +241,7 @@ class ComplexTypeBase(ContainerBase):
 				me=me._parent
 			element._setup(me)
 	def _unsetup(self):
-		try:
-			self._instances.remove(self)
-		except:
-			raise
+		self._instances.remove(self)
 		for element in self._xmlchildren.values():
 			me=self
 			while not isinstance(me,element._parenttype):
@@ -276,7 +305,7 @@ class ComplexTypeBase(ContainerBase):
 				ref=self
 				for cont in splitkey.split('.'):
 					ref=getattr(ref,cont)
-				if ref.value()!=keyval:
+				if str(ref)!=keyval:
 					return False
 			return True
 		except StopIteration as e:
@@ -287,17 +316,192 @@ class ComplexTypeBase(ContainerBase):
 		for d in object.__dir__(self):
 			if d[0]!='_':
 				a=getattr(self,d)
-				if a:
+				if a!=ModelNone:
 					ret.append(d)
 		return ret
 	def __repr__(self):
 		return type(self).__name__+':'+str(self.path())
 
+class EcucValueTypeBase(ComplexTypeBase):
+	def _xmlstr(self):
+		try:
+			return self.value._xmlstr()
+		except:
+			return ''
+	def _value(self):
+		try:
+			return self._valueType(self.value._xmlstr())
+		except:
+			return ModelNone
+	@property
+	def _valueType(self):
+		from .. import autosar_r4p0
+		try:
+			deftype=type(self.definition.ref())
+		except:
+			return ModelNone
+		if deftype is autosar_r4p0.EcucBooleanParamDef:
+			return autosar_r4p0.SimpleTypes.BOOLEAN__SIMPLE
+		elif deftype is autosar_r4p0.EcucIntegerParamDef:
+			return autosar_r4p0.SimpleTypes.INTEGER__SIMPLE
+		elif deftype is autosar_r4p0.EcucFloatParamDef:
+			return autosar_r4p0.SimpleTypes.FLOAT__SIMPLE
+		elif deftype in (autosar_r4p0.EcucEnumerationParamDef,autosar_r4p0.EcucFunctionNameDef,autosar_r4p0.EcucLinkerSymbolDef,autosar_r4p0.EcucMultilineStringParamDef,autosar_r4p0.EcucStringParamDef):
+			return autosar_r4p0.SimpleTypes.VERBATIM_STRING__SIMPLE
+		elif issubclass(deftype,autosar_r4p0.Group.EcucAbstractReferenceDef):
+			return autosar_r4p0.SimpleTypes.REF__SIMPLE
+		else:
+			raise AssertionError('Automat error')
+
+	@property
+	def _basetype(self):
+		from .. import autosar_r4p0
+		try:
+			deftype=type(self.definition.ref())
+		except:
+			return ModelNone
+		if deftype is autosar_r4p0.EcucBooleanParamDef:
+			return bool
+		elif deftype is autosar_r4p0.EcucIntegerParamDef:
+			return int
+		elif deftype is autosar_r4p0.EcucFloatParamDef:
+			return float
+		elif deftype in (autosar_r4p0.EcucEnumerationParamDef,autosar_r4p0.EcucFunctionNameDef,autosar_r4p0.EcucLinkerSymbolDef,autosar_r4p0.EcucMultilineStringParamDef,autosar_r4p0.EcucStringParamDef):
+			return str
+		elif issubclass(deftype,autosar_r4p0.Group.EcucAbstractReferenceDef):
+			return str
+		else:
+			raise AssertionError('Automat error')
+	
+	def __getattr__(self,name):
+		from .. import autosar_r4p0
+		try:
+			_def=self.definition.ref()
+			deftype=type(_def)
+		except:
+			raise AttributeError()
+		if name=='values':
+			if deftype is autosar_r4p0.EcucBooleanParamDef:
+				def op():
+					return ['true','false']
+				return op
+			if deftype is autosar_r4p0.EcucEnumerationParamDef:
+				def op():
+					return list((str(name) for name in _def.literal.shortName))
+				return op
+		raise AttributeError()
+			
+class EcucReferenceTypeBase(EcucValueTypeBase):
+	def _refsearcher(self,ret,_def):
+		from .. import autosar_r4p0
+		try:
+			dests=[_def.destination.ref()]
+			for dest in dests[:]:
+				try:
+					path=[dest.shortName.__str__()]
+					module=dest.parent()
+					while type(module) is not autosar_r4p0.EcucModuleDef:
+						path.append(module.shortName.__str__())
+						module=module.parent()
+					refined=module.references().parent().select.findall(lambda e: type(e) is autosar_r4p0.EcucModuleDef)
+					for p in path.__reversed__():
+						refined=getattr(refined,p)
+					dests.extend(refined)
+				except:pass
+				for d in dests:
+					try:
+						a=d.references().parent().select.findall(lambda e: isinstance(e,autosar_r4p0.Group.EcucContainerValue))
+						ret.extend(a.path().select.foreach(lambda e:e[7:].replace('.','/')))
+					except:pass
+		except:pass
+	def values(self):
+		from .. import autosar_r4p0
+		ret=[]
+		try:
+			_def=self.definition.ref()
+			deftype=type(_def)
+			if deftype is autosar_r4p0.EcucForeignReferenceDef:
+				desttypexml=str(_def.destinationType)
+				group=type(self).value._desttype._dests.get(desttypexml,None)
+				for cls in group.__subclasses__():
+					ret.extend((ref.path()[7:].replace('.','/') for ref in cls._instances))
+			elif deftype is autosar_r4p0.EcucReferenceDef:
+				self._refsearcher(ret,_def)
+			elif deftype is autosar_r4p0.EcucSymbolicNameReferenceDef:
+				self._refsearcher(ret,_def)
+			elif deftype is autosar_r4p0.EcucChoiseReferenceDef:
+				self._refsearcher(ret,_def)
+			elif deftype is autosar_r4p0.EcucInstanceReferenceDef:
+				todo
+			else:
+				raise AssertionError('Automat error')
+		except:pass
+		return ret
+	
+
+class ElementSelect(Select):
+	def __dir__(self):
+		ret=list((e for e in object.__dir__(self) if e[0]!='_'))
+		ret.extend((t.__name__+'s' for t in self._contList._element._desttype.values()))
+		return list(ret)
+	def __getattr__(self,name):
+		if name[:-1] not in (t.__name__ for t in self._contList._element._desttype.values()):
+			raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'")
+		def op():
+			if self._contList._element._numInstancesMax==1 and len(self._contList)==1:
+				return next(self._contList.__iter__())
+			def generator():
+				for cont in self._contList:
+					if type(cont).__name__==name[:-1]:
+						yield cont
+			ret=ElementList(generator,self._contList._instance,self._contList._element)
+			ret._selected=name[:-1]
+			return ret
+		return op
+
+class ElementList(ModelList):
+	_selected=None
+	@property
+	def select(self):
+		return ElementSelect(self)
+	def __init__(self,generator,instance,element):
+		super().__init__(generator)
+		self._instance=instance
+		self._element=element
+	def __getattr__(self,val):
+		if self._element._numInstancesMax==1 and len(self)==1:
+			return getattr(next(self.__iter__()),val)
+		return super().__getattr__(val)
+
+class EcucList(ElementList):
+	def __init__(self,generator,instance,definition):
+		ModelList.__init__(self,generator)
+		self._instance=instance
+		self._definition=definition
+	def __getattr__(self,val):
+		if self._definition.upperMultiplicity==1 and len(self)==1:
+			return getattr(next(self.__iter__()),val)
+		return super().__getattr__(val)
+	def __getitem__(self,key):
+		vals=tuple(self.__iter__())
+		assert len(vals)>0,'Cannot get item from empty list'
+		if isinstance(key,int):
+			return vals[key]
+		elif isinstance(key,slice):
+			print('todo')
+		else:
+			from ..autosar_r4p0 import Group
+			return next((i for i in vals if isinstance(i,Group.Referrable) and i.shortName==key),ModelNone)
+
 def _init():
+	from .. import autosar_r4p0
 	from ..autosar_r4p0 import Group
+# 	def value_EcucNumericalParamValue(self):
+# 		return super(EcucNumericalParamValue,self).value
+# 	autosar_r4p0.EcucNumericalParamValue.value=value_EcucNumericalParamValue
 	def __dir__shortName(self):
 		ret=[o for o in object.__dir__(self) if o[0]!='_' and getattr(self,o)!=ModelNone]
-		ret.extend(c.shortName.value() for c in self._children if isinstance(c,Group.Referrable))
+		ret.extend(str(c.shortName) for c in self._children if isinstance(c,Group.Referrable))
 		return ret
 	def __getattr__shortName(self,name):
 		ret=next((child for child in self._children if isinstance(child,Group.Referrable) and str(child.shortName)==name),None)
@@ -311,7 +515,7 @@ def _init():
 	def references(self):
 		def generator():
 			path=self.path()
-			for base in type(self).__mro__[1:-4]: # ignore self class, and obj and complexbase, groupbase and containerbase
+			for base in type(self).__mro__[1:-5]: # ignore self class, and obj and complexbase, groupbase and containerbase
 				if hasattr(base,'_references'):
 					for ref in base._references.get(path,()):
 						yield ref
@@ -321,6 +525,44 @@ def _init():
 		def __get__(self,instance,owner):
 			return print('todo')
 	Group.AtpInstanceRef.InstanceRef=InstanceRef()
+	def __dir__ecuc(self):
+		ret=__dir__shortName(self)
+		try:
+			_def=self.definition.ref()
+			for c in self._children:
+				try:
+					cdef=c.definition.ref()
+					if cdef._parent==_def and cdef.upperMultiplicity==1:
+						ret.append(str(cdef.shortName))
+				except:pass
+			try:
+				ret.extend(str(c.shortName) for c in _def._children if isinstance(c,Group.Referrable) and c.upperMultiplicity!=1)
+			except: pass
+		except:pass
+		return ret
+	Group.EcucModuleConfigurationValues.__dir__=__dir__ecuc
+	Group.EcucContainerValue.__dir__=__dir__ecuc
+	def __getattr__ecuc(self,name):
+		_def=self.definition.ref()
+		try:
+			pdef=getattr(_def,name)
+			if isinstance(pdef,Group.EcucDefinitionElement):
+				path=str(self.definition)+'/'+name
+				if pdef.upperMultiplicity==1:
+					return next((child for child in self._children if hasattr(child,'definition') and str(child.definition)==path),ModelNone)
+				else:
+					def generator():
+						for child in self._children:
+							try:
+								if child.definition==path:
+									yield child
+							except:pass
+					return EcucList(generator,self,pdef)
+		except:
+			pass
+		return __getattr__shortName(self,name)
+	Group.EcucModuleConfigurationValues.__getattr__=__getattr__ecuc
+	Group.EcucContainerValue.__getattr__=__getattr__ecuc
 	
 class Element(object):
 	_numInstancesMax=1
@@ -386,37 +628,6 @@ class Element(object):
 	def __set__(self,instance,value):
 		raise AttributeError() # to make it a data descriptor
 
-class ElementSelect(Select):
-	def __dir__(self):
-		ret=list((e for e in object.__dir__(self) if e[0]!='_'))
-		ret.extend((t.__name__+'s' for t in self._contList._element._desttype.values()))
-		return list(ret)
-	def __getattr__(self,name):
-		if name[:-1] not in (t.__name__ for t in self._contList._element._desttype.values()):
-			raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'")
-		def op():
-			if self._contList._element._numInstancesMax==1 and len(self._contList)==1:
-				return next(self._contList.__iter__())
-			def generator():
-				for cont in self._contList:
-					if type(cont).__name__==name[:-1]:
-						yield cont
-			ret=ElementList(generator,self._contList._instance,self._contList._element)
-			ret._selected=name[:-1]
-			return ret
-		return op
-class ElementList(ModelList):
-	@property
-	def select(self):
-		return ElementSelect(self)
-	def __init__(self,generator,instance,element):
-		super().__init__(generator)
-		self._instance=instance
-		self._element=element
-	def __getattr__(self,val):
-		if self._element._numInstancesMax==1 and len(self)==1:
-			return getattr(next(self.__iter__()),val)
-		return super().__getattr__(val)
 class Elements(object):
 	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_xmlname','_desttype','_childname','__doc__')
 	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,numInstancesMax,xmlname,childtypes,childname,doc):

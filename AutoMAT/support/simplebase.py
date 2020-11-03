@@ -23,8 +23,6 @@ class SimpleStringSelectionElement(str):
 		return str.__new__(cls, val)
 	def __init__(self,val):
 		assert val in self._validStrings, f'"{self}" not in valid strings {self._validStrings}'
-	def value(self):
-		return str(self)
 	@classmethod
 	def valuetype(cls):
 		return str
@@ -33,8 +31,6 @@ class SimpleUnlimitedStringElement(str):
 	__slots__=()
 	def __new__(cls, val):
 		return str.__new__(cls, val)
-	def value(self):
-		return str(self)
 	@classmethod
 	def valuetype(cls):
 		return str
@@ -43,8 +39,6 @@ class SimpleUnlimitedFloatElement(float):
 	__slots__=()
 	def __new__(cls, val):
 		return float.__new__(cls, val)
-	def value(self):
-		return float(self)
 	@classmethod
 	def valuetype(cls):
 		return float
@@ -58,8 +52,6 @@ class SimpleStringElement(str):
 			assert re.fullmatch(self._regex,str(val)), f'"{str(val)}" does not fulfill regular expression ("{self._regex}")'
 		except:
 			pass
-	def value(self):
-		return str(self)
 	@classmethod
 	def valuetype(cls):
 		return str
@@ -73,8 +65,6 @@ class SimpleIntegerElement(int):
 	def __init__(self,val):
 		if isinstance(val, str):
 			assert re.fullmatch(self._regex,val), f'"{val}" does not fulfill regular expression ("{self._regex}")'
-	def value(self):
-		return int(self)
 	@classmethod
 	def valuetype(cls):
 		return int
@@ -88,11 +78,46 @@ class SimpleFloatElement(float):
 	def __init__(self,val):
 		if isinstance(val, str):
 			assert re.fullmatch(self._regex,val), f'"{val}" does not fulfill regular expression ("{self._regex}")'
-	def value(self):
-		return float(self)
 	@classmethod
 	def valuetype(cls):
 		return float
+
+class SimpleNumericalElement(float):
+	__slots__=('_valtype',)
+	def __repr__(self):
+		return repr(self._valtype(self))
+	@property
+	def __class__(self):
+		if self._valtype==int:
+			return SimpleIntegerElement
+		return SimpleFloatElement
+	def __new__(cls, val):
+		if isinstance(val, str):
+			try:
+				val=int(val,0)
+				valtype=int
+			except:
+				try:
+					val=float(val)
+					valtype=float
+				except:
+					raise ValueError('Not a valid numerical value')
+		elif isinstance(val,int):
+			valtype=int
+		elif isinstance(val,float):
+			valtype=float
+		else:
+			raise ValueError('Not a valid numerical value')
+		self=float.__new__(cls,val)
+		self._valtype=valtype
+		return self
+	def __init__(self,val):
+		if isinstance(val, str):
+			assert re.fullmatch(self._regex,val), f'"{val}" does not fulfill regular expression ("{self._regex}")'		
+	@classmethod
+	def valuetype(cls):
+		return self._valtype
+	
 
 class SimpleBoolElement(int):
 	__slots__=()
@@ -100,11 +125,12 @@ class SimpleBoolElement(int):
 		if isinstance(val, str):
 			if val in ('1','true'):
 				val=1
-			else:
-				if val not in ('0','false'):
-					assert val in ('0','false'),'Invalid boolean format'
+			elif val in ('0','false'):
 				val=0
-		assert val>=0 and val<=1, 'Invalid boolean value'
+			else:
+				raise AssertionError('Invalid boolean format')
+		else:
+			assert val>=0 and val<=1, 'Invalid boolean value'
 		return int.__new__(cls, val)
 	def __init__(self,val):
 		if isinstance(val, str):
@@ -117,8 +143,6 @@ class SimpleBoolElement(int):
 		if self==0:
 			return 'False'
 		return 'True'
-	def value(self):
-		return bool(self)
 	@classmethod
 	def valuetype(cls):
 		return bool
@@ -141,5 +165,3 @@ class Enum(enum.Enum):
 		return self._value_
 	def __repr__(self):
 		return enum.Enum.__str__(self)
-	def value(self):
-		return self

@@ -19,6 +19,7 @@ from .complexbase import *
 from .support import *
 from copy import deepcopy
 from ..autosar_r4p0 import Group
+from .. import *
 from .. import files as fileH
 
 
@@ -98,12 +99,14 @@ def _complement(cont,file):
 		keyroot=key.split('.')[0]
 		try:
 			elem=getattr(type(cont),keyroot)
-			subelement=val.find(AR_NS+elem._xmlname)
-			if subelement is not None:
-				newxml.append(deepcopy(subelement))
 		except:
-			#ignore splitkey if not exist
-			pass
+			#sheck for shortname if key does not exist
+			elem=getattr(type(cont),'shortName',None)
+			if elem is None:
+				continue
+		subelement=val.find(AR_NS+elem._xmlname)
+		if subelement is not None:
+			newxml.append(deepcopy(subelement))
 	e=type(cont)()
 	e._setxml(newxml,cont._binding,cont._parent)
 	cont._appendxml(e)
@@ -111,19 +114,6 @@ def _complement(cont,file):
 def _create(parent,element,file,val=None,newtype=None,setup=True):
 	newxml=_createxml(parent,element,file,newtype,setup=setup)
 	if val is not None:
-# 		if type(val) is ET._Element:
-# 			newxml.text=val.text
-# 			newxml.attrib.update(val.attrib)
-# 			for key in element._splitkey:
-# 				keyroot=key.split('.')[0]
-# 				try:
-# 					elem=getattr(newtype,keyroot)
-# 					subelement=val.find(AR_NS+elem._xmlname)
-# 					if subelement is not None:
-# 						newxml.append(deepcopy(subelement))
-# 				except:
-# 					#ignore splitkey if not exist
-# 					pass
 		if issubclass(newtype,Group.Referrable):
 			binding=getattr(newtype,'shortName')
 			val=binding._desttype._valueType(val)
@@ -131,9 +121,15 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 			shortName.text=str(val)
 		elif issubclass(newtype,ModelReference) and isinstance(val,Group.Referrable):
 			value='/'+'/'.join(val.path().split('.')[1:])
-			xmlname,group=next(((xmlname,group) for xmlname,group in newtype._dests.items() if isinstance(val,group)),(None,None))
-			assert xmlname is not None, f'{val} is not a valid destination for property'
 			newxml.text=value
+			xmlname=None
+			for subtype in val.__class__.__mro__[1:]:
+				try:
+					xmlname=next((xmlname for xmlname,group in newtype._dests.items() if group is subtype))
+					break
+				except:
+					pass
+			assert xmlname is not None, f'{val} is not a valid destination for property'
 			newxml.attrib['DEST']=xmlname			
 		else:
 			val=newtype._valueType(val)
@@ -149,6 +145,221 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 		e._setup()
 	return e
 		
+def _createchild_ContainerBase(self,name,selectedFile,val=None):
+	binding=getattr(type(self),name,None)
+	assert binding is not None,f'No child named {name} in {self.path()}'
+	if type(binding) is Attribute:
+		if val is not None:
+			assert selectedFile is None or len(self._xml)==1 and selectedFile==self._xml[0].base,'File selection makes it impossible to update attribute'
+			val=str(binding._valueType(val))
+			for xml in self._xml:
+				fileH.modified(xml.base)
+				xml.attrib[binding._xmlname]=val
+		return ModelNone
+	assert type(binding) in (Element,Elements), f'{name} is not a valid property of container'
+	if binding._property:
+		if val is None:
+			return ModelNone
+	else:
+		assert val is None,'Currently only support for setting values to properties'
+	if isinstance(binding._desttype,dict):
+		assert val is None,'Currently only support for setting values to properties, no array updates'
+		assert len(binding._desttype)==1, 'Cannot create arraymember when multiple member types supported and no type selected'
+		newtype=next(binding._desttype.values().__iter__())
+	else:
+		newtype=binding._desttype
+	files=iter((xml.base for xml in self._xml) if selectedFile is None else (selectedFile,))
+	newcont=_create(self,binding,next(files),val,newtype)
+	for file in files:
+		_complement(newcont,file)
+	return newcont
+ContainerBase._createchild=_createchild_ContainerBase
+
+def _set_ValueTypeBase(self,selectedFile,value):
+	toval=self._valueType(value)
+	if toval==self._value():
+		return
+	if self._binding._name=='shortName':
+		if selectedFile is not None:
+			assert selectedFile in (xml.base for xml in self._xml), 'Automat error'
+			if len(self._xml)>1:
+				raise AssertionError('Currently no support for model copy by rename')
+# 					editor=Edit(self._parent,selectedFile,self._undo)
+# 					xml=next(xml for xml in self._parent._xml if xml.base==str(selectedFile))
+# 					newxml=deepcopy(xml)
+# 					newxml.find(AR_NS+'SHORT-NAME').text=str(value)
+# 					xml.getparent().append(newxml)
+# 					editor.delete()
+# 					newchild=type(self._parent)()
+# 					newchild._setxml(newxml,self._parent._binding,self._parent._parent)
+# 					self._parent._merge(newchild,self._parent._binding._splitkey)
+# 					return
+		self._parent._unsetup()
+		for xml in self._xml:
+			fileH.modified(xml.base)
+			xml.text=value
+		self._parent._setup()
+		return
+	if selectedFile is not None:
+		assert len(self._xml)==1 and selectedFile==self._xml[0].base,'Cannot set splitted property when not all variants are updated'
+	self._unsetup()
+	if isinstance(self,ModelReference) and isinstance(value,ContainerBase):
+		xmlname=None
+		for subtype in value.__class__.__mro__:
+			if subtype in type(self)._dests.values():
+				xmlname,group=next(((xmlname,group) for xmlname,group in type(self)._dests.items() if group is subtype))
+				break
+		assert xmlname is not None, f'{value} is not a valid destination for property'
+		value='/'+'/'.join(value.path().split('.')[1:])
+		for xml in self._xml:
+			fileH.modified(xml.base)
+			xml.text=value
+			xml.attrib['DEST']=xmlname
+		self._setup()
+		return
+	for xml in self._xml:
+		fileH.modified(xml.base)
+		xml.text=str(toval)
+	self._setup()
+ValueTypeBase._set=_set_ValueTypeBase
+
+def _set_ComplexTypeBase(self,selectedFile,value):
+	raise AssertionError('Curruntly no support for setting non properties')
+ComplexTypeBase._set=_set_ComplexTypeBase
+
+def _set_EcucTextualParamValue(self,selectedFile,value):
+	#todo validate value
+	Editor(self).value=value
+Group.EcucTextualParamValue._set=_set_EcucTextualParamValue
+def _set_EcucNumericalParamValue(self,selectedFile,value):  
+	#todo validate value
+	Editor(self).value=value
+Group.EcucNumericalParamValue._set=_set_EcucNumericalParamValue
+def _set_EcucAddInfoParamValue(self,selectedFile,value):
+	#todo validate value
+	Editor(self).value=value
+Group.EcucAddInfoParamValue._set=_set_EcucAddInfoParamValue
+def _set_EcucReferenceValue(self,selectedFile,value):
+	#todo validate value
+	Editor(self).value=value
+Group.EcucReferenceValue._set=_set_EcucReferenceValue
+def _set_EcucInstanceReferenceValue(self,selectedFile,value):
+	#todo validate value
+	Editor(self).value=value
+Group.EcucInstanceReferenceValue._set=_set_EcucInstanceReferenceValue
+# def _createchild_EcucNumericalParamValue(self,name,selectedFile,val=None):
+# 	#todo: validate value
+# 	super(Group.EcucNumericalParamValue,self)._createchild(name,selectedFile,val)
+# Group.EcucNumericalParamValue._createchild=_createchild_EcucNumericalParamValue
+
+def _createchild_EcucModuleConfigurationValues(self,name,selectedFile,val=None):
+	try:
+		_def=self.definition.ref()
+		newdef=getattr(_def,name)
+		if not isinstance(newdef,Group.EcucDefinitionElement):
+			raise
+	except:
+		return super(Group.EcucModuleConfigurationValues,self)._createchild(name,selectedFile,val)
+	if val is None:
+		val=name
+	ret=self.edit(file=selectedFile).container[val]
+	ret.definition=newdef
+	return ret._instance
+Group.EcucModuleConfigurationValues._createchild=_createchild_EcucModuleConfigurationValues
+
+def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
+	try:
+		_def=self.definition.ref()
+		newdef=getattr(_def,name)
+		if not isinstance(newdef,Group.EcucDefinitionElement):
+			raise
+	except:
+		return super(Group.EcucContainerValue,self)._createchild(name,selectedFile,val)
+	if isinstance(newdef,Group.EcucContainerDef):
+		if val is None:
+			val=name
+		ret=self.edit(file=selectedFile).subContainer[val]
+		ret.definition=newdef
+		return ret._instance
+	elif isinstance(newdef,Group.EcucParameterDef):
+		assert val is not None,'Property must have value specified'
+		ret=self.edit(file=selectedFile)
+		if isinstance(newdef,Group.EcucIntegerParamDef):
+			ret=ret.parameterValue.select.EcucNumericalParamValues()[-1]
+		elif isinstance(newdef,Group.EcucEnumerationParamDef):
+			ret=ret.parameterValue.select.EcucTextualParamValues()[-1]
+		elif isinstance(newdef,Group.EcucFloatParamDef):
+			ret=ret.parameterValue.select.EcucNumericalParamValues()[-1]
+		elif isinstance(newdef,Group.EcucFunctionNameDef):
+			ret=ret.parameterValue.select.EcucTextualParamValues()[-1]
+		elif isinstance(newdef,Group.EcucLinkerSymbolDef):
+			ret=ret.parameterValue.select.EcucTextualParamValues()[-1]
+		elif isinstance(newdef,Group.EcucMultilineStringParamDef):
+			ret=ret.parameterValue.select.EcucTextualParamValues()[-1]
+		elif isinstance(newdef,Group.EcucStringParamDef):
+			ret=ret.parameterValue.select.EcucTextualParamValues()[-1]
+		elif isinstance(newdef,Group.EcucAddInfoParamDef):
+			ret=ret.parameterValue.select.EcucAddInfoParamValues()[-1]
+		elif isinstance(newdef,Group.EcucBooleanParamDef):
+			ret=ret.parameterValue.select.EcucNumericalParamValues()[-1]
+		else:
+			raise AssertionError('automat error')
+		ret.definition=newdef
+		ret.value=val
+		return ret._instance
+	elif isinstance(newdef,Group.EcucAbstractReferenceDef):
+		assert val is not None,'Property must have value specified'
+		ret=self.edit(file=selectedFile)
+		if isinstance(newdef,Group.EcucInstanceReferenceDef):
+			ret=ret.referenceValue.select.EcucInstanceReferenceValues()[-1]
+		else:
+			ret=ret.referenceValue.select.EcucReferenceValues()[-1]
+		ret.definition=newdef
+		ret.value=val
+		return ret._instance
+	else:
+		raise AssertionError('Automat error')
+Group.EcucContainerValue._createchild=_createchild_EcucContainerValue
+#todo: add value validator class
+#autosar_r4p0.NumericalValueVariationPoint._valueType=
+
+def _createchild_ElementList(self,selectedFile,val=None):
+	if isinstance(self._element._desttype,dict):
+		#assert val is None,'Currently only support for setting values to properties, no array updates'
+		newtype=self.__dict__.get('_selected')
+		if newtype==None:
+			assert len(self._element._desttype)==1, 'Cannot create arraymember when multiple member types supported and no type selected'
+			newtype=next(self._element._desttype.values().__iter__())
+		else:
+			newtype=next(t for t in self._element._desttype.values() if t.__name__==newtype)
+	else:
+		newtype=self._element._desttype
+	if self._element._property:
+		assert val is not None,'Cannot create property array memeber without value specified'
+	else:
+		assert val is None or issubclass(newtype,Group.Referrable),'Currenlty no support for setting non property array members'
+	files=iter((xml.base for xml in self._instance._xml) if selectedFile is None else (selectedFile,))
+	newcont=_create(self._instance,self._element,next(files),val,newtype)
+	for file in files:
+		_complement(newcont,file)
+	return newcont
+ElementList._createchild=_createchild_ElementList
+
+def _createchild_EcucList(self,selectedFile,val=None):
+	if isinstance(self._definition,Group.EcucContainerDef): #EcucParamConfContainerDef
+		if val is None:
+			val=str(self._definition.shortName)
+		assert val not in (str(child.shortName) for child in self._instance._children if isinstance(child,Group.Referrable))
+		ret=self._instance.edit(file=selectedFile).subContainer[val]
+		ret.definition=self._definition
+		return ret._instance
+	elif isinstance(self._definition,Group.EcucAbstractReferenceDef): #EcucReferenceDef
+		_def=self._definition
+		assert len(self)<float(default('inf')._def.upperMultiplicity),'upperMultiplicity already reached'
+		return self._instance._createchild(str(_def.shortName),selectedFile,val)
+	else:
+		todo
+EcucList._createchild=_createchild_EcucList
 
 class Editor(object):
 	__slots__=('_instance','_file','_undo')
@@ -207,55 +418,16 @@ class Editor(object):
 				for i in instance:
 					_complement(i,file)
 	def __dir__(self):
-		ret=list((d for d in object.__dir__(self) if d[0]!='_'))
+		ret=list((d for d in type.__dir__(Editor) if d[0]!='_'))
+		ret+=list((d for d in object.__dir__(self._instance) if d[0]!='_'))
 		ret+=self._instance.__dir__()
 		return list(set(ret))
 	def set(self,value):
 		vals=tuple(self._instance)
 		assert len(vals)==1,'Cannot set value to non existing element or array of elements'
 		val=vals[0]
-		assert val._binding._property,'Cannot set value to non property elements'
-		toval=val._valueType(value)
-		if toval==val.value():
-			return
-		if val._binding._name=='shortName':
-			if self._file is not None:
-				assert self._file in (xml.base for xml in val._xml), 'Automat error'
-				if len(val._xml)>1:
-					raise AssertionError('Currently no support for model copy by rename')
-# 					editor=Edit(val._parent,self._file,self._undo)
-# 					xml=next(xml for xml in val._parent._xml if xml.base==str(self._file))
-# 					newxml=deepcopy(xml)
-# 					newxml.find(AR_NS+'SHORT-NAME').text=str(value)
-# 					xml.getparent().append(newxml)
-# 					editor.delete()
-# 					newchild=type(val._parent)()
-# 					newchild._setxml(newxml,val._parent._binding,val._parent._parent)
-# 					val._parent._merge(newchild,val._parent._binding._splitkey)
-# 					return
-			val._parent._unsetup()
-			for xml in val._xml:
-				fileH.modified(xml.base)
-				xml.text=value
-			val._parent._setup()
-			return
-		if self._file is not None:
-			assert len(val._xml)==1 and self._file==val._xml[0].base,'Cannot set splitted property when not all variants are updated'
-		val._unsetup()
-		if isinstance(val,ModelReference) and isinstance(value,ContainerBase):
-			xmlname,group=next(((xmlname,group) for xmlname,group in type(val)._dests.items() if isinstance(value,group)),(None,None))
-			assert xmlname is not None, f'{value} is not a valid destination for property'
-			value='/'+'/'.join(value.path().split('.')[1:])
-			for xml in val._xml:
-				fileH.modified(xml.base)
-				xml.text=value
-				xml.attrib['DEST']=xmlname			
-			val._setup()
-			return
-		for xml in val._xml:
-			fileH.modified(xml.base)
-			xml.text=str(toval)
-		val._setup()
+		val._set(self._file,value)
+		return
 	def __getattr__(self,name):
 		ret=getattr(self._instance,name)
 		if callable(ret):
@@ -265,20 +437,15 @@ class Editor(object):
 					return Editor(res,self._file,self._undo)
 				return res
 			return op
-		elif isinstance(ret,ElementList) or isinstance(ret,ElementSelect):
-			return Editor(ret,self._file,self._undo)
-		elif type(ret) is ModelList:
+		elif isinstance(ret,ModelList) or isinstance(ret,ElementSelect):
 			return Editor(ret,self._file,self._undo)
 		elif isinstance(ret,ContainerBase):	
 			return Editor(ret,self._file,self._undo)
 		elif ret==ModelNone:
 			assert isinstance(self._instance,ContainerBase),'Automat error'
-			binding=getattr(type(self._instance),name)
-			if type(binding) is Attribute:
-				return ModelNone
-			if binding._property:
-				return ModelNone
-			ret=self._createchild(binding)
+			ret=self._instance._createchild(name,self._file)
+			if ret is ModelNone:
+				return ret
 			return Editor(ret,self._file,self._undo)
 		else:
 			return ret
@@ -289,20 +456,9 @@ class Editor(object):
 				setattr(self[0],name,value)
 				return
 			object.__setattr__(self,'_instance',self._instance.__iter__().__next__())
-		binding=getattr(type(self._instance),name)
-		if type(binding) is Attribute:
-			assert self._file is None or len(self._instance._xml)==1 and self._file==self._instance._xml[0].base,'File selection makes it impossible to update attribute'
-			val=binding._valueType(value)
-			for xml in self._instance._xml:
-				fileH.modified(xml.base)
-				xml.attrib[binding._xmlname]=str(val)
-			return
-		assert type(binding) in (Element,Elements), f'{name} is not a valid property of container'
-		assert binding._property,'Currently only support for setting values to properties'
-		assert binding._desttype is not dict,'Currently only support for setting values to properties, no array updates'
 		res=getattr(self._instance,name)
 		if res==ModelNone:
-			self._createchild(binding, value)
+			self._instance._createchild(name,self._file, value)
 		else:
 			Editor(res,self._file,self._undo).set(value)
 	def __getitem__(self,key):
@@ -326,17 +482,10 @@ class Editor(object):
 			except:
 				ret=ModelNone
 			assert isinstance(self._instance,ElementList),'Cannot create named container on this list.'
-			assert issubclass(self._instance._element._desttype.values().__iter__().__next__(),Group.Referrable), 'This element does not contain named containers'
+			#assert issubclass(self._instance._element._desttype.values().__iter__().__next__(),Group.Referrable), 'This element does not contain named containers'
 		else:
 			raise AssertionError('Index key type not supported')
-		if '_selected' in self._instance.__dict__:
-			selected=self._instance._selected
-		elif isinstance(self._instance._element._desttype,dict):
-			assert len(self._instance._element._desttype)==1,'Cannot create child without knowing type. Call select.[typename]s() to select type and then index the array'
-			selected=None
-		else:
-			selected=None			
-		res=self._createchild(self._instance._element, key, newtype=selected)
+		res=self._instance._createchild(self._file,key)
 		return Editor(res,self._file,self._undo)
 	def __setitem__(self,key,value):
 		if not isinstance(self._instance,ModelList):
@@ -352,9 +501,7 @@ class Editor(object):
 				if key > length:
 					for i in range(length,key):
 						self[i]
-				binding=self._instance._element
-				assert binding._property,'Currently no support for setting containers, only properties'
-				self._createchild(binding, value)
+				self._instance._createchild(self._file,value)
 		else:
 			raise AttributeError('Cannot index arrays with names when setting properties')
 	def delete(self):
@@ -405,7 +552,7 @@ class Editor(object):
 					model=AUTOSAR()
 					model._setxml(file._root.getroot(),None,None,sort=True)
 					ET.indent(file._root, space="  ")
-					f.write(ET.tostring(file._root, xml_declaration=True, encoding='utf-8'))#,pretty_print=True
+					f.write(ET.tostring(file._root, xml_declaration=False, encoding='utf-8', doctype='<?xml version="1.0" encoding="utf-8"?>'))#,pretty_print=True
 		if self._file:
 			savefile(self._file)
 		else:

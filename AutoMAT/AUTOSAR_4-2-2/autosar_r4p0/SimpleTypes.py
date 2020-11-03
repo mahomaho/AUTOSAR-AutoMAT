@@ -607,7 +607,7 @@ class LIFE_CYCLE_STATE__SUBTYPES_ENUM(simplebase.SimpleStringSelectionElement):
 class LIFE_CYCLE_STATE_DEFINITION_GROUP__SUBTYPES_ENUM(simplebase.SimpleStringSelectionElement):
 	_validStrings=("LIFE-CYCLE-STATE-DEFINITION-GROUP",)
 
-class LIMIT_VALUE__SIMPLE(simplebase.SimpleFloatElement):
+class LIMIT_VALUE__SIMPLE(simplebase.SimpleNumericalElement):
 	_regex="(0x[0-9a-f]+)|(0[0-7]+)|(0b[0-1]+)|(([+\-]?[1-9][0-9]+(\.[0-9]+)?|[+\-]?[0-9](\.[0-9]+)?)(E([+\-]?)[0-9]+)?)|\.0|INF|-INF|NaN"
 
 class LIN_FRAME__SUBTYPES_ENUM(simplebase.SimpleStringSelectionElement):
@@ -1866,7 +1866,7 @@ class NOTE_TYPE_ENUM__SIMPLE(simplebase.Enum):
 	other = 'OTHER', """This indicates that the note is something else. The particular type of the note shall then be specified in the label of the note."""
 	tip = 'TIP', """This indicates that the note represents which is good to know. It is similar to a hint, but focuses more to good practice than to better understanding."""
 
-class NUMERICAL_VALUE__SIMPLE(simplebase.SimpleFloatElement):
+class NUMERICAL_VALUE__SIMPLE(simplebase.SimpleNumericalElement):
 	_regex="(0x[0-9a-f]+)|(0[0-7]+)|(0b[0-1]+)|(([+\-]?[1-9][0-9]+(\.[0-9]+)?|[+\-]?[0-9](\.[0-9]+)?)(E([+\-]?)[0-9]+)?)|\.0|INF|-INF|NaN"
 
 class NV_BLOCK_NEEDS_RELIABILITY_ENUM__SIMPLE(simplebase.Enum):

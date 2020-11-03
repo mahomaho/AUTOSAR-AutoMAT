@@ -342,7 +342,10 @@ class {self.xmlname.replace('-','_')}(simplebase.SimpleStringSelectionElement):
 			base='SimpleStringElement'
 			if re.fullmatch(self.pattern,'g') is None:
 				if re.fullmatch(self.pattern,'0.1') is not None:
-					base='SimpleFloatElement'
+					if re.fullmatch(self.pattern,'0x0') is not None:
+						base='SimpleNumericalElement'
+					else:
+						base='SimpleFloatElement'
 				elif re.fullmatch(self.pattern,'-1') is not None:
 					base='SimpleIntegerElement'
 				elif re.fullmatch(self.pattern,'true') is not None:
@@ -428,7 +431,7 @@ class ComplexType:
 			attribnames.append(f'"{attrib.xmlname}":{attrib.annotation.elementname}')
 		return '{'+','.join(attribnames)+'}'
 	def generate(self):
-		baseclasses=['Group.'+Group.types[name].annotation.name for name in self.baseclasses]
+		baseclasses=['Group.'+Group.types[name].annotation.name for name in self.baseclasses.__reversed__()]
 		if self.simple:
 			simpletype=SimpleType.types[self.simpletype]
 			reftype=None
@@ -443,6 +446,8 @@ class ComplexType:
 			elif hasattr(simpletype,'_base'):
 				if simpletype._base in ('SimpleFloatElement','SimpleUnlimitedFloatElement','xsd:double'):
 					baseclasses.extend(('complexbase.FloatTypeBase','complexbase.ContainerBase'))
+				elif simpletype._base in ('SimpleNumericalElement',):
+					baseclasses.extend(('complexbase.NumericalTypeBase','complexbase.ContainerBase'))
 				elif simpletype._base in ('SimpleIntegerElement',):
 					baseclasses.extend(('complexbase.IntegerTypeBase','complexbase.ContainerBase'))
 				elif simpletype._base in ('SimpleBoolElement',):
@@ -456,10 +461,22 @@ class ComplexType:
 				baseclasses.extend(('complexbase.IntegerTypeBase','complexbase.ComplexTypeBase'))
 			elif self.annotation.name in ('BooleanValueVariationPoint',):
 				baseclasses.extend(('complexbase.BooleanTypeBase','complexbase.ComplexTypeBase'))
-			elif self.annotation.name in ('FloatValueVariationPoint','LimitValueVariationPoint','NumericalValueVariationPoint'):
+			elif self.annotation.name in ('FloatValueVariationPoint','LimitValueVariationPoint'):
 				baseclasses.extend(('complexbase.FloatTypeBase','complexbase.ComplexTypeBase'))
+			elif self.annotation.name in ('NumericalValueVariationPoint',):
+				baseclasses.extend(('complexbase.NumericalTypeBase','complexbase.ComplexTypeBase'))
 			else:
-				baseclasses.extend(('complexbase.ValueTypeBase','complexbase.ComplexTypeBase'))
+				baseclasses.extend(('complexbase.StringTypeBase','complexbase.ComplexTypeBase'))
+		elif self.annotation.name in ('EcucTextualParamValue',):
+			baseclasses.extend(('complexbase.EcucValueTypeBase','complexbase.StringTypeBase'))
+		elif self.annotation.name in ('EcucNumericalParamValue',):
+			baseclasses.extend(('complexbase.EcucValueTypeBase','complexbase.NumericalTypeBase'))
+		elif self.annotation.name in ('EcucAddInfoParamValue',):
+			baseclasses.extend(('complexbase.EcucValueTypeBase','complexbase.StringTypeBase'))
+		elif self.annotation.name in ('EcucInstanceReferenceValue',):
+			baseclasses.extend(('complexbase.EcucReferenceTypeBase','complexbase.ModelReference'))
+		elif self.annotation.name in ('EcucReferenceValue',):
+			baseclasses.extend(('complexbase.EcucReferenceTypeBase','complexbase.ModelReference'))
 		else:
 			baseclasses.append('complexbase.ComplexTypeBase')
 		printer << f'''
@@ -491,20 +508,23 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 			if self.annotation.name in ('BooleanValueVariationPoint',):
 				printer << f'''
 	_valueType=SimpleTypes.BOOLEAN__SIMPLE'''				
-			elif self.annotation.name in ('FloatValueVariationPoint','LimitValueVariationPoint','NumericalValueVariationPoint'):
+			elif self.annotation.name in ('FloatValueVariationPoint','LimitValueVariationPoint'):
 				printer << f'''
 	_valueType=SimpleTypes.FLOAT__SIMPLE'''				
+			elif self.annotation.name in ('NumericalValueVariationPoint',):
+				printer << f'''
+	_valueType=SimpleTypes.NUMERICAL_VALUE__SIMPLE'''				
 			elif self.annotation.name in ('IndexEntry','IntegerValueVariationPoint','PositiveIntegerValueVariationPoint','UnlimitedIntegerValueVariationPoint',):
 				printer << f'''
 	_valueType=SimpleTypes.INTEGER__SIMPLE'''				
 			else: 
 				printer << f'''
 	_valueType=SimpleTypes.STRING__SIMPLE'''				
-		if len(baseclasses) > 1:
+		if len(baseclasses) > 0:
 			printer << f'''
 	def __init__(self):
 		{"""
-		""".join(baseclass+'.__init__(self)' for baseclass in baseclasses[1:])}'''
+		""".join(baseclass+'.__init__(self)' for baseclass in baseclasses)}'''
 		
 	
 class Group:
