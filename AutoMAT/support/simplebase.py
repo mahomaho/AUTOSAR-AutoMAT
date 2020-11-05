@@ -160,8 +160,11 @@ class Enum(enum.Enum):
 		return cls
 	@classmethod
 	def values(cls):
-		return list(cls.__members__.values())
+		return list(cls.__members__.keys())
+	@classmethod
+	def _missing_(cls, value):
+		return cls.__members__[value]
 	def __str__(self):
-		return self._value_
+		return self.value
 	def __repr__(self):
 		return enum.Enum.__str__(self)

@@ -31,10 +31,7 @@ class ContainerBase(object):
 	def _setup(self):
 		self._instances.append(self)
 	def _unsetup(self):
-		try:
-			self._instances.remove(self)
-		except:
-			raise
+		self._instances.remove(self)
 	def _setxml(self,xml,binding,parent,sort=False):
 		self._parent=parent
 		self._valueType(xml.text)
@@ -113,17 +110,13 @@ class ValueTypeBase():
 	def __repr__(self):
 		return type(self).__name__+': '+repr(self._value())
 	def __eq__(self,other):
-		if type(other) is type(self):
-			return other is self
-		if isinstance(other,self._basetype):
-			return self._basetype(self._value())==other
-		return super()==other
+		if isinstance(other,ContainerBase):
+			return hash(other)==hash(self)
+		return self._value()==other
 	def __ne__(self,other):
-		if type(other) is type(self):
-			return other is not self
-		if isinstance(other,self._basetype):
-			return self._basetype(self._value())!=other
-		return super()!=other
+		if isinstance(other,ContainerBase):
+			return hash(other)!=hash(self)
+		return self._value()!=other
 
 class ModelReference(ValueTypeBase):
 	__slots__=()
@@ -180,6 +173,8 @@ class EnumTypeBase(ValueTypeBase):
 	def values(self):
 		''' returns all valid values supported by type'''
 		return self._valueType.values()
+	def __str__(self):
+		return self._value().name
 
 class StringTypeBase(ValueTypeBase):
 	__slots__=()
@@ -438,7 +433,6 @@ class EcucReferenceTypeBase(EcucValueTypeBase):
 		except:pass
 		return ret
 	
-
 class ElementSelect(Select):
 	def __dir__(self):
 		ret=list((e for e in object.__dir__(self) if e[0]!='_'))
@@ -751,8 +745,12 @@ class Elements(object):
 				print(f'Invalid content at {instance.path()}, object will be ignored')			
 
 class Attribute:
-	__slots__=('_valueType','_xmlname','_required','__doc__')
-	def __init__(self,valuetype,xmlname,required,doc):
+	__slots__=('_name','_numInstancesMin','_valueType','_xmlname','_required','__doc__')
+	_property=True
+	_numInstancesMax=1
+	def __init__(self,name,valuetype,xmlname,required,doc):
+		self._name=name
+		self._numInstancesMin=int(required)
 		self._valueType=valuetype
 		self._xmlname   =xmlname
 		self._required  =required

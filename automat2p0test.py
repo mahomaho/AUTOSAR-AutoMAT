@@ -85,7 +85,7 @@ print(f'It took {time.perf_counter()-starttime}s to run whole test')
 
 from PySide2.QtWidgets import QApplication, QWidget, QMainWindow,\
 	QStyledItemDelegate, QComboBox, QLineEdit, QTabWidget, QDockWidget, QTreeView,\
-	QDesktopWidget, QMenuBar
+	QDesktopWidget, QMenuBar, QListView
 from PySide2.QtCore import QAbstractItemModel, QModelIndex, QRegularExpression,\
 	QSettings, QCoreApplication, QPoint
 from PySide2.QtCore import QFile
@@ -309,8 +309,170 @@ class Delegate(QStyledItemDelegate):
 	def updateEditorGeometry(self, editor, option, index):
 		editor.setGeometry(option.rect)
 	
+class PropertyWindow(QDockWidget):
+	class ItemModel(QAbstractItemModel,QStyledItemDelegate):
+		_base=None
+		def __init__(self):
+			QAbstractItemModel.__init__(self)
+			QStyledItemDelegate.__init__(self)
+
+		def index(self, row, column , parent):
+			e=parent.internalId()
+			if e == 0:
+				cnt=row
+				for n in (d for d in dir(type(self._base)) if d[0]!='_'):
+					p=getattr(type(self._base),n)
+					if type(p) in (autosar_r4p0.complexbase.Element,autosar_r4p0.complexbase.Elements,autosar_r4p0.complexbase.Attribute) and p._property:
+						if cnt>0:
+							cnt-=1
+						else:
+							id=p
+							break
+			else:
+				e=ctypes.cast(e, ctypes.py_object).value
+				ret=self._base.__dict__[e._childname]
+				id=ret[row]
+			return self.createIndex(row, column, id)
+		def parent(self,child):
+			e=child.internalId()
+			e=ctypes.cast(e, ctypes.py_object).value
+			if type(e) in (autosar_r4p0.complexbase.Element,autosar_r4p0.complexbase.Elements,autosar_r4p0.complexbase.Attribute):
+				return QModelIndex()
+			else:
+				return self.createIndex(0, 0, e._binding)
+		def rowCount(self,parent):
+			if self._base is None:
+				return 0
+			e=parent.internalId()
+			if e==0:
+				row=0
+				for n in (d for d in dir(type(self._base)) if d[0]!='_'):
+					p=getattr(type(self._base),n)
+					if type(p) in (autosar_r4p0.complexbase.Element,autosar_r4p0.complexbase.Elements,autosar_r4p0.complexbase.Attribute) and p._property:
+						row+=1
+				return row
+			e=ctypes.cast(e, ctypes.py_object).value
+			if type(e) is autosar_r4p0.complexbase.Elements:
+				return len(getattr(self._base,e._childname))
+			return 0
+		def columnCount(self,parent):
+			return 4
+		def headerData(self,section, orientation,role):
+			if role!=Qt.DisplayRole:
+				return None
+			if orientation!=Qt.Horizontal:
+				return None
+			if section==0:
+				return 'Property'
+			if section==1:
+				return 'value'
+			if section==2:
+				return 'type'
+			if section==3:
+				return 'file'
+		def flags(self,index):
+			e=index.internalId()
+			e=ctypes.cast(e, ctypes.py_object).value
+			ret=Qt.ItemIsSelectable | Qt.ItemIsEnabled
+			if index.column()==1 and type(e) is not autosar_r4p0.complexbase.Elements:
+				return ret | Qt.ItemIsEditable
+			return ret
+		def data(self,index, role):
+			if role!=Qt.DisplayRole:
+				return None
+			e=index.internalId()
+			e=ctypes.cast(e, ctypes.py_object).value
+			if isinstance(e,autosar_r4p0.complexbase.ContainerBase):
+				if index.column()==0:
+					return None
+				if index.column()==1:
+					return str(e)
+			else:
+				if index.column()==0:
+					return e._name
+				if index.column()==1:
+					if type(e) is autosar_r4p0.complexbase.Elements:
+						return None
+					ret=e.__get__(self._base,type(self._base))
+					if ret==ModelNone:
+						return '-'
+					return str(ret)
+		def createEditor(self, parent, option, index):
+			e=index.internalId()
+			e=ctypes.cast(e, ctypes.py_object).value
+			if hasattr(e,'values'):
+				ret=QComboBox(parent)
+				ret.addItems(e.values())
+				ret.cont=e
+			else:
+				ret=QLineEdit(parent)
+				if hasattr(e.valuetype(),'_regex'):
+					rx=QRegularExpression(e.valuetype()._regex)
+					validator=QRegularExpressionValidator(rx,parent)
+					ret.setValidator(validator)
+			return ret
+		def setEditorData(self, editor, index):
+			e=index.internalId()
+			e=ctypes.cast(e, ctypes.py_object).value
+			if hasattr(editor,'setCurrentText'):
+				editor.setCurrentText(str(e))
+			else:
+				editor.setText(str(e))
+		def setModelData(self, editor, model, index):
+			e=index.internalId()
+			e=ctypes.cast(e, ctypes.py_object).value
+			from enum import Enum
+			if issubclass(e.valuetype(),Enum):
+				val=getattr(e.valuetype(),editor.currentText())
+			elif hasattr(editor,'currentText'):
+				val=e.valuetype()(editor.currentText())
+			else:
+				val=e.valuetype()(editor.text())
+			e.edit().set(val)
+		def updateEditorGeometry(self, editor, option, index):
+			editor.setGeometry(option.rect)
+				
+	def __init__(self,parent):
+		super().__init__('properties',parent)
+		self.setObjectName('property view')
+		self.setAllowedAreas(Qt.AllDockWidgetAreas)
+
+		self._treeview=QTreeView(parent)
+		self.setWidget(self._treeview)
+		self._itemmodel=self.ItemModel()
+		self._treeview.setModel(self._itemmodel)
+		self._treeview.setItemDelegate(self._itemmodel)
+		settings=QSettings()
+		settings.beginGroup('PropertyWindow')
+		self._treeview.setColumnWidth(0,settings.value('column0 width',250,int))
+		self._treeview.setColumnWidth(1,settings.value('column1 width',250,int))
+		self._treeview.setColumnWidth(2,settings.value('column2 width',250,int))
+		settings.endGroup()
+	def closeEvent(self, *args, **kwargs):
+		settings=QSettings()
+		settings.beginGroup('PropertyWindow')
+		settings.setValue('column0 width',self._treeview.columnWidth(0))
+		settings.setValue('column1 width',self._treeview.columnWidth(1))
+		settings.setValue('column2 width',self._treeview.columnWidth(2))
+		settings.endGroup()
+	
 
 class MainWindow(QMainWindow):
+	class TreeView(QTreeView):
+		def __init__(self,parent):
+			self._parent=parent
+			super().__init__()
+
+		def currentChanged(self, current, previous):
+			e=current.internalId()
+			if e==0:
+				e=None
+			else:
+				e=ctypes.cast(e, ctypes.py_object).value
+			self._parent._propertywindow._itemmodel.beginResetModel()
+			self._parent._propertywindow._itemmodel._base=e
+			self._parent._propertywindow._itemmodel.endResetModel()
+			
 	def __init__(self):
 		settings=QSettings()
 		settings.beginGroup('MainWindow')
@@ -322,19 +484,25 @@ class MainWindow(QMainWindow):
 		#QMenuBar()
 		
 		self.setTabPosition( Qt.TopDockWidgetArea , QTabWidget.North )
-		self.setDockOptions( QMainWindow.AllowNestedDocks | QMainWindow.AllowTabbedDocks )
+		self.setDockOptions( QMainWindow.AllowNestedDocks | QMainWindow.AllowTabbedDocks | QMainWindow.GroupedDragging)
 		
 		
 		mergedModelView = QDockWidget('Merged Model view')
-		self.mergedModelView=QTreeView()
+		mergedModelView.setObjectName('Merged Model view')
+		self.mergedModelView=self.TreeView(self)
 		mergedModelView.setWidget(self.mergedModelView)
 		mergedModelView.setAllowedAreas(Qt.AllDockWidgetAreas)
 		self.addDockWidget(Qt.TopDockWidgetArea, mergedModelView)
+
+		self._propertywindow=PropertyWindow(self)
+		self.addDockWidget(Qt.BottomDockWidgetArea, self._propertywindow)
+		
 		self.mergedModelView.setModel(DataModel_2())
 		self.mergedModelView.expand(self.mergedModelView.model().createIndex(0, 0, autosar))
 		
 		
 		mergedModelView2 = QDockWidget('Merged Model view 2')
+		mergedModelView2.setObjectName('Merged Model view 2')
 		self.mergedModelView2=QTreeView()
 		mergedModelView2.setWidget(self.mergedModelView2)
 		mergedModelView2.setAllowedAreas(Qt.AllDockWidgetAreas)
@@ -342,24 +510,27 @@ class MainWindow(QMainWindow):
 		self.mergedModelView2.setModel(DataModel())
 
 		settings.beginGroup('Merged Model view')
-		mergedModelView.resize(settings.value('size',self.mergedModelView.size()))
-		mergedModelView.move(settings.value('position',self.mergedModelView.pos()))
+		#mergedModelView.resize(settings.value('size',self.mergedModelView.size()))
+		#mergedModelView.move(settings.value('position',self.mergedModelView.pos()))
 		self.mergedModelView.setColumnWidth(0,settings.value('column0 width',250,int))
 		self.mergedModelView.setColumnWidth(1,settings.value('column1 width',250,int))
 		self.mergedModelView.setColumnWidth(2,settings.value('column2 width',250,int))
 		settings.endGroup()
 
 		settings.beginGroup('Merged Model view2')
-		mergedModelView2.resize(settings.value('size',self.mergedModelView2.size()))
-		mergedModelView2.move(settings.value('position',self.mergedModelView2.pos()))
-		mergedModelView2.setVisible(settings.value('visible',True,bool))
+		#mergedModelView2.resize(settings.value('size',self.mergedModelView2.size()))
+		#mergedModelView2.move(settings.value('position',self.mergedModelView2.pos()))
+		#mergedModelView2.setVisible(settings.value('visible',True,bool))
 		self.mergedModelView2.setColumnWidth(0,settings.value('column0 width',250,int))
 		self.mergedModelView2.setColumnWidth(1,settings.value('column1 width',250,int))
 		self.mergedModelView2.setColumnWidth(2,settings.value('column2 width',250,int))
 		settings.endGroup()
 		
-		settings.endGroup()
+		self.restoreGeometry(settings.value("geometry",self.saveGeometry()))
+		self.restoreState(settings.value("windowState",self.saveState()))
 		
+		settings.endGroup()
+				
 	def closeEvent(self, *args, **kwargs):
 		settings=QSettings()
 		settings.beginGroup('MainWindow')
@@ -367,22 +538,24 @@ class MainWindow(QMainWindow):
 		settings.setValue('position',self.pos())
 
 		settings.beginGroup('Merged Model view')
-		settings.setValue('size',self.mergedModelView.size())
-		settings.setValue('position',self.mergedModelView.pos())
+		#settings.setValue('size',self.mergedModelView.size())
+		#settings.setValue('position',self.mergedModelView.pos())
 		settings.setValue('column0 width',self.mergedModelView.columnWidth(0))
 		settings.setValue('column1 width',self.mergedModelView.columnWidth(1))
 		settings.setValue('column2 width',self.mergedModelView.columnWidth(2))
 		settings.endGroup()
 
 		settings.beginGroup('Merged Model view2')
-		settings.setValue('size',self.mergedModelView2.size())
-		settings.setValue('position',self.mergedModelView2.pos())
+		#settings.setValue('size',self.mergedModelView2.size())
+		#settings.setValue('position',self.mergedModelView2.pos())
 		settings.setValue('column0 width',self.mergedModelView2.columnWidth(0))
 		settings.setValue('column1 width',self.mergedModelView2.columnWidth(1))
 		settings.setValue('column2 width',self.mergedModelView2.columnWidth(2))
 		settings.endGroup()
-		
+		settings.setValue("geometry",self.saveGeometry())
+		settings.setValue("windowState",self.saveState())
 		settings.endGroup()
+		self._propertywindow.closeEvent(*args,**kwargs)
 
 app = QApplication([])
 

@@ -29,8 +29,8 @@ class ARElement(groupBase):
 
 class ARObject(groupBase):
 	"""Implicit base class of all classes in meta-model."""
-	checksum=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'S',False,"""Checksum calculated by the user's tool environment for an ArObject. May be used in an own tool environment to determine if an ArObject has changed. The checksum has no semantic meaning for an AUTOSAR model and there is no requirement for AUTOSAR tools to manage the checksum.""")
-	timestamp=complexbase.Attribute(SimpleTypes.DATE__SIMPLE,'T',False,"""Timestamp calculated by the user's tool environment for an ArObject. May be used in an own tool environment to determine the last change of an ArObject. The timestamp has no semantic meaning for an AUTOSAR model and there is no requirement for AUTOSAR tools to manage the timestamp.""")
+	checksum=complexbase.Attribute("checksum",SimpleTypes.STRING__SIMPLE,'S',False,"""Checksum calculated by the user's tool environment for an ArObject. May be used in an own tool environment to determine if an ArObject has changed. The checksum has no semantic meaning for an AUTOSAR model and there is no requirement for AUTOSAR tools to manage the checksum.""")
+	timestamp=complexbase.Attribute("timestamp",SimpleTypes.DATE__SIMPLE,'T',False,"""Timestamp calculated by the user's tool environment for an ArObject. May be used in an own tool environment to determine the last change of an ArObject. The timestamp has no semantic meaning for an AUTOSAR model and there is no requirement for AUTOSAR tools to manage the timestamp.""")
 
 class ARPackage(groupBase):
 	"""AUTOSAR package, allowing to create top level packages to structure the contained ARElements.
@@ -363,63 +363,63 @@ class Area(groupBase):
 	"""This element specifies a region in an image map. Image maps enable authors to specify regions in an object (e.g. a graphic) and to assign a specific activity to each region (e.g. load a document, launch a program etc.).
 
 For more details refer to the specification of HTML."""
-	accesskey=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ACCESSKEY',False,"""This attribute assigns an access key to an element.
+	accesskey=complexbase.Attribute("accesskey",SimpleTypes.STRING__SIMPLE,'ACCESSKEY',False,"""This attribute assigns an access key to an element.
 An access key is an individual character (e.g. \"B\") within the document character
 range. If an access key with an element assigned to it is pressed, the element comes
 into focus. The activity performed when an element comes into focus, is dependent on
 the element itself""")
-	alt=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ALT',False,"""This attribute specifies the text to be inserted as an alternative to illustrations, shapes or applets, where these
+	alt=complexbase.Attribute("alt",SimpleTypes.STRING__SIMPLE,'ALT',False,"""This attribute specifies the text to be inserted as an alternative to illustrations, shapes or applets, where these
 cannot be displayed by user agents.""")
-	class_=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'CLASS',False,"""Blank separated list of classes""")
-	coords=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'COORDS',False,"""This attribute specifies the position and shape on the screen.
+	class_=complexbase.Attribute("class_",SimpleTypes.STRING__SIMPLE,'CLASS',False,"""Blank separated list of classes""")
+	coords=complexbase.Attribute("coords",SimpleTypes.STRING__SIMPLE,'COORDS',False,"""This attribute specifies the position and shape on the screen.
 The number of values and their order depend on the geometrical figure defined.""")
-	href=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'HREF',False,"""This attribute specifies the memory location of a web resource. It is therefore able to specify a link between the current element and the target element.""")
-	nohref=complexbase.Attribute(SimpleTypes.AREA_ENUM_NOHREF__SIMPLE,'NOHREF',False,"""If this attribute is set, the Area has no associated link.""")
-	onblur=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONBLUR',False,"""The ONBLUR-Event occurs, when focus is switched away from an element. 
+	href=complexbase.Attribute("href",SimpleTypes.STRING__SIMPLE,'HREF',False,"""This attribute specifies the memory location of a web resource. It is therefore able to specify a link between the current element and the target element.""")
+	nohref=complexbase.Attribute("nohref",SimpleTypes.AREA_ENUM_NOHREF__SIMPLE,'NOHREF',False,"""If this attribute is set, the Area has no associated link.""")
+	onblur=complexbase.Attribute("onblur",SimpleTypes.STRING__SIMPLE,'ONBLUR',False,"""The ONBLUR-Event occurs, when focus is switched away from an element. 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onclick=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONCLICK',False,"""The ONCLICK-Event occurs, if the current element is clicked-on. 
+	onclick=complexbase.Attribute("onclick",SimpleTypes.STRING__SIMPLE,'ONCLICK',False,"""The ONCLICK-Event occurs, if the current element is clicked-on. 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	ondblclick=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONDBLCLICK',False,"""The ONCLICK-Event occurs, if the current element is \"double\" clicked-on. 
+	ondblclick=complexbase.Attribute("ondblclick",SimpleTypes.STRING__SIMPLE,'ONDBLCLICK',False,"""The ONCLICK-Event occurs, if the current element is \"double\" clicked-on. 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onfocus=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONFOCUS',False,"""The ONFOCUS-Event occurs, if an element comes into focus (e.g., through navigation using the tab button). 
+	onfocus=complexbase.Attribute("onfocus",SimpleTypes.STRING__SIMPLE,'ONFOCUS',False,"""The ONFOCUS-Event occurs, if an element comes into focus (e.g., through navigation using the tab button). 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onkeydown=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONKEYDOWN',False,"""The ONKEYDOWN-Event occurs, if a button on the current element is pressed down. 
+	onkeydown=complexbase.Attribute("onkeydown",SimpleTypes.STRING__SIMPLE,'ONKEYDOWN',False,"""The ONKEYDOWN-Event occurs, if a button on the current element is pressed down. 
 
 A script can be stored in this attribute to be performed in the event.""")
-	onkeypress=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONKEYPRESS',False,"""The ONKEYPRESS-Event occurs, if a button on the current element is pressed down and released. 
+	onkeypress=complexbase.Attribute("onkeypress",SimpleTypes.STRING__SIMPLE,'ONKEYPRESS',False,"""The ONKEYPRESS-Event occurs, if a button on the current element is pressed down and released. 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onkeyup=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONKEYUP',False,"""The ONKEYUP-Event occurs, if a button on the current element is released. 
+	onkeyup=complexbase.Attribute("onkeyup",SimpleTypes.STRING__SIMPLE,'ONKEYUP',False,"""The ONKEYUP-Event occurs, if a button on the current element is released. 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onmousedown=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONMOUSEDOWN',False,"""The ONMOUSEDOWN-Event occurs, if the mouse button used for clicking is held down on the current element. 
+	onmousedown=complexbase.Attribute("onmousedown",SimpleTypes.STRING__SIMPLE,'ONMOUSEDOWN',False,"""The ONMOUSEDOWN-Event occurs, if the mouse button used for clicking is held down on the current element. 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onmousemove=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONMOUSEMOVE',False,"""The ONMOUSEMOVE-Event occurs, if the mouse pointer is moved on the current 
+	onmousemove=complexbase.Attribute("onmousemove",SimpleTypes.STRING__SIMPLE,'ONMOUSEMOVE',False,"""The ONMOUSEMOVE-Event occurs, if the mouse pointer is moved on the current 
 element (i.e. it is located on the current element). 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onmouseout=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONMOUSEOUT',False,"""The ONMOUSEOUT-Event occurs, if the mouse pointer is moved from the current element.
+	onmouseout=complexbase.Attribute("onmouseout",SimpleTypes.STRING__SIMPLE,'ONMOUSEOUT',False,"""The ONMOUSEOUT-Event occurs, if the mouse pointer is moved from the current element.
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onmouseover=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONMOUSEOVER',False,"""The ONMOUSEOVER-Event occurs, if the mouse pointer is moved to the current element
+	onmouseover=complexbase.Attribute("onmouseover",SimpleTypes.STRING__SIMPLE,'ONMOUSEOVER',False,"""The ONMOUSEOVER-Event occurs, if the mouse pointer is moved to the current element
 from another location outside it. 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onmouseup=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONMOUSEUP',False,"""The ONMOUSEUP-Event occurs if the mouse button used for clicking is released on the
+	onmouseup=complexbase.Attribute("onmouseup",SimpleTypes.STRING__SIMPLE,'ONMOUSEUP',False,"""The ONMOUSEUP-Event occurs if the mouse button used for clicking is released on the
 current element. 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	shape=complexbase.Attribute(SimpleTypes.AREA_ENUM_SHAPE__SIMPLE,'SHAPE',False,"""The shape of the area. Note that in HTML this is defaulted to RECT.""")
-	style=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'STYLE',False,"""Information on the associated style""")
-	tabindex=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'TABINDEX',False,"""This attribute specifies the position of the current element in tabbing-order for the corresponding document.
+	shape=complexbase.Attribute("shape",SimpleTypes.AREA_ENUM_SHAPE__SIMPLE,'SHAPE',False,"""The shape of the area. Note that in HTML this is defaulted to RECT.""")
+	style=complexbase.Attribute("style",SimpleTypes.STRING__SIMPLE,'STYLE',False,"""Information on the associated style""")
+	tabindex=complexbase.Attribute("tabindex",SimpleTypes.STRING__SIMPLE,'TABINDEX',False,"""This attribute specifies the position of the current element in tabbing-order for the corresponding document.
 
 The value must lie between 0 and 32767. The Tabbing Order defines the sequence in which elements are focused on, when the user navigates using the keyboard.""")
-	title=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'TITLE',False,"""Title information of the Area element""")
+	title=complexbase.Attribute("title",SimpleTypes.STRING__SIMPLE,'TITLE',False,"""Title information of the Area element""")
 
 class ArgumentDataPrototype(groupBase):
 	"""An argument of an operation, much like a data element, but also carries direction information and is owned by a particular ClientServerOperation."""
@@ -533,12 +533,12 @@ class AtpType(groupBase):
 
 class AttributeValueVariationPoint(groupBase):
 	"""This class represents the ability to derive the value of the Attribute from a system constant (by SwSystemconstDependentFormula). It also provides a bindingTime."""
-	bindingTime=complexbase.Attribute(SimpleTypes.BINDING_TIME_ENUM__SIMPLE,'BINDING-TIME',False,"""This is the binding time in which the attribute value needs to be bound.
+	bindingTime=complexbase.Attribute("bindingTime",SimpleTypes.BINDING_TIME_ENUM__SIMPLE,'BINDING-TIME',False,"""This is the binding time in which the attribute value needs to be bound.
 
 If this attribute is missing, the attribute is not a variation point. In particular this means that It needs to be a single value according to the type specified in the pure model. It is an error if it is still a formula.""")
-	blueprintValue=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'BLUEPRINT-VALUE',False,"""This represents a description that documents how the value shall be defined when deriving objects from the blueprint.""")
-	sd=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'SD',False,"""This special data is provided to allow synchronization of Attribute value variation points with variant management systems. The usage is subject of agreement between the involved parties.""")
-	shortLabel=complexbase.Attribute(SimpleTypes.PRIMITIVE_IDENTIFIER__SIMPLE,'SHORT-LABEL',False,"""This allows to identify the variation point. It is also intended to allow RTE support for CompileTime Variation points.""")
+	blueprintValue=complexbase.Attribute("blueprintValue",SimpleTypes.STRING__SIMPLE,'BLUEPRINT-VALUE',False,"""This represents a description that documents how the value shall be defined when deriving objects from the blueprint.""")
+	sd=complexbase.Attribute("sd",SimpleTypes.STRING__SIMPLE,'SD',False,"""This special data is provided to allow synchronization of Attribute value variation points with variant management systems. The usage is subject of agreement between the involved parties.""")
+	shortLabel=complexbase.Attribute("shortLabel",SimpleTypes.PRIMITIVE_IDENTIFIER__SIMPLE,'SHORT-LABEL',False,"""This allows to identify the variation point. It is also intended to allow RTE support for CompileTime Variation points.""")
 
 class AutosarDataPrototype(groupBase):
 	"""Base class for prototypical roles of an AutosarDataType."""
@@ -1465,7 +1465,7 @@ class Caption(groupBase):
 
 class Chapter(groupBase):
 	"""This meta-class represents a chapter of a document. Chapters are the primary structuring element in documentation."""
-	helpEntry=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax shall be defined by the applied help system respectively help system generator.
+	helpEntry=complexbase.Attribute("helpEntry",SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax shall be defined by the applied help system respectively help system generator.
 
 Maybe it is a concatenated Identifier, but as of now we leave it as an arbitrary string.""")
 	_references=defaultdict(list)
@@ -1676,16 +1676,16 @@ In this case the collection represents an association from \"sourceElement\" to 
 
 class Colspec(groupBase):
 	"""This meta-class represents the ability to specify the properties of a column in a  table."""
-	align=complexbase.Attribute(SimpleTypes.ALIGN_ENUM__SIMPLE,'ALIGN',False,"""Specifies how the cell entries shall be horizontally aligned within the specified column.
+	align=complexbase.Attribute("align",SimpleTypes.ALIGN_ENUM__SIMPLE,'ALIGN',False,"""Specifies how the cell entries shall be horizontally aligned within the specified column.
 Default is \"LEFT\"""")
-	colname=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'COLNAME',False,"""Specifies the name of the column.""")
-	colnum=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'COLNUM',False,"""column number (allows to sort the columns).""")
-	colsep=complexbase.Attribute(SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'COLSEP',False,"""Indicates whether a line should be displayed right of this column in the column specification.""")
-	colwidth=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'COLWIDTH',False,"""Width of the column.
+	colname=complexbase.Attribute("colname",SimpleTypes.STRING__SIMPLE,'COLNAME',False,"""Specifies the name of the column.""")
+	colnum=complexbase.Attribute("colnum",SimpleTypes.STRING__SIMPLE,'COLNUM',False,"""column number (allows to sort the columns).""")
+	colsep=complexbase.Attribute("colsep",SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'COLSEP',False,"""Indicates whether a line should be displayed right of this column in the column specification.""")
+	colwidth=complexbase.Attribute("colwidth",SimpleTypes.STRING__SIMPLE,'COLWIDTH',False,"""Width of the column.
 You can enter absolute values such as 4 cm, 
 or relative values marked with * (e.g.,  2* for column widths double those of other columns with 1*).
 The unit can be added to the number in the string. Possible units are: cm, mm, px, pt.""")
-	rowsep=complexbase.Attribute(SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'ROWSEP',False,"""Indicates whether a line should be displayed at the bottom end of the cells of the column defined in the Colspec.""")
+	rowsep=complexbase.Attribute("rowsep",SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'ROWSEP',False,"""Indicates whether a line should be displayed at the bottom end of the cells of the column defined in the Colspec.""")
 
 class ComMgrUserNeeds(groupBase):
 	"""Specifies the abstract needs on the configuration of the Communication Manager for one \"user\"."""
@@ -1853,7 +1853,7 @@ class CompuContent(groupBase):
 
 class CompuGenericMath(groupBase):
 	"""This meta-class represents the ability to specify a generic formula expression."""
-	level=complexbase.Attribute(SimpleTypes.PRIMITIVE_IDENTIFIER__SIMPLE,'LEVEL',False,"""Placeholder to describe an indicator of a language level for the mathematics e.g. INFORMAL, ASAMHDO.
+	level=complexbase.Attribute("level",SimpleTypes.PRIMITIVE_IDENTIFIER__SIMPLE,'LEVEL',False,"""Placeholder to describe an indicator of a language level for the mathematics e.g. INFORMAL, ASAMHDO.
 May be refined by particular use-cases.""")
 
 class CompuMethod(groupBase):
@@ -1925,7 +1925,7 @@ The result of the expression is interpreted as a condition.
 * \"0\" represents \"false\";  
 
 * a value other than zero is considered \"true\""""
-	bindingTime=complexbase.Attribute(SimpleTypes.BINDING_TIME_ENUM__SIMPLE,'BINDING-TIME',False,"""This attribute specifies the point in time when condition may be evaluated at earliest. At this point in time all referenced system constants shall have a value.""")
+	bindingTime=complexbase.Attribute("bindingTime",SimpleTypes.BINDING_TIME_ENUM__SIMPLE,'BINDING-TIME',False,"""This attribute specifies the point in time when condition may be evaluated at earliest. At this point in time all referenced system constants shall have a value.""")
 
 class ConditionalChangeNad(groupBase):
 	"""Generates an conditional change NAD request. See LIN 2.1 protocol specification for more information."""
@@ -2271,7 +2271,7 @@ class DcmIPdu(groupBase):
 
 class DefItem(groupBase):
 	"""This represents an entry in a definition list. The defined item is specified using shortName and longName."""
-	helpEntry=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
+	helpEntry=complexbase.Attribute("helpEntry",SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
 	_references=defaultdict(list)
 	def __init__(self):
 		self._def__child=ModelNone
@@ -3362,8 +3362,8 @@ class DocRevision(groupBase):
 
 class DocumentViewSelectable(groupBase):
 	"""This meta-class represents the ability to be dedicated to a particular audience or document view."""
-	si=complexbase.Attribute(SimpleTypes.NMTOKENS_STRING__SIMPLE,'SI',False,"""This attribute allows to denote a semantic information which is used to identify documentation objects to be selected in customizable document views. It shall be defined in agreement between the involved parties.""")
-	view=complexbase.Attribute(SimpleTypes.VIEW_TOKENS__SIMPLE,'VIEW',False,"""This attribute lists the document views in which the object shall appear. If it is missing, the object appears in all document views.""")
+	si=complexbase.Attribute("si",SimpleTypes.NMTOKENS_STRING__SIMPLE,'SI',False,"""This attribute allows to denote a semantic information which is used to identify documentation objects to be selected in customizable document views. It shall be defined in agreement between the involved parties.""")
+	view=complexbase.Attribute("view",SimpleTypes.VIEW_TOKENS__SIMPLE,'VIEW',False,"""This attribute lists the document views in which the object shall appear. If it is missing, the object appears in all document views.""")
 
 class Documentation(groupBase):
 	"""This meta-class represents the ability to handle a so called standalone documentation. Standalone means, that such a documentation is not embedded in another ARElement or identifiable object.  The standalone documentation is an entity of its own which denotes its context by reference to other objects and instances."""
@@ -3928,9 +3928,9 @@ class EcucValueConfigurationClass(groupBase):
 
 class EmphasisText(groupBase):
 	"""This is an emphasized text. As a compromise it contains some rendering oriented attributes such as color and font."""
-	color=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'COLOR',False,"""This allows to recommend a color of the emphasis. It is specified bases on 6 digits RGB hex-code.""")
-	font=complexbase.Attribute(SimpleTypes.E_ENUM_FONT__SIMPLE,'FONT',False,"""This specifies the font style in which the emphasized text shall be rendered.""")
-	type=complexbase.Attribute(SimpleTypes.E_ENUM__SIMPLE,'TYPE',False,"""Indicates how the text may be emphasized. Note that this is only a proposal which can be overridden or ignored by particular formatting engines. Default is BOLD.""")
+	color=complexbase.Attribute("color",SimpleTypes.STRING__SIMPLE,'COLOR',False,"""This allows to recommend a color of the emphasis. It is specified bases on 6 digits RGB hex-code.""")
+	font=complexbase.Attribute("font",SimpleTypes.E_ENUM_FONT__SIMPLE,'FONT',False,"""This specifies the font style in which the emphasized text shall be rendered.""")
+	type=complexbase.Attribute("type",SimpleTypes.E_ENUM__SIMPLE,'TYPE',False,"""Indicates how the text may be emphasized. Note that this is only a proposal which can be overridden or ignored by particular formatting engines. Default is BOLD.""")
 	def __init__(self):
 		self._sub_child=ModelNone
 		self._sup_child=ModelNone
@@ -4056,16 +4056,16 @@ The engineering object is uniquely identified by domain+category+shortLabel+revi
 
 class Entry(groupBase):
 	"""This represents one particular table cell."""
-	align=complexbase.Attribute(SimpleTypes.ALIGN_ENUM__SIMPLE,'ALIGN',False,"""Specifies how the cell ENTRY shall be horizontally aligned.  Default is \"LEFT\"""")
-	colname=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'COLNAME',False,"""Indicate the name of the column, where the entry should appear.""")
-	colsep=complexbase.Attribute(SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'COLSEP',False,"""Indicates whether a line should be displayed end of this entry.""")
-	morerows=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'MOREROWS',False,"""Number of additional rows. Default is \"0\"""")
-	nameend=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'NAMEEND',False,"""When an entry spans multiple column this is the name of the last column.""")
-	namest=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'NAMEST',False,"""When an entry spans multiple column this is the name of the first column.""")
-	rotate=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ROTATE',False,"""Indicates if the cellcontent shall be rotated. Default is 0; 1 would rotate the contents 90 degree counterclockwise. This attribute is defined by OASIS.""")
-	rowsep=complexbase.Attribute(SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'ROWSEP',False,"""Indicates whether a line should be displayed at the bottom end of the cell.""")
-	spanname=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'SPANNAME',False,"""Capture the name of entry merging multiple columns.""")
-	valign=complexbase.Attribute(SimpleTypes.VALIGN_ENUM__SIMPLE,'VALIGN',False,"""Indicates how the content of the cell shall be aligned. Default is inherited from row or tbody, otherwise \"TOP\"""")
+	align=complexbase.Attribute("align",SimpleTypes.ALIGN_ENUM__SIMPLE,'ALIGN',False,"""Specifies how the cell ENTRY shall be horizontally aligned.  Default is \"LEFT\"""")
+	colname=complexbase.Attribute("colname",SimpleTypes.STRING__SIMPLE,'COLNAME',False,"""Indicate the name of the column, where the entry should appear.""")
+	colsep=complexbase.Attribute("colsep",SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'COLSEP',False,"""Indicates whether a line should be displayed end of this entry.""")
+	morerows=complexbase.Attribute("morerows",SimpleTypes.STRING__SIMPLE,'MOREROWS',False,"""Number of additional rows. Default is \"0\"""")
+	nameend=complexbase.Attribute("nameend",SimpleTypes.STRING__SIMPLE,'NAMEEND',False,"""When an entry spans multiple column this is the name of the last column.""")
+	namest=complexbase.Attribute("namest",SimpleTypes.STRING__SIMPLE,'NAMEST',False,"""When an entry spans multiple column this is the name of the first column.""")
+	rotate=complexbase.Attribute("rotate",SimpleTypes.STRING__SIMPLE,'ROTATE',False,"""Indicates if the cellcontent shall be rotated. Default is 0; 1 would rotate the contents 90 degree counterclockwise. This attribute is defined by OASIS.""")
+	rowsep=complexbase.Attribute("rowsep",SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'ROWSEP',False,"""Indicates whether a line should be displayed at the bottom end of the cell.""")
+	spanname=complexbase.Attribute("spanname",SimpleTypes.STRING__SIMPLE,'SPANNAME',False,"""Capture the name of entry merging multiple columns.""")
+	valign=complexbase.Attribute("valign",SimpleTypes.VALIGN_ENUM__SIMPLE,'VALIGN',False,"""Indicates how the content of the cell shall be aligned. Default is inherited from row or tbody, otherwise \"TOP\"""")
 	def __init__(self):
 		self._bgcolor_child=ModelNone
 
@@ -4798,8 +4798,8 @@ class ForbiddenSignalPath(groupBase):
 
 class ForeignModelReference(groupBase):
 	"""This meta-class represents the ability to express a late binding reference to a foreign model element. The foreign model element can be from every model. Even if it is modeled according to the association representation, it is not limited to refer to AUTOSAR model elements."""
-	base=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'BASE',False,"""This establishes the reference base.""")
-	dest=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'DEST',False,"""This attribute represents the class of the referenced model element. It is a String, since the model element can be in any model. Therefore we cannot have any assumption here.""")
+	base=complexbase.Attribute("base",SimpleTypes.NMTOKEN_STRING__SIMPLE,'BASE',False,"""This establishes the reference base.""")
+	dest=complexbase.Attribute("dest",SimpleTypes.NMTOKEN_STRING__SIMPLE,'DEST',False,"""This attribute represents the class of the referenced model element. It is a String, since the model element can be in any model. Therefore we cannot have any assumption here.""")
 	def __init__(self):
 		self._ref_child=ModelNone
 
@@ -4898,8 +4898,8 @@ class GenericEthernetFrame(groupBase):
 
 class GenericModelReference(groupBase):
 	"""This meta-class represents the ability to express a late binding reference to a model element. The model element can be from every model. Even if it is modeled according to the association representation, it is not limited to refer to AUTOSAR model elements."""
-	base=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'BASE',False,"""This establishes the reference base.""")
-	dest=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'DEST',False,"""This attribute represents the class of the referenced model element. It is a String, since the model element can be in any model. Therefore we cannot have any assumption here.""")
+	base=complexbase.Attribute("base",SimpleTypes.NMTOKEN_STRING__SIMPLE,'BASE',False,"""This establishes the reference base.""")
+	dest=complexbase.Attribute("dest",SimpleTypes.NMTOKEN_STRING__SIMPLE,'DEST',False,"""This attribute represents the class of the referenced model element. It is a String, since the model element can be in any model. Therefore we cannot have any assumption here.""")
 	def __init__(self):
 		self._ref_child=ModelNone
 
@@ -4987,33 +4987,33 @@ class GlobalTimeSlave(groupBase):
 
 class Graphic(groupBase):
 	"""This class represents an artifact containing the image to be inserted in the document"""
-	editHeight=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'EDIT-HEIGHT',False,"""Specifies the height of the graphic when it is displayed in an editor. The unit can be added to the number in the string. Possible units are:
+	editHeight=complexbase.Attribute("editHeight",SimpleTypes.STRING__SIMPLE,'EDIT-HEIGHT',False,"""Specifies the height of the graphic when it is displayed in an editor. The unit can be added to the number in the string. Possible units are:
 cm, mm, px, pt. The default unit is px.""")
-	editWidth=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'EDIT-WIDTH',False,"""Specifies the width of the graphic when it is displayed in an editor. The unit can be added to the number in the string. Possible units are:
+	editWidth=complexbase.Attribute("editWidth",SimpleTypes.STRING__SIMPLE,'EDIT-WIDTH',False,"""Specifies the width of the graphic when it is displayed in an editor. The unit can be added to the number in the string. Possible units are:
 cm, mm, px, pt. The default unit is px.""")
-	editfit=complexbase.Attribute(SimpleTypes.GRAPHIC_FIT_ENUM__SIMPLE,'EDITFIT',False,"""Specifies how the graphic shall be displayed in an editor. If the attribute is missing,""")
-	editscale=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'EDITSCALE',False,"""Set the proportional scale when displayed in an editor.""")
-	filename=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'FILENAME',False,"""Name of the file that should be displayed. This attribute is supported in ASAM FSX and kept in AUTOSAR in order to support cut and paste.""")
-	fit=complexbase.Attribute(SimpleTypes.GRAPHIC_FIT_ENUM__SIMPLE,'FIT',False,"""It determines the way in which the graphic should be inserted.
+	editfit=complexbase.Attribute("editfit",SimpleTypes.GRAPHIC_FIT_ENUM__SIMPLE,'EDITFIT',False,"""Specifies how the graphic shall be displayed in an editor. If the attribute is missing,""")
+	editscale=complexbase.Attribute("editscale",SimpleTypes.STRING__SIMPLE,'EDITSCALE',False,"""Set the proportional scale when displayed in an editor.""")
+	filename=complexbase.Attribute("filename",SimpleTypes.STRING__SIMPLE,'FILENAME',False,"""Name of the file that should be displayed. This attribute is supported in ASAM FSX and kept in AUTOSAR in order to support cut and paste.""")
+	fit=complexbase.Attribute("fit",SimpleTypes.GRAPHIC_FIT_ENUM__SIMPLE,'FIT',False,"""It determines the way in which the graphic should be inserted.
 
 Enter the attribute value \"AS-IS\" , to insert a graphic in its original dimensions.
 
 The graphic is adapted, if it is too big for the space for which it was intended. 
 Default is \"AS-IS\"""")
-	generator=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'GENERATOR',False,"""This attribute specifies the generator which is used to generate the image. 
+	generator=complexbase.Attribute("generator",SimpleTypes.NMTOKEN_STRING__SIMPLE,'GENERATOR',False,"""This attribute specifies the generator which is used to generate the image. 
 
 Use case is that when editing a documentation, a figure (to be delivered by the  modeling tool) is inserted by the authoring tool as reference (this is the role  of graphic). But the real figure maybe injected during document processing. To  be able to recognize this situation, this attribute can be applied.""")
-	height=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'HEIGHT',False,"""Define the displayed height of the figure. The unit can be added to the number in the string. Possible units are:
+	height=complexbase.Attribute("height",SimpleTypes.STRING__SIMPLE,'HEIGHT',False,"""Define the displayed height of the figure. The unit can be added to the number in the string. Possible units are:
 cm, mm, px, pt. The default unit is px.""")
-	htmlFit=complexbase.Attribute(SimpleTypes.GRAPHIC_FIT_ENUM__SIMPLE,'HTML-FIT',False,"""How to fit the graphic in an online media. Default is AS-IS.""")
-	htmlHeight=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'HTML-HEIGHT',False,"""Specifies the height of the graphic when it is displayed online. The unit can be added to the number in the string. Possible units are:
+	htmlFit=complexbase.Attribute("htmlFit",SimpleTypes.GRAPHIC_FIT_ENUM__SIMPLE,'HTML-FIT',False,"""How to fit the graphic in an online media. Default is AS-IS.""")
+	htmlHeight=complexbase.Attribute("htmlHeight",SimpleTypes.STRING__SIMPLE,'HTML-HEIGHT',False,"""Specifies the height of the graphic when it is displayed online. The unit can be added to the number in the string. Possible units are:
 cm, mm, px, pt. The default unit is px.""")
-	htmlScale=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'HTML-SCALE',False,"""Set the proportional scale when displayed online.""")
-	htmlWidth=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'HTML-WIDTH',False,"""Specifies the width of the graphic when it is displayed online. The unit can be added to the number in the string. Possible units are:
+	htmlScale=complexbase.Attribute("htmlScale",SimpleTypes.STRING__SIMPLE,'HTML-SCALE',False,"""Set the proportional scale when displayed online.""")
+	htmlWidth=complexbase.Attribute("htmlWidth",SimpleTypes.STRING__SIMPLE,'HTML-WIDTH',False,"""Specifies the width of the graphic when it is displayed online. The unit can be added to the number in the string. Possible units are:
 cm, mm, px, pt. The default unit is px.""")
-	notation=complexbase.Attribute(SimpleTypes.GRAPHIC_NOTATION_ENUM__SIMPLE,'NOTATION',False,"""This attribute captures the format used to represent the graphic.""")
-	scale=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'SCALE',False,"""In this element the dimensions of the graphic can be altered proportionally.""")
-	width=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'WIDTH',False,"""Define the displayed width of the figure. The unit can be added to the number in the string. Possible units are:
+	notation=complexbase.Attribute("notation",SimpleTypes.GRAPHIC_NOTATION_ENUM__SIMPLE,'NOTATION',False,"""This attribute captures the format used to represent the graphic.""")
+	scale=complexbase.Attribute("scale",SimpleTypes.STRING__SIMPLE,'SCALE',False,"""In this element the dimensions of the graphic can be altered proportionally.""")
+	width=complexbase.Attribute("width",SimpleTypes.STRING__SIMPLE,'WIDTH',False,"""Define the displayed width of the figure. The unit can be added to the number in the string. Possible units are:
 cm, mm, px, pt. The default unit is px.""")
 
 class HardwareConfiguration(groupBase):
@@ -5295,7 +5295,7 @@ class IdentCaption(groupBase):
 
 class Identifiable(groupBase):
 	"""Instances of this class can be referred to by their identifier (within the namespace borders). In addition to this, Identifiables are objects  which contribute significantly to the overall structure of an AUTOSAR description. In particular, Identifiables might contain Identifiables."""
-	uuid=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'UUID',False,"""The purpose of this attribute is to provide a globally unique identifier for an instance of a meta-class. The values of this attribute should be globally unique strings prefixed by the type of identifier.  For example, to include a
+	uuid=complexbase.Attribute("uuid",SimpleTypes.STRING__SIMPLE,'UUID',False,"""The purpose of this attribute is to provide a globally unique identifier for an instance of a meta-class. The values of this attribute should be globally unique strings prefixed by the type of identifier.  For example, to include a
 DCE UUID as defined by The Open Group, the UUID would be preceded by \"DCE:\". The values of this attribute may be used to support merging of different AUTOSAR models. 
 The form of the UUID (Universally Unique Identifier) is taken from a standard defined by the Open Group (was Open Software Foundation). This standard is widely used, including by Microsoft for COM (GUIDs) and by many companies for DCE, which is based on CORBA. The method for generating these 128-bit IDs is published in the standard and the effectiveness and uniqueness of the IDs is not in practice disputed.
 If the id namespace is omitted, DCE is assumed. 
@@ -5414,7 +5414,7 @@ class IncludedModeDeclarationGroupSet(groupBase):
 
 class IndentSample(groupBase):
 	"""This represents the ability to specify indentation of a labeled list by providing a sample content. This content can be measured by the rendering system in order to determine the width of indentation."""
-	itemLabelPos=complexbase.Attribute(SimpleTypes.ITEM_LABEL_POS_ENUM__SIMPLE,'ITEM-LABEL-POS',False,"""The position of the label in case the label is too long. The default is  \"NO-NEWLINE\"""")
+	itemLabelPos=complexbase.Attribute("itemLabelPos",SimpleTypes.ITEM_LABEL_POS_ENUM__SIMPLE,'ITEM-LABEL-POS',False,"""The position of the label in case the label is too long. The default is  \"NO-NEWLINE\"""")
 	def __init__(self):
 		self._l2_children=[]
 
@@ -5765,7 +5765,7 @@ class LVerbatim(groupBase):
 
 class LabeledItem(groupBase):
 	"""this represents an item of a labeled list."""
-	helpEntry=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
+	helpEntry=complexbase.Attribute("helpEntry",SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
 	def __init__(self):
 		self._itemLabel_child=ModelNone
 		self._variationPoint_child=ModelNone
@@ -5779,7 +5779,7 @@ class LabeledList(groupBase):
 
 class LanguageSpecific(groupBase):
 	"""This meta-class represents the ability to denote a particular language for which an object is applicable."""
-	l=complexbase.Attribute(SimpleTypes.L_ENUM__SIMPLE,'L',True,"""'This attribute denotes the language in which the language specific document entity is given. Note that \"FOR-ALL\" means, that the entity is applicable to all languages. It is language neutral.
+	l=complexbase.Attribute("l",SimpleTypes.L_ENUM__SIMPLE,'L',True,"""'This attribute denotes the language in which the language specific document entity is given. Note that \"FOR-ALL\" means, that the entity is applicable to all languages. It is language neutral.
 
 It follows ISO 639-1:2002 and is specified in upper case.""")
 
@@ -5842,7 +5842,7 @@ class LimitValueVariationPoint(groupBase):
 	"""This class represents the ability to express a numerical limit.  Note that this is in fact a NumericalValuationPoint but has the additional attribute intervalType.
 
 Note that the xml.name is \"LIMIT\" for backward compatibility reasons."""
-	intervalType=complexbase.Attribute(SimpleTypes.INTERVAL_TYPE_ENUM__SIMPLE,'INTERVAL-TYPE',False,"""This specifies the type of the interval. If the attribute is missing the interval shall be considered as \"CLOSED\".""")
+	intervalType=complexbase.Attribute("intervalType",SimpleTypes.INTERVAL_TYPE_ENUM__SIMPLE,'INTERVAL-TYPE',False,"""This specifies the type of the interval. If the attribute is missing the interval shall be considered as \"CLOSED\".""")
 
 class LinCluster(groupBase):
 	"""LIN specific attributes"""
@@ -6052,7 +6052,7 @@ class Linker(groupBase):
 
 class List(groupBase):
 	"""This meta-class represents the ability to express a list. The kind of list is specified in the attribute."""
-	type=complexbase.Attribute(SimpleTypes.LIST_ENUM__SIMPLE,'TYPE',False,"""The type of the list. Default is \"UNNUMBER\"""")
+	type=complexbase.Attribute("type",SimpleTypes.LIST_ENUM__SIMPLE,'TYPE',False,"""The type of the list. Default is \"UNNUMBER\"""")
 	def __init__(self):
 		self._item_children=[]
 		self._variationPoint_child=ModelNone
@@ -6079,42 +6079,42 @@ class Map(groupBase):
 	"""Image maps enable authors to specify regions of an image or object and assign a specific action to each region (e.g., retrieve a document, run a program, etc.) When the region is activated by the user, the action is executed.
 
 The class follows the html approach and is intended to support interactive documents."""
-	class_=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'CLASS',False,"""This attribute assigns a class name or set of class names to an element. Any number of elements may be assigned the same class name or set of class names. Multiple class names must be separated by white space characters. Class names are typically used to apply CSS formatting rules to an element.""")
-	name=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'NAME',False,"""This attribute assigns a name to the image map in the MAP element. This name can be used to be referenced in an HTML image through the attribute USEMAP. Although this is not actually necessary in the
+	class_=complexbase.Attribute("class_",SimpleTypes.STRING__SIMPLE,'CLASS',False,"""This attribute assigns a class name or set of class names to an element. Any number of elements may be assigned the same class name or set of class names. Multiple class names must be separated by white space characters. Class names are typically used to apply CSS formatting rules to an element.""")
+	name=complexbase.Attribute("name",SimpleTypes.NMTOKEN_STRING__SIMPLE,'NAME',False,"""This attribute assigns a name to the image map in the MAP element. This name can be used to be referenced in an HTML image through the attribute USEMAP. Although this is not actually necessary in the
 MSR model, it was inserted in order to support the MAPs which were created for HTML.""")
-	onclick=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONCLICK',False,"""The ONCLICK-Event occurs, if the current element is clicked on. A script can be stored in
+	onclick=complexbase.Attribute("onclick",SimpleTypes.STRING__SIMPLE,'ONCLICK',False,"""The ONCLICK-Event occurs, if the current element is clicked on. A script can be stored in
 this attribute to be performed in the Event.""")
-	ondblclick=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONDBLCLICK',False,"""The ONDBLCLICK-Event occurs, if the current Event is \"double\" clicked-on. 
+	ondblclick=complexbase.Attribute("ondblclick",SimpleTypes.STRING__SIMPLE,'ONDBLCLICK',False,"""The ONDBLCLICK-Event occurs, if the current Event is \"double\" clicked-on. 
 A script can be stored in this attribute to be performed in the Event.""")
-	onkeydown=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONKEYDOWN',False,"""The ONKEYDOWN-Event occurs, if a button on the current element is pressed down. 
+	onkeydown=complexbase.Attribute("onkeydown",SimpleTypes.STRING__SIMPLE,'ONKEYDOWN',False,"""The ONKEYDOWN-Event occurs, if a button on the current element is pressed down. 
 
 A script can be stored in this attribute to be performed in the event.""")
-	onkeypress=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONKEYPRESS',False,"""The ONKEYPRESS-Event occurs, if a button on the current element is pressed down and released. 
+	onkeypress=complexbase.Attribute("onkeypress",SimpleTypes.STRING__SIMPLE,'ONKEYPRESS',False,"""The ONKEYPRESS-Event occurs, if a button on the current element is pressed down and released. 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onkeyup=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONKEYUP',False,"""The ONKEYUP-Event occurs, if a button on the current element is released. 
+	onkeyup=complexbase.Attribute("onkeyup",SimpleTypes.STRING__SIMPLE,'ONKEYUP',False,"""The ONKEYUP-Event occurs, if a button on the current element is released. 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onmousedown=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONMOUSEDOWN',False,"""The ONMOUSEDOWN-Event occurs, if the mouse button used for clicking is held down on the current element. 
+	onmousedown=complexbase.Attribute("onmousedown",SimpleTypes.STRING__SIMPLE,'ONMOUSEDOWN',False,"""The ONMOUSEDOWN-Event occurs, if the mouse button used for clicking is held down on the current element. 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onmousemove=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONMOUSEMOVE',False,"""The ONMOUSEMOVE-Event occurs, if the mouse pointer is moved on the current 
+	onmousemove=complexbase.Attribute("onmousemove",SimpleTypes.STRING__SIMPLE,'ONMOUSEMOVE',False,"""The ONMOUSEMOVE-Event occurs, if the mouse pointer is moved on the current 
 element (i.e. it is located on the current element). 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onmouseout=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONMOUSEOUT',False,"""The ONMOUSEOUT-Event occurs, if the mouse pointer is moved from the current element.
+	onmouseout=complexbase.Attribute("onmouseout",SimpleTypes.STRING__SIMPLE,'ONMOUSEOUT',False,"""The ONMOUSEOUT-Event occurs, if the mouse pointer is moved from the current element.
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onmouseover=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONMOUSEOVER',False,"""The ONMOUSEOVER-Event occurs, if the mouse pointer is moved to the current element
+	onmouseover=complexbase.Attribute("onmouseover",SimpleTypes.STRING__SIMPLE,'ONMOUSEOVER',False,"""The ONMOUSEOVER-Event occurs, if the mouse pointer is moved to the current element
 from another location outside it. 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	onmouseup=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'ONMOUSEUP',False,"""The ONMOUSEUP-Event occurs if the mouse button used for clicking is released on the
+	onmouseup=complexbase.Attribute("onmouseup",SimpleTypes.STRING__SIMPLE,'ONMOUSEUP',False,"""The ONMOUSEUP-Event occurs if the mouse button used for clicking is released on the
 current element. 
 
 A script can be stored in this attribute to be performed in the Event.""")
-	style=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'STYLE',False,"""This attribute specifies formatting style information for the current element. The content of this attribute is called inline CSS. The style attribute is deprecated (considered outdated), because it fuses together content and formatting.""")
-	title=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'TITLE',False,"""This attribute offers advisory information. Some Web browsers will display this information as tooltips. Authoring tools may make this information available to users as additional information about the element.""")
+	style=complexbase.Attribute("style",SimpleTypes.STRING__SIMPLE,'STYLE',False,"""This attribute specifies formatting style information for the current element. The content of this attribute is called inline CSS. The style attribute is deprecated (considered outdated), because it fuses together content and formatting.""")
+	title=complexbase.Attribute("title",SimpleTypes.STRING__SIMPLE,'TITLE',False,"""This attribute offers advisory information. Some Web browsers will display this information as tooltips. Authoring tools may make this information available to users as additional information about the element.""")
 	def __init__(self):
 		self._area_children=[]
 
@@ -6349,7 +6349,7 @@ Even if there are inline elements, the length of the data must not be influenced
 
 class MlFigure(groupBase):
 	"""This metaclass represents the ability to embed a figure."""
-	frame=complexbase.Attribute(SimpleTypes.FRAME_ENUM__SIMPLE,'FRAME',False,"""Used to defined the frame line around a figure. It can assume the following values:
+	frame=complexbase.Attribute("frame",SimpleTypes.FRAME_ENUM__SIMPLE,'FRAME',False,"""Used to defined the frame line around a figure. It can assume the following values:
 
 * TOP - Border at the top of the figure
 * BOTTOM - Border at the bottom of the figure
@@ -6357,8 +6357,8 @@ class MlFigure(groupBase):
 * ALL - Borders all around the figure
 * SIDES - Borders at the sides of the figure
 * NONE - No borders around the figure""")
-	helpEntry=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
-	pgwide=complexbase.Attribute(SimpleTypes.PGWIDE_ENUM__SIMPLE,'PGWIDE',False,"""Used to indicate wether the figure should take the complete page width (value = \"pgwide\") or not (value = \"noPgwide\").""")
+	helpEntry=complexbase.Attribute("helpEntry",SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
+	pgwide=complexbase.Attribute("pgwide",SimpleTypes.PGWIDE_ENUM__SIMPLE,'PGWIDE',False,"""Used to indicate wether the figure should take the complete page width (value = \"pgwide\") or not (value = \"noPgwide\").""")
 	def __init__(self):
 		self._figureCaption_child=ModelNone
 		self._verbatim_child=ModelNone
@@ -6530,7 +6530,7 @@ class Modification(groupBase):
 
 class MsrQueryArg(groupBase):
 	"""This represents an argument to the query. Note that the arguments are not standardized and therefore subject to mutual agreement."""
-	si=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'SI',False,"""This denotes the name of the query argument (semantic information)""")
+	si=complexbase.Attribute("si",SimpleTypes.NMTOKEN_STRING__SIMPLE,'SI',False,"""This denotes the name of the query argument (semantic information)""")
 	def __init__(self):
 		self._arg_child=ModelNone
 
@@ -6582,7 +6582,7 @@ class MultiLanguageOverviewParagraph(groupBase):
 
 class MultiLanguageParagraph(groupBase):
 	"""This is the content model of a multilingual paragraph in a documentation."""
-	helpEntry=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
+	helpEntry=complexbase.Attribute("helpEntry",SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
 	def __init__(self):
 		self._l1_children=[]
 		self._variationPoint_child=ModelNone
@@ -6594,10 +6594,10 @@ class MultiLanguagePlainText(groupBase):
 
 class MultiLanguageVerbatim(groupBase):
 	"""This class represents multilingual Verbatim. Verbatim means, that white-space is maintained. When Verbatim is rendered in PDF or Online media, white-space is obeyed. Blanks are rendered as well as newline characters."""
-	allowBreak=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'ALLOW-BREAK',False,"""This indicates if the verbatim text might be split on multiple pages. Default is \"1\".""")
-	float=complexbase.Attribute(SimpleTypes.FLOAT_ENUM__SIMPLE,'FLOAT',False,"""Indicate whether it is allowed to break the element. The following values are allowed:""")
-	helpEntry=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
-	pgwide=complexbase.Attribute(SimpleTypes.PGWIDE_ENUM__SIMPLE,'PGWIDE',False,"""Used to indicate wether the figure should take the complete page width (value = \"pgwide\") or not (value = \"noPgwide\").""")
+	allowBreak=complexbase.Attribute("allowBreak",SimpleTypes.NMTOKEN_STRING__SIMPLE,'ALLOW-BREAK',False,"""This indicates if the verbatim text might be split on multiple pages. Default is \"1\".""")
+	float=complexbase.Attribute("float",SimpleTypes.FLOAT_ENUM__SIMPLE,'FLOAT',False,"""Indicate whether it is allowed to break the element. The following values are allowed:""")
+	helpEntry=complexbase.Attribute("helpEntry",SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
+	pgwide=complexbase.Attribute("pgwide",SimpleTypes.PGWIDE_ENUM__SIMPLE,'PGWIDE',False,"""Used to indicate wether the figure should take the complete page width (value = \"pgwide\") or not (value = \"noPgwide\").""")
 	def __init__(self):
 		self._l5_children=[]
 		self._variationPoint_child=ModelNone
@@ -6763,7 +6763,7 @@ class Note(groupBase):
 	"""This represents a note in a documentation, which may be used to highlight specific issues such as hints or caution notes.
 
 N.B., Documentation notes can be nested recursively, even if this is not really intended. In case of nested notes e.g. the note icon of inner notes might be omitted while rendering the note."""
-	noteType=complexbase.Attribute(SimpleTypes.NOTE_TYPE_ENUM__SIMPLE,'NOTE-TYPE',False,"""Type of the Note. Default is \"HINT\"""")
+	noteType=complexbase.Attribute("noteType",SimpleTypes.NOTE_TYPE_ENUM__SIMPLE,'NOTE-TYPE',False,"""Type of the Note. Default is \"HINT\"""")
 	def __init__(self):
 		self._label_child=ModelNone
 		self._variationPoint_child=ModelNone
@@ -7008,8 +7008,8 @@ class PackageableElement(groupBase):
 
 class Paginateable(groupBase):
 	"""This meta-class represents the ability to control the pagination policy when creating documents."""
-	break_=complexbase.Attribute(SimpleTypes.CHAPTER_ENUM_BREAK__SIMPLE,'BREAK',False,"""This attributes allows to specify a forced page break.""")
-	keepWithPrevious=complexbase.Attribute(SimpleTypes.KEEP_WITH_PREVIOUS_ENUM__SIMPLE,'KEEP-WITH-PREVIOUS',False,"""This attribute denotes the pagination policy. In particular it defines if the containing text block shall be kept together with the previous block.""")
+	break_=complexbase.Attribute("break_",SimpleTypes.CHAPTER_ENUM_BREAK__SIMPLE,'BREAK',False,"""This attributes allows to specify a forced page break.""")
+	keepWithPrevious=complexbase.Attribute("keepWithPrevious",SimpleTypes.KEEP_WITH_PREVIOUS_ENUM__SIMPLE,'KEEP-WITH-PREVIOUS',False,"""This attribute denotes the pagination policy. In particular it defines if the containing text block shall be kept together with the previous block.""")
 
 class ParameterAccess(groupBase):
 	"""The presence of a ParameterAccess implies that a RunnableEntity needs access to a ParameterDataPrototype."""
@@ -7656,8 +7656,8 @@ class RoughEstimateStackUsage(groupBase):
 
 class Row(groupBase):
 	"""This meta-class represents the ability to express one row in a table."""
-	rowsep=complexbase.Attribute(SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'ROWSEP',False,"""Indicates if by default a line should be displayed below the row.""")
-	valign=complexbase.Attribute(SimpleTypes.VALIGN_ENUM__SIMPLE,'VALIGN',False,"""Indicates how the cells in the rows shall be aligned. Default is inherited from tbody, otherwise it is \"TOP\"""")
+	rowsep=complexbase.Attribute("rowsep",SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'ROWSEP',False,"""Indicates if by default a line should be displayed below the row.""")
+	valign=complexbase.Attribute("valign",SimpleTypes.VALIGN_ENUM__SIMPLE,'VALIGN',False,"""Indicates how the cells in the rows shall be aligned. Default is inherited from tbody, otherwise it is \"TOP\"""")
 	def __init__(self):
 		self._entry_children=[]
 		self._variationPoint_child=ModelNone
@@ -7814,7 +7814,7 @@ class SaveConfigurationEntry(groupBase):
 
 class ScaleConstr(groupBase):
 	"""This meta-class represents the ability to specify constraints as a list of intervals (called scales)."""
-	validity=complexbase.Attribute(SimpleTypes.SCALE_CONSTR_VALIDITY_ENUM__SIMPLE,'VALIDITY',False,"""Specifies if the values defined by the scales are considered to be valid. If the attribute is missing then the default value is \"VALID\".""")
+	validity=complexbase.Attribute("validity",SimpleTypes.SCALE_CONSTR_VALIDITY_ENUM__SIMPLE,'VALIDITY',False,"""Specifies if the values defined by the scales are considered to be valid. If the attribute is missing then the default value is \"VALID\".""")
 	def __init__(self):
 		self._shortLabel_child=ModelNone
 		self._desc_child=ModelNone
@@ -7830,8 +7830,8 @@ class ScheduleTableEntry(groupBase):
 
 class Sd(groupBase):
 	"""This class represents a primitive element in a special data group."""
-	gid=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'GID',False,"""This attributes specifies an identifier. Gid comes from the SGML/XML-Term \"Generic Identifier\" which is the element name in XML. The role of this attribute is the same as the name of an XML - element.""")
-	xmlSpace=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'space',False,"""This attribute is used to signal an intention that in that element, white space should be preserved by applications. It is defined according to xml:space as declared by W3C.""")
+	gid=complexbase.Attribute("gid",SimpleTypes.NMTOKEN_STRING__SIMPLE,'GID',False,"""This attributes specifies an identifier. Gid comes from the SGML/XML-Term \"Generic Identifier\" which is the element name in XML. The role of this attribute is the same as the name of an XML - element.""")
+	xmlSpace=complexbase.Attribute("xmlSpace",SimpleTypes.STRING__SIMPLE,'space',False,"""This attribute is used to signal an intention that in that element, white space should be preserved by applications. It is defined according to xml:space as declared by W3C.""")
 	def __init__(self):
 		self._value_child=ModelNone
 
@@ -7858,7 +7858,7 @@ class SdServerConfig(groupBase):
 
 class Sdf(groupBase):
 	"""This class represents a numerical value in a special data group which may be subject to variability."""
-	gid=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'GID',False,"""This attributes specifies an identifier. Gid comes from the SGML/XML-Term \"Generic Identifier\" which is the element name in XML. The role of this attribute is the same as the name of an XML - element.""")
+	gid=complexbase.Attribute("gid",SimpleTypes.NMTOKEN_STRING__SIMPLE,'GID',False,"""This attributes specifies an identifier. Gid comes from the SGML/XML-Term \"Generic Identifier\" which is the element name in XML. The role of this attribute is the same as the name of an XML - element.""")
 	def __init__(self):
 		self._value_child=ModelNone
 
@@ -7868,7 +7868,7 @@ class Sdg(groupBase):
 Sdg can have various contents as defined by sdgContentsType. Special Data should only be used moderately since all elements should be defined in the meta-model. 
 
 Thereby SDG should be considered as a temporary solution when no explicit model is available. If an sdgCaption is available, it is possible to establish a reference to the sdg structure."""
-	gid=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'GID',False,"""This attributes specifies an identifier. Gid comes from the SGML/XML-Term \"Generic Identifier\" which is the element name in XML. The role of this attribute is the same as the name of an XML - element.""")
+	gid=complexbase.Attribute("gid",SimpleTypes.NMTOKEN_STRING__SIMPLE,'GID',False,"""This attributes specifies an identifier. Gid comes from the SGML/XML-Term \"Generic Identifier\" which is the element name in XML. The role of this attribute is the same as the name of an XML - element.""")
 	def __init__(self):
 		self._sdgCaption_child=ModelNone
 		self._sdgCaptionRef_child=ModelNone
@@ -9043,16 +9043,16 @@ class Table(groupBase):
 	"""This class implements an exchange table according to OASIS Technical Resolution TR 9503:1995.
 
 http://www.oasis-open.org/specs/a503.htm"""
-	colsep=complexbase.Attribute(SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'COLSEP',False,"""Indicates if by default a line should be drawn between the columns of this table.""")
-	float=complexbase.Attribute(SimpleTypes.FLOAT_ENUM__SIMPLE,'FLOAT',False,"""Indicate whether it is allowed to break the element.""")
-	frame=complexbase.Attribute(SimpleTypes.FRAME_ENUM__SIMPLE,'FRAME',False,"""Used to defined the frame line around a table.""")
-	helpEntry=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
-	orient=complexbase.Attribute(SimpleTypes.ORIENT_ENUM__SIMPLE,'ORIENT',False,"""Indicate whether a table should be represented as landscape or portrait. 
+	colsep=complexbase.Attribute("colsep",SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'COLSEP',False,"""Indicates if by default a line should be drawn between the columns of this table.""")
+	float=complexbase.Attribute("float",SimpleTypes.FLOAT_ENUM__SIMPLE,'FLOAT',False,"""Indicate whether it is allowed to break the element.""")
+	frame=complexbase.Attribute("frame",SimpleTypes.FRAME_ENUM__SIMPLE,'FRAME',False,"""Used to defined the frame line around a table.""")
+	helpEntry=complexbase.Attribute("helpEntry",SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
+	orient=complexbase.Attribute("orient",SimpleTypes.ORIENT_ENUM__SIMPLE,'ORIENT',False,"""Indicate whether a table should be represented as landscape or portrait. 
 - land : landscape
 - port : portrait""")
-	pgwide=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'PGWIDE',False,"""Used to indicate wether the figure should take the complete page width (value = \"pgwide\") or not (value = \"noPgwide\").""")
-	rowsep=complexbase.Attribute(SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'ROWSEP',False,"""Indicates if by default  a line should be drawn at the bottom of table rows.""")
-	tabstyle=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'TABSTYLE',False,"""Indicates an external table style.""")
+	pgwide=complexbase.Attribute("pgwide",SimpleTypes.NMTOKEN_STRING__SIMPLE,'PGWIDE',False,"""Used to indicate wether the figure should take the complete page width (value = \"pgwide\") or not (value = \"noPgwide\").""")
+	rowsep=complexbase.Attribute("rowsep",SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'ROWSEP',False,"""Indicates if by default  a line should be drawn at the bottom of table rows.""")
+	tabstyle=complexbase.Attribute("tabstyle",SimpleTypes.NMTOKEN_STRING__SIMPLE,'TABSTYLE',False,"""Indicates an external table style.""")
 	def __init__(self):
 		self._tableCaption_child=ModelNone
 		self._tgroup_children=[]
@@ -9072,7 +9072,7 @@ class TargetIPduRef(groupBase):
 
 class Tbody(groupBase):
 	"""This meta-class represents a part within a table group. Such a part can be the table head, the table body or the table foot."""
-	valign=complexbase.Attribute(SimpleTypes.VALIGN_ENUM__SIMPLE,'VALIGN',False,"""Indicates how the cells in the rows shall be aligned. Default is inherited from tbody, otherwise it is \"TOP\"""")
+	valign=complexbase.Attribute("valign",SimpleTypes.VALIGN_ENUM__SIMPLE,'VALIGN',False,"""Indicates how the cells in the rows shall be aligned. Default is inherited from tbody, otherwise it is \"TOP\"""")
 	def __init__(self):
 		self._row_children=[]
 
@@ -9111,11 +9111,11 @@ class TextValueSpecification(groupBase):
 
 class Tgroup(groupBase):
 	"""This meta-class represents the ability to denote a table section."""
-	align=complexbase.Attribute(SimpleTypes.ALIGN_ENUM__SIMPLE,'ALIGN',False,"""Specifies how the cell entries shall be horizontally aligned within the specified TGROUP.
+	align=complexbase.Attribute("align",SimpleTypes.ALIGN_ENUM__SIMPLE,'ALIGN',False,"""Specifies how the cell entries shall be horizontally aligned within the specified TGROUP.
 Default is \"LEFT\"""")
-	cols=complexbase.Attribute(SimpleTypes.INTEGER__SIMPLE,'COLS',False,"""This attribute represents the number of columns in the table.""")
-	colsep=complexbase.Attribute(SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'COLSEP',False,"""Indicates if by default a line shall be drawn between the columns of this table group.""")
-	rowsep=complexbase.Attribute(SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'ROWSEP',False,"""Indicates if by default a line shall be drawn at the bottom of the rows in this table group.""")
+	cols=complexbase.Attribute("cols",SimpleTypes.INTEGER__SIMPLE,'COLS',False,"""This attribute represents the number of columns in the table.""")
+	colsep=complexbase.Attribute("colsep",SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'COLSEP',False,"""Indicates if by default a line shall be drawn between the columns of this table group.""")
+	rowsep=complexbase.Attribute("rowsep",SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE,'ROWSEP',False,"""Indicates if by default a line shall be drawn at the bottom of the rows in this table group.""")
 	def __init__(self):
 		self._colspec_children=[]
 		self._thead_child=ModelNone
@@ -9202,7 +9202,7 @@ class Topic1(groupBase):
 	"""This meta-class represents a topic of a documentation. Topics are similar to chapters but they cannot be nested. 
 
 They also do not appear in the table of content. Topics can be used to produce intermediate headlines thus structuring a chapter internally."""
-	helpEntry=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
+	helpEntry=complexbase.Attribute("helpEntry",SimpleTypes.STRING__SIMPLE,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax must be defined by the applied help system respectively help system generator.""")
 	_references=defaultdict(list)
 	def __init__(self):
 		self._variationPoint_child=ModelNone
@@ -9419,7 +9419,7 @@ class TriggerToSignalMapping(groupBase):
 
 class Tt(groupBase):
 	"""This meta-class represents the ability to express specific technical terms.  The kind of term is denoted in the attribute \"type\"."""
-	type=complexbase.Attribute(SimpleTypes.NMTOKEN_STRING__SIMPLE,'TYPE',False,"""This attribute specifies the type of the technical term. Values are such as \"VARIABLE\" \"CALPRM\". It is no longer an enum in order to support process specific extensions.""")
+	type=complexbase.Attribute("type",SimpleTypes.NMTOKEN_STRING__SIMPLE,'TYPE',False,"""This attribute specifies the type of the technical term. Values are such as \"VARIABLE\" \"CALPRM\". It is no longer an enum in order to support process specific extensions.""")
 	def __init__(self):
 		self._term_child=ModelNone
 
@@ -9557,7 +9557,7 @@ Note that this class might be used in the extended meta-model only."""
 
 class Url(groupBase):
 	"""This meta-class specifies an Uniform Resource Locator (URL)."""
-	mimeType=complexbase.Attribute(SimpleTypes.MIME_TYPE_STRING__SIMPLE,'MIME-TYPE',False,"""this denotes the mime type of the resource located by the url.""")
+	mimeType=complexbase.Attribute("mimeType",SimpleTypes.MIME_TYPE_STRING__SIMPLE,'MIME-TYPE',False,"""this denotes the mime type of the resource located by the url.""")
 	def __init__(self):
 		self._value_child=ModelNone
 
@@ -9791,7 +9791,7 @@ class WarningIndicatorRequestedBitNeeds(groupBase):
 
 class WhitespaceControlled(groupBase):
 	"""This meta-class represents the ability to control the white-space handling  e.g. in xml serialization. This is implemented by adding the attribute \"space\"."""
-	xmlSpace=complexbase.Attribute(SimpleTypes.STRING__SIMPLE,'space',True,"""This attribute is used to signal an intention that in that element, white space should be preserved by applications. It is defined according to xml:space as declared by W3C.""")
+	xmlSpace=complexbase.Attribute("xmlSpace",SimpleTypes.STRING__SIMPLE,'space',True,"""This attribute is used to signal an intention that in that element, white space should be preserved by applications. It is defined according to xml:space as declared by W3C.""")
 
 class WorstCaseHeapUsage(groupBase):
 	"""Provides a formal worst case heap usage."""
@@ -9833,22 +9833,22 @@ class Xfile(groupBase):
 
 class Xref(groupBase):
 	"""This represents a cross-reference within documentation."""
-	resolutionPolicy=complexbase.Attribute(SimpleTypes.RESOLUTION_POLICY_ENUM__SIMPLE,'RESOLUTION-POLICY',False,"""Indicates if the content of the xref element follow a dedicated resolution policy. The default is \"NO-SLOPPY\".""")
-	showContent=complexbase.Attribute(SimpleTypes.SHOW_CONTENT_ENUM__SIMPLE,'SHOW-CONTENT',False,"""Indicates if the content of the xref element shall be rendered. The default is \"NO-SHOW-CONTENT\".""")
-	showResourceAliasName=complexbase.Attribute(SimpleTypes.SHOW_RESOURCE_ALIAS_NAME_ENUM__SIMPLE,'SHOW-RESOURCE-ALIAS-NAME',False,"""This indicates if the alias names of the referenced objects shall be rendered. This means this is some kind of backward searching: look whether there is an  alias for the referenced object, if yes, print it. 
+	resolutionPolicy=complexbase.Attribute("resolutionPolicy",SimpleTypes.RESOLUTION_POLICY_ENUM__SIMPLE,'RESOLUTION-POLICY',False,"""Indicates if the content of the xref element follow a dedicated resolution policy. The default is \"NO-SLOPPY\".""")
+	showContent=complexbase.Attribute("showContent",SimpleTypes.SHOW_CONTENT_ENUM__SIMPLE,'SHOW-CONTENT',False,"""Indicates if the content of the xref element shall be rendered. The default is \"NO-SHOW-CONTENT\".""")
+	showResourceAliasName=complexbase.Attribute("showResourceAliasName",SimpleTypes.SHOW_RESOURCE_ALIAS_NAME_ENUM__SIMPLE,'SHOW-RESOURCE-ALIAS-NAME',False,"""This indicates if the alias names of the referenced objects shall be rendered. This means this is some kind of backward searching: look whether there is an  alias for the referenced object, if yes, print it. 
 
 If there is more than one AliasNameSet, Xref might render all of those.
 
 If no alilas is found and showResourceShortName is set to NoShowShortName, then the shortName of the reference target shall be displayed. By this showResourceAliasName is similar to showResourceShortName but shows the aliasName instead of the shortName.
 
 Default is NO-SHOW-ALIAS-NAME.""")
-	showResourceCategory=complexbase.Attribute(SimpleTypes.SHOW_RESOURCE_CATEGORY_ENUM__SIMPLE,'SHOW-RESOURCE-CATEGORY',False,"""Indicates if the category of the referenced resource shall be rendered. Default is \"NO-SHOW-CATEGORY\".""")
-	showResourceLongName=complexbase.Attribute(SimpleTypes.SHOW_RESOURCE_LONG_NAME_ENUM__SIMPLE,'SHOW-RESOURCE-LONG-NAME',False,"""Indicates if the longName of the referenced resource shall be rendered. Default is \"SHOW-LONG-NAME\".""")
-	showResourceNumber=complexbase.Attribute(SimpleTypes.SHOW_RESOURCE_NUMBER_ENUM__SIMPLE,'SHOW-RESOURCE-NUMBER',False,"""Indicates if the Number of the referenced resource shall be shown. Default is \"SHOW--NUMBER\"""")
-	showResourcePage=complexbase.Attribute(SimpleTypes.SHOW_RESOURCE_PAGE_ENUM__SIMPLE,'SHOW-RESOURCE-PAGE',False,"""Indicates if the page number of the referenced resource shall be shown. Default is \"SHOW-PAGE\"""")
-	showResourceShortName=complexbase.Attribute(SimpleTypes.SHOW_RESOURCE_SHORT_NAME_ENUM__SIMPLE,'SHOW-RESOURCE-SHORT-NAME',False,"""Indicates if the shortJName of the referenced resource shall be shown. Default is \"SHOW-SHORT-NAME\"""")
-	showResourceType=complexbase.Attribute(SimpleTypes.SHOW_RESOURCE_TYPE_ENUM__SIMPLE,'SHOW-RESOURCE-TYPE',False,"""Indicates if the type of the referenced Resource shall be shown. Default is \"SHOW-TYPE\"""")
-	showSee=complexbase.Attribute(SimpleTypes.SHOW_SEE_ENUM__SIMPLE,'SHOW-SEE',False,"""Indicates if the word \"see \" shall be shown before the reference. Default is \"NO-SHOW-SEE\". Note that this is there for compatibility reasons only.""")
+	showResourceCategory=complexbase.Attribute("showResourceCategory",SimpleTypes.SHOW_RESOURCE_CATEGORY_ENUM__SIMPLE,'SHOW-RESOURCE-CATEGORY',False,"""Indicates if the category of the referenced resource shall be rendered. Default is \"NO-SHOW-CATEGORY\".""")
+	showResourceLongName=complexbase.Attribute("showResourceLongName",SimpleTypes.SHOW_RESOURCE_LONG_NAME_ENUM__SIMPLE,'SHOW-RESOURCE-LONG-NAME',False,"""Indicates if the longName of the referenced resource shall be rendered. Default is \"SHOW-LONG-NAME\".""")
+	showResourceNumber=complexbase.Attribute("showResourceNumber",SimpleTypes.SHOW_RESOURCE_NUMBER_ENUM__SIMPLE,'SHOW-RESOURCE-NUMBER',False,"""Indicates if the Number of the referenced resource shall be shown. Default is \"SHOW--NUMBER\"""")
+	showResourcePage=complexbase.Attribute("showResourcePage",SimpleTypes.SHOW_RESOURCE_PAGE_ENUM__SIMPLE,'SHOW-RESOURCE-PAGE',False,"""Indicates if the page number of the referenced resource shall be shown. Default is \"SHOW-PAGE\"""")
+	showResourceShortName=complexbase.Attribute("showResourceShortName",SimpleTypes.SHOW_RESOURCE_SHORT_NAME_ENUM__SIMPLE,'SHOW-RESOURCE-SHORT-NAME',False,"""Indicates if the shortJName of the referenced resource shall be shown. Default is \"SHOW-SHORT-NAME\"""")
+	showResourceType=complexbase.Attribute("showResourceType",SimpleTypes.SHOW_RESOURCE_TYPE_ENUM__SIMPLE,'SHOW-RESOURCE-TYPE',False,"""Indicates if the type of the referenced Resource shall be shown. Default is \"SHOW-TYPE\"""")
+	showSee=complexbase.Attribute("showSee",SimpleTypes.SHOW_SEE_ENUM__SIMPLE,'SHOW-SEE',False,"""Indicates if the word \"see \" shall be shown before the reference. Default is \"NO-SHOW-SEE\". Note that this is there for compatibility reasons only.""")
 	def __init__(self):
 		self._label1_child=ModelNone
 		self._referrable_child=ModelNone

@@ -259,6 +259,10 @@ class Element:
 				printer << f'''
 	{typen}.{name}=complexbase.Elements({typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",Autosar.{etype.annotation.name},"_{name}_children",{self.annotation.doc})'''
 		self.childref=f'"{self.xmlname}":Group.{typen}.__dict__["{name}"]'
+# 		if 'isOfType' in self.annotation.stereotypes:
+# 			printer << f'''
+# 	{typen}._isOfType={typen}.{name}'''
+		
 
 class Attrib:
 	def __init__(self,attrib):
@@ -494,7 +498,7 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 			if aname in keyword.kwlist:
 				aname+='_'
 			printer << f'''
-	{aname}=complexbase.Attribute(SimpleTypes.{attrib.xmltype[3:].replace('-','_')},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
+	{aname}=complexbase.Attribute("{aname}",SimpleTypes.{attrib.xmltype[3:].replace('-','_')},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
 		printer << f'''
 	_attribs={self.getattriblist()}'''
 
@@ -519,7 +523,7 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 	_valueType=SimpleTypes.INTEGER__SIMPLE'''				
 			else: 
 				printer << f'''
-	_valueType=SimpleTypes.STRING__SIMPLE'''				
+	_valueType=SimpleTypes.STRING__SIMPLE'''
 		if len(baseclasses) > 0:
 			printer << f'''
 	def __init__(self):
@@ -558,7 +562,7 @@ class {self.annotation.name}(groupBase):
 			if aname in keyword.kwlist:
 				aname+='_'
 			groupprinter << f'''
-	{aname}=complexbase.Attribute(SimpleTypes.{attrib.xmltype[3:].replace('-','_')},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
+	{aname}=complexbase.Attribute("{aname}",SimpleTypes.{attrib.xmltype[3:].replace('-','_')},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
 		if self.xmlname in (v[0] for v in SimpleType.types['AR:REFERRABLE--SUBTYPES-ENUM'].enumeration):
 			groupprinter << f'''
 	_references=defaultdict(list)'''
