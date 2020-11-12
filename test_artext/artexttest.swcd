@@ -1,0 +1,104 @@
+package root.artexttestpkg
+
+import AUTOSAR.Platform.BaseTypes.*
+
+int type1
+
+int impl type2
+
+int impl type3 extends uint8
+
+int impl type4 min 3 max 4 extends type3
+
+int app type5
+
+int app type6 extends type3
+
+int type7 extends type3
+
+int type8 extends uint8
+
+unitDeclaration myUnit factorSiToUnit 1000.0 offsetSiToUnit 1.0
+
+dataConstraint constr1 {
+	rule internal min 0 max 4
+	rule physical min 3.25 max 7.32
+}
+
+fixed type9 slope 2.24 bias 6.67 invalidValue 34 constraint constr1
+
+real type10 allowNaN min 3.23 max 5.66 unit myUnit 
+
+array type10[23] type11
+
+interface clientServer service interface1 {
+	error apa1 1
+	operation op possibleErrors apa1 {
+		in type1 arg1
+		inout type2 arg2
+		out type3 arg3
+	}
+	operation op1 {
+		
+	}
+}
+
+modeGroup testmodegroup initial mode1 {
+	mode1,
+	mode2
+}
+
+interface modeSwitch modeif {
+	mode testmodegroup modeingroup
+}
+
+interface param paramif {
+	param type4 param1 //initValue 0 props {implPolicy = CONST calibrationAccess = READ-WRITE}
+	param type5 param2 //initValue 7
+}
+
+interface senderReceiver service senderreceiver {
+	data type6 dataElement1 //queued props { calibrationAccess = READ-ONLY}
+	data type7 dataElement2 //initValue 55
+	data type11 dataElement3 //initValue {3.23, 4.65}
+}
+
+component application swc1 {
+	ports {
+		client port1 requires interface1
+		server port2 provides interface1
+		server port3 provides interface1
+		param port3 requires paramif
+		receiver port4 requires senderreceiver
+		sender port5 provides senderreceiver
+		//senderReceiver port6 requiresAndProvides senderreeiver
+		receiver port7 requires modeif
+		sender port8 provides modeif
+	}}
+
+internalBehavior beh1 for swc1 {
+	//var type1 myvar1
+	arTypedPerInstanceMemory type1 pim1 initValue 7
+	//perInstanceMemory pim2 "pim2type" "uint16"
+	sharedParam type3 myparam initValue 23
+	//instanceParam type3 myparam2
+	exclusiveArea exclarea1
+	exclusiveArea exclarea2
+	runnable concurrent runnable1 [0.2] in exclarea1 {
+		timingEvent 0.1 as timingevent1
+		dataReceivePoint port4.dataElement1
+		dataReadAccess port4.dataElement2
+		dataSendPoint port5.dataElement3
+		//dataWriteAccess port6.dataElement4
+		modeAccessPoint port7.modeingroup
+		serverCallPoint asynchronous /*timeOut 3.5*/ port1.*
+	}
+	runnable runnable2 [0.0] uses exclarea1,exclare2 {
+		operationInvokedEvent port2.op1
+		modeSwitchPoint port8.modeingroup as port8switchpoint
+	}
+	runnable runnable3 [0.0] {
+		modeSwitchEvent entry port7.modeingroup.mode1
+	}
+	portAPIOption port3 {type4 0}
+}

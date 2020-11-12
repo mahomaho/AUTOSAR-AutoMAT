@@ -54,6 +54,14 @@ class ContainerBase(object):
 
 	def __iter__(self):
 		return singleiterator(self)
+	def __getitem__(self,key):
+		from ..autosar_r4p0 import Group
+		if isinstance(key,int):
+			assert key==0 or key==-1,f'{self.path()} is not an array'
+			return self
+		assert isinstance(self,Group.Referrable),f'Trying to index {self.path()} with {key} which is not possible'
+		assert self.shortName.__str__()==key,f'Cannot index {self.path()} with {key}'
+		return self
 	def __len__(self):
 		return 1
 	def __bool__(self):
@@ -71,7 +79,14 @@ class ContainerBase(object):
 		from ..autosar_r4p0 import Group
 		while cont._parent is not None:
 			if isinstance(cont,Group.Identifiable):
-				names.append(cont._xml[0].find('{http://autosar.org/schema/r4.0}SHORT-NAME').text)
+				try:
+					names.append(cont._xml[0].find('{http://autosar.org/schema/r4.0}SHORT-NAME').text)
+				except:
+					child=cont._parent.__dict__[cont._binding._childname]
+					if child is cont:
+						names.append(cont._binding._name)
+					else:
+						names.append(cont._binding._name+'['+str(child.index(cont))+']')
 			else:
 				child=cont._parent.__dict__[cont._binding._childname]
 				if child is cont:
@@ -101,21 +116,25 @@ class ValueTypeBase():
 		except:
 			return ''
 	def _value(self):
-		try:
-			return self._valueType(self._xmlstr())
-		except:
-			return ModelNone
+		ret=self._xml[0].text
+		if ret is None:
+			return ''
+		return ret
+# 		try:
+# 			return self._valueType(self._xmlstr())
+# 		except:
+# 			return ModelNone
 	def __str__(self):
 		return str(self._value())
 	def __repr__(self):
 		return type(self).__name__+': '+repr(self._value())
 	def __eq__(self,other):
 		if isinstance(other,ContainerBase):
-			return hash(other)==hash(self)
+			return other is self
 		return self._value()==other
 	def __ne__(self,other):
 		if isinstance(other,ContainerBase):
-			return hash(other)!=hash(self)
+			return other is not self
 		return self._value()!=other
 
 class ModelReference(ValueTypeBase):
@@ -142,8 +161,8 @@ This primitive is used by the meta-model tools to create the references."""
 			self._dests[self.DEST]._references[self._valuepath()].remove(self)
 		except:
 			pass
-	def __hash__(self):
-		return id(self)
+	#def __hash__(self):
+	#	return id(self)
 	def values(self):
 		ret=[]
 		for group in self._dests.values():
@@ -170,6 +189,11 @@ This primitive is used by the meta-model tools to create the references."""
 class EnumTypeBase(ValueTypeBase):
 	__slots__=()
 	_basetype=str
+	def _value(self):
+		try:
+			return self._valueType(self._xmlstr())
+		except:
+			return self._valueType.values()[0]
 	def values(self):
 		''' returns all valid values supported by type'''
 		return self._valueType.values()
@@ -183,25 +207,49 @@ class StringTypeBase(ValueTypeBase):
 class IntegerTypeBase(ValueTypeBase):
 	__slots__=()
 	_basetype=int
+	def _value(self):
+		try:
+			return int(self._xml[0].text,0)
+		except:
+			return 0
 	def __int__(self):
-		return int(self._value())
+		return self._value()
 
 class BooleanTypeBase(ValueTypeBase):
 	__slots__=()
 	_basetype=int
+	def _value(self):
+		x=self._xml[0].text
+		if x in ('true','1'):
+			return True
+		return False
+		#try:
+		#	return int(,0)
+		#except:
+		#	return 0
 	def values(self):
 		return ('true','false')
 	def __bool__(self):
-		return bool(self._value())
+		return self._value()
 
 class FloatTypeBase(ValueTypeBase):
 	__slots__=()
 	_basetype=float
+	def _value(self):
+		try:
+			return float(self._xml[0].text)
+		except:
+			return 0.0
 	def __float__(self):
-		return float(self._value())
+		return self._value()
 
 class NumericalTypeBase(ValueTypeBase):
 	__slots__=()
+	def _value(self):
+		try:
+			return self._valueType(self._xmlstr())
+		except:
+			return self._valueType(0)
 	@property
 	def _basetype(self):
 		try:
@@ -211,7 +259,7 @@ class NumericalTypeBase(ValueTypeBase):
 	def __float__(self):
 		return float(self._value())
 	def __int__(self):
-		return int(self._value())
+		return self._value()
 	#def _value(self):
 	#	return self._valueType(self._xml[0].text)
 
@@ -439,17 +487,20 @@ class ElementSelect(Select):
 		ret.extend((t.__name__+'s' for t in self._contList._element._desttype.values()))
 		return list(ret)
 	def __getattr__(self,name):
-		if name[:-1] not in (t.__name__ for t in self._contList._element._desttype.values()):
+		typename=name[:-1]
+		if typename not in (t.__name__ for t in self._contList._element._desttype.values()):
 			raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'")
 		def op():
-			if self._contList._element._numInstancesMax==1 and len(self._contList)==1:
-				return next(self._contList.__iter__())
+			if self._contList._element._numInstancesMax==1:
+				child=next(self._contList.__iter__(),None)
+				if type(child).__name__==typename:
+					return child
 			def generator():
 				for cont in self._contList:
-					if type(cont).__name__==name[:-1]:
+					if type(cont).__name__==typename:
 						yield cont
 			ret=ElementList(generator,self._contList._instance,self._contList._element)
-			ret._selected=name[:-1]
+			ret._selected=typename
 			return ret
 		return op
 
@@ -475,7 +526,7 @@ class EcucList(ElementList):
 	def __getattr__(self,val):
 		if self._definition.upperMultiplicity==1 and len(self)==1:
 			return getattr(next(self.__iter__()),val)
-		return super().__getattr__(val)
+		return ModelList.__getattr__(self,val)
 	def __getitem__(self,key):
 		vals=tuple(self.__iter__())
 		assert len(vals)>0,'Cannot get item from empty list'
@@ -498,6 +549,7 @@ def _init():
 		ret.extend(str(c.shortName) for c in self._children if isinstance(c,Group.Referrable))
 		return ret
 	def __getattr__shortName(self,name):
+		#ret=next((child for child in self._children if child._xml[0].findtext('{http://autosar.org/schema/r4.0}SHORT-NAME',None)==name),None)
 		ret=next((child for child in self._children if isinstance(child,Group.Referrable) and str(child.shortName)==name),None)
 		if ret is None:
 			raise AttributeError(f'No element named {name} in {self.path()}')

@@ -43,9 +43,6 @@
                 </RUNNABLE-ENTITY>
               </RUNNABLES>
             </SWC-INTERNAL-BEHAVIOR>
-            <SWC-INTERNAL-BEHAVIOR>
-              <SHORT-NAME>mybeh</SHORT-NAME>
-            </SWC-INTERNAL-BEHAVIOR>
           </INTERNAL-BEHAVIORS>
         </APPLICATION-SW-COMPONENT-TYPE>
       </ELEMENTS>

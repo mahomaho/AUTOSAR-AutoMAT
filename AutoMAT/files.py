@@ -27,13 +27,9 @@ class File:
 	def __repr__(self):
 		return self._file
 	def __eq__(self,other):
-		if isinstance(other,File):
-			return self is other
-		return _os.path.abspath(_os.path.realpath(str(other)))==self._abspath
+		return self._file==str(other)
 	def __ne__(self,other):
-		if isinstance(other,File):
-			return self is not other
-		return _os.path.abspath(_os.path.realpath(str(other)))!=self._abspath
+		return self._file!=str(other)
 	def delete(self):
 		_os.remove(self._abspath)
 		_loadedabspath.pop(self._abspath)

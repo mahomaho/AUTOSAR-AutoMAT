@@ -212,9 +212,10 @@ class ModelList:
 		if isinstance(key,int):
 			return vals[key]
 		elif isinstance(key,slice):
-			print('todo')
+			todo
 		else:
-			return next((i for i in vals if i._matchkey(key)),ModelNone)
+			return next((i for i in vals if getattr(i,'shortName','').__str__()==key),ModelNone)
+			#return next((i for i in vals if i._matchkey(key)),ModelNone)
 	def __len__(self):
 		return sum(1 for _ in self.__iter__())
 	def __contains__(self,val):

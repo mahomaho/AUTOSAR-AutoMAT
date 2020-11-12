@@ -28,14 +28,6 @@
                 </RUNNABLE-ENTITY>
               </RUNNABLES>
             </SWC-INTERNAL-BEHAVIOR>
-            <SWC-INTERNAL-BEHAVIOR>
-              <SHORT-NAME>mybeh</SHORT-NAME>
-              <RUNNABLES>
-                <RUNNABLE-ENTITY>
-                  <SHORT-NAME>Runnable</SHORT-NAME>
-                </RUNNABLE-ENTITY>
-              </RUNNABLES>
-            </SWC-INTERNAL-BEHAVIOR>
           </INTERNAL-BEHAVIORS>
         </APPLICATION-SW-COMPONENT-TYPE>
         <IMPLEMENTATION-DATA-TYPE>

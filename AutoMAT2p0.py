@@ -157,6 +157,8 @@ class Element:
 					getelements=ComplexType.getelements
 					getattribs=ComplexType.getattribs
 					getattriblist=ComplexType.getattriblist
+					def getbaseclasses(self):
+						return self.baseclasses
 					#def getattribs(self):
 					#	return []
 				self.type=dummycomplex()
@@ -408,9 +410,17 @@ class ComplexType:
 		for attribGroup in complex.iterfind('{http://www.w3.org/2001/XMLSchema}attributeGroup'):
 			self.attribGroups.append(attribGroup.attrib['ref'])
 
+	def getbaseclasses(self):
+		ret=[]
+		for base in self.baseclasses:
+			ret.append(base)
+			group=Group.types.get(base,None)
+			if group is not None:
+				ret.extend(group.getbaseclasses())
+		return ret
 	def getelements(self):
 		ret=self.elements[:]
-		for base in self.baseclasses:
+		for base in self.getbaseclasses():
 			ret.extend(Group.types[base].elements)
 		return ret
 	def getattribs(self):
@@ -435,7 +445,7 @@ class ComplexType:
 			attribnames.append(f'"{attrib.xmlname}":{attrib.annotation.elementname}')
 		return '{'+','.join(attribnames)+'}'
 	def generate(self):
-		baseclasses=['Group.'+Group.types[name].annotation.name for name in self.baseclasses.__reversed__()]
+		baseclasses=['Group.'+Group.types[name].annotation.name for name in self.getbaseclasses().__reversed__()]
 		if self.simple:
 			simpletype=SimpleType.types[self.simpletype]
 			reftype=None
@@ -544,12 +554,23 @@ class Group:
 		self.classtogroup[self.annotation.name]=self
 		self.elements=[]
 		self.attribGroups=[]
+		self.baseclasses=[]
 		self.attrib=[]
 		self.initstr=iostream(io.StringIO())
 		for child in group.iterfind('{http://www.w3.org/2001/XMLSchema}sequence/{http://www.w3.org/2001/XMLSchema}element'):
 			self.elements.append(Element(child,self))
+		for element in itertools.chain(group.iterfind('{http://www.w3.org/2001/XMLSchema}sequence/{http://www.w3.org/2001/XMLSchema}group'),group.iterfind('{http://www.w3.org/2001/XMLSchema}sequence/{http://www.w3.org/2001/XMLSchema}choice/{http://www.w3.org/2001/XMLSchema}group')):
+			self.baseclasses.append(element.attrib['ref'])
 		for child in group.iterfind('{http://www.w3.org/2001/XMLSchema}choice/{http://www.w3.org/2001/XMLSchema}choice/{http://www.w3.org/2001/XMLSchema}element'):
 			self.elements.append(Element(child,self))
+	def getbaseclasses(self):
+		ret=[]
+		for base in self.baseclasses:
+			ret.append(base)
+			group=Group.types.get(base,None)
+			if group is not None:
+				ret.extend(group.getbaseclasses())
+		return ret
 
 	def generate(self):
 		groupprinter << f'''

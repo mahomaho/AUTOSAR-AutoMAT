@@ -482,6 +482,9 @@ class MainWindow(QMainWindow):
 		self.setWindowTitle('GoMAT')
 		
 		#QMenuBar()
+		filemenu=self.menuBar().addMenu('File')
+		projmenu=self.menuBar().addMenu('Project')
+		editprojaction=projmenu.addAction('edit')
 		
 		self.setTabPosition( Qt.TopDockWidgetArea , QTabWidget.North )
 		self.setDockOptions( QMainWindow.AllowNestedDocks | QMainWindow.AllowTabbedDocks | QMainWindow.GroupedDragging)

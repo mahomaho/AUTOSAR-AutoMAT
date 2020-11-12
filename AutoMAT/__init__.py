@@ -31,6 +31,7 @@ autosar._children=[]
 
 _ET.register_namespace('AR',"http://autosar.org/schema/r4.0")
 _schema=_ET.XMLSchema(file=_os.path.join(_os.path.dirname(__file__), './AUTOSAR_4-2-2/AUTOSAR_4-2-2.xsd'))
+_vprint=print
 
 def LoadFile(file):
 	from . import files

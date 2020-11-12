@@ -22,7 +22,6 @@ from ..autosar_r4p0 import Group
 from .. import *
 from .. import files as fileH
 
-
 def _dirmembers(cont):
 	ret=set()
 	for c in cont.__iter__():
@@ -85,7 +84,7 @@ def _createxml(cont,element,file,newtype,setup):
 	return newxml
 
 def _complement(cont,file):
-	if file in (xml.base for xml in cont._xml):
+	if str(file) in (xml.base for xml in cont._xml):
 		return
 	assert cont._parent is not None,'automat error'
 	assert cont._binding._splitable, f'current action will result in creation of a container split at {cont.path()} for a non splitable container'
@@ -202,8 +201,8 @@ def _set_ValueTypeBase(self,selectedFile,value):
 		return
 	if selectedFile is not None:
 		assert len(self._xml)==1 and selectedFile==self._xml[0].base,'Cannot set splitted property when not all variants are updated'
-	self._unsetup()
 	if isinstance(self,ModelReference) and isinstance(value,ContainerBase):
+		self._unsetup()
 		xmlname=None
 		for subtype in value.__class__.__mro__:
 			if subtype in type(self)._dests.values():
@@ -220,7 +219,7 @@ def _set_ValueTypeBase(self,selectedFile,value):
 	for xml in self._xml:
 		fileH.modified(xml.base)
 		xml.text=str(toval)
-	self._setup()
+	#self._setup()
 ValueTypeBase._set=_set_ValueTypeBase
 
 def _set_ComplexTypeBase(self,selectedFile,value):
@@ -428,12 +427,19 @@ class Editor(object):
 		val=vals[0]
 		val._set(self._file,value)
 		return
+	def __iter__(self):
+		def generator():
+			for i in self._instance.__iter__():
+				yield Editor(i,self._file,self._undo)
+		return generator()
 	def __getattr__(self,name):
 		ret=getattr(self._instance,name)
 		if callable(ret):
 			def op(*args,**kwargs):
 				res=ret(*args,**kwargs)
 				if issubclass(type(res),ModelList) or issubclass(type(res),ContainerBase): # use subclass instead of isinstance to handle edit call
+					if issubclass(type(res),ElementList) and res._element._numInstancesMax==1 and res._selected is not None:
+						res=Editor(res._instance,self._file,self._undo)._createchild(res._element,newtype=res._selected)
 					return Editor(res,self._file,self._undo)
 				return res
 			return op
@@ -456,14 +462,22 @@ class Editor(object):
 				setattr(self[0],name,value)
 				return
 			object.__setattr__(self,'_instance',self._instance.__iter__().__next__())
+		binding=getattr(type(self._instance),name,None)
+		if isinstance(binding,Attribute):
+			value=binding._valueType(value).__str__()
+			assert self._file is None or len(self._xml)==1 and self._file==self._xml[0].base,'Cannot update attribute when file specified on splitted model'			
+			for xml in self._xml:
+				xml.attrib[binding._xmlname]=value
+				fileH.modified(xml.base)
+			return
 		res=getattr(self._instance,name)
 		if res==ModelNone:
 			self._instance._createchild(name,self._file, value)
 		else:
 			Editor(res,self._file,self._undo).set(value)
 	def __getitem__(self,key):
-		if not isinstance(self._instance,ModelList):
-			raise AttributeError('Object is not a list')
+		#if not isinstance(self._instance,ModelList):
+		#	raise AttributeError('Object is not a list')
 		if isinstance(key,int):
 			length=len(self._instance)
 			if key >=0 and key < length:

@@ -1886,11 +1886,15 @@ class Caption(Group.Caption,Group.MultilanguageReferrable,Group.Referrable,Group
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Chapter(Group.Chapter,Group.Paginateable,Group.DocumentViewSelectable,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class Chapter(Group.ChapterOrMsrQuery,Group.TopicOrMsrQuery,Group.ChapterContent,Group.ChapterModel,Group.Chapter,Group.Paginateable,Group.DocumentViewSelectable,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents a chapter of a document. Chapters are the primary structuring element in documentation."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid,"SI":Group.DocumentViewSelectable.si,"VIEW":Group.DocumentViewSelectable.view,"BREAK":Group.Paginateable.break_,"KEEP-WITH-PREVIOUS":Group.Paginateable.keepWithPrevious,"HELP-ENTRY":Group.Chapter.helpEntry}
 	def __init__(self):
+		Group.ChapterOrMsrQuery.__init__(self)
+		Group.TopicOrMsrQuery.__init__(self)
+		Group.ChapterContent.__init__(self)
+		Group.ChapterModel.__init__(self)
 		Group.Chapter.__init__(self)
 		Group.Paginateable.__init__(self)
 		Group.DocumentViewSelectable.__init__(self)
@@ -1909,7 +1913,7 @@ class ChapterContent(Group.ChapterContent,Group.ARObject,complexbase.ComplexType
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class ChapterModel(Group.ChapterModel,Group.ARObject,complexbase.ComplexTypeBase):
+class ChapterModel(Group.ChapterOrMsrQuery,Group.TopicOrMsrQuery,Group.ChapterContent,Group.ChapterModel,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This is the basic content model of a chapter except the Chapter title. This can be utilized in general chapters as well as in predefined chapters.
 
 A chapter has content on three levels:
@@ -1922,6 +1926,9 @@ A chapter has content on three levels:
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	def __init__(self):
+		Group.ChapterOrMsrQuery.__init__(self)
+		Group.TopicOrMsrQuery.__init__(self)
+		Group.ChapterContent.__init__(self)
 		Group.ChapterModel.__init__(self)
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
@@ -2338,20 +2345,24 @@ class CompositionSwComponentType(Group.CompositionSwComponentType,Group.SwCompon
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Compu(Group.Compu,Group.ARObject,complexbase.ComplexTypeBase):
+class Compu(Group.CompuScales,Group.Compu,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents the ability to express one particular computation."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	def __init__(self):
+		Group.CompuScales.__init__(self)
 		Group.Compu.__init__(self)
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class CompuConst(Group.CompuConst,Group.ARObject,complexbase.ComplexTypeBase):
+class CompuConst(Group.CompuConstTextContent,Group.CompuConstNumericContent,Group.CompuConstFormulaContent,Group.CompuConst,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents the fact that the value of a computation method scale is constant."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	def __init__(self):
+		Group.CompuConstTextContent.__init__(self)
+		Group.CompuConstNumericContent.__init__(self)
+		Group.CompuConstFormulaContent.__init__(self)
 		Group.CompuConst.__init__(self)
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
@@ -2435,11 +2446,13 @@ class CompuRationalCoeffs(Group.CompuRationalCoeffs,Group.ARObject,complexbase.C
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class CompuScale(Group.CompuScale,Group.ARObject,complexbase.ComplexTypeBase):
+class CompuScale(Group.CompuScaleRationalFormula,Group.CompuScaleConstantContents,Group.CompuScale,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents the ability to specify one segment of a segmented computation method."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	def __init__(self):
+		Group.CompuScaleRationalFormula.__init__(self)
+		Group.CompuScaleConstantContents.__init__(self)
 		Group.CompuScale.__init__(self)
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
@@ -6147,11 +6160,12 @@ class EndToEndTransformationISignalPropsConditional(Group.EndToEndTransformation
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Entry(Group.Entry,Group.ARObject,complexbase.ComplexTypeBase):
+class Entry(Group.DocumentationBlock,Group.Entry,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This represents one particular table cell."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"ALIGN":Group.Entry.align,"COLNAME":Group.Entry.colname,"COLSEP":Group.Entry.colsep,"MOREROWS":Group.Entry.morerows,"NAMEEND":Group.Entry.nameend,"NAMEST":Group.Entry.namest,"ROTATE":Group.Entry.rotate,"ROWSEP":Group.Entry.rowsep,"SPANNAME":Group.Entry.spanname,"VALIGN":Group.Entry.valign}
 	def __init__(self):
+		Group.DocumentationBlock.__init__(self)
 		Group.Entry.__init__(self)
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
@@ -8095,11 +8109,12 @@ class Ipv6DhcpServerConfiguration(Group.Ipv6DhcpServerConfiguration,Group.Descri
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Item(Group.Item,Group.Paginateable,Group.DocumentViewSelectable,Group.ARObject,complexbase.ComplexTypeBase):
+class Item(Group.DocumentationBlock,Group.Item,Group.Paginateable,Group.DocumentViewSelectable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents one particular item in a list."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"SI":Group.DocumentViewSelectable.si,"VIEW":Group.DocumentViewSelectable.view,"BREAK":Group.Paginateable.break_,"KEEP-WITH-PREVIOUS":Group.Paginateable.keepWithPrevious}
 	def __init__(self):
+		Group.DocumentationBlock.__init__(self)
 		Group.Item.__init__(self)
 		Group.Paginateable.__init__(self)
 		Group.DocumentViewSelectable.__init__(self)
@@ -8354,11 +8369,12 @@ class LVerbatim(Group.LVerbatim,Group.MixedContentForVerbatim,Group.WhitespaceCo
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class LabeledItem(Group.LabeledItem,Group.Paginateable,Group.DocumentViewSelectable,Group.ARObject,complexbase.ComplexTypeBase):
+class LabeledItem(Group.DocumentationBlock,Group.LabeledItem,Group.Paginateable,Group.DocumentViewSelectable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""this represents an item of a labeled list."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"SI":Group.DocumentViewSelectable.si,"VIEW":Group.DocumentViewSelectable.view,"BREAK":Group.Paginateable.break_,"KEEP-WITH-PREVIOUS":Group.Paginateable.keepWithPrevious,"HELP-ENTRY":Group.LabeledItem.helpEntry}
 	def __init__(self):
+		Group.DocumentationBlock.__init__(self)
 		Group.LabeledItem.__init__(self)
 		Group.Paginateable.__init__(self)
 		Group.DocumentViewSelectable.__init__(self)
@@ -9603,13 +9619,14 @@ class NonqueuedSenderComSpec(Group.NonqueuedSenderComSpec,Group.SenderComSpec,Gr
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Note(Group.Note,Group.Paginateable,Group.DocumentViewSelectable,Group.ARObject,complexbase.ComplexTypeBase):
+class Note(Group.DocumentationBlock,Group.Note,Group.Paginateable,Group.DocumentViewSelectable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This represents a note in a documentation, which may be used to highlight specific issues such as hints or caution notes.
 
 N.B., Documentation notes can be nested recursively, even if this is not really intended. In case of nested notes e.g. the note icon of inner notes might be omitted while rendering the note."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"SI":Group.DocumentViewSelectable.si,"VIEW":Group.DocumentViewSelectable.view,"BREAK":Group.Paginateable.break_,"KEEP-WITH-PREVIOUS":Group.Paginateable.keepWithPrevious,"NOTE-TYPE":Group.Note.noteType}
 	def __init__(self):
+		Group.DocumentationBlock.__init__(self)
 		Group.Note.__init__(self)
 		Group.Paginateable.__init__(self)
 		Group.DocumentViewSelectable.__init__(self)
@@ -10486,11 +10503,15 @@ class PostBuildVariantCriterionValueSet(Group.PostBuildVariantCriterionValueSet,
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class PredefinedChapter(Group.PredefinedChapter,Group.ARObject,complexbase.ComplexTypeBase):
+class PredefinedChapter(Group.ChapterOrMsrQuery,Group.TopicOrMsrQuery,Group.ChapterContent,Group.ChapterModel,Group.PredefinedChapter,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This represents a predefined chapter."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	def __init__(self):
+		Group.ChapterOrMsrQuery.__init__(self)
+		Group.TopicOrMsrQuery.__init__(self)
+		Group.ChapterContent.__init__(self)
+		Group.ChapterModel.__init__(self)
 		Group.PredefinedChapter.__init__(self)
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
@@ -10510,11 +10531,15 @@ class PredefinedVariant(Group.PredefinedVariant,Group.ARElement,Group.Packageabl
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class PrmChar(Group.PrmChar,Group.ARObject,complexbase.ComplexTypeBase):
+class PrmChar(Group.PrmCharTextualContents,Group.PrmCharMinTypMax,Group.PrmCharAbsTol,Group.PrmCharNumericalContents,Group.PrmChar,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This metaclass represents the ability to express the characteristics of one particular parameter. It can be exressed as numerical or as text parameter (provided as subclasses of PrmCharContents)"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	def __init__(self):
+		Group.PrmCharTextualContents.__init__(self)
+		Group.PrmCharMinTypMax.__init__(self)
+		Group.PrmCharAbsTol.__init__(self)
+		Group.PrmCharNumericalContents.__init__(self)
 		Group.PrmChar.__init__(self)
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
@@ -10539,11 +10564,13 @@ class PrmCharMinTypMax(Group.PrmCharMinTypMax,Group.PrmCharNumericalValue,Group.
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class PrmCharNumericalContents(Group.PrmCharNumericalContents,Group.PrmCharContents,Group.ARObject,complexbase.ComplexTypeBase):
+class PrmCharNumericalContents(Group.PrmCharMinTypMax,Group.PrmCharAbsTol,Group.PrmCharNumericalContents,Group.PrmCharContents,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This metaclass represents the fact that it is a numerical parameter."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	def __init__(self):
+		Group.PrmCharMinTypMax.__init__(self)
+		Group.PrmCharAbsTol.__init__(self)
 		Group.PrmCharNumericalContents.__init__(self)
 		Group.PrmCharContents.__init__(self)
 		Group.ARObject.__init__(self)
@@ -11165,7 +11192,7 @@ class Sdf(Group.Sdf,Group.ARObject,complexbase.ComplexTypeBase):
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Sdg(Group.Sdg,Group.ARObject,complexbase.ComplexTypeBase):
+class Sdg(Group.SdgContents,Group.Sdg,Group.ARObject,complexbase.ComplexTypeBase):
 	"""Sdg (SpecialDataGroup) is a generic model which can be used to keep arbitrary information which is not explicitly modeled in the meta-model. 
 
 Sdg can have various contents as defined by sdgContentsType. Special Data should only be used moderately since all elements should be defined in the meta-model. 
@@ -11174,6 +11201,7 @@ Thereby SDG should be considered as a temporary solution when no explicit model 
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"GID":Group.Sdg.gid}
 	def __init__(self):
+		Group.SdgContents.__init__(self)
 		Group.Sdg.__init__(self)
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
@@ -11728,11 +11756,12 @@ The ECU is equipped with a fixed calculation algorithm. Parameters for the algor
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class SwAxisGrouped(Group.SwAxisGrouped,Group.SwCalprmAxisTypeProps,Group.ARObject,complexbase.ComplexTypeBase):
+class SwAxisGrouped(Group.SwCalprmRefProxy,Group.SwAxisGrouped,Group.SwCalprmAxisTypeProps,Group.ARObject,complexbase.ComplexTypeBase):
 	"""An SwAxisGrouped is an axis which is shared between multiple calibration parameters."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	def __init__(self):
+		Group.SwCalprmRefProxy.__init__(self)
 		Group.SwAxisGrouped.__init__(self)
 		Group.SwCalprmAxisTypeProps.__init__(self)
 		Group.ARObject.__init__(self)
@@ -11765,12 +11794,13 @@ Instead, the algorithm is described verbally but the parameters are specified fo
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class SwBaseType(Group.SwBaseType,Group.BaseType,Group.ARElement,Group.PackageableElement,Group.CollectableElement,Group.AtpBlueprintable,Group.AtpBlueprint,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class SwBaseType(Group.SwBaseType,Group.BaseTypeDirectDefinition,Group.BaseType,Group.ARElement,Group.PackageableElement,Group.CollectableElement,Group.AtpBlueprintable,Group.AtpBlueprint,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents a base type used within ECU software."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
 	def __init__(self):
 		Group.SwBaseType.__init__(self)
+		Group.BaseTypeDirectDefinition.__init__(self)
 		Group.BaseType.__init__(self)
 		Group.ARElement.__init__(self)
 		Group.PackageableElement.__init__(self)
@@ -11952,11 +11982,12 @@ class SwRecordLayout(Group.SwRecordLayout,Group.ARElement,Group.PackageableEleme
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class SwRecordLayoutGroup(Group.SwRecordLayoutGroup,Group.ARObject,complexbase.ComplexTypeBase):
+class SwRecordLayoutGroup(Group.SwRecordLayoutGroupContent,Group.SwRecordLayoutGroup,Group.ARObject,complexbase.ComplexTypeBase):
 	"""Specifies how a record layout is set up. Using SwRecordLayoutGroup it recursively models iterations through axis values. The subelement swRecordLayoutGroupContentType may reference other SwRecordLayouts, SwRecordLayoutVs and SwRecordLayoutGroups for the modeled record layout."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	def __init__(self):
+		Group.SwRecordLayoutGroupContent.__init__(self)
 		Group.SwRecordLayoutGroup.__init__(self)
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
@@ -12882,13 +12913,14 @@ class TimingEvent(Group.TimingEvent,Group.RTEEvent,Group.AtpStructureElement,Gro
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Topic1(Group.Topic1,Group.Paginateable,Group.DocumentViewSelectable,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class Topic1(Group.TopicContentOrMsrQuery,Group.Topic1,Group.Paginateable,Group.DocumentViewSelectable,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents a topic of a documentation. Topics are similar to chapters but they cannot be nested. 
 
 They also do not appear in the table of content. Topics can be used to produce intermediate headlines thus structuring a chapter internally."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid,"SI":Group.DocumentViewSelectable.si,"VIEW":Group.DocumentViewSelectable.view,"BREAK":Group.Paginateable.break_,"KEEP-WITH-PREVIOUS":Group.Paginateable.keepWithPrevious,"HELP-ENTRY":Group.Topic1.helpEntry}
 	def __init__(self):
+		Group.TopicContentOrMsrQuery.__init__(self)
 		Group.Topic1.__init__(self)
 		Group.Paginateable.__init__(self)
 		Group.DocumentViewSelectable.__init__(self)
@@ -12956,7 +12988,7 @@ class TpPort(Group.TpPort,Group.ARObject,complexbase.ComplexTypeBase):
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class TraceableText(Group.TraceableText,Group.Traceable,Group.Paginateable,Group.DocumentViewSelectable,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class TraceableText(Group.DocumentationBlock,Group.TraceableText,Group.Traceable,Group.Paginateable,Group.DocumentViewSelectable,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents the ability to denote a traceable text item such as requirements etc.
 
 The following approach appliles:
@@ -12967,6 +12999,7 @@ The following approach appliles:
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid,"SI":Group.DocumentViewSelectable.si,"VIEW":Group.DocumentViewSelectable.view,"BREAK":Group.Paginateable.break_,"KEEP-WITH-PREVIOUS":Group.Paginateable.keepWithPrevious}
 	def __init__(self):
+		Group.DocumentationBlock.__init__(self)
 		Group.TraceableText.__init__(self)
 		Group.Traceable.__init__(self)
 		Group.Paginateable.__init__(self)
@@ -13572,11 +13605,12 @@ class UserDefinedTransformationISignalPropsConditional(Group.UserDefinedTransfor
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class ValueGroup(Group.ValueGroup,Group.ARObject,complexbase.ComplexTypeBase):
+class ValueGroup(Group.SwValues,Group.ValueGroup,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This element enables valules  to be grouped. It can be used to perform row and column-orientated groupings, so that these can be rendered properly e.g. as a table."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	def __init__(self):
+		Group.SwValues.__init__(self)
 		Group.ValueGroup.__init__(self)
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
@@ -31506,9 +31540,9 @@ CanTpConnection._xmlchildren={"ADDRESSING-FORMAT":Group.CanTpConnection.__dict__
 CanTpEcu._xmlchildren={"CYCLE-TIME-MAIN-FUNCTION":Group.CanTpEcu.__dict__["cycleTimeMainFunction"],"ECU-INSTANCE-REF":Group.CanTpEcu.__dict__["ecuInstance"],"VARIATION-POINT":Group.CanTpEcu.__dict__["variationPoint"]}
 CanTpNode._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"CONNECTOR-REF":Group.CanTpNode.__dict__["connector"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"MAX-FC-WAIT":Group.CanTpNode.__dict__["maxFcWait"],"ST-MIN":Group.CanTpNode.__dict__["stMin"],"TIMEOUT-AR":Group.CanTpNode.__dict__["timeoutAr"],"TIMEOUT-AS":Group.CanTpNode.__dict__["timeoutAs"],"TP-ADDRESS-REF":Group.CanTpNode.__dict__["tpAddress"],"VARIATION-POINT":Group.CanTpNode.__dict__["variationPoint"]}
 Caption._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"]}
-Chapter._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"VARIATION-POINT":Group.Chapter.__dict__["variationPoint"]}
+Chapter._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"PRMS":Group.ChapterContent.__dict__["prms"],"TOPIC-1":Group.TopicOrMsrQuery.__dict__["topic1"],"MSR-QUERY-TOPIC-1":Group.TopicOrMsrQuery.__dict__["msrQueryTopic1"],"CHAPTER":Group.ChapterOrMsrQuery.__dict__["chapter"],"MSR-QUERY-CHAPTER":Group.ChapterOrMsrQuery.__dict__["msrQueryChapter"],"VARIATION-POINT":Group.Chapter.__dict__["variationPoint"]}
 ChapterContent._xmlchildren={"PRMS":Group.ChapterContent.__dict__["prms"]}
-ChapterModel._xmlchildren={}
+ChapterModel._xmlchildren={"PRMS":Group.ChapterContent.__dict__["prms"],"TOPIC-1":Group.TopicOrMsrQuery.__dict__["topic1"],"MSR-QUERY-TOPIC-1":Group.TopicOrMsrQuery.__dict__["msrQueryTopic1"],"CHAPTER":Group.ChapterOrMsrQuery.__dict__["chapter"],"MSR-QUERY-CHAPTER":Group.ChapterOrMsrQuery.__dict__["msrQueryChapter"]}
 ChapterOrMsrQuery._xmlchildren={"CHAPTER":Group.ChapterOrMsrQuery.__dict__["chapter"],"MSR-QUERY-CHAPTER":Group.ChapterOrMsrQuery.__dict__["msrQueryChapter"]}
 ClientComSpec._xmlchildren={"OPERATION-REF":Group.ClientComSpec.__dict__["operation"],"TRANSFORMATION-COM-SPEC-PROPSS":Group.ClientComSpec.__dict__["transformationComSpecProps"]}
 ClientIdDefinition._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"CLIENT-ID":Group.ClientIdDefinition.__dict__["clientId"],"CLIENT-SERVER-OPERATION-IREF":Group.ClientIdDefinition.__dict__["clientServerOperation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"VARIATION-POINT":Group.ClientIdDefinition.__dict__["variationPoint"]}
@@ -31543,8 +31577,8 @@ ComponentInSystemInstanceRef._xmlchildren={"CONTEXT-COMPOSITION-REF":Group.Compo
 ComponentSeparation._xmlchildren={"INTRODUCTION":Group.MappingConstraint.__dict__["introduction"],"MAPPING-SCOPE":Group.ComponentSeparation.__dict__["mappingScope"],"SEPARATED-COMPONENT-IREFS":Group.ComponentSeparation.__dict__["separatedComponent"],"VARIATION-POINT":Group.MappingConstraint.__dict__["variationPoint"]}
 CompositeNetworkRepresentation._xmlchildren={"LEAF-ELEMENT-IREF":Group.CompositeNetworkRepresentation.__dict__["leafElement"],"NETWORK-REPRESENTATION":Group.CompositeNetworkRepresentation.__dict__["networkRepresentation"]}
 CompositionSwComponentType._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"SW-COMPONENT-DOCUMENTATIONS":Group.SwComponentType.__dict__["swComponentDocumentation"],"BLUEPRINT-POLICYS":Group.AtpBlueprint.__dict__["blueprintPolicy"],"COMPONENTS":Group.CompositionSwComponentType.__dict__["component"],"CONNECTORS":Group.CompositionSwComponentType.__dict__["connector"],"CONSISTENCY-NEEDSS":Group.SwComponentType.__dict__["consistencyNeeds"],"CONSTANT-VALUE-MAPPING-REFS":Group.CompositionSwComponentType.__dict__["constantValueMapping"],"DATA-TYPE-MAPPING-REFS":Group.CompositionSwComponentType.__dict__["dataTypeMapping"],"INSTANTIATION-RTE-EVENT-PROPSS":Group.CompositionSwComponentType.__dict__["instantiationRTEEventProps"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"PORT-GROUPS":Group.SwComponentType.__dict__["portGroup"],"PORTS":Group.SwComponentType.__dict__["port"],"SHORT-NAME-PATTERN":Group.AtpBlueprint.__dict__["shortNamePattern"],"UNIT-GROUP-REFS":Group.SwComponentType.__dict__["unitGroup"],"VARIATION-POINT":Group.PackageableElement.__dict__["variationPoint"]}
-Compu._xmlchildren={"COMPU-DEFAULT-VALUE":Group.Compu.__dict__["compuDefaultValue"]}
-CompuConst._xmlchildren={}
+Compu._xmlchildren={"COMPU-SCALES":Group.CompuScales.__dict__["compuScale"],"COMPU-DEFAULT-VALUE":Group.Compu.__dict__["compuDefaultValue"]}
+CompuConst._xmlchildren={"VT":Group.CompuConstTextContent.__dict__["vt"],"VF":Group.CompuConstFormulaContent.__dict__["vf"],"V":Group.CompuConstNumericContent.__dict__["v"]}
 CompuConstFormulaContent._xmlchildren={"VF":Group.CompuConstFormulaContent.__dict__["vf"]}
 CompuConstNumericContent._xmlchildren={"V":Group.CompuConstNumericContent.__dict__["v"]}
 CompuConstTextContent._xmlchildren={"VT":Group.CompuConstTextContent.__dict__["vt"]}
@@ -31552,7 +31586,7 @@ CompuGenericMath._xmlchildren={}
 CompuMethod._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"BLUEPRINT-POLICYS":Group.AtpBlueprint.__dict__["blueprintPolicy"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"SHORT-NAME-PATTERN":Group.AtpBlueprint.__dict__["shortNamePattern"],"DISPLAY-FORMAT":Group.CompuMethod.__dict__["displayFormat"],"UNIT-REF":Group.CompuMethod.__dict__["unit"],"COMPU-INTERNAL-TO-PHYS":Group.CompuMethod.__dict__["compuInternalToPhys"],"COMPU-PHYS-TO-INTERNAL":Group.CompuMethod.__dict__["compuPhysToInternal"],"VARIATION-POINT":Group.PackageableElement.__dict__["variationPoint"]}
 CompuNominatorDenominator._xmlchildren={"V":Group.CompuNominatorDenominator.__dict__["v"]}
 CompuRationalCoeffs._xmlchildren={"COMPU-NUMERATOR":Group.CompuRationalCoeffs.__dict__["compuNumerator"],"COMPU-DENOMINATOR":Group.CompuRationalCoeffs.__dict__["compuDenominator"]}
-CompuScale._xmlchildren={"SHORT-LABEL":Group.CompuScale.__dict__["shortLabel"],"SYMBOL":Group.CompuScale.__dict__["symbol"],"DESC":Group.CompuScale.__dict__["desc"],"MASK":Group.CompuScale.__dict__["mask"],"LOWER-LIMIT":Group.CompuScale.__dict__["lowerLimit"],"UPPER-LIMIT":Group.CompuScale.__dict__["upperLimit"],"COMPU-INVERSE-VALUE":Group.CompuScale.__dict__["compuInverseValue"],"VARIATION-POINT":Group.CompuScale.__dict__["variationPoint"]}
+CompuScale._xmlchildren={"SHORT-LABEL":Group.CompuScale.__dict__["shortLabel"],"SYMBOL":Group.CompuScale.__dict__["symbol"],"DESC":Group.CompuScale.__dict__["desc"],"MASK":Group.CompuScale.__dict__["mask"],"LOWER-LIMIT":Group.CompuScale.__dict__["lowerLimit"],"UPPER-LIMIT":Group.CompuScale.__dict__["upperLimit"],"COMPU-INVERSE-VALUE":Group.CompuScale.__dict__["compuInverseValue"],"COMPU-CONST":Group.CompuScaleConstantContents.__dict__["compuConst"],"COMPU-RATIONAL-COEFFS":Group.CompuScaleRationalFormula.__dict__["compuRationalCoeffs"],"VARIATION-POINT":Group.CompuScale.__dict__["variationPoint"]}
 CompuScaleConstantContents._xmlchildren={"COMPU-CONST":Group.CompuScaleConstantContents.__dict__["compuConst"]}
 CompuScaleRationalFormula._xmlchildren={"COMPU-RATIONAL-COEFFS":Group.CompuScaleRationalFormula.__dict__["compuRationalCoeffs"]}
 CompuScales._xmlchildren={"COMPU-SCALES":Group.CompuScales.__dict__["compuScale"]}
@@ -31816,7 +31850,7 @@ EndToEndTransformationComSpecProps._xmlchildren={"DESC":Group.Describable.__dict
 EndToEndTransformationDescription._xmlchildren={"DESC":Group.Describable.__dict__["desc"],"CATEGORY":Group.Describable.__dict__["category"],"INTRODUCTION":Group.Describable.__dict__["introduction"],"ADMIN-DATA":Group.Describable.__dict__["adminData"],"COUNTER-OFFSET":Group.EndToEndTransformationDescription.__dict__["counterOffset"],"CRC-OFFSET":Group.EndToEndTransformationDescription.__dict__["crcOffset"],"DATA-ID-MODE":Group.EndToEndTransformationDescription.__dict__["dataIdMode"],"DATA-ID-NIBBLE-OFFSET":Group.EndToEndTransformationDescription.__dict__["dataIdNibbleOffset"],"MAX-DELTA-COUNTER":Group.EndToEndTransformationDescription.__dict__["maxDeltaCounter"],"MAX-ERROR-STATE-INIT":Group.EndToEndTransformationDescription.__dict__["maxErrorStateInit"],"MAX-ERROR-STATE-INVALID":Group.EndToEndTransformationDescription.__dict__["maxErrorStateInvalid"],"MAX-ERROR-STATE-VALID":Group.EndToEndTransformationDescription.__dict__["maxErrorStateValid"],"MAX-NO-NEW-OR-REPEATED-DATA":Group.EndToEndTransformationDescription.__dict__["maxNoNewOrRepeatedData"],"MIN-OK-STATE-INIT":Group.EndToEndTransformationDescription.__dict__["minOkStateInit"],"MIN-OK-STATE-INVALID":Group.EndToEndTransformationDescription.__dict__["minOkStateInvalid"],"MIN-OK-STATE-VALID":Group.EndToEndTransformationDescription.__dict__["minOkStateValid"],"OFFSET":Group.EndToEndTransformationDescription.__dict__["offset"],"PROFILE-BEHAVIOR":Group.EndToEndTransformationDescription.__dict__["profileBehavior"],"PROFILE-NAME":Group.EndToEndTransformationDescription.__dict__["profileName"],"SYNC-COUNTER-INIT":Group.EndToEndTransformationDescription.__dict__["syncCounterInit"],"UPPER-HEADER-BITS-TO-SHIFT":Group.EndToEndTransformationDescription.__dict__["upperHeaderBitsToShift"],"WINDOW-SIZE":Group.EndToEndTransformationDescription.__dict__["windowSize"],"VARIATION-POINT":Group.TransformationDescription.__dict__["variationPoint"]}
 EndToEndTransformationISignalProps._xmlchildren={"DESC":Group.Describable.__dict__["desc"],"CATEGORY":Group.Describable.__dict__["category"],"INTRODUCTION":Group.Describable.__dict__["introduction"],"ADMIN-DATA":Group.Describable.__dict__["adminData"],"END-TO-END-TRANSFORMATION-I-SIGNAL-PROPS-VARIANTS":Group.EndToEndTransformationISignalProps.__dict__["EndToEndTransformationISignalPropsVariant"]}
 EndToEndTransformationISignalPropsConditional._xmlchildren={"CS-ERROR-REACTION":Group.TransformationISignalProps.__dict__["csErrorReaction"],"DATA-IDS":Group.EndToEndTransformationISignalProps.__dict__["dataId"],"DATA-LENGTH":Group.EndToEndTransformationISignalProps.__dict__["dataLength"],"MAX-DATA-LENGTH":Group.EndToEndTransformationISignalProps.__dict__["maxDataLength"],"MIN-DATA-LENGTH":Group.EndToEndTransformationISignalProps.__dict__["minDataLength"],"TRANSFORMER-REF":Group.TransformationISignalProps.__dict__["transformer"],"VARIATION-POINT":Group.EndToEndTransformationISignalPropsConditional.__dict__["variationPoint"]}
-Entry._xmlchildren={"BGCOLOR":Group.Entry.__dict__["bgcolor"]}
+Entry._xmlchildren={"BGCOLOR":Group.Entry.__dict__["bgcolor"],"MSR-QUERY-P-2":Group.DocumentationBlock.__dict__["msrQueryP2"],"P":Group.DocumentationBlock.__dict__["p"],"VERBATIM":Group.DocumentationBlock.__dict__["verbatim"],"LIST":Group.DocumentationBlock.__dict__["list"],"DEF-LIST":Group.DocumentationBlock.__dict__["defList"],"LABELED-LIST":Group.DocumentationBlock.__dict__["labeledList"],"FORMULA":Group.DocumentationBlock.__dict__["formula"],"FIGURE":Group.DocumentationBlock.__dict__["figure"],"NOTE":Group.DocumentationBlock.__dict__["note"],"TRACE":Group.DocumentationBlock.__dict__["trace"],"STRUCTURED-REQ":Group.DocumentationBlock.__dict__["structuredReq"]}
 EthernetCluster._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"ETHERNET-CLUSTER-VARIANTS":Group.EthernetCluster.__dict__["EthernetClusterVariant"],"VARIATION-POINT":Group.PackageableElement.__dict__["variationPoint"]}
 EthernetClusterConditional._xmlchildren={"BAUDRATE":Group.CommunicationCluster.__dict__["baudrate"],"COUPLING-PORT-CONNECTIONS":Group.EthernetCluster.__dict__["couplingPortConnection"],"MAC-MULTICAST-GROUPS":Group.EthernetCluster.__dict__["macMulticastGroup"],"PHYSICAL-CHANNELS":Group.CommunicationCluster.__dict__["physicalChannel"],"PROTOCOL-NAME":Group.CommunicationCluster.__dict__["protocolName"],"PROTOCOL-VERSION":Group.CommunicationCluster.__dict__["protocolVersion"],"SPEED":Group.CommunicationCluster.__dict__["speed"],"VARIATION-POINT":Group.EthernetClusterConditional.__dict__["variationPoint"]}
 EthernetCommunicationConnector._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"COMM-CONTROLLER-REF":Group.CommunicationConnector.__dict__["commController"],"ECU-COMM-PORT-INSTANCES":Group.CommunicationConnector.__dict__["ecuCommPortInstance"],"IP-V-6-PATH-MTU-ENABLED":Group.EthernetCommunicationConnector.__dict__["ipV6PathMtuEnabled"],"IP-V-6-PATH-MTU-TIMEOUT":Group.EthernetCommunicationConnector.__dict__["ipV6PathMtuTimeout"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"MAXIMUM-TRANSMISSION-UNIT":Group.EthernetCommunicationConnector.__dict__["maximumTransmissionUnit"],"NETWORK-ENDPOINT-REFS":Group.EthernetCommunicationConnector.__dict__["networkEndpoint"],"PNC-FILTER-DATA-MASK":Group.EthernetCommunicationConnector.__dict__["pncFilterDataMask"],"PNC-GATEWAY-TYPE":Group.CommunicationConnector.__dict__["pncGatewayType"]}
@@ -31966,7 +32000,7 @@ Ipv4Configuration._xmlchildren={"ASSIGNMENT-PRIORITY":Group.Ipv4Configuration.__
 Ipv4DhcpServerConfiguration._xmlchildren={"DESC":Group.Describable.__dict__["desc"],"CATEGORY":Group.Describable.__dict__["category"],"INTRODUCTION":Group.Describable.__dict__["introduction"],"ADMIN-DATA":Group.Describable.__dict__["adminData"],"ADDRESS-RANGE-LOWER-BOUND":Group.Ipv4DhcpServerConfiguration.__dict__["addressRangeLowerBound"],"ADDRESS-RANGE-UPPER-BOUND":Group.Ipv4DhcpServerConfiguration.__dict__["addressRangeUpperBound"],"DEFAULT-GATEWAY":Group.Ipv4DhcpServerConfiguration.__dict__["defaultGateway"],"DEFAULT-LEASE-TIME":Group.Ipv4DhcpServerConfiguration.__dict__["defaultLeaseTime"],"DNS-SERVER-ADDRESSES":Group.Ipv4DhcpServerConfiguration.__dict__["dnsServerAddress"],"NETWORK-MASK":Group.Ipv4DhcpServerConfiguration.__dict__["networkMask"]}
 Ipv6Configuration._xmlchildren={"ASSIGNMENT-PRIORITY":Group.Ipv6Configuration.__dict__["assignmentPriority"],"DEFAULT-ROUTER":Group.Ipv6Configuration.__dict__["defaultRouter"],"DNS-SERVER-ADDRESSES":Group.Ipv6Configuration.__dict__["dnsServerAddress"],"HOP-COUNT":Group.Ipv6Configuration.__dict__["hopCount"],"IP-ADDRESS-KEEP-BEHAVIOR":Group.Ipv6Configuration.__dict__["ipAddressKeepBehavior"],"IP-ADDRESS-PREFIX-LENGTH":Group.Ipv6Configuration.__dict__["ipAddressPrefixLength"],"IPV-6-ADDRESS":Group.Ipv6Configuration.__dict__["ipv6Address"],"IPV-6-ADDRESS-SOURCE":Group.Ipv6Configuration.__dict__["ipv6AddressSource"]}
 Ipv6DhcpServerConfiguration._xmlchildren={"DESC":Group.Describable.__dict__["desc"],"CATEGORY":Group.Describable.__dict__["category"],"INTRODUCTION":Group.Describable.__dict__["introduction"],"ADMIN-DATA":Group.Describable.__dict__["adminData"],"ADDRESS-RANGE-LOWER-BOUND":Group.Ipv6DhcpServerConfiguration.__dict__["addressRangeLowerBound"],"ADDRESS-RANGE-UPPER-BOUND":Group.Ipv6DhcpServerConfiguration.__dict__["addressRangeUpperBound"],"DEFAULT-GATEWAY":Group.Ipv6DhcpServerConfiguration.__dict__["defaultGateway"],"DEFAULT-LEASE-TIME":Group.Ipv6DhcpServerConfiguration.__dict__["defaultLeaseTime"],"DNS-SERVER-ADDRESSES":Group.Ipv6DhcpServerConfiguration.__dict__["dnsServerAddress"],"NETWORK-MASK":Group.Ipv6DhcpServerConfiguration.__dict__["networkMask"]}
-Item._xmlchildren={"VARIATION-POINT":Group.Item.__dict__["variationPoint"]}
+Item._xmlchildren={"MSR-QUERY-P-2":Group.DocumentationBlock.__dict__["msrQueryP2"],"P":Group.DocumentationBlock.__dict__["p"],"VERBATIM":Group.DocumentationBlock.__dict__["verbatim"],"LIST":Group.DocumentationBlock.__dict__["list"],"DEF-LIST":Group.DocumentationBlock.__dict__["defList"],"LABELED-LIST":Group.DocumentationBlock.__dict__["labeledList"],"FORMULA":Group.DocumentationBlock.__dict__["formula"],"FIGURE":Group.DocumentationBlock.__dict__["figure"],"NOTE":Group.DocumentationBlock.__dict__["note"],"TRACE":Group.DocumentationBlock.__dict__["trace"],"STRUCTURED-REQ":Group.DocumentationBlock.__dict__["structuredReq"],"VARIATION-POINT":Group.Item.__dict__["variationPoint"]}
 J1939Cluster._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"J-1939-CLUSTER-VARIANTS":Group.J1939Cluster.__dict__["J1939ClusterVariant"],"VARIATION-POINT":Group.PackageableElement.__dict__["variationPoint"]}
 J1939ClusterConditional._xmlchildren={"BAUDRATE":Group.CommunicationCluster.__dict__["baudrate"],"BUS-OFF-RECOVERY":Group.AbstractCanCluster.__dict__["busOffRecovery"],"CAN-FD-BAUDRATE":Group.AbstractCanCluster.__dict__["canFdBaudrate"],"PHYSICAL-CHANNELS":Group.CommunicationCluster.__dict__["physicalChannel"],"PROTOCOL-NAME":Group.CommunicationCluster.__dict__["protocolName"],"PROTOCOL-VERSION":Group.CommunicationCluster.__dict__["protocolVersion"],"SPEED":Group.CommunicationCluster.__dict__["speed"],"VARIATION-POINT":Group.J1939ClusterConditional.__dict__["variationPoint"]}
 J1939DcmIPdu._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"CONTAINED-I-PDU-PROPS":Group.IPdu.__dict__["containedIPduProps"],"DIAGNOSTIC-MESSAGE-TYPE":Group.J1939DcmIPdu.__dict__["diagnosticMessageType"],"LENGTH":Group.Pdu.__dict__["length"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"META-DATA-LENGTH":Group.Pdu.__dict__["metaDataLength"],"VARIATION-POINT":Group.PackageableElement.__dict__["variationPoint"]}
@@ -31986,7 +32020,7 @@ LOverviewParagraph._xmlchildren={"BR":Group.MixedContentForOverviewParagraph.__d
 LParagraph._xmlchildren={"FT":Group.MixedContentForParagraph.__dict__["ft"],"TRACE-REF":Group.MixedContentForParagraph.__dict__["trace"],"TT":Group.MixedContentForParagraph.__dict__["tt"],"BR":Group.MixedContentForParagraph.__dict__["br"],"XREF":Group.MixedContentForParagraph.__dict__["xref"],"XREF-TARGET":Group.MixedContentForParagraph.__dict__["xrefTarget"],"E":Group.MixedContentForParagraph.__dict__["e"],"SUP":Group.MixedContentForParagraph.__dict__["sup"],"SUB":Group.MixedContentForParagraph.__dict__["sub"],"IE":Group.MixedContentForParagraph.__dict__["ie"],"STD":Group.MixedContentForParagraph.__dict__["std"],"XDOC":Group.MixedContentForParagraph.__dict__["xdoc"],"XFILE":Group.MixedContentForParagraph.__dict__["xfile"]}
 LPlainText._xmlchildren={}
 LVerbatim._xmlchildren={"TT":Group.MixedContentForVerbatim.__dict__["tt"],"E":Group.MixedContentForVerbatim.__dict__["e"],"XREF":Group.MixedContentForVerbatim.__dict__["xref"],"BR":Group.MixedContentForVerbatim.__dict__["br"]}
-LabeledItem._xmlchildren={"ITEM-LABEL":Group.LabeledItem.__dict__["itemLabel"],"VARIATION-POINT":Group.LabeledItem.__dict__["variationPoint"]}
+LabeledItem._xmlchildren={"MSR-QUERY-P-2":Group.DocumentationBlock.__dict__["msrQueryP2"],"P":Group.DocumentationBlock.__dict__["p"],"ITEM-LABEL":Group.LabeledItem.__dict__["itemLabel"],"VERBATIM":Group.DocumentationBlock.__dict__["verbatim"],"LIST":Group.DocumentationBlock.__dict__["list"],"DEF-LIST":Group.DocumentationBlock.__dict__["defList"],"LABELED-LIST":Group.DocumentationBlock.__dict__["labeledList"],"FORMULA":Group.DocumentationBlock.__dict__["formula"],"FIGURE":Group.DocumentationBlock.__dict__["figure"],"NOTE":Group.DocumentationBlock.__dict__["note"],"TRACE":Group.DocumentationBlock.__dict__["trace"],"STRUCTURED-REQ":Group.DocumentationBlock.__dict__["structuredReq"],"VARIATION-POINT":Group.LabeledItem.__dict__["variationPoint"]}
 LabeledList._xmlchildren={"INDENT-SAMPLE":Group.LabeledList.__dict__["indentSample"],"LABELED-ITEM":Group.LabeledList.__dict__["labeledItem"],"VARIATION-POINT":Group.LabeledList.__dict__["variationPoint"]}
 LatencyTimingConstraint._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LATENCY-CONSTRAINT-TYPE":Group.LatencyTimingConstraint.__dict__["latencyConstraintType"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"SCOPE-REF":Group.LatencyTimingConstraint.__dict__["scope"],"MINIMUM":Group.LatencyTimingConstraint.__dict__["minimum"],"MAXIMUM":Group.LatencyTimingConstraint.__dict__["maximum"],"TRACE-REFS":Group.Traceable.__dict__["trace"],"NOMINAL":Group.LatencyTimingConstraint.__dict__["nominal"],"VARIATION-POINT":Group.TimingConstraint.__dict__["variationPoint"]}
 LifeCycleInfo._xmlchildren={"LC-OBJECT-REF":Group.LifeCycleInfo.__dict__["lcObject"],"LC-STATE-REF":Group.LifeCycleInfo.__dict__["lcState"],"PERIOD-BEGIN":Group.LifeCycleInfo.__dict__["periodBegin"],"PERIOD-END":Group.LifeCycleInfo.__dict__["periodEnd"],"REMARK":Group.LifeCycleInfo.__dict__["remark"],"USE-INSTEAD-REFS":Group.LifeCycleInfo.__dict__["useInstead"]}
@@ -32083,7 +32117,7 @@ NmPdu._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-N
 NmPduRefConditional._xmlchildren={"NM-PDU-REF":Group.NmPduRefConditional.__dict__["NmPdu"],"VARIATION-POINT":Group.NmPduRefConditional.__dict__["variationPoint"]}
 NonqueuedReceiverComSpec._xmlchildren={"ALIVE-TIMEOUT":Group.NonqueuedReceiverComSpec.__dict__["aliveTimeout"],"COMPOSITE-NETWORK-REPRESENTATIONS":Group.ReceiverComSpec.__dict__["compositeNetworkRepresentation"],"DATA-ELEMENT-REF":Group.ReceiverComSpec.__dict__["dataElement"],"ENABLE-UPDATE":Group.NonqueuedReceiverComSpec.__dict__["enableUpdate"],"EXTERNAL-REPLACEMENT-REF":Group.ReceiverComSpec.__dict__["externalReplacement"],"FILTER":Group.NonqueuedReceiverComSpec.__dict__["filter"],"HANDLE-DATA-STATUS":Group.NonqueuedReceiverComSpec.__dict__["handleDataStatus"],"HANDLE-NEVER-RECEIVED":Group.NonqueuedReceiverComSpec.__dict__["handleNeverReceived"],"HANDLE-OUT-OF-RANGE":Group.ReceiverComSpec.__dict__["handleOutOfRange"],"HANDLE-OUT-OF-RANGE-STATUS":Group.ReceiverComSpec.__dict__["handleOutOfRangeStatus"],"HANDLE-TIMEOUT-TYPE":Group.NonqueuedReceiverComSpec.__dict__["handleTimeoutType"],"INIT-VALUE":Group.NonqueuedReceiverComSpec.__dict__["initValue"],"MAX-DELTA-COUNTER-INIT":Group.ReceiverComSpec.__dict__["maxDeltaCounterInit"],"MAX-NO-NEW-OR-REPEATED-DATA":Group.ReceiverComSpec.__dict__["maxNoNewOrRepeatedData"],"NETWORK-REPRESENTATION":Group.ReceiverComSpec.__dict__["networkRepresentation"],"REPLACE-WITH":Group.ReceiverComSpec.__dict__["replaceWith"],"SYNC-COUNTER-INIT":Group.ReceiverComSpec.__dict__["syncCounterInit"],"TRANSFORMATION-COM-SPEC-PROPSS":Group.ReceiverComSpec.__dict__["transformationComSpecProps"],"USES-END-TO-END-PROTECTION":Group.ReceiverComSpec.__dict__["usesEndToEndProtection"]}
 NonqueuedSenderComSpec._xmlchildren={"COMPOSITE-NETWORK-REPRESENTATIONS":Group.SenderComSpec.__dict__["compositeNetworkRepresentation"],"DATA-ELEMENT-REF":Group.SenderComSpec.__dict__["dataElement"],"HANDLE-OUT-OF-RANGE":Group.SenderComSpec.__dict__["handleOutOfRange"],"INIT-VALUE":Group.NonqueuedSenderComSpec.__dict__["initValue"],"NETWORK-REPRESENTATION":Group.SenderComSpec.__dict__["networkRepresentation"],"TRANSMISSION-ACKNOWLEDGE":Group.SenderComSpec.__dict__["transmissionAcknowledge"],"USES-END-TO-END-PROTECTION":Group.SenderComSpec.__dict__["usesEndToEndProtection"]}
-Note._xmlchildren={"LABEL":Group.Note.__dict__["label"],"VARIATION-POINT":Group.Note.__dict__["variationPoint"]}
+Note._xmlchildren={"MSR-QUERY-P-2":Group.DocumentationBlock.__dict__["msrQueryP2"],"P":Group.DocumentationBlock.__dict__["p"],"LABEL":Group.Note.__dict__["label"],"VERBATIM":Group.DocumentationBlock.__dict__["verbatim"],"LIST":Group.DocumentationBlock.__dict__["list"],"DEF-LIST":Group.DocumentationBlock.__dict__["defList"],"LABELED-LIST":Group.DocumentationBlock.__dict__["labeledList"],"FORMULA":Group.DocumentationBlock.__dict__["formula"],"FIGURE":Group.DocumentationBlock.__dict__["figure"],"NOTE":Group.DocumentationBlock.__dict__["note"],"TRACE":Group.DocumentationBlock.__dict__["trace"],"STRUCTURED-REQ":Group.DocumentationBlock.__dict__["structuredReq"],"VARIATION-POINT":Group.Note.__dict__["variationPoint"]}
 NumericalOrText._xmlchildren={"VF":Group.NumericalOrText.__dict__["vf"],"VT":Group.NumericalOrText.__dict__["vt"],"VARIATION-POINT":Group.NumericalOrText.__dict__["variationPoint"]}
 NumericalRuleBasedValueSpecification._xmlchildren={"RULE-BASED-VALUES":Group.NumericalRuleBasedValueSpecification.__dict__["ruleBasedValues"],"SHORT-LABEL":Group.ValueSpecification.__dict__["shortLabel"],"VARIATION-POINT":Group.ValueSpecification.__dict__["variationPoint"]}
 NumericalValueSpecification._xmlchildren={"SHORT-LABEL":Group.ValueSpecification.__dict__["shortLabel"],"VALUE":Group.NumericalValueSpecification.__dict__["value"],"VARIATION-POINT":Group.ValueSpecification.__dict__["variationPoint"]}
@@ -32150,12 +32184,12 @@ PostBuildVariantCondition._xmlchildren={"MATCHING-CRITERION-REF":Group.PostBuild
 PostBuildVariantCriterion._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"COMPU-METHOD-REF":Group.PostBuildVariantCriterion.__dict__["compuMethod"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"VARIATION-POINT":Group.PackageableElement.__dict__["variationPoint"]}
 PostBuildVariantCriterionValue._xmlchildren={"VARIANT-CRITERION-REF":Group.PostBuildVariantCriterionValue.__dict__["variantCriterion"],"VALUE":Group.PostBuildVariantCriterionValue.__dict__["value"],"ANNOTATIONS":Group.PostBuildVariantCriterionValue.__dict__["annotation"]}
 PostBuildVariantCriterionValueSet._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"POST-BUILD-VARIANT-CRITERION-VALUES":Group.PostBuildVariantCriterionValueSet.__dict__["postBuildVariantCriterionValue"],"VARIATION-POINT":Group.PackageableElement.__dict__["variationPoint"]}
-PredefinedChapter._xmlchildren={}
+PredefinedChapter._xmlchildren={"PRMS":Group.ChapterContent.__dict__["prms"],"TOPIC-1":Group.TopicOrMsrQuery.__dict__["topic1"],"MSR-QUERY-TOPIC-1":Group.TopicOrMsrQuery.__dict__["msrQueryTopic1"],"CHAPTER":Group.ChapterOrMsrQuery.__dict__["chapter"],"MSR-QUERY-CHAPTER":Group.ChapterOrMsrQuery.__dict__["msrQueryChapter"]}
 PredefinedVariant._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"INCLUDED-VARIANT-REFS":Group.PredefinedVariant.__dict__["includedVariant"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"POST-BUILD-VARIANT-CRITERION-VALUE-SET-REFS":Group.PredefinedVariant.__dict__["postBuildVariantCriterionValueSet"],"SW-SYSTEMCONSTANT-VALUE-SET-REFS":Group.PredefinedVariant.__dict__["swSystemconstantValueSet"],"VARIATION-POINT":Group.PackageableElement.__dict__["variationPoint"]}
-PrmChar._xmlchildren={"COND":Group.PrmChar.__dict__["cond"],"REMARK":Group.PrmChar.__dict__["remark"]}
+PrmChar._xmlchildren={"TEXT":Group.PrmCharTextualContents.__dict__["text"],"COND":Group.PrmChar.__dict__["cond"],"ABS":Group.PrmCharAbsTol.__dict__["abs"],"TOL":Group.PrmCharAbsTol.__dict__["tol"],"MIN":Group.PrmCharMinTypMax.__dict__["min"],"TYP":Group.PrmCharMinTypMax.__dict__["typ"],"MAX":Group.PrmCharMinTypMax.__dict__["max"],"PRM-UNIT":Group.PrmCharNumericalContents.__dict__["prmUnit"],"REMARK":Group.PrmChar.__dict__["remark"]}
 PrmCharAbsTol._xmlchildren={"ABS":Group.PrmCharAbsTol.__dict__["abs"],"TOL":Group.PrmCharAbsTol.__dict__["tol"]}
 PrmCharMinTypMax._xmlchildren={"MIN":Group.PrmCharMinTypMax.__dict__["min"],"TYP":Group.PrmCharMinTypMax.__dict__["typ"],"MAX":Group.PrmCharMinTypMax.__dict__["max"]}
-PrmCharNumericalContents._xmlchildren={"PRM-UNIT":Group.PrmCharNumericalContents.__dict__["prmUnit"]}
+PrmCharNumericalContents._xmlchildren={"ABS":Group.PrmCharAbsTol.__dict__["abs"],"TOL":Group.PrmCharAbsTol.__dict__["tol"],"MIN":Group.PrmCharMinTypMax.__dict__["min"],"TYP":Group.PrmCharMinTypMax.__dict__["typ"],"MAX":Group.PrmCharMinTypMax.__dict__["max"],"PRM-UNIT":Group.PrmCharNumericalContents.__dict__["prmUnit"]}
 PrmCharTextualContents._xmlchildren={"TEXT":Group.PrmCharTextualContents.__dict__["text"]}
 Prms._xmlchildren={"LABEL":Group.Prms.__dict__["label"],"PRM":Group.Prms.__dict__["prm"]}
 ProvidedServiceInstance._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"EVENT-HANDLERS":Group.ProvidedServiceInstance.__dict__["EventHandler"],"INSTANCE-IDENTIFIER":Group.ProvidedServiceInstance.__dict__["instanceIdentifier"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"PRIORITY":Group.ProvidedServiceInstance.__dict__["priority"],"ROUTING-GROUP-REFS":Group.AbstractServiceInstance.__dict__["routingGroup"],"SD-SERVER-CONFIG":Group.ProvidedServiceInstance.__dict__["sdServerConfig"],"SERVICE-IDENTIFIER":Group.ProvidedServiceInstance.__dict__["serviceIdentifier"]}
@@ -32209,7 +32243,7 @@ ScaleConstr._xmlchildren={"SHORT-LABEL":Group.ScaleConstr.__dict__["shortLabel"]
 SdClientConfig._xmlchildren={"CAPABILITY-RECORDS":Group.SdClientConfig.__dict__["capabilityRecord"],"CLIENT-SERVICE-MAJOR-VERSION":Group.SdClientConfig.__dict__["clientServiceMajorVersion"],"CLIENT-SERVICE-MINOR-VERSION":Group.SdClientConfig.__dict__["clientServiceMinorVersion"],"INITIAL-FIND-BEHAVIOR":Group.SdClientConfig.__dict__["initialFindBehavior"],"REQUEST-RESPONSE-DELAY":Group.SdClientConfig.__dict__["requestResponseDelay"],"TTL":Group.SdClientConfig.__dict__["ttl"]}
 SdServerConfig._xmlchildren={"CAPABILITY-RECORDS":Group.SdServerConfig.__dict__["capabilityRecord"],"INITIAL-OFFER-BEHAVIOR":Group.SdServerConfig.__dict__["initialOfferBehavior"],"OFFER-CYCLIC-DELAY":Group.SdServerConfig.__dict__["offerCyclicDelay"],"REQUEST-RESPONSE-DELAY":Group.SdServerConfig.__dict__["requestResponseDelay"],"SERVER-SERVICE-MAJOR-VERSION":Group.SdServerConfig.__dict__["serverServiceMajorVersion"],"SERVER-SERVICE-MINOR-VERSION":Group.SdServerConfig.__dict__["serverServiceMinorVersion"],"TTL":Group.SdServerConfig.__dict__["ttl"]}
 Sdf._xmlchildren={"VALUE":Group.Sdf.__dict__["value"]}
-Sdg._xmlchildren={"SDG-CAPTION":Group.Sdg.__dict__["sdgCaption"],"SDG-CAPTION-REF":Group.Sdg.__dict__["sdgCaptionRef"],"VARIATION-POINT":Group.Sdg.__dict__["variationPoint"]}
+Sdg._xmlchildren={"SDX-REF":Group.SdgContents.__dict__["sdx"],"SDXF":Group.SdgContents.__dict__["sdxf"],"SDG-CAPTION":Group.Sdg.__dict__["sdgCaption"],"SDG-CAPTION-REF":Group.Sdg.__dict__["sdgCaptionRef"],"SD":Group.SdgContents.__dict__["sd"],"SDG":Group.SdgContents.__dict__["sdg"],"SDF":Group.SdgContents.__dict__["sdf"],"VARIATION-POINT":Group.Sdg.__dict__["variationPoint"]}
 SdgCaption._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.SdgCaption.__dict__["desc"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"]}
 SdgContents._xmlchildren={"SDX-REF":Group.SdgContents.__dict__["sdx"],"SDXF":Group.SdgContents.__dict__["sdxf"],"SD":Group.SdgContents.__dict__["sd"],"SDG":Group.SdgContents.__dict__["sdg"],"SDF":Group.SdgContents.__dict__["sdf"]}
 SectionNamePrefix._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"IMPLEMENTED-IN-REF":Group.SectionNamePrefix.__dict__["implementedIn"],"SYMBOL":Group.ImplementationProps.__dict__["symbol"],"VARIATION-POINT":Group.SectionNamePrefix.__dict__["variationPoint"]}
@@ -32254,10 +32288,10 @@ SupervisedEntityNeeds._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shor
 SwAddrMethod._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"BLUEPRINT-POLICYS":Group.AtpBlueprint.__dict__["blueprintPolicy"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"MEMORY-ALLOCATION-KEYWORD-POLICY":Group.SwAddrMethod.__dict__["memoryAllocationKeywordPolicy"],"OPTIONS":Group.SwAddrMethod.__dict__["option"],"SECTION-INITIALIZATION-POLICY":Group.SwAddrMethod.__dict__["sectionInitializationPolicy"],"SECTION-TYPE":Group.SwAddrMethod.__dict__["sectionType"],"SHORT-NAME-PATTERN":Group.AtpBlueprint.__dict__["shortNamePattern"],"VARIATION-POINT":Group.PackageableElement.__dict__["variationPoint"]}
 SwAxisCont._xmlchildren={"CATEGORY":Group.SwAxisCont.__dict__["category"],"UNIT-REF":Group.SwAxisCont.__dict__["unit"],"UNIT-DISPLAY-NAME":Group.SwAxisCont.__dict__["unitDisplayName"],"SW-AXIS-INDEX":Group.SwAxisCont.__dict__["swAxisIndex"],"SW-ARRAYSIZE":Group.SwAxisCont.__dict__["swArraysize"],"SW-VALUES-PHYS":Group.SwAxisCont.__dict__["swValuesPhys"]}
 SwAxisGeneric._xmlchildren={"SW-AXIS-TYPE-REF":Group.SwAxisGeneric.__dict__["swAxisType"],"SW-NUMBER-OF-AXIS-POINTS":Group.SwAxisGeneric.__dict__["swNumberOfAxisPoints"],"SW-GENERIC-AXIS-PARAMS":Group.SwAxisGeneric.__dict__["swGenericAxisParam"]}
-SwAxisGrouped._xmlchildren={"SHARED-AXIS-TYPE-REF":Group.SwAxisGrouped.__dict__["sharedAxisType"],"SW-AXIS-INDEX":Group.SwAxisGrouped.__dict__["swAxisIndex"]}
+SwAxisGrouped._xmlchildren={"AR-PARAMETER":Group.SwCalprmRefProxy.__dict__["arParameter"],"MC-DATA-INSTANCE-REF":Group.SwCalprmRefProxy.__dict__["mcDataInstance"],"SHARED-AXIS-TYPE-REF":Group.SwAxisGrouped.__dict__["sharedAxisType"],"SW-AXIS-INDEX":Group.SwAxisGrouped.__dict__["swAxisIndex"]}
 SwAxisIndividual._xmlchildren={"INPUT-VARIABLE-TYPE-REF":Group.SwAxisIndividual.__dict__["inputVariableType"],"SW-VARIABLE-REFS":Group.SwAxisIndividual.__dict__["swVariableRef"],"COMPU-METHOD-REF":Group.SwAxisIndividual.__dict__["compuMethod"],"UNIT-REF":Group.SwAxisIndividual.__dict__["unit"],"SW-MAX-AXIS-POINTS":Group.SwAxisIndividual.__dict__["swMaxAxisPoints"],"SW-MIN-AXIS-POINTS":Group.SwAxisIndividual.__dict__["swMinAxisPoints"],"DATA-CONSTR-REF":Group.SwAxisIndividual.__dict__["dataConstr"],"SW-AXIS-GENERIC":Group.SwAxisIndividual.__dict__["swAxisGeneric"]}
 SwAxisType._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"SW-GENERIC-AXIS-DESC":Group.SwAxisType.__dict__["swGenericAxisDesc"],"SW-GENERIC-AXIS-PARAM-TYPES":Group.SwAxisType.__dict__["swGenericAxisParamType"],"VARIATION-POINT":Group.PackageableElement.__dict__["variationPoint"]}
-SwBaseType._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"BLUEPRINT-POLICYS":Group.AtpBlueprint.__dict__["blueprintPolicy"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"SHORT-NAME-PATTERN":Group.AtpBlueprint.__dict__["shortNamePattern"],"VARIATION-POINT":Group.PackageableElement.__dict__["variationPoint"]}
+SwBaseType._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"BLUEPRINT-POLICYS":Group.AtpBlueprint.__dict__["blueprintPolicy"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"SHORT-NAME-PATTERN":Group.AtpBlueprint.__dict__["shortNamePattern"],"BASE-TYPE-SIZE":Group.BaseTypeDirectDefinition.__dict__["baseTypeSize"],"MAX-BASE-TYPE-SIZE":Group.BaseTypeDirectDefinition.__dict__["maxBaseTypeSize"],"BASE-TYPE-ENCODING":Group.BaseTypeDirectDefinition.__dict__["baseTypeEncoding"],"MEM-ALIGNMENT":Group.BaseTypeDirectDefinition.__dict__["memAlignment"],"BYTE-ORDER":Group.BaseTypeDirectDefinition.__dict__["byteOrder"],"NATIVE-DECLARATION":Group.BaseTypeDirectDefinition.__dict__["nativeDeclaration"],"VARIATION-POINT":Group.PackageableElement.__dict__["variationPoint"]}
 SwBitRepresentation._xmlchildren={"BIT-POSITION":Group.SwBitRepresentation.__dict__["bitPosition"],"NUMBER-OF-BITS":Group.SwBitRepresentation.__dict__["numberOfBits"]}
 SwCalprmAxis._xmlchildren={"SW-AXIS-INDEX":Group.SwCalprmAxis.__dict__["swAxisIndex"],"CATEGORY":Group.SwCalprmAxis.__dict__["category"],"SW-CALIBRATION-ACCESS":Group.SwCalprmAxis.__dict__["swCalibrationAccess"],"DISPLAY-FORMAT":Group.SwCalprmAxis.__dict__["displayFormat"],"BASE-TYPE-REF":Group.SwCalprmAxis.__dict__["baseType"]}
 SwCalprmAxisSet._xmlchildren={"SW-CALPRM-AXIS":Group.SwCalprmAxisSet.__dict__["swCalprmAxis"]}
@@ -32272,7 +32306,7 @@ SwGenericAxisParam._xmlchildren={"SW-GENERIC-AXIS-PARAM-TYPE-REF":Group.SwGeneri
 SwGenericAxisParamType._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"DATA-CONSTR-REF":Group.SwGenericAxisParamType.__dict__["dataConstr"]}
 SwPointerTargetProps._xmlchildren={"TARGET-CATEGORY":Group.SwPointerTargetProps.__dict__["targetCategory"],"SW-DATA-DEF-PROPS":Group.SwPointerTargetProps.__dict__["swDataDefProps"],"FUNCTION-POINTER-SIGNATURE-REF":Group.SwPointerTargetProps.__dict__["functionPointerSignature"]}
 SwRecordLayout._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"SW-RECORD-LAYOUT-GROUP":Group.SwRecordLayout.__dict__["swRecordLayoutGroup"],"VARIATION-POINT":Group.PackageableElement.__dict__["variationPoint"]}
-SwRecordLayoutGroup._xmlchildren={"SHORT-LABEL":Group.SwRecordLayoutGroup.__dict__["shortLabel"],"CATEGORY":Group.SwRecordLayoutGroup.__dict__["category"],"DESC":Group.SwRecordLayoutGroup.__dict__["desc"],"SW-RECORD-LAYOUT-GROUP-AXIS":Group.SwRecordLayoutGroup.__dict__["swRecordLayoutGroupAxis"],"SW-RECORD-LAYOUT-GROUP-INDEX":Group.SwRecordLayoutGroup.__dict__["swRecordLayoutGroupIndex"],"SW-GENERIC-AXIS-PARAM-TYPE-REF":Group.SwRecordLayoutGroup.__dict__["swGenericAxisParamType"],"SW-RECORD-LAYOUT-GROUP-FROM":Group.SwRecordLayoutGroup.__dict__["swRecordLayoutGroupFrom"],"SW-RECORD-LAYOUT-GROUP-TO":Group.SwRecordLayoutGroup.__dict__["swRecordLayoutGroupTo"],"SW-RECORD-LAYOUT-GROUP-STEP":Group.SwRecordLayoutGroup.__dict__["swRecordLayoutGroupStep"],"SW-RECORD-LAYOUT-COMPONENT":Group.SwRecordLayoutGroup.__dict__["swRecordLayoutComponent"]}
+SwRecordLayoutGroup._xmlchildren={"SHORT-LABEL":Group.SwRecordLayoutGroup.__dict__["shortLabel"],"CATEGORY":Group.SwRecordLayoutGroup.__dict__["category"],"DESC":Group.SwRecordLayoutGroup.__dict__["desc"],"SW-RECORD-LAYOUT-GROUP-AXIS":Group.SwRecordLayoutGroup.__dict__["swRecordLayoutGroupAxis"],"SW-RECORD-LAYOUT-GROUP-INDEX":Group.SwRecordLayoutGroup.__dict__["swRecordLayoutGroupIndex"],"SW-GENERIC-AXIS-PARAM-TYPE-REF":Group.SwRecordLayoutGroup.__dict__["swGenericAxisParamType"],"SW-RECORD-LAYOUT-GROUP-FROM":Group.SwRecordLayoutGroup.__dict__["swRecordLayoutGroupFrom"],"SW-RECORD-LAYOUT-GROUP-TO":Group.SwRecordLayoutGroup.__dict__["swRecordLayoutGroupTo"],"SW-RECORD-LAYOUT-GROUP-STEP":Group.SwRecordLayoutGroup.__dict__["swRecordLayoutGroupStep"],"SW-RECORD-LAYOUT-COMPONENT":Group.SwRecordLayoutGroup.__dict__["swRecordLayoutComponent"],"SW-RECORD-LAYOUT-REF":Group.SwRecordLayoutGroupContent.__dict__["swRecordLayout"],"SW-RECORD-LAYOUT-V":Group.SwRecordLayoutGroupContent.__dict__["swRecordLayoutV"],"SW-RECORD-LAYOUT-GROUP":Group.SwRecordLayoutGroupContent.__dict__["swRecordLayoutGroup"]}
 SwRecordLayoutGroupContent._xmlchildren={"SW-RECORD-LAYOUT-REF":Group.SwRecordLayoutGroupContent.__dict__["swRecordLayout"],"SW-RECORD-LAYOUT-V":Group.SwRecordLayoutGroupContent.__dict__["swRecordLayoutV"],"SW-RECORD-LAYOUT-GROUP":Group.SwRecordLayoutGroupContent.__dict__["swRecordLayoutGroup"]}
 SwRecordLayoutV._xmlchildren={"SHORT-LABEL":Group.SwRecordLayoutV.__dict__["shortLabel"],"CATEGORY":Group.SwRecordLayoutV.__dict__["category"],"DESC":Group.SwRecordLayoutV.__dict__["desc"],"BASE-TYPE-REF":Group.SwRecordLayoutV.__dict__["baseType"],"SW-RECORD-LAYOUT-V-AXIS":Group.SwRecordLayoutV.__dict__["swRecordLayoutVAxis"],"SW-RECORD-LAYOUT-V-PROP":Group.SwRecordLayoutV.__dict__["swRecordLayoutVProp"],"SW-RECORD-LAYOUT-V-INDEX":Group.SwRecordLayoutV.__dict__["swRecordLayoutVIndex"],"SW-GENERIC-AXIS-PARAM-TYPE-REF":Group.SwRecordLayoutV.__dict__["swGenericAxisParamType"],"SW-RECORD-LAYOUT-V-FIX-VALUE":Group.SwRecordLayoutV.__dict__["swRecordLayoutVFixValue"]}
 SwServiceArg._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"DIRECTION":Group.SwServiceArg.__dict__["direction"],"SW-ARRAYSIZE":Group.SwServiceArg.__dict__["swArraysize"],"SW-DATA-DEF-PROPS":Group.SwServiceArg.__dict__["swDataDefProps"],"VARIATION-POINT":Group.SwServiceArg.__dict__["variationPoint"]}
@@ -32342,14 +32376,14 @@ TimeSyncServerConfiguration._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__
 TimeSynchronization._xmlchildren={"TIME-SYNC-CLIENT":Group.TimeSynchronization.__dict__["timeSyncClient"],"TIME-SYNC-SERVER":Group.TimeSynchronization.__dict__["timeSyncServer"]}
 TimingDescriptionEventChain._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"STIMULUS-REF":Group.TimingDescriptionEventChain.__dict__["stimulus"],"RESPONSE-REF":Group.TimingDescriptionEventChain.__dict__["response"],"SEGMENT-REFS":Group.TimingDescriptionEventChain.__dict__["segment"],"VARIATION-POINT":Group.TimingDescription.__dict__["variationPoint"]}
 TimingEvent._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"ACTIVATION-REASON-REPRESENTATION-REF":Group.AbstractEvent.__dict__["activationReasonRepresentation"],"DISABLED-MODE-IREFS":Group.RTEEvent.__dict__["disabledMode"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"PERIOD":Group.TimingEvent.__dict__["period"],"START-ON-EVENT-REF":Group.RTEEvent.__dict__["startOnEvent"],"VARIATION-POINT":Group.RTEEvent.__dict__["variationPoint"]}
-Topic1._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"VARIATION-POINT":Group.Topic1.__dict__["variationPoint"]}
+Topic1._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"MSR-QUERY-P-1":Group.TopicContentOrMsrQuery.__dict__["msrQueryP1"],"VARIATION-POINT":Group.Topic1.__dict__["variationPoint"]}
 TopicContent._xmlchildren={"TABLE":Group.TopicContent.__dict__["table"]}
 TopicContentOrMsrQuery._xmlchildren={"MSR-QUERY-P-1":Group.TopicContentOrMsrQuery.__dict__["msrQueryP1"]}
 TopicOrMsrQuery._xmlchildren={"TOPIC-1":Group.TopicOrMsrQuery.__dict__["topic1"],"MSR-QUERY-TOPIC-1":Group.TopicOrMsrQuery.__dict__["msrQueryTopic1"]}
 TpAddress._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"TP-ADDRESS":Group.TpAddress.__dict__["tpAddress"],"VARIATION-POINT":Group.TpAddress.__dict__["variationPoint"]}
 TpConnectionIdent._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"]}
 TpPort._xmlchildren={"DYNAMICALLY-ASSIGNED":Group.TpPort.__dict__["dynamicallyAssigned"],"PORT-NUMBER":Group.TpPort.__dict__["portNumber"]}
-TraceableText._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"TRACE-REFS":Group.Traceable.__dict__["trace"],"VARIATION-POINT":Group.TraceableText.__dict__["variationPoint"]}
+TraceableText._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"MSR-QUERY-P-2":Group.DocumentationBlock.__dict__["msrQueryP2"],"P":Group.DocumentationBlock.__dict__["p"],"TRACE-REFS":Group.Traceable.__dict__["trace"],"VERBATIM":Group.DocumentationBlock.__dict__["verbatim"],"LIST":Group.DocumentationBlock.__dict__["list"],"DEF-LIST":Group.DocumentationBlock.__dict__["defList"],"LABELED-LIST":Group.DocumentationBlock.__dict__["labeledList"],"FORMULA":Group.DocumentationBlock.__dict__["formula"],"FIGURE":Group.DocumentationBlock.__dict__["figure"],"NOTE":Group.DocumentationBlock.__dict__["note"],"TRACE":Group.DocumentationBlock.__dict__["trace"],"STRUCTURED-REQ":Group.DocumentationBlock.__dict__["structuredReq"],"VARIATION-POINT":Group.TraceableText.__dict__["variationPoint"]}
 TransformationTechnology._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"BUFFER-PROPERTIES":Group.TransformationTechnology.__dict__["bufferProperties"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"NEEDS-ORIGINAL-DATA":Group.TransformationTechnology.__dict__["needsOriginalData"],"PROTOCOL":Group.TransformationTechnology.__dict__["protocol"],"TRANSFORMATION-DESCRIPTIONS":Group.TransformationTechnology.__dict__["transformationDescription"],"TRANSFORMER-CLASS":Group.TransformationTechnology.__dict__["transformerClass"],"VERSION":Group.TransformationTechnology.__dict__["version"],"VARIATION-POINT":Group.TransformationTechnology.__dict__["variationPoint"]}
 TransformerHardErrorEvent._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"ACTIVATION-REASON-REPRESENTATION-REF":Group.AbstractEvent.__dict__["activationReasonRepresentation"],"DISABLED-MODE-IREFS":Group.RTEEvent.__dict__["disabledMode"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"OPERATION-IREF":Group.TransformerHardErrorEvent.__dict__["operation"],"START-ON-EVENT-REF":Group.RTEEvent.__dict__["startOnEvent"],"TRIGGER-IREF":Group.TransformerHardErrorEvent.__dict__["trigger"],"VARIATION-POINT":Group.RTEEvent.__dict__["variationPoint"]}
 TransmissionAcknowledgementRequest._xmlchildren={"TIMEOUT":Group.TransmissionAcknowledgementRequest.__dict__["timeout"]}
@@ -32394,7 +32428,7 @@ UserDefinedTransformationComSpecProps._xmlchildren={"DESC":Group.Describable.__d
 UserDefinedTransformationDescription._xmlchildren={"DESC":Group.Describable.__dict__["desc"],"CATEGORY":Group.Describable.__dict__["category"],"INTRODUCTION":Group.Describable.__dict__["introduction"],"ADMIN-DATA":Group.Describable.__dict__["adminData"],"VARIATION-POINT":Group.TransformationDescription.__dict__["variationPoint"]}
 UserDefinedTransformationISignalProps._xmlchildren={"DESC":Group.Describable.__dict__["desc"],"CATEGORY":Group.Describable.__dict__["category"],"INTRODUCTION":Group.Describable.__dict__["introduction"],"ADMIN-DATA":Group.Describable.__dict__["adminData"],"USER-DEFINED-TRANSFORMATION-I-SIGNAL-PROPS-VARIANTS":Group.UserDefinedTransformationISignalProps.__dict__["UserDefinedTransformationISignalPropsVariant"]}
 UserDefinedTransformationISignalPropsConditional._xmlchildren={"CS-ERROR-REACTION":Group.TransformationISignalProps.__dict__["csErrorReaction"],"TRANSFORMER-REF":Group.TransformationISignalProps.__dict__["transformer"],"VARIATION-POINT":Group.UserDefinedTransformationISignalPropsConditional.__dict__["variationPoint"]}
-ValueGroup._xmlchildren={"LABEL":Group.ValueGroup.__dict__["label"]}
+ValueGroup._xmlchildren={"VTF":Group.SwValues.__dict__["vtf"],"LABEL":Group.ValueGroup.__dict__["label"],"VF":Group.SwValues.__dict__["vf"],"VT":Group.SwValues.__dict__["vt"],"V":Group.SwValues.__dict__["v"],"VG":Group.SwValues.__dict__["vg"]}
 ValueList._xmlchildren={"VF":Group.ValueList.__dict__["vf"],"V":Group.ValueList.__dict__["v"]}
 VariableAccess._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"ACCESSED-VARIABLE":Group.VariableAccess.__dict__["accessedVariable"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"SCOPE":Group.VariableAccess.__dict__["scope"],"VARIATION-POINT":Group.VariableAccess.__dict__["variationPoint"]}
 VariableAccessInEcuInstanceRef._xmlchildren={"CONTEXT-ROOT-COMPOSITION-REF":Group.VariableAccessInEcuInstanceRef.__dict__["contextRootComposition"],"CONTEXT-ATOMIC-COMPONENT-REF":Group.VariableAccessInEcuInstanceRef.__dict__["contextAtomicComponent"],"TARGET-VARIABLE-ACCESS-REF":Group.VariableAccessInEcuInstanceRef.__dict__["targetVariableAccess"]}
