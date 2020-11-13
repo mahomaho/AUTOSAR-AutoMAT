@@ -222,8 +222,9 @@ def intval(key):
 class Port():
 	path=None
 	def __init__(self):
-		self.comspecs=[]
+		self.comspecs={}
 	def interpret(self,package,component,keyiter,nextkey):
+		self.type=nextkey
 		if nextkey == 'server':
 			self.path=component.port.select.PPortPrototypes()[next(keyiter)]
 			if next(keyiter) != 'provides':
@@ -237,17 +238,19 @@ class Port():
 						raise AssertionError(f'Expected comSpec, not {nextkey}')
 					operation=shortName(next(keyiter))
 					nextkey=next(keyiter)
-					extrabracet=False
+					comspecInBraces=False
 					if nextkey=='{':
+						comspecInBraces=True;
 						nextkey=next(keyiter)
-						extrabracet=True
 					if nextkey!='queueLength':
 						raise AssertionError(f'Expected queueLength, not {nextkey}')
-					length=int(next(keyiter))
-					self.comspecs.append((operation,length))
-					if extrabracet:
-						ASSERT_EQ(next(keyiter),'}')
+					length=int(next(keyiter),0)
+					self.comspecs[operation]=length
 					nextkey=next(keyiter)
+					if comspecInBraces:
+						if nextkey!='}':
+							raise AssertionError(f'Expected enclosing brace not {nextkey}')
+						nextkey=next(keyiter)
 				nextkey=next(keyiter)
 		elif nextkey == 'client':
 			self.path=component.port.select.RPortPrototypes()[next(keyiter)]
@@ -270,7 +273,7 @@ class Port():
 						#if next(keyiter)!='queueLength':
 						#	raise AssertionError(f'Expected queueLength, not {nextkey}')
 						#length=int(next(keyiter))
-						#self.comspecs.append((operation,length))
+						#self.comspecs[operation]=length
 						#nextkey=next(keyiter)
 					elif nextkey=='queuedComSpec':
 						#todo
@@ -302,7 +305,21 @@ class Port():
 		else:
 			raise AssertionError(f'Invalid port specification {nextkey}')
 		return nextkey
-
+	def complete(self,bases):
+		if self.type=='server':
+			intf=self.path.PROVIDED_INTERFACE_TREF.dest
+			for operation in intf.OPERATIONS.CLIENT_SERVER_OPERATION:
+				# add a default comspec with length 1 if noone else provided
+				if operation.name() not in self.comspecs:
+					self.comspecs[operation.name()]=1
+			for operation,length in self.comspecs.items():
+				if not hasattr(intf,operation):
+					raise AssertionError(f'operation {operation} specified for comspec not available in {intf.abspath()}')
+				if length>0:
+					spec=self.path.PROVIDED_COM_SPECS.SERVER_COM_SPEC[-1]
+					spec.QUEUE_LENGTH.value=length
+					spec.OPERATION_REF.dest=getattr(intf,operation)
+			
 class Component():
 	path=None
 	def __init__(self):
@@ -340,6 +357,9 @@ class Component():
 		if nextkey != '}':
 			raise AssertionError('missing end for component group')
 		return next(keyiter,None)
+	def complete(self,bases):
+		for port in self.ports:
+			port.complete(bases)
 
 class Runnable():
 	path=None
@@ -1419,6 +1439,7 @@ class ArPackage():
 		self.intbehaviors=[]
 		self.dataTypeMappingSets=[]
 		self.implementations=[]
+		self.components=[]
 	def interpret(self,package,keyiter):
 		nextkey=ref(next(keyiter))
 		self.referencebases.append(nextkey+'.*')
@@ -1433,6 +1454,7 @@ class ArPackage():
 			elif nextkey == 'component':
 				component=Component()
 				nextkey=component.interpret(self,keyiter)
+				self.components.append(component)
 			elif nextkey == 'internalBehavior':
 				intbeh=InternalBehavior()
 				self.intbehaviors.append(intbeh)
@@ -1496,6 +1518,8 @@ class ArPackage():
 		self.refs2set.finish(self.bases)
 		for dataTypeMappingSet in self.dataTypeMappingSets:
 			dataTypeMappingSet.complete(self.bases)
+		for component in self.components:
+			component.complete(self.bases)
 
 def LoadArtext(packagelist,filename,outfile):
 	editor=autosar.edit(file=outfile)
