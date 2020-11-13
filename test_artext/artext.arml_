@@ -50,6 +50,20 @@
               </SW-DATA-DEF-PROPS>
             </APPLICATION-PRIMITIVE-DATA-TYPE>
             <APPLICATION-PRIMITIVE-DATA-TYPE>
+              <SHORT-NAME>type11</SHORT-NAME>
+              <CATEGORY>VALUE</CATEGORY>
+              <SW-DATA-DEF-PROPS>
+                <SW-DATA-DEF-PROPS-VARIANTS>
+                  <SW-DATA-DEF-PROPS-CONDITIONAL>
+                    <SW-CALIBRATION-ACCESS>READ-ONLY</SW-CALIBRATION-ACCESS>
+                    <COMPU-METHOD-REF DEST="COMPU-METHOD">/root/artexttestpkg/COMPU_type11</COMPU-METHOD-REF>
+                    <DATA-CONSTR-REF DEST="DATA-CONSTR">/root/artexttestpkg/DC_type11</DATA-CONSTR-REF>
+                    <UNIT-REF DEST="UNIT">/root/artexttestpkg/myUnit</UNIT-REF>
+                  </SW-DATA-DEF-PROPS-CONDITIONAL>
+                </SW-DATA-DEF-PROPS-VARIANTS>
+              </SW-DATA-DEF-PROPS>
+            </APPLICATION-PRIMITIVE-DATA-TYPE>
+            <APPLICATION-PRIMITIVE-DATA-TYPE>
               <SHORT-NAME>type5</SHORT-NAME>
               <CATEGORY>VALUE</CATEGORY>
               <SW-DATA-DEF-PROPS>
@@ -217,6 +231,35 @@
                           </ACCESSED-VARIABLE>
                         </VARIABLE-ACCESS>
                       </DATA-SEND-POINTS>
+                      <DATA-WRITE-ACCESSS>
+                        <VARIABLE-ACCESS>
+                          <SHORT-NAME>port5_dataElement1</SHORT-NAME>
+                          <ACCESSED-VARIABLE>
+                            <AUTOSAR-VARIABLE-IREF>
+                              <PORT-PROTOTYPE-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port5</PORT-PROTOTYPE-REF>
+                              <TARGET-DATA-PROTOTYPE-REF DEST="VARIABLE-DATA-PROTOTYPE">/root/artexttestpkg/senderreceiver/dataElement1</TARGET-DATA-PROTOTYPE-REF>
+                            </AUTOSAR-VARIABLE-IREF>
+                          </ACCESSED-VARIABLE>
+                        </VARIABLE-ACCESS>
+                        <VARIABLE-ACCESS>
+                          <SHORT-NAME>port5_dataElement2</SHORT-NAME>
+                          <ACCESSED-VARIABLE>
+                            <AUTOSAR-VARIABLE-IREF>
+                              <PORT-PROTOTYPE-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port5</PORT-PROTOTYPE-REF>
+                              <TARGET-DATA-PROTOTYPE-REF DEST="VARIABLE-DATA-PROTOTYPE">/root/artexttestpkg/senderreceiver/dataElement2</TARGET-DATA-PROTOTYPE-REF>
+                            </AUTOSAR-VARIABLE-IREF>
+                          </ACCESSED-VARIABLE>
+                        </VARIABLE-ACCESS>
+                        <VARIABLE-ACCESS>
+                          <SHORT-NAME>port5_dataElement3</SHORT-NAME>
+                          <ACCESSED-VARIABLE>
+                            <AUTOSAR-VARIABLE-IREF>
+                              <PORT-PROTOTYPE-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port5</PORT-PROTOTYPE-REF>
+                              <TARGET-DATA-PROTOTYPE-REF DEST="VARIABLE-DATA-PROTOTYPE">/root/artexttestpkg/senderreceiver/dataElement3</TARGET-DATA-PROTOTYPE-REF>
+                            </AUTOSAR-VARIABLE-IREF>
+                          </ACCESSED-VARIABLE>
+                        </VARIABLE-ACCESS>
+                      </DATA-WRITE-ACCESSS>
                       <MINIMUM-START-INTERVAL>0.2</MINIMUM-START-INTERVAL>
                       <MODE-ACCESS-POINTS>
                         <MODE-ACCESS-POINT>
@@ -269,13 +312,30 @@
                           </MODE-GROUP-IREF>
                         </MODE-SWITCH-POINT>
                       </MODE-SWITCH-POINTS>
+                      <SERVER-CALL-POINTS>
+                        <SYNCHRONOUS-SERVER-CALL-POINT>
+                          <SHORT-NAME>mumbo</SHORT-NAME>
+                          <OPERATION-IREF>
+                            <CONTEXT-R-PORT-REF DEST="R-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port1</CONTEXT-R-PORT-REF>
+                            <TARGET-REQUIRED-OPERATION-REF DEST="CLIENT-SERVER-OPERATION">/root/artexttestpkg/interface1/op1</TARGET-REQUIRED-OPERATION-REF>
+                          </OPERATION-IREF>
+                        </SYNCHRONOUS-SERVER-CALL-POINT>
+                      </SERVER-CALL-POINTS>
                       <SYMBOL>runnable2</SYMBOL>
                     </RUNNABLE-ENTITY>
                     <RUNNABLE-ENTITY>
                       <SHORT-NAME>runnable3</SHORT-NAME>
                       <CAN-BE-INVOKED-CONCURRENTLY>false</CAN-BE-INVOKED-CONCURRENTLY>
                       <MINIMUM-START-INTERVAL>0.0</MINIMUM-START-INTERVAL>
-                      <SYMBOL>runnable3</SYMBOL>
+                      <PARAMETER-ACCESSS>
+                        <PARAMETER-ACCESS>
+                          <SHORT-NAME>theparamaccess</SHORT-NAME>
+                          <ACCESSED-PARAMETER>
+                            <LOCAL-PARAMETER-REF DEST="PARAMETER-DATA-PROTOTYPE">/root/artexttestpkg/swc1/beh1/myparam</LOCAL-PARAMETER-REF>
+                          </ACCESSED-PARAMETER>
+                        </PARAMETER-ACCESS>
+                      </PARAMETER-ACCESSS>
+                      <SYMBOL>my_eunnable3</SYMBOL>
                     </RUNNABLE-ENTITY>
                   </RUNNABLES>
                   <SHARED-PARAMETERS>
@@ -294,11 +354,35 @@
               <PORTS>
                 <P-PORT-PROTOTYPE>
                   <SHORT-NAME>port2</SHORT-NAME>
+                  <PROVIDED-COM-SPECS>
+                    <SERVER-COM-SPEC>
+                      <OPERATION-REF DEST="CLIENT-SERVER-OPERATION">/root/artexttestpkg/interface1/op</OPERATION-REF>
+                      <QUEUE-LENGTH>12</QUEUE-LENGTH>
+                    </SERVER-COM-SPEC>
+                    <SERVER-COM-SPEC>
+                      <OPERATION-REF DEST="CLIENT-SERVER-OPERATION">/root/artexttestpkg/interface1/op1</OPERATION-REF>
+                      <QUEUE-LENGTH>2</QUEUE-LENGTH>
+                    </SERVER-COM-SPEC>
+                  </PROVIDED-COM-SPECS>
                   <PROVIDED-INTERFACE-TREF DEST="CLIENT-SERVER-INTERFACE">/root/artexttestpkg/interface1</PROVIDED-INTERFACE-TREF>
                 </P-PORT-PROTOTYPE>
                 <P-PORT-PROTOTYPE>
                   <SHORT-NAME>port3</SHORT-NAME>
+                  <PROVIDED-COM-SPECS>
+                    <SERVER-COM-SPEC>
+                      <OPERATION-REF DEST="CLIENT-SERVER-OPERATION">/root/artexttestpkg/interface1/op</OPERATION-REF>
+                      <QUEUE-LENGTH>1</QUEUE-LENGTH>
+                    </SERVER-COM-SPEC>
+                    <SERVER-COM-SPEC>
+                      <OPERATION-REF DEST="CLIENT-SERVER-OPERATION">/root/artexttestpkg/interface1/op1</OPERATION-REF>
+                      <QUEUE-LENGTH>1</QUEUE-LENGTH>
+                    </SERVER-COM-SPEC>
+                  </PROVIDED-COM-SPECS>
                   <PROVIDED-INTERFACE-TREF DEST="CLIENT-SERVER-INTERFACE">/root/artexttestpkg/interface1</PROVIDED-INTERFACE-TREF>
+                </P-PORT-PROTOTYPE>
+                <P-PORT-PROTOTYPE>
+                  <SHORT-NAME>port3b</SHORT-NAME>
+                  <PROVIDED-INTERFACE-TREF DEST="PARAMETER-INTERFACE">/root/artexttestpkg/paramif</PROVIDED-INTERFACE-TREF>
                 </P-PORT-PROTOTYPE>
                 <P-PORT-PROTOTYPE>
                   <SHORT-NAME>port5</SHORT-NAME>
@@ -308,12 +392,16 @@
                   <SHORT-NAME>port8</SHORT-NAME>
                   <PROVIDED-INTERFACE-TREF DEST="MODE-SWITCH-INTERFACE">/root/artexttestpkg/modeif</PROVIDED-INTERFACE-TREF>
                 </P-PORT-PROTOTYPE>
+                <PR-PORT-PROTOTYPE>
+                  <SHORT-NAME>port3c</SHORT-NAME>
+                  <PROVIDED-REQUIRED-INTERFACE-TREF DEST="PARAMETER-INTERFACE">/root/artexttestpkg/paramif</PROVIDED-REQUIRED-INTERFACE-TREF>
+                </PR-PORT-PROTOTYPE>
                 <R-PORT-PROTOTYPE>
                   <SHORT-NAME>port1</SHORT-NAME>
                   <REQUIRED-INTERFACE-TREF DEST="CLIENT-SERVER-INTERFACE">/root/artexttestpkg/interface1</REQUIRED-INTERFACE-TREF>
                 </R-PORT-PROTOTYPE>
                 <R-PORT-PROTOTYPE>
-                  <SHORT-NAME>port3</SHORT-NAME>
+                  <SHORT-NAME>port3a</SHORT-NAME>
                   <REQUIRED-INTERFACE-TREF DEST="PARAMETER-INTERFACE">/root/artexttestpkg/paramif</REQUIRED-INTERFACE-TREF>
                 </R-PORT-PROTOTYPE>
                 <R-PORT-PROTOTYPE>
@@ -365,6 +453,35 @@
               </POSSIBLE-ERRORS>
             </CLIENT-SERVER-INTERFACE>
             <COMPU-METHOD>
+              <SHORT-NAME>COMPU_type11</SHORT-NAME>
+              <CATEGORY>TEXTTABLE</CATEGORY>
+              <COMPU-INTERNAL-TO-PHYS>
+                <COMPU-SCALES>
+                  <COMPU-SCALE>
+                    <LOWER-LIMIT INTERVAL-TYPE="CLOSED">9.0</LOWER-LIMIT>
+                    <UPPER-LIMIT INTERVAL-TYPE="CLOSED">9.0</UPPER-LIMIT>
+                    <COMPU-CONST>
+                      <VT>VAL1</VT>
+                    </COMPU-CONST>
+                  </COMPU-SCALE>
+                  <COMPU-SCALE>
+                    <LOWER-LIMIT INTERVAL-TYPE="CLOSED">10.0</LOWER-LIMIT>
+                    <UPPER-LIMIT INTERVAL-TYPE="CLOSED">10.0</UPPER-LIMIT>
+                    <COMPU-CONST>
+                      <VT>VAL2</VT>
+                    </COMPU-CONST>
+                  </COMPU-SCALE>
+                  <COMPU-SCALE>
+                    <LOWER-LIMIT INTERVAL-TYPE="CLOSED">11.0</LOWER-LIMIT>
+                    <UPPER-LIMIT INTERVAL-TYPE="CLOSED">11.0</UPPER-LIMIT>
+                    <COMPU-CONST>
+                      <VT>VAL3</VT>
+                    </COMPU-CONST>
+                  </COMPU-SCALE>
+                </COMPU-SCALES>
+              </COMPU-INTERNAL-TO-PHYS>
+            </COMPU-METHOD>
+            <COMPU-METHOD>
               <SHORT-NAME>COMPU_type9</SHORT-NAME>
               <CATEGORY>LINEAR</CATEGORY>
               <COMPU-INTERNAL-TO-PHYS>
@@ -390,6 +507,18 @@
                   <PHYS-CONSTRS>
                     <LOWER-LIMIT INTERVAL-TYPE="CLOSED">3.23</LOWER-LIMIT>
                     <UPPER-LIMIT INTERVAL-TYPE="CLOSED">5.66</UPPER-LIMIT>
+                    <UNIT-REF DEST="UNIT">/root/artexttestpkg/myUnit</UNIT-REF>
+                  </PHYS-CONSTRS>
+                </DATA-CONSTR-RULE>
+              </DATA-CONSTR-RULES>
+            </DATA-CONSTR>
+            <DATA-CONSTR>
+              <SHORT-NAME>DC_type11</SHORT-NAME>
+              <DATA-CONSTR-RULES>
+                <DATA-CONSTR-RULE>
+                  <PHYS-CONSTRS>
+                    <LOWER-LIMIT INTERVAL-TYPE="CLOSED">9.0</LOWER-LIMIT>
+                    <UPPER-LIMIT INTERVAL-TYPE="CLOSED">11.0</UPPER-LIMIT>
                     <UNIT-REF DEST="UNIT">/root/artexttestpkg/myUnit</UNIT-REF>
                   </PHYS-CONSTRS>
                 </DATA-CONSTR-RULE>
@@ -446,6 +575,10 @@
                 </DATA-TYPE-MAP>
                 <DATA-TYPE-MAP>
                   <APPLICATION-DATA-TYPE-REF DEST="APPLICATION-ARRAY-DATA-TYPE">/root/artexttestpkg/type11</APPLICATION-DATA-TYPE-REF>
+                  <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/root/artexttestpkg/ImplementationDataTypes/type11</IMPLEMENTATION-DATA-TYPE-REF>
+                </DATA-TYPE-MAP>
+                <DATA-TYPE-MAP>
+                  <APPLICATION-DATA-TYPE-REF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/type11</APPLICATION-DATA-TYPE-REF>
                   <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/root/artexttestpkg/ImplementationDataTypes/type11</IMPLEMENTATION-DATA-TYPE-REF>
                 </DATA-TYPE-MAP>
                 <DATA-TYPE-MAP>
@@ -534,6 +667,23 @@
               </DATA-ELEMENTS>
               <IS-SERVICE>true</IS-SERVICE>
             </SENDER-RECEIVER-INTERFACE>
+            <SWC-IMPLEMENTATION>
+              <SHORT-NAME>impl1</SHORT-NAME>
+              <BEHAVIOR-REF DEST="SWC-INTERNAL-BEHAVIOR">/root/artexttestpkg/swc1/beh1</BEHAVIOR-REF>
+              <CODE-DESCRIPTORS>
+                <CODE>
+                  <SHORT-NAME>src</SHORT-NAME>
+                </CODE>
+              </CODE-DESCRIPTORS>
+              <COMPILERS>
+                <COMPILER>
+                  <SHORT-NAME>Tasking</SHORT-NAME>
+                  <VENDOR>Vendor" version "Version</VENDOR>
+                </COMPILER>
+              </COMPILERS>
+              <PROGRAMMING-LANGUAGE>C</PROGRAMMING-LANGUAGE>
+              <USED-CODE-GENERATOR>codeGenerator</USED-CODE-GENERATOR>
+            </SWC-IMPLEMENTATION>
             <UNIT>
               <SHORT-NAME>myUnit</SHORT-NAME>
               <FACTOR-SI-TO-UNIT>1000.0</FACTOR-SI-TO-UNIT>
@@ -554,7 +704,7 @@
                 </IMPLEMENTATION-DATA-TYPE>
                 <IMPLEMENTATION-DATA-TYPE>
                   <SHORT-NAME>type11</SHORT-NAME>
-                  <CATEGORY>ARRAY</CATEGORY>
+                  <CATEGORY>VALUE</CATEGORY>
                   <SUB-ELEMENTS>
                     <IMPLEMENTATION-DATA-TYPE-ELEMENT>
                       <SHORT-NAME>type11</SHORT-NAME>
@@ -570,6 +720,13 @@
                       </SW-DATA-DEF-PROPS>
                     </IMPLEMENTATION-DATA-TYPE-ELEMENT>
                   </SUB-ELEMENTS>
+                  <SW-DATA-DEF-PROPS>
+                    <SW-DATA-DEF-PROPS-VARIANTS>
+                      <SW-DATA-DEF-PROPS-CONDITIONAL>
+                        <BASE-TYPE-REF DEST="SW-BASE-TYPE">/AUTOSAR/Platform/BaseTypes/uint8</BASE-TYPE-REF>
+                      </SW-DATA-DEF-PROPS-CONDITIONAL>
+                    </SW-DATA-DEF-PROPS-VARIANTS>
+                  </SW-DATA-DEF-PROPS>
                 </IMPLEMENTATION-DATA-TYPE>
                 <IMPLEMENTATION-DATA-TYPE>
                   <SHORT-NAME>type7</SHORT-NAME>

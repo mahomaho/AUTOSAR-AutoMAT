@@ -307,18 +307,18 @@ class Port():
 		return nextkey
 	def complete(self,bases):
 		if self.type=='server':
-			intf=self.path.PROVIDED_INTERFACE_TREF.dest
-			for operation in intf.OPERATIONS.CLIENT_SERVER_OPERATION:
+			intf=self.path.model().providedInterface.ref()
+			for operation in intf.operation:
 				# add a default comspec with length 1 if noone else provided
-				if operation.name() not in self.comspecs:
-					self.comspecs[operation.name()]=1
+				if operation.shortName.__str__() not in self.comspecs:
+					self.comspecs[operation.shortName.__str__()]=1
 			for operation,length in self.comspecs.items():
 				if not hasattr(intf,operation):
-					raise AssertionError(f'operation {operation} specified for comspec not available in {intf.abspath()}')
+					raise AssertionError(f'operation {operation} specified for comspec not available in {intf.path()}')
 				if length>0:
-					spec=self.path.PROVIDED_COM_SPECS.SERVER_COM_SPEC[-1]
-					spec.QUEUE_LENGTH.value=length
-					spec.OPERATION_REF.dest=getattr(intf,operation)
+					spec=self.path.providedComSpec.select.ServerComSpecs()[-1]
+					spec.queueLength=length
+					spec.operation=getattr(intf,operation)
 			
 class Component():
 	path=None
@@ -1422,6 +1422,23 @@ class Implementation():
 				implementation.swVersion=nextkey[1:-1]
 			elif nextkey=='vendorId':
 				implementation.vendorId=intval(next(keyiter))
+			elif nextkey=='compiler':
+				compiler=implementation.compiler[shortName(next(keyiter))]
+				while True:
+					nextkey=next(keyiter)
+					if nextkey=='vendor':
+						nextkey=next(keyiter)
+						ASSERT_EQ(nextkey[0],'"')
+						ASSERT_EQ(nextkey[-1],'"')
+						compiler.vendor=nextkey[1:-1]
+					elif nextkey=='version':
+						nextkey=next(keyiter)
+						ASSERT_EQ(nextkey[0],'"')
+						ASSERT_EQ(nextkey[-1],'"')
+						compiler.version=nextkey[1:-1]
+					else:
+						break
+				continue
 			else:
 				ASSERT_EQ(0,1)
 			nextkey=next(keyiter)

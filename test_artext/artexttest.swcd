@@ -31,6 +31,12 @@ real type10 allowNaN min 3.23 max 5.66 unit myUnit
 
 array type10[23] type11
 
+enum type11 min 9 max 11 closed unit myUnit extends uint8 {
+	VAL1=9,
+	VAL2=10,
+	VAL3=11
+}
+
 interface clientServer service interface1 {
 	error apa1 1
 	operation op possibleErrors apa1 {
@@ -66,9 +72,16 @@ interface senderReceiver service senderreceiver {
 component application swc1 {
 	ports {
 		client port1 requires interface1
-		server port2 provides interface1
+		server port2 provides interface1 {
+			comSpec op queueLength 12
+			comSpec op1 {
+				queueLength 2
+			}
+		}
 		server port3 provides interface1
-		param port3 requires paramif
+		param port3a requires paramif
+		param port3b provides paramif
+		param port3c requiresAndProvides paramif
 		receiver port4 requires senderreceiver
 		sender port5 provides senderreceiver
 		//senderReceiver port6 requiresAndProvides senderreeiver
@@ -92,13 +105,25 @@ internalBehavior beh1 for swc1 {
 		//dataWriteAccess port6.dataElement4
 		modeAccessPoint port7.modeingroup
 		serverCallPoint asynchronous /*timeOut 3.5*/ port1.*
+		dataWriteAccess port5.*
 	}
 	runnable runnable2 [0.0] uses exclarea1,exclare2 {
 		operationInvokedEvent port2.op1
 		modeSwitchPoint port8.modeingroup as port8switchpoint
+		serverCallPoint synchronous port1.op1 as mumbo
 	}
 	runnable runnable3 [0.0] {
+		symbol "my_eunnable3"
 		modeSwitchEvent entry port7.modeingroup.mode1
+		waitPoint waitpoint1 timeOut 3.3 for timingevent1
+		paramAccess myparam as theparamaccess
 	}
 	portAPIOption port3 {type4 0}
+}
+
+implementation impl1 for swc1.beh1 {
+	language c
+	codeDescriptor "src"
+	codeGenerator "codeGenerator"
+	compiler Tasking vendor "Vendor" version "Version"
 }
