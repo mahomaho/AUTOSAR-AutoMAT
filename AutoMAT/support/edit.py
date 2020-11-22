@@ -541,9 +541,12 @@ class Editor(object):
 				parent=cont
 				while not isinstance(parent,element._parenttype):
 					parent=parent._parent
-				children=element.__get__(parent,type(parent))
-				for child in children:
-					self._delete(child)
+				c=parent.__dict__[element._childname]
+				if isinstance(c,list):
+					for child in c[:]:
+						self._delete(child)
+				elif c is not ModelNone:
+					self._delete(c)
 		if len(remaining)==0 and cont._parent is not None:
 			cont._unsetup()
 			cont._parent._children.remove(cont)

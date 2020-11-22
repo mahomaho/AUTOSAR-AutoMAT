@@ -328,3 +328,69 @@ class singleiterator:
 		ret=self._ret
 		self._ret=None
 		return ret
+
+class FileViewer:
+	__slots__=('_instance','_file')
+	@property
+	def __class__(self):
+		return type(self._instance)
+	@property
+	def __dict__(self):
+		return self._instance.__dict__
+	def __repr__(self):
+		return self._instance.__repr__()
+	def __float__(self):
+		return self._instance.__float__()
+	def __int__(self):
+		return self._instance.__int__()
+	def __bool__(self):
+		return self._instance.__bool__()
+	def __str__(self):
+		return self._instance.__str__()
+	def __eq__(self, other):
+		return self._instance==other
+	def __ne__(self, other):
+		return self._instance!=other
+	def __iter__(self):
+		def generator():
+			for i in self._instance.__iter__():
+				yield FileViewer(i,self._file)
+		return generator()
+	def __getitem__(self,key):
+		return FileViewer(self._instance[key],self._file)
+	def model(self):
+		''' Returns the model referenced by editor'''
+		return self._instance
+	def __init__(self, instance,file):
+		self._instance=instance
+		self._file=file
+	def __dir__(self):
+		from .complexbase import ContainerBase
+		return list(d for d in self._instance.__dir__() if not isinstance(child:=getattr(self._instance,d),ContainerBase) or self._file in child.file())
+	def __getattr__(self,name):
+		from .complexbase import ContainerBase
+		ret=getattr(self._instance,name)
+		if isinstance(ret,ContainerBase):
+			if self._file in ret.file():
+				return FileViewer(ret,self._file)
+			if not getattr(ret,'shortName',None)==name: 
+				return ModelNone
+			raise AttributeError(f'No child named {name} in {self.path()}')
+		if isinstance(ret,ModelList) or isinstance(ret,list):
+			def generator():
+				for i in ret:
+					if self._file in i.file():
+						yield FileViewer(i,self._file)
+			return ModelList(generator)
+		if callable(ret):
+			def op(*args,**kwargs):
+				return FileViewer(ret(*args,**kwargs),self._file)
+			return op
+		return FileViewer(ret,self._file)
+	def edit(self,undo=None):
+		#todo: get fileInfo
+		from . import edit
+		return edit.Editor(self,self._file,undo)
+	def file(self):
+		return (self._file,)
+	

@@ -103,6 +103,11 @@ class ContainerBase(object):
 			for xml in self._xml:
 				yield xml.base
 		return ModelList(generator)
+	def model(self,file=None):
+		if file is None:
+			return self
+		assert file in self.file(),f'file {file} not in merged content of {self.path()}'
+		return FileViewer(self,file)
 
 class ValueTypeBase():
 	__slots__=()

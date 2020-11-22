@@ -1,10 +1,16 @@
+import re
 import time
 from PySide2.QtGui import QRegularExpressionValidator
 starttime=time.perf_counter()
 
+with open('test_artext/artexttest.swcd') as o:
+	c=o.read()
+	for m in re.finditer('\s+|/\*.*?\*/|//.*?\n|([={},\[\]])|([+-]?0[xX][0-9a-fA-F]+|[+-]?0[bB][01]+|[+-]?\d+)|([+-]?\d+\.\d+([eE][+-]?\d+)?)|(:[a-zA-Z_]\w*)|\^?([a-zA-Z_]\w*(\.\^?[a-zA-Z_]\w*)*(\.\*)?)|"(\w+?)"|(.)',c,re.MULTILINE|re.DOTALL|re.ASCII):
+		print(m.group(),end='')#+str(m.span())+str(m.lastindex))
+
+parsetime=time.perf_counter() - starttime
 from AutoMAT import *
 #from AutoMAT.support.support import *
-import re
 import itertools
 import sys
 
@@ -81,7 +87,8 @@ b=time.perf_counter()-a
 autosar.BSW_pkg.Rte.RteSwComponentInstance[0]
 autosar.BSW_pkg.Rte.RteSwComponentInstance[20].RteEventToTaskMapping[0].RtePositionInTask
 print(f'It took {time.perf_counter()-starttime}s to run whole test')
-
+autosar_=autosar.model('test/AUTOSAR_MOD_ECUConfigurationParameters.arxml_')
+autosar_.__dir__()
 
 from PySide2.QtWidgets import QApplication, QWidget, QMainWindow,\
 	QStyledItemDelegate, QComboBox, QLineEdit, QTabWidget, QDockWidget, QTreeView,\
@@ -99,7 +106,7 @@ class DataModel(QAbstractItemModel):
 	def index(self, row, column , parent):
 		e=parent.internalId()
 		if e == 0:
-			id=autosar
+			id=self._root
 		else:
 			e=ctypes.cast(e, ctypes.py_object).value
 			if type(e) is list:
@@ -137,7 +144,7 @@ class DataModel(QAbstractItemModel):
 	def rowCount(self,parent):
 		e=parent.internalId()
 		if e == 0:
-			return len(list(0 for name,i in autosar.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
+			return len(list(0 for name,i in self._root.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
 		else:
 			e=ctypes.cast(e, ctypes.py_object).value
 		if type(e) is list:
@@ -159,7 +166,7 @@ class DataModel(QAbstractItemModel):
 			return None
 		e=index.internalId()
 		if e==0:
-			e=autosar
+			e=self._root
 		else:
 			e=ctypes.cast(e, ctypes.py_object).value
 
@@ -194,7 +201,7 @@ class DataModel_2(QAbstractItemModel):
 	def index(self, row, column , parent):
 		e=parent.internalId()
 		if e == 0:
-			id=autosar
+			id=self._root
 		else:
 			e=ctypes.cast(e, ctypes.py_object).value
 			id=e._children[row]
@@ -272,6 +279,92 @@ class DataModel_2(QAbstractItemModel):
 		if index.column()==2:
 			return type(e).__name__
 		return str(e.file())
+
+class DataModel_File(QAbstractItemModel):
+	def __init__(self,filename):
+		self._file=filename
+		super().__init__()
+	def index(self, row, column , parent):
+		e=parent.internalId()
+		if e == 0:
+			id=autosar
+		else:
+			e=ctypes.cast(e, ctypes.py_object).value.model(self._file)
+			id=e._children[row]
+		return self.createIndex(row, column, id.model())
+	def parent(self,child):
+		e=child.internalId()
+		if e==0:
+			return QModelIndex()
+		e=ctypes.cast(e, ctypes.py_object).value.model(self._file)
+		p=e._parent.model()
+		if p == None:
+			return QModelIndex()
+		return self.createIndex(0, 0, p)
+	def rowCount(self,parent):
+		e=parent.internalId()
+		if e == 0:
+			return 1
+		e=ctypes.cast(e, ctypes.py_object).value.model(self._file)
+		if hasattr(e,'_children') and e.__class__ not in (autosar_r4p0.EcucReferenceValue,autosar_r4p0.EcucInstanceReferenceValue,autosar_r4p0.EcucNumericalParamValue,autosar_r4p0.EcucTextualParamValue,autosar_r4p0.EcucAddInfoParamValue):
+			return len(e._children)
+		return 0
+	def columnCount(self,parent):
+		return 4
+	def headerData(self,section, orientation,role):
+		if role!=Qt.DisplayRole:
+			return None
+		if orientation!=Qt.Horizontal:
+			return None
+		if section==0:
+			return 'Model element'
+		if section==1:
+			return 'value'
+		if section==2:
+			return 'type'
+		if section==3:
+			return 'file'
+	def flags(self,index):
+		e=index.internalId()
+		e=ctypes.cast(e, ctypes.py_object).value
+		ret=Qt.ItemIsSelectable | Qt.ItemIsEnabled
+		if index.column()==1:
+			if hasattr(e,'valuetype'):
+				return ret | Qt.ItemIsEditable
+		return ret
+	def data(self,index, role):
+		if role!=Qt.DisplayRole:
+			return None
+		e=index.internalId()
+# 		if e == 0:
+# 			e=id(autosar)
+# 			if index.column() == 1:
+# 				return 'AUTOSAR'
+# 			return 'autosar'
+		e=ctypes.cast(e, ctypes.py_object).value
+		if index.column() == 0:
+			#if hasattr(e,'shortName'):
+			#	return f'{e.shortName}'
+			if e._binding == None:
+				return 'autosar'
+			elif len(e._binding._splitkey)>0:
+				ret=[]
+				for key in e._binding._splitkey:
+					try:
+						ret.append(str(eval('e.'+key,{'e':e})).rsplit('/')[-1])
+					except:
+						pass
+				return ' '.join(ret)
+			else:
+				return e._binding._name
+		if index.column() == 1:
+			from AutoMAT.support.complexbase import ValueTypeBase
+			if isinstance(e,ValueTypeBase):
+				return str(e)
+			return None
+		if index.column()==2:
+			return type(e).__name__
+		return self._file
 
 class Delegate(QStyledItemDelegate):
 	def createEditor(self, parent, option, index):
@@ -500,17 +593,25 @@ class MainWindow(QMainWindow):
 		self._propertywindow=PropertyWindow(self)
 		self.addDockWidget(Qt.BottomDockWidgetArea, self._propertywindow)
 		
-		self.mergedModelView.setModel(DataModel_2())
-		self.mergedModelView.expand(self.mergedModelView.model().createIndex(0, 0, autosar))
+		datamodel=DataModel_2()
+		datamodel._root=autosar
+		self.mergedModelView.setModel(datamodel)
+		self.mergedModelView.expand(datamodel.createIndex(0, 0, autosar))
+		self.mergedModelView.setItemDelegate(Delegate())
+
 		
 		
-		mergedModelView2 = QDockWidget('Merged Model view 2')
-		mergedModelView2.setObjectName('Merged Model view 2')
+		mergedModelView2 = QDockWidget('File Model view')
+		mergedModelView2.setObjectName('File Model view')
 		self.mergedModelView2=QTreeView()
 		mergedModelView2.setWidget(self.mergedModelView2)
 		mergedModelView2.setAllowedAreas(Qt.AllDockWidgetAreas)
 		self.addDockWidget(Qt.BottomDockWidgetArea, mergedModelView2)
-		self.mergedModelView2.setModel(DataModel())
+		#datamodel=DataModel()
+		#datamodel._root=autosar
+		datamodel=DataModel_File('RteConfiguration.arxml_')
+		self.mergedModelView2.setModel(datamodel)
+		self.mergedModelView2.setItemDelegate(Delegate())
 
 		settings.beginGroup('Merged Model view')
 		#mergedModelView.resize(settings.value('size',self.mergedModelView.size()))
@@ -575,7 +676,6 @@ QSettings.setDefaultFormat(QSettings.IniFormat)
 #mainwindow.treeView.setModel(DataModel())
 mainWindow=MainWindow()
 #mainwindow.treeView_2.setModel(DataModel_2())
-mainWindow.mergedModelView.setItemDelegate(Delegate())
 mainWindow.show()
 sys.exit(app.exec_())
 

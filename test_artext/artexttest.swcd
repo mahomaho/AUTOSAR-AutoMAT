@@ -1,10 +1,10 @@
 package root.artexttestpkg
 
 import AUTOSAR.Platform.BaseTypes.*
-
+// a comment
 int type1
 
-int impl type2
+int impl/* another comment*/type2
 
 int impl type3 extends uint8
 
@@ -18,7 +18,13 @@ int type7 extends type3
 
 int type8 extends uint8
 
-unitDeclaration myUnit factorSiToUnit 1000.0 offsetSiToUnit 1.0
+/*boolean T_BOOLEAN extends uint8 {
+	TRUE=1,
+	FALSE=0
+}*/
+
+//physcialDimension kgptm2 massExp 1.0 lengthExp -2.0 timeExp -1.0
+unitDeclaration myUnit /*kgptm2*/ factorSiToUnit 1000.0 offsetSiToUnit 1.0
 
 dataConstraint constr1 {
 	rule internal min 0 max 4
@@ -87,14 +93,15 @@ component application swc1 {
 		//senderReceiver port6 requiresAndProvides senderreeiver
 		receiver port7 requires modeif
 		sender port8 provides modeif
-	}}
+	}
+}
 
 internalBehavior beh1 for swc1 {
 	//var type1 myvar1
 	arTypedPerInstanceMemory type1 pim1 initValue 7
 	//perInstanceMemory pim2 "pim2type" "uint16"
 	sharedParam type3 myparam initValue 23
-	//instanceParam type3 myparam2
+	//instanceParam type3 myparam2 initValue 45 props {calibrationAccess=READ-WRITE implPolicy =CONST }
 	exclusiveArea exclarea1
 	exclusiveArea exclarea2
 	runnable concurrent runnable1 [0.2] in exclarea1 {
