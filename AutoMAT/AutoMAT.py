@@ -1094,7 +1094,7 @@ class model_container(modelbase):
 		getattr(type(self),name)(oc,self)
 	
 	def _merge_or_set_sibling(self,o,fileInfo):
-		if hasattr(o.value,'UUID'):
+		if hasattr(o.value,'SHORT_NAME'):
 			parent=self
 			while not isinstance(parent, model_namedcontainer):
 				parent=parent._parent
@@ -1117,7 +1117,7 @@ class model_container(modelbase):
 		for o in oc.value.orderedContent():
 			if type(o) is pyxb.binding.basis.NonElementContent:
 				continue
-			elif hasattr(o.value,'UUID'):
+			elif hasattr(o.value,'SHORT_NAME'):
 				parent=self
 				while not isinstance(parent, model_namedcontainer):
 					parent=parent._parent
@@ -1153,7 +1153,7 @@ class model_container(modelbase):
 						continue
 					sortedbyname[o.elementDeclaration.id()].append((file,o))
 			for name,os in sortedbyname.items():
-				if hasattr(os[0][1].value,'UUID'):
+				if hasattr(os[0][1].value,'SHORT_NAME'):
 					sortedByName=defaultdict(dict)
 					for file,o in os:
 						sortedByName[o.value.SHORT_NAME.value()][file]=o
@@ -1486,7 +1486,7 @@ class _autosar_typebase(type):
 					base_class=model_string
 			else:
 				if asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_ELEMENT_ONLY:
-					if hasattr(asr_class,'UUID'):
+					if hasattr(asr_class,'SHORT_NAME'):
 						base_class=model_namedcontainer
 					else:
 						base_class=model_container
@@ -1525,7 +1525,7 @@ class _autosar_r4p0():
 				base_class=model_string
 		else:
 			if asr_class._ContentTypeTag is pyxb.binding.basis.complexTypeDefinition._CT_ELEMENT_ONLY:
-				if hasattr(asr_class,'UUID'):
+				if hasattr(asr_class,'SHORT_NAME'):
 					base_class=model_namedcontainer
 				elif name=='REFERENCE_BASE':
 					base_class=model_referencebasecontainer
