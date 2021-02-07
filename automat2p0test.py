@@ -5,8 +5,11 @@ starttime=time.perf_counter()
 
 with open('test_artext/artexttest.swcd') as o:
 	c=o.read()
-	for m in re.finditer('\s+|/\*.*?\*/|//.*?\n|([={},\[\]])|([+-]?0[xX][0-9a-fA-F]+|[+-]?0[bB][01]+|[+-]?\d+)|([+-]?\d+\.\d+([eE][+-]?\d+)?)|(:[a-zA-Z_]\w*)|\^?([a-zA-Z_]\w*(\.\^?[a-zA-Z_]\w*)*(\.\*)?)|"(\w+?)"|(.)',c,re.MULTILINE|re.DOTALL|re.ASCII):
-		print(m.group(),end='')#+str(m.span())+str(m.lastindex))
+	for m in re.finditer('\s+|/\*.*?\*/|//.*?\n|(?P<specials>[={},\[\]\(\)])|(?P<numerical>(?P<boolean>true|false)(?P<int>[+-]?0[xX][0-9a-fA-F]+|[+-]?0[bB][01]+|[+-]?\d+)|(?P<real>[+-]?\d+\.\d+(?:[eE][+-]?\d+)?|NaN|-?INF))|:(?P<enum>[a-zA-Z_]\w*)|\^?(?P<path>(?:[a-zA-Z_]\w*(?:\.\^?[a-zA-Z_]\w*)*\.(?:\*|[a-zA-Z_]\w*))|(?P<name>[a-zA-Z_]\w*))|"(?P<braced>\w+?)"|(?P<error>.)',c,re.MULTILINE|re.DOTALL|re.ASCII):
+		pass
+		#if m.lastgroup:
+		#	print(m.lastgroup+':',end='')
+		#	print(m.group())#,end='')#+str(m.span())+str(m.lastindex))
 
 parsetime=time.perf_counter() - starttime
 from AutoMAT import *

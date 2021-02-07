@@ -24,92 +24,21 @@ import sys
 
 
 class WordIterator():
-	class RefSaver():
-		def __init__(self,keyiter):
-			self.name=ref(next(keyiter))
-			self.file=keyiter.file
-			self.line=keyiter._lineidx
-			self.curpos=keyiter._curpos
-		def get_ref(self,bases):
-			try:
-				return bases.get(self.name)
-			except Exception as e:
-				fileline=''
-				with open(self.file) as f:
-					fileline=f.readlines()[self.line-1]
-				raise AssertionError(f'Error: {e.__str__()}.\nFile {self.file} line {self.line} col {self.curpos}::{fileline}')
-		def set_ref(self,base,ref2set,bases):
-			ref=self.get_ref(bases)
-			try:
-				setattr(base,ref2set,ref)
-			except Exception as e:
-				fileline=''
-				with open(self.file) as f:
-					fileline=f.readlines()[self.line-1]
-				raise AssertionError(f'Error: {e.__str__()}.\nFile {self.file} line {self.line} col {self.curpos}::{fileline}')
 	_buf=None
-	_lineiter=None
-	_lineidx=1
-	_curpos=0
-	_idx=0
-	_wordsearch=re.compile('(\s*)(\^?[a-zA-Z_]\w*(\.\^?[a-zA-Z_]\w*)*(\.\*)?|[+-]?0[xX][\da-fA-F]+|[+-]?\d+(\.\d+)?([eE][+-]?\d+)?|\:\w+|\".+\"|//|/\*|[,\[\]\{\}=])')
-	def __iter__(self):
-		return self
+	_wordsearch=re.compile('\s+|/\*.*?\*/|//.*?\n|(?P<special>[={},\[\]\(\)])|(?P<numerical>(?P<int>[+-]?0[xX][0-9a-fA-F]+|[+-]?0[bB][01]+|[+-]?\d+)|(?P<real>[+-]?\d+\.\d+(?:[eE][+-]?\d+)?))|:(?P<enum>[a-zA-Z_]\w*)|\^?(?P<path>(?:[a-zA-Z_]\w*(?:\.\^?[a-zA-Z_]\w*)*\.(?:\*|[a-zA-Z_]\w*))|(?P<name>[a-zA-Z_]\w*))|"(?P<braced>\w+?)"|(?P<error>.)',re.MULTILINE|re.DOTALL)
 	def __init__(self, obj):
-		if obj is None:
-			return
-		if isinstance(obj,str):
-			self._lineiter=iter(obj.splitlines())
-		else:
-			self._lineiter=iter(obj.readlines())
-		self._buf=next(self._lineiter)
-	def split(self):
-		import itertools
-		ret=WordIterator(None)
-		self._lineiter,ret._lineiter=itertools.tee(self._lineiter,2)
-		ret._buf=self._buf
-		ret._lineidx=self._lineidx
-		ret._curpos=self._curpos
-		ret._idx=self._idx
-		ret.file=self.file
-		return ret
-	def current_ref(self):
-		self._idx=self._curpos
-		return self.RefSaver(self)
-	def next_ref(self):
-		return self.RefSaver(self)
+		self._buf=obj.read()
+		self._iter=self._wordsearch.finditer(self._buf)
 	def __next__(self):
-		while(True):
-			m=self._wordsearch.match(self._buf, self._idx)
-			if m is None:
-				if not self._buf[self._idx:].isspace():
-					if self._buf[self._idx:]=='':
-						raise StopIteration()
-					else:
-						raise AssertionError('Invalid artext format')
-				self._buf=next(self._lineiter)
-				self._idx=0
-				self._lineidx+=1
-				continue
-			nextword=m.group(2)
-			self._curpos=self._idx+m.group(1).__len__()
-			self._idx=self._curpos+nextword.__len__()
-			if nextword=='//':
-				self._buf=next(self._lineiter)
-				self._idx=0
-				self._lineidx+=1
-				continue
-			elif nextword=='/*':
-				while(True):
-					idx=self._buf.find('*/', self._idx)
-					if idx >=0:
-						self._idx=idx+2
-						break
-					self._buf=next(self._lineiter)
-					self._idx=0
-					self._lineidx+=1
-				continue
-			return nextword
+		while True:
+			m=next(self._iter)
+			if m.lastgroup:
+				if m.lastgroup=='error':
+					raise AssertionError('Invalid content')
+				return m
+	def getSpecial(self):
+		
+		
 
 class RefsToSet():
 	def __init__(self):
