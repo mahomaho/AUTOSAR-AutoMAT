@@ -217,6 +217,8 @@ class IntegerTypeBase(ValueTypeBase):
 			return int(self._xml[0].text,0)
 		except:
 			return 0
+	def __index__(self): # needed to inform python that the base type is int, not value that can be converted to int
+		return self._value()
 	def __int__(self):
 		return self._value()
 
@@ -604,10 +606,13 @@ def _init():
 				else:
 					def generator():
 						for child in self._children:
-							try:
-								if child.definition==path:
-									yield child
-							except:pass
+							if isinstance(child,Group.EcucIndexableValue):
+								try:
+									if child.definition!=path:
+										continue
+								except:
+									continue
+								yield child
 					return EcucList(generator,self,pdef)
 		except:
 			pass
