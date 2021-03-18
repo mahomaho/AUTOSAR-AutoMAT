@@ -236,6 +236,8 @@ class BooleanTypeBase(ValueTypeBase):
 		#	return 0
 	def values(self):
 		return ('true','false')
+	def __str__(self):
+		return ('false','true')[self._value()]
 	def __bool__(self):
 		return self._value()
 

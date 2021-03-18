@@ -1,6 +1,6 @@
 import re
 import time
-from PySide2.QtGui import QRegularExpressionValidator
+from PySide6.QtGui import QRegularExpressionValidator
 starttime=time.perf_counter()
 
 with open('test_artext/artexttest.swcd') as o:
@@ -93,112 +93,113 @@ print(f'It took {time.perf_counter()-starttime}s to run whole test')
 autosar_=autosar.model('test/AUTOSAR_MOD_ECUConfigurationParameters.arxml_')
 autosar_.__dir__()
 
-from PySide2.QtWidgets import QApplication, QWidget, QMainWindow,\
+from PySide6.QtWidgets import QApplication, QWidget, QMainWindow,\
 	QStyledItemDelegate, QComboBox, QLineEdit, QTabWidget, QDockWidget, QTreeView,\
-	QDesktopWidget, QMenuBar, QListView
-from PySide2.QtCore import QAbstractItemModel, QModelIndex, QRegularExpression,\
+	QMenuBar, QListView
+from PySide6.QtGui import QScreen
+from PySide6.QtCore import QAbstractItemModel, QModelIndex, QRegularExpression,\
 	QSettings, QCoreApplication, QPoint
-from PySide2.QtCore import QFile
-from PySide2.QtUiTools import QUiLoader
-from PySide2.QtCore import Qt
+from PySide6.QtCore import QFile
+from PySide6.QtUiTools import QUiLoader
+from PySide6.QtCore import Qt
 import sys
 import os
 import ctypes
 
-class DataModel(QAbstractItemModel):
-	def index(self, row, column , parent):
-		e=parent.internalId()
-		if e == 0:
-			id=self._root
-		else:
-			e=ctypes.cast(e, ctypes.py_object).value
-			if type(e) is list:
-				id=e[parent.row()]
-			else:
-				id=list(i for name,i in e.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child'))[parent.row()]
-		ret=self.createIndex(row, column, id)
-		return ret
-	def parent(self,child):
-		e=child.internalId()
-		if e==0:
-			return QModelIndex()
-		e=ctypes.cast(e, ctypes.py_object).value
-		if type(e) is list:
-			parent=e[0]._parent
-			row=0
-			for element in (i for name,i in parent.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')):
-				if element is e:
-					break
-				row+=1
-		else:
-			if e._binding is None:
-				return QModelIndex()
-			parent=e._parent.__dict__[e._binding._childname]
-			if type(parent) is list:
-				row=parent.index(e)
-			else:
-				row=0
-				for element in (i for name,i in e._parent.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')):
-					if element is e:
-						break
-					row+=1
-				parent=e._parent
-		return self.createIndex(row, 0, parent)
-	def rowCount(self,parent):
-		e=parent.internalId()
-		if e == 0:
-			return len(list(0 for name,i in self._root.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
-		else:
-			e=ctypes.cast(e, ctypes.py_object).value
-		if type(e) is list:
-			e=e[parent.row()]
-			return len(list(0 for name,i in e.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
-		elements=list((i for name,i in e.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
-		child=elements[parent.row()]
-		if type(child) is list:
-			return len(child)
-		if child is ModelNone:
-			return 0
-		else:
-			return len(list(0 for name,i in child.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
-		return len(e.__dict__)
-	def columnCount(self,parent):
-		return 4
-	def data(self,index, role):
-		if role!=Qt.DisplayRole:
-			return None
-		e=index.internalId()
-		if e==0:
-			e=self._root
-		else:
-			e=ctypes.cast(e, ctypes.py_object).value
-
-		if type(e) is list:
-			e=e[index.row()]
-		else:
-			child,name=list(((i,name) for name,i in e.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))[index.row()]
-			if type(child) is list or child is ModelNone:
-				if index.column()==0:
-					return name.rsplit('_',1)[0][1:]
-				return None
-				
-			e=child
-		if index.column() == 0:
-			#if hasattr(e,'shortName'):
-			#	return f'{e.shortName}'
-			if e._binding is None:
-				return 'autosar'
-			elif len(e._binding._splitkey)>0:
-				return str(eval('e.'+e._binding._splitkey[0],{'e':e})).rsplit('.')[-1]
-			else:
-				return e._binding._name
-		if index.column() == 1:
-			if not hasattr(e,'_children'):
-				return str(e)
-			return None
-		if index.column()==2:
-			return type(e).__name__
-		return str(e.file())
+# class DataModel(QAbstractItemModel):
+ # def index(self, row, column , parent):
+  # e=parent.internalId()
+  # if e == 0:
+   # id=self._root
+  # else:
+   # e=ctypes.cast(e, ctypes.py_object).value
+   # if type(e) is list:
+    # id=e[parent.row()]
+   # else:
+    # id=list(i for name,i in e.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child'))[parent.row()]
+  # ret=self.createIndex(row, column, id)
+  # return ret
+ # def parent(self,child):
+  # e=child.internalId()
+  # if e==0:
+   # return QModelIndex()
+  # e=ctypes.cast(e, ctypes.py_object).value
+  # if type(e) is list:
+   # parent=e[0]._parent
+   # row=0
+   # for element in (i for name,i in parent.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')):
+    # if element is e:
+     # break
+    # row+=1
+  # else:
+   # if e._binding is None:
+    # return QModelIndex()
+   # parent=e._parent.__dict__[e._binding._childname]
+   # if type(parent) is list:
+    # row=parent.index(e)
+   # else:
+    # row=0
+    # for element in (i for name,i in e._parent.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')):
+     # if element is e:
+      # break
+     # row+=1
+    # parent=e._parent
+  # return self.createIndex(row, 0, parent)
+ # def rowCount(self,parent):
+  # e=parent.internalId()
+  # if e == 0:
+   # return len(list(0 for name,i in self._root.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
+  # else:
+   # e=ctypes.cast(e, ctypes.py_object).value
+  # if type(e) is list:
+   # e=e[parent.row()]
+   # return len(list(0 for name,i in e.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
+  # elements=list((i for name,i in e.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
+  # child=elements[parent.row()]
+  # if type(child) is list:
+   # return len(child)
+  # if child is ModelNone:
+   # return 0
+  # else:
+   # return len(list(0 for name,i in child.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))
+  # return len(e.__dict__)
+ # def columnCount(self,parent):
+  # return 4
+ # def data(self,index, role):
+  # if role!=Qt.DisplayRole:
+   # return None
+  # e=index.internalId()
+  # if e==0:
+   # e=self._root
+  # else:
+   # e=ctypes.cast(e, ctypes.py_object).value
+   #
+  # if type(e) is list:
+   # e=e[index.row()]
+  # else:
+   # child,name=list(((i,name) for name,i in e.__dict__.items() if name!='_children' and name.endswith('_children') or name.endswith('_child')))[index.row()]
+   # if type(child) is list or child is ModelNone:
+    # if index.column()==0:
+     # return name.rsplit('_',1)[0][1:]
+    # return None
+    #
+   # e=child
+  # if index.column() == 0:
+   # #if hasattr(e,'shortName'):
+   # #	return f'{e.shortName}'
+   # if e._binding is None:
+    # return 'autosar'
+   # elif len(e._binding._splitkey)>0:
+    # return str(eval('e.'+e._binding._splitkey[0],{'e':e})).rsplit('.')[-1]
+   # else:
+    # return e._binding._name
+  # if index.column() == 1:
+   # if not hasattr(e,'_children'):
+    # return str(e)
+   # return None
+  # if index.column()==2:
+   # return type(e).__name__
+  # return str(e.file())
 
 class DataModel_2(QAbstractItemModel):
 	def index(self, row, column , parent):
@@ -370,6 +371,10 @@ class DataModel_File(QAbstractItemModel):
 		return self._file
 
 class Delegate(QStyledItemDelegate):
+	def activatedCalled(self,index,editor):
+		#self.parent().setCurrentIndex(index)
+		self.commitData.emit(editor)
+		self.closeEditor.emit(editor)
 	def createEditor(self, parent, option, index):
 		e=index.internalId()
 		e=ctypes.cast(e, ctypes.py_object).value
@@ -377,6 +382,7 @@ class Delegate(QStyledItemDelegate):
 			ret=QComboBox(parent)
 			ret.addItems(e.values())
 			ret.cont=e
+			ret.activated.connect(lambda i: self.activatedCalled(i,ret))
 		else:
 			ret=QLineEdit(parent)
 			if hasattr(e.valuetype(),'_regex'):
@@ -391,6 +397,8 @@ class Delegate(QStyledItemDelegate):
 			editor.setCurrentText(str(e))
 		else:
 			editor.setText(str(e))
+		if isinstance(editor,QComboBox):
+			editor.showPopup()			
 	def setModelData(self, editor, model, index):
 		e=index.internalId()
 		e=ctypes.cast(e, ctypes.py_object).value
@@ -424,6 +432,8 @@ class PropertyWindow(QDockWidget):
 						else:
 							id=p
 							break
+				else:
+					print('todo')
 			else:
 				e=ctypes.cast(e, ctypes.py_object).value
 				ret=self._base.__dict__[e._childname]
@@ -573,7 +583,7 @@ class MainWindow(QMainWindow):
 		settings=QSettings()
 		settings.beginGroup('MainWindow')
 		QMainWindow.__init__(self)
-		self.resize(settings.value('size',QDesktopWidget().availableGeometry(self).size() * 0.7))
+		self.resize(settings.value('size',QScreen().availableGeometry().size() * 0.7))
 		self.move(settings.value('position',QPoint(200, 200)))
 		self.setWindowTitle('GoMAT')
 		
@@ -600,7 +610,8 @@ class MainWindow(QMainWindow):
 		datamodel._root=autosar
 		self.mergedModelView.setModel(datamodel)
 		self.mergedModelView.expand(datamodel.createIndex(0, 0, autosar))
-		self.mergedModelView.setItemDelegate(Delegate())
+		self.mergedModelView.setItemDelegate(Delegate(self.mergedModelView))
+		self.mergedModelView.setEditTriggers(QTreeView.EditTrigger.DoubleClicked | QTreeView.EditTrigger.SelectedClicked | QTreeView.EditTrigger.AnyKeyPressed)
 
 		
 		
