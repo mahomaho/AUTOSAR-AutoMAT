@@ -26,6 +26,9 @@ class SimpleStringSelectionElement(str):
 	@classmethod
 	def valuetype(cls):
 		return str
+	@classmethod
+	def values(cls):
+		return cls._validStrings
 
 class SimpleUnlimitedStringElement(str):
 	__slots__=()
@@ -144,6 +147,9 @@ class SimpleBoolElement(int):
 			return 'False'
 		return 'True'
 	@classmethod
+	def values(cls):
+		return ('true','false')
+	@classmethod
 	def valuetype(cls):
 		return bool
 
@@ -165,6 +171,6 @@ class Enum(enum.Enum):
 	def _missing_(cls, value):
 		return cls.__members__[value]
 	def __str__(self):
-		return self.value
+		return self.name
 	def __repr__(self):
 		return enum.Enum.__str__(self)

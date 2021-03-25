@@ -168,11 +168,12 @@ This primitive is used by the meta-model tools to create the references."""
 			pass
 	#def __hash__(self):
 	#	return id(self)
-	def values(self):
+	@classmethod
+	def values(cls):
 		ret=[]
-		for group in self._dests.values():
-			for cls in group.__subclasses__():
-				ret.extend((ref.path()[7:].replace('.','/') for ref in cls._instances))
+		for group in cls._dests.values():
+			for subclass in group.__subclasses__():
+				ret.extend((ref.path()[7:].replace('.','/') for ref in subclass._instances))
 		return ret
 	def _valuepath(self):
 		"get absolute path to reference if possible, else throw exeption"
@@ -199,9 +200,10 @@ class EnumTypeBase(ValueTypeBase):
 			return self._valueType(self._xmlstr())
 		except:
 			return self._valueType.values()[0]
-	def values(self):
+	@classmethod
+	def values(cls):
 		''' returns all valid values supported by type'''
-		return self._valueType.values()
+		return cls._valueType.values()
 	def __str__(self):
 		return self._value().name
 
@@ -234,7 +236,8 @@ class BooleanTypeBase(ValueTypeBase):
 		#	return int(,0)
 		#except:
 		#	return 0
-	def values(self):
+	@classmethod
+	def values(cls):
 		return ('true','false')
 	def __str__(self):
 		return ('false','true')[self._value()]
@@ -442,6 +445,8 @@ class EcucValueTypeBase(ComplexTypeBase):
 					return list((str(name) for name in _def.literal.shortName))
 				return op
 		raise AttributeError()
+	def __repr__(self):
+		return str(self.definition).rsplit('/',1)[-1]+': '+repr(self._value())
 			
 class EcucReferenceTypeBase(EcucValueTypeBase):
 	def _refsearcher(self,ret,_def):
@@ -765,7 +770,6 @@ class Elements(object):
 			print(f'Error: Trying to merge unmergeable content arrays at {to.path}.{self._name}, content from {otherval[0]._xml[0].base} will be ignored')
 			return
 		merge={}
-		tolist=defaultdict(list)
 		for t in toval:
 			key=self._key(t)
 			merge[key]=t

@@ -36,13 +36,12 @@ class File:
 		_loaded.pop(str(self))
 
 def clearmodified(file):
-	file=str(file)
-	f=_loaded[file]
+	f=get(file)
 	ret=f._modified
 	f._modified=False
 	return ret
 def modified(file):
-	_loaded[str(file)]._modified=True
+	get(file)._modified=True
 
 def get(file):
 	file=str(file)

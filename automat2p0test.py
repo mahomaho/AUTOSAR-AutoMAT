@@ -1,3 +1,7 @@
+import regex
+
+m=regex.match(r'\s*-?(\s*((sin|cos|log|asin|)\((?0)\)|(\d+(\.\d+)?|0[xX][0-9a-fA-F]+)|x\d+)\s*((\+|\-|\*|\/)(?1))?)', r'  -  ( -  sin(  - x1 - x2 +  12  *  cos(  - x2  )  )  )  ',partial=True)
+
 import re
 import time
 from PySide6.QtGui import QRegularExpressionValidator
