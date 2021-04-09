@@ -208,13 +208,19 @@ class ModelList:
 		return self._g()# todo*self._args,**self._kwargs)
 	def __getitem__(self,key):
 		vals=tuple(self.__iter__())
-		assert len(vals)>0,'Cannot get item from empty list'
 		if isinstance(key,int):
 			return vals[key]
 		elif isinstance(key,slice):
-			todo
+			vals=vals[key]
+			def generator():
+				for v in vals:
+					yield v
+			return ModelList(generator)
 		else:
-			return next((i for i in vals if getattr(i,'shortName','').__str__()==key),ModelNone)
+			try:
+				return next((i for i in vals if getattr(i,'shortName','').__str__()==key))
+			except:
+				raise IndexError(f'{key} is not a valid index')
 			#return next((i for i in vals if i._matchkey(key)),ModelNone)
 	def __len__(self):
 		return sum(1 for _ in self.__iter__())
