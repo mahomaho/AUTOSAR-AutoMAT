@@ -190,9 +190,15 @@ class ModelList:
 	def select(self):
 		return Select(self)
 	def __dir__(self):
-		ret=set(('select',))
-		for i in self.__iter__():
-			ret.update(dir(i))
+		i=self.__iter__()
+		try:
+			ret=set(dir(next(i)))
+		except:
+			ret=set()
+		else:
+			for e in i:
+				ret&=set(dir(e))
+		ret.add('select')
 		return list(ret)
 	def __init__(self,generator):#todo ,*args,**kwargs):
 		self._g=generator
@@ -250,7 +256,8 @@ class ModelList:
 								yield res
 					return ModelList(generator)
 				return call
-		except:pass
+		except:
+			raise
 		def generator():
 			for i in self.__iter__():
 				res=getattr(i,val,None)

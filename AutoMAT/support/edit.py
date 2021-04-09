@@ -232,6 +232,13 @@ def _set_EcucTextualParamValue(self,selectedFile,value):
 Group.EcucTextualParamValue._set=_set_EcucTextualParamValue
 def _set_EcucNumericalParamValue(self,selectedFile,value):  
 	#todo validate value
+	if isinstance(value,str) and isinstance(self.definition.ref(),autosar_r4p0.EcucBooleanParamDef):
+		if value=='true':
+			value=True
+		elif value=='false':
+			value=False
+		else:
+			raise ValueError(f'{value} is not a valid value for {self.definition.ref().shortName}')
 	Editor(self).value=value
 Group.EcucNumericalParamValue._set=_set_EcucNumericalParamValue
 def _set_EcucAddInfoParamValue(self,selectedFile,value):

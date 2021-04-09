@@ -42,6 +42,7 @@ a=autosar.arPackage
 b=a.path()
 print(b[0])
 b=a.arPackage.element
+autosar.AATD_pkg.aggregations()[9].__len__()
 print(b.path()[0])
 #autosar._setxml(tree.getroot())
 #tree=

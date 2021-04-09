@@ -286,6 +286,14 @@ class ComplexTypeBase(ContainerBase):
 			for c in self._children:
 				yield c
 		return ModelList(generator)
+	def aggregations(self):
+		import inspect
+		def generator():
+			for name,e in inspect.getmembers(self.__class__, lambda e:isinstance(e,(Element,Elements,Attribute))):
+				yield Aggregation(self, e)
+		return ModelList(generator)
+	def binding(self):
+		return Aggregation(self.parent(),self._binding)
 	def _setup(self):
 		#if self.path()=='autosar.test3.mytype.annotation[1].annotationText.p[0].l1[0]':
 		#	print('\n\n\nsetup\n\n\n')
@@ -376,6 +384,8 @@ class ComplexTypeBase(ContainerBase):
 		return ret
 	def __repr__(self):
 		return type(self).__name__+':'+str(self.path())
+ValueTypeBase.binding=ComplexTypeBase.binding
+ValueTypeBase.aggregations=ComplexTypeBase.aggregations
 
 class EcucValueTypeBase(ComplexTypeBase):
 	def _xmlstr(self):
@@ -518,6 +528,203 @@ class ElementSelect(Select):
 			return ret
 		return op
 
+class Aggregation(ModelList):
+	_selected=None
+	@property
+	def __doc__(self):
+		return self._element.__doc__
+	#@property
+	#def select(self):
+	#	return ElementSelect(self)
+	def upperMultiplicity(self):
+		return self._element._numInstancesMax
+	def lowerMultiplicity(self):
+		return self._element._numInstancesMin
+	def name(self):
+		return self._element._name
+	def parent(self):
+		return self._instance
+	def isProperty(self):
+		return self._element._property
+	def desttype(self):
+		return self._element._valueType if isinstance(self._element,Attribute) else (self._element._desttype if not issubclass(self._element._desttype,dict) else list(self._element._desttype.keys()))
+	def __dir__(self):
+		ret=list(e for e in object.__dir__(self) if e[0]!='_')
+		if self._selected is None and self._element._numInstancesMax>1:
+			ret.extend(e.__name__ for e in self._element._desttype.values())
+		return ret
+	def __repr__(self):
+		ret=self._instance.path()+'.'+self.name()
+		if self._selected!=None:
+			ret+='.'+self._selected
+		return ret+super().__repr__()
+	def __init__(self,instance,element):
+		self._instance=instance
+		self._element=element
+		if element._numInstancesMax==1:
+			def generator():
+				e=getattr(self._instance,self._element._name)
+				if e!=None:
+					yield e
+		else:
+			def generator():
+				elist=getattr(self._instance,self._element._name)
+				for e in elist:
+					if self._selected is None or type(e).__name__==self._selected:
+						yield e			
+		super().__init__(generator)
+		if element._property:
+			import types
+			if isinstance(element,Attribute):
+				if hasattr(self._element._valueType,'values'):
+					def values(self):
+						return self._element._valueType.values()
+					self.values=types.MethodType(values, self)
+				elif(hasattr(self._element._valueType,'_regex')):
+					def regex(self):
+						return self._element._valueType._regex
+					self.regex=types.MethodType(regex, self)
+				def valuetype(self):
+					return self._element._valueType.valuetype()
+				self.valuetype=types.MethodType(valuetype, self)
+			else:
+				if hasattr(self._element._desttype,'values'):
+					def values(self):
+						return self._element._desttype.values()
+					self.values=types.MethodType(values, self)
+				elif(hasattr(self._element._desttype._valueType,'_regex')):
+					def regex(self):
+						return self._element._desttype._valueType._regex
+					self.regex=types.MethodType(regex, self)
+				def valuetype(self):
+					return self._element._desttype._valueType.valuetype()
+				self.valuetype=types.MethodType(valuetype, self)
+	def __getattr__(self,val):
+		if self._selected is None and self._element._numInstancesMax>1 and val in (e.__name__ for e in self._element._desttype.values()):
+			ret=Aggregation(self._instance,self._element)
+			ret._selected=val
+			return ret
+		return super().__getattr__(val)
+
+class EcucAggregation(Aggregation):
+	@property
+	def __doc__(self):
+		return self._definition.desc.l2[0].__str__()
+	#@property
+	#def select(self):
+	#	return ElementSelect(self)
+	def upperMultiplicity(self):
+		from math import inf
+		return inf if self._definition.upperMultiplicityInfinite==True else int(self._definition.upperMultiplicity)
+	def lowerMultiplicity(self):
+		return int(self._definition.lowerMultiplicity)
+	def name(self):
+		return self._definition.shortName.__str__()
+	def definition(self):
+		return self._definition
+	def parent(self):
+		return self._instance
+	def isProperty(self):
+		from .. import autosar_r4p0
+		return isinstance(self._definition,(autosar_r4p0.Group.EcucParameterDef,autosar_r4p0.Group.EcucAbstractReferenceDef))
+	def desttype(self):
+		return self._definition.shortName.__str__()
+	def __init__(self,instance,definition):
+		self._instance=instance
+		from .. import autosar_r4p0
+		if isinstance(definition,autosar_r4p0.Group.EcucContainerDef):
+			self._element=instance.__class__.container if isinstance(instance,autosar_r4p0.EcucModuleConfigurationValues) else instance.__class__.subContainer
+		elif isinstance(definition,autosar_r4p0.Group.EcucParameterDef):
+			self._element=instance.__class__.parameterValue
+		elif isinstance(definition,autosar_r4p0.Group.EcucAbstractReferenceDef):
+			self._element=instance.__class__.referenceValue
+		self._definition=definition
+		def generator():
+			elist=getattr(self._instance,self._element._name)
+			for e in elist:
+				if e.definition.ref() is self._definition:
+					yield e			
+		ModelList.__init__(self,generator)
+		if self.isProperty():
+			import types
+			from .. import autosar_r4p0
+			deftype=type(self._definition)
+			if isinstance(definition,autosar_r4p0.Group.EcucAbstractReferenceDef):
+				def _refsearcher(self):
+					ret=[]
+					try:
+						dests=[self._definition.destination.ref()]
+						for dest in dests[:]:
+							try:
+								path=[dest.shortName.__str__()]
+								module=dest.parent()
+								while type(module) is not autosar_r4p0.EcucModuleDef:
+									path.append(module.shortName.__str__())
+									module=module.parent()
+								refined=module.references().parent().select.findall(lambda e: type(e) is autosar_r4p0.EcucModuleDef)
+								for p in path.__reversed__():
+									refined=getattr(refined,p)
+								dests.extend(refined)
+							except:pass
+							for d in dests:
+								try:
+									a=d.references().parent().select.findall(lambda e: isinstance(e,autosar_r4p0.Group.EcucContainerValue))
+									ret.extend(a.path().select.foreach(lambda e:e[7:].replace('.','/')))
+								except:pass
+					except:pass
+					return ret
+				if deftype is autosar_r4p0.EcucForeignReferenceDef:
+					def values(self):
+						ret=[]
+						desttypexml=str(self._definition.destinationType)
+						group=autosar_r4p0.EcucReferenceValue.value._desttype._dests.get(desttypexml,None)
+						for cls in group.__subclasses__():
+							ret.extend((ref.path()[7:].replace('.','/') for ref in cls._instances))
+						return ret
+				elif deftype is autosar_r4p0.EcucReferenceDef:
+					values=_refsearcher
+				elif deftype is autosar_r4p0.EcucSymbolicNameReferenceDef:
+					values=_refsearcher
+				elif deftype is autosar_r4p0.EcucChoiseReferenceDef:
+					values=_refsearcher
+				elif deftype is autosar_r4p0.EcucInstanceReferenceDef:
+					todo
+				else:
+					raise AssertionError('Automat error')
+				self.values=types.MethodType(values, self)
+				def valuetype():
+					return str
+			else:
+				if deftype is autosar_r4p0.EcucBooleanParamDef:
+					def valuetype():
+						return bool
+					def values():
+						return ['true','false']
+					self.values=values
+				elif deftype is autosar_r4p0.EcucIntegerParamDef:
+					def valuetype():
+						return int
+				elif deftype is autosar_r4p0.EcucFloatParamDef:
+					def valuetype():
+						return float
+				elif deftype in (autosar_r4p0.EcucEnumerationParamDef,autosar_r4p0.EcucFunctionNameDef,autosar_r4p0.EcucLinkerSymbolDef,autosar_r4p0.EcucMultilineStringParamDef,autosar_r4p0.EcucStringParamDef):
+					def valuetype():
+						return str
+					if deftype is autosar_r4p0.EcucEnumerationParamDef:
+						def values(self):
+							return list((str(name) for name in self._definition.literal.shortName))
+						self.values=types.MethodType(values, self)
+					else:
+						if self._definition.regularExpression!=None:
+							def regex(self):
+								return str(self._definition.regularExpression)
+							self.regex=types.MethodType(regex, self)
+				else:
+					raise AssertionError('Automat error')
+			self.valuetype=valuetype
+	def __getattr__(self,val):
+		ModelList.__getattr__(self, val)	
+	
 class ElementList(ModelList):
 	_selected=None
 	@property
@@ -602,6 +809,26 @@ def _init():
 		return ret
 	Group.EcucModuleConfigurationValues.__dir__=__dir__ecuc
 	Group.EcucContainerValue.__dir__=__dir__ecuc
+	def ecucAggregations(self):
+		def generator():
+			for d in self.definition.ref().subContainer:
+				yield EcucAggregation(self,d)
+			for d in self.definition.ref().parameter:
+				yield EcucAggregation(self,d)
+			for d in self.definition.ref().reference:
+				yield EcucAggregation(self,d)
+		return ModelList(generator)
+	Group.EcucContainerValue.ecucAggregations=ecucAggregations
+	def EcucModuleConfigurationValues_ecucAggregations(self):
+		def generator():
+			for d in self.definition.ref().container:
+				yield EcucAggregation(self,d)
+		return ModelList(generator)
+	Group.EcucModuleConfigurationValues.ecucAggregations=EcucModuleConfigurationValues_ecucAggregations
+	def ecucBinding(self):
+		return EcucAggregation(self.parent(),self.definition.ref())
+	#Group.EcucContainerValue.ecucBinding=ecucBinding
+	Group.EcucIndexableValue.ecucBinding=ecucBinding
 	def __getattr__ecuc(self,name):
 		_def=self.definition.ref()
 		try:

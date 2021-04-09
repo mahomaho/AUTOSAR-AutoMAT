@@ -60,91 +60,54 @@ class TreeDataModel(QAbstractItemModel):
 		def subnodes(self):
 			if hasattr(self,'_subnodes'):
 				return self._subnodes
+			if not isinstance(self.model,(support.complexbase.ContainerBase,support.complexbase.ValueTypeBase)):
+				self._subnodes=[]
+				return self._subnodes
 			if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
-				childs=[e for e in self.model.definition.ref().children() if isinstance(e,autosar_r4p0.Group.EcucDefinitionElement)]
-				childs.sort(key=lambda e:str(e.shortName).lower())
-				childs.sort(key=lambda e:isinstance(e,autosar_r4p0.Group.EcucCommonAttributes))
-				self._subnodes=[]
-				for child in childs:
-					if isinstance(child,autosar_r4p0.Group.EcucCommonAttributes) and not self.modelValues or not isinstance(child,autosar_r4p0.Group.EcucCommonAttributes) and not self.modelContainers:
-						continue
-					childobj=getattr(self.model,str(child.shortName))
-					if child.upperMultiplicity == 1:
-						if childobj==None:
-							if not self.showNonExisting:
-								continue
-							# this is a single container non existing
-							t=self.__class__(self,len(self._subnodes),self.model)
-							t.type=1
-							t._subnodes=[]
-						else:
-							# this is a single container existing
-							t=self.__class__(self,len(self._subnodes),childobj)
-							t.type=2
-					else:
-						if len(childobj)==0 and not self.showNonExisting:
-							continue
-						t=self.__class__(self,len(self._subnodes),self.model)
-						t.type=3
-						t._subnodes=[]
-						subtype=2
-						if len(childobj)>0 and isinstance(childobj[0],autosar_r4p0.Group.Identifiable):
-							subtype=4
-							childobj=sorted(childobj,key=lambda e:str(e.shortName))
-						for obj in childobj:
-							t2=self.__class__(t,len(t._subnodes),obj)
-							t2.type=subtype
-							t2.element=child
-							if isinstance(child,autosar_r4p0.Group.EcucCommonAttributes):
-								t2.isProperty=True
-							t._subnodes.append(t2)
-					if isinstance(child,autosar_r4p0.Group.EcucCommonAttributes):
-						t.isProperty=True
-					t.element=child
-					self._subnodes.append(t)
+				if self.isProperty:
+					self._subnodes=[]
+					return self._subnodes
+				childs=list(self.model.ecucAggregations())
 			else:
-				childs=[e for e in (getattr(type(self.model),d) for d in type.__dir__(type(self.model)) if hasattr(type(self.model),d) and d[0]!='_') if isinstance(e,(support.complexbase.Element,support.complexbase.Elements,support.complexbase.Attribute))]
-				childs.sort(key=lambda e:e._name.lower())
-				childs.sort(key=lambda e:e._property)
-				self._subnodes=[]
-				for child in childs:
-					if child._property and not self.modelValues or not child._property and not self.modelContainers:
-						continue
-					childobj=child.__get__(self.model, None)
-					if isinstance(child,(support.complexbase.Element,support.complexbase.Attribute)):
-						if childobj==None:
-							if not self.showNonExisting:
-								continue
-							# this is a single container non existing
-							t=self.__class__(self,len(self._subnodes),self.model)
-							t.type=1
-							t._subnodes=[]
-						else:
-							# this is a single container existing
-							t=self.__class__(self,len(self._subnodes),childobj)
-							t.type=2
-					else:
-						if len(childobj)==0 and not self.showNonExisting:
+				childs=list(self.model.aggregations())
+			childs.sort(key=lambda e:e.name().lower())
+			childs.sort(key=lambda e:e.isProperty())
+			self._subnodes=[]
+			for child in childs:
+				if child.isProperty() and not self.modelValues or not child.isProperty() and not self.modelContainers:
+					continue
+				if child.upperMultiplicity() == 1:
+					if len(child)==0:
+						if not self.showNonExisting:
 							continue
+						# this is a single container non existing
 						t=self.__class__(self,len(self._subnodes),self.model)
-						t.type=3
+						t.type=1
 						t._subnodes=[]
-						subtype=2
-						if len(childobj)>0 and isinstance(childobj[0],autosar_r4p0.Group.Identifiable):
-							subtype=4
-							if len(child._splitkey) > 0:
-								childobj=sorted(childobj,key=lambda e:str(e.shortName))
-						for obj in childobj:
-							t2=self.__class__(t,len(t._subnodes),obj)
-							t2.type=subtype
-							t2.element=child
-							if child._property:
-								t2.isProperty=True
-							t._subnodes.append(t2)
-					if child._property:
-						t.isProperty=True
-					t.element=child
-					self._subnodes.append(t)
+					else:
+						# this is a single container existing
+						t=self.__class__(self,len(self._subnodes),child[0])
+						t.type=2
+				else:
+					if len(child)==0 and not self.showNonExisting:
+						continue
+					t=self.__class__(self,len(self._subnodes),self.model)
+					t.type=3
+					t._subnodes=[]
+					subtype=2
+					objs=child
+					if len(child)>0 and isinstance(child[0],autosar_r4p0.Group.Identifiable):
+						subtype=4
+						objs=sorted(child,key=lambda e:str(e.shortName))
+					for obj in objs:
+						t2=self.__class__(t,len(t._subnodes),obj)
+						t2.type=subtype
+						t2.element=child
+						t2.isProperty=child.isProperty()
+						t._subnodes.append(t2)
+				t.isProperty=child.isProperty()
+				t.element=child
+				self._subnodes.append(t)
 			return self._subnodes
 			
 	def __init__(self,root=None):
@@ -217,7 +180,7 @@ class TreeDataModel(QAbstractItemModel):
 		if role in (Qt.WhatsThisRole,Qt.ToolTipRole) and node.type!=0:
 			if isinstance(node.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.TreeNode.bswMode:
 				try:
-					return str(node.element.desc.l2[0])
+					return node.element.__doc__
 				except:
 					return None
 			if index.column() == 0:
@@ -226,10 +189,9 @@ class TreeDataModel(QAbstractItemModel):
 				if node.type in (0,2,4):
 					return type(node.model).__doc__
 				elif node.type==1:
-					if hasattr(node.element,'_desttype'):
-						return node.element._desttype.__doc__
-					elif hasattr(node.element,'_valueType'):
-						return node.element._valueType.__doc__
+					return node.element.desttype().__doc__
+				else:
+					return node.element.__doc__
 			return None
 		#if role==Qt.ForegroundRole:
 		#	if index.column() == 0:
@@ -244,16 +206,11 @@ class TreeDataModel(QAbstractItemModel):
 				return 'autosar'
 			elif node.type==4:
 				return str(node.model.shortName)
-			elif isinstance(node.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.TreeNode.bswMode:
-				if node.type in (1,2):
-					return str(node.element.shortName)
-				elif node.type==3:
-					name=str(node.element.shortName)
-					return name+('s[' if name[-1]!='s' else 'es[')+str(len(node.subnodes))+']'
 			elif node.type in (1,2):
-				return node.element._name
+				return node.element.name()
 			elif node.type==3:
-				return node.element._name+('s[' if node.element._name[-1]!='s' else 'es[')+str(len(node.subnodes))+']'
+				name=node.element.name()
+				return name+('s[' if name[-1]!='s' else 'es[')+str(len(node.subnodes))+']'
 		if index.column() == 1:
 			if node.isProperty:
 				if node.type==2:
@@ -265,19 +222,14 @@ class TreeDataModel(QAbstractItemModel):
 			if node.type in (0,2,4):
 				return type(node.model).__name__
 			elif node.type==1:
-				if hasattr(node.element,'_desttype'):
-					return node.element._desttype.__name__
-				elif hasattr(node.element,'_valueType'):
-					return node.element._valueType.__name__
-				else:
-					return str(node.element.shortName)
-			return ''
+				return str(node.element.desttype())
+			return None
 		if node.type in (0,2,4):
 			try:
 				return str(node.model.file())
 			except:
 				return None
-		return ''
+		return None
 
 class PropertyDataModel(TreeDataModel):
 	class TreeNode(TreeDataModel.TreeNode):
@@ -292,41 +244,40 @@ class Delegate(QStyledItemDelegate):
 		self.closeEditor.emit(editor)
 	def createEditor(self, parent, option, index):
 		node=index.internalPointer()
-		if isinstance(node.element,support.complexbase.Attribute):
-			if hasattr(node.element._valueType,'values'):
-				ret=QComboBox(parent)
-				ret.addItems(node.element._valueType.values())
-				ret.activated.connect(lambda i: self.activatedCalled(i,ret))
-			else:
-				ret=QLineEdit(parent)
-				if hasattr(node.element._valueType,'_regex'):
-					rx=QRegularExpression(node.element._valueType._regex)
-					validator=QRegularExpressionValidator(rx,parent)
-					ret.setValidator(validator)				
-		elif hasattr(node.element._desttype,'values'):
+		if hasattr(node.element,'values'):
 			ret=QComboBox(parent)
-			ret.addItems(node.element._desttype.values())
-			#ret.cont=node.model
+			ret.addItems(node.element.values())
 			ret.activated.connect(lambda i: self.activatedCalled(i,ret))
 		else:
 			ret=QLineEdit(parent)
-			if hasattr(node.element._desttype._valueType,'_regex'):
-				rx=QRegularExpression(node.element._desttype._valueType._regex)
+			if hasattr(node.element,'regex'):
+				rx=QRegularExpression(node.element.regex())
 				validator=QRegularExpressionValidator(rx,parent)
 				ret.setValidator(validator)
+			elif hasattr(node.element,'valuetype'):
+				valuetype=node.element.valuetype()
+				if valuetype==float:
+					lo=QLocale(QLocale.C)
+					lo.setNumberOptions(QLocale.RejectGroupSeparator)
+					validator=QDoubleValidator(ret)# todo: min max
+					validator.setLocale(lo)
+					ret.setValidator(validator)
+				elif valuetype==int:
+					validator=QIntValidator(ret) # todo: min max
+					ret.setValidator(validator)
 		return ret
 	def setEditorData(self, editor, index):
 		node=index.internalPointer()
 		if node.type==1:
 			# non existent
-			return
+			pass
 		else:
 			if hasattr(editor,'setCurrentText'):
 				editor.setCurrentText(str(node.model))
 			else:
 				editor.setText(str(node.model))
-			if isinstance(editor,QComboBox):
-				editor.showPopup()			
+		if isinstance(editor,QComboBox):
+			editor.showPopup()
 	def setModelData(self, editor, model, index):
 		node=index.internalPointer()
 		if hasattr(editor,'currentText'):
@@ -334,12 +285,12 @@ class Delegate(QStyledItemDelegate):
 		else:
 			val=editor.text()
 		if node.type==1:
-			setattr(node.model.edit(),node.element._name,val)
-			node.model=getattr(node.model,node.element._name)
+			setattr(node.model.edit(),node.element.name(),val)
+			node.model=getattr(node.model,node.element.name())
 			node.type=2
 		else:
-			setattr(node.parent.model.edit(),node.element._name,val)
-			node.model=getattr(node.parent.model,node.element._name)
+			setattr(node.parent.model.edit(),node.element.name(),val)
+			node.model=getattr(node.parent.model,node.element.name())
 		#from enum import Enum
 		#if issubclass(node.model.valuetype(),Enum):
 		#	val=getattr(node.model.valuetype(),editor.currentText())
