@@ -244,7 +244,7 @@ class ModelList:
 		if first is None:
 			raise AttributeError('Cannot get attribute from empty list')
 		try:
-			if callable(getattr(type(first),val)):
+			if callable(getattr(first,val)):
 				def call(*args,**kwargs):
 					def generator():
 						for i in self.__iter__():
@@ -277,17 +277,20 @@ class ModelList:
 		return str(vals)
 	def __eq__(self,other):
 		try:
-			otheriter=iter(other)
-			for i in self.__iter__():
-				if i!=next(otheriter):
-					return False
+			return hash(other)==hash(self)
+		except TypeError:
 			try:
-				next(otheriter)
+				otheriter=iter(other)
+				for i in self.__iter__():
+					if i!=next(otheriter):
+						return False
+				try:
+					next(otheriter)
+				except:
+					return True
 			except:
-				return True
-		except:
-			pass
-		return False
+				pass
+			return False
 	def __ne__(self,other):
 		return not self==other
 

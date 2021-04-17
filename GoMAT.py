@@ -29,8 +29,7 @@ from PySide6.QtCore import *
 from PySide6.QtUiTools import QUiLoader
 import sys
 import os
-import ctypes
-
+import time
 
 class TreeDataModel(QAbstractItemModel):
 	enableNonExisting=False
@@ -44,6 +43,11 @@ class TreeDataModel(QAbstractItemModel):
 		self.TreeNode.bswMode=bswMode
 		self.setRoot(autosar)
 		self.endResetModel()
+	def showAttributes_changed(self,show):
+		self.beginResetModel()
+		self.TreeNode.showAttributes=show
+		self.setRoot(autosar)
+		self.endResetModel()
 	class TreeNode:
 		modelValues=False
 		modelContainers=True
@@ -51,6 +55,7 @@ class TreeDataModel(QAbstractItemModel):
 		isProperty=False
 		root=False
 		showNonExisting=True
+		showAttributes=True
 		bswMode=True
 		def __init__(self,parent,row,model):
 			self.parent=parent
@@ -60,54 +65,57 @@ class TreeDataModel(QAbstractItemModel):
 		def subnodes(self):
 			if hasattr(self,'_subnodes'):
 				return self._subnodes
-			if not isinstance(self.model,(support.complexbase.ContainerBase,support.complexbase.ValueTypeBase)):
+			if self.type==3:
 				self._subnodes=[]
-				return self._subnodes
-			if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
-				if self.isProperty:
-					self._subnodes=[]
-					return self._subnodes
-				childs=list(self.model.ecucAggregations())
+				subtype=2
+				objs=self.element[:]
+				if len(objs)>0 and isinstance(objs[0],autosar_r4p0.Group.Identifiable):
+					subtype=4
+					objs=sorted(objs,key=lambda e:str(e.shortName))
+				for obj in objs:
+					t=self.__class__(self,len(self._subnodes),obj)
+					t.type=subtype
+					t.element=self.element
+					t.isProperty=self.isProperty
+					self._subnodes.append(t)
+			elif not isinstance(self.model,(support.complexbase.ContainerBase,support.complexbase.ValueTypeBase)):
+				self._subnodes=[]
 			else:
-				childs=list(self.model.aggregations())
-			childs.sort(key=lambda e:e.name().lower())
-			childs.sort(key=lambda e:e.isProperty())
-			self._subnodes=[]
-			for child in childs:
-				if child.isProperty() and not self.modelValues or not child.isProperty() and not self.modelContainers:
-					continue
-				if child.upperMultiplicity() == 1:
-					if len(child)==0:
-						if not self.showNonExisting:
-							continue
-						# this is a single container non existing
-						t=self.__class__(self,len(self._subnodes),self.model)
-						t.type=1
-						t._subnodes=[]
-					else:
-						# this is a single container existing
-						t=self.__class__(self,len(self._subnodes),child[0])
-						t.type=2
+				if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
+					if self.isProperty:
+						self._subnodes=[]
+						return self._subnodes
+					childs=list(self.model.ecucAggregations())
 				else:
-					if len(child)==0 and not self.showNonExisting:
+					childs=list(self.model.aggregations())
+				childs.sort(key=lambda e:e.name().lower())
+				childs.sort(key=lambda e:e.isProperty())
+				self._subnodes=[]
+				for child in childs:
+					if child.isProperty() and not self.modelValues or not child.isProperty() and not self.modelContainers:
 						continue
-					t=self.__class__(self,len(self._subnodes),self.model)
-					t.type=3
-					t._subnodes=[]
-					subtype=2
-					objs=child
-					if len(child)>0 and isinstance(child[0],autosar_r4p0.Group.Identifiable):
-						subtype=4
-						objs=sorted(child,key=lambda e:str(e.shortName))
-					for obj in objs:
-						t2=self.__class__(t,len(t._subnodes),obj)
-						t2.type=subtype
-						t2.element=child
-						t2.isProperty=child.isProperty()
-						t._subnodes.append(t2)
-				t.isProperty=child.isProperty()
-				t.element=child
-				self._subnodes.append(t)
+					if child.upperMultiplicity() == 1:
+						if child.isAttribute() and not self.showAttributes:
+							continue
+						if next(child.__iter__(),None) is None: # check if empty list
+							if not self.showNonExisting:
+								continue
+							# this is a single container non existing
+							t=self.__class__(self,len(self._subnodes),self.model)
+							t.type=1
+							t._subnodes=[]
+						else:
+							# this is a single container existing
+							t=self.__class__(self,len(self._subnodes),next(child.__iter__()))
+							t.type=2
+					else:
+						if next(child.__iter__(),None) is None and not self.showNonExisting: # check if empty list
+							continue
+						t=self.__class__(self,len(self._subnodes),self.model)
+						t.type=3
+					t.isProperty=child.isProperty()
+					t.element=child
+					self._subnodes.append(t)
 			return self._subnodes
 			
 	def __init__(self,root=None):
@@ -321,11 +329,7 @@ class ModelTree(QTreeView):
 			else:
 				self._refModel.setRoot([])
 			self._refModel.endResetModel()
-		e=current.internalId()
-		if e==0:
-			e=None
-		else:
-			e=ctypes.cast(e, ctypes.py_object).value
+		e=current.internalPointer()
 		#self._parent._propertywindow._itemmodel.beginResetModel()
 		#self._parent._propertywindow._itemmodel._base=e
 		#self._parent._propertywindow._itemmodel.endResetModel()
@@ -354,19 +358,29 @@ class MainWindow(QMainWindow):
 		
 		#toolbar
 		toolbar = QToolBar(self)
+		
 		action_showNonExisting = QAction("show non-existing", toolbar)
 		action_showNonExisting.setCheckable(True)
 		action_showNonExisting.setChecked(settings.value('show non-existing',True,bool))
 		#action_showNonExisting.triggered.connect(self.existing_changed)
 		toolbar.addAction(action_showNonExisting)
 		self.action_showNonExisting=action_showNonExisting
+
 		action_bswMode = QAction("BSW Mode", toolbar)
 		action_bswMode.setCheckable(True)
 		action_bswMode.setChecked(settings.value('BSW Mode',True,bool))
 		#action_bswMode.triggered.connect(self.existing_changed)
 		toolbar.addAction(action_bswMode)
-		self.addToolBar(toolbar)
 		self.action_bswMode=action_bswMode
+		
+		action_showAttributes = QAction("show attributes", toolbar)
+		action_showAttributes.setCheckable(True)
+		action_showAttributes.setChecked(settings.value('show attributes',True,bool))
+		#action_showAttributes.triggered.connect(self.existing_changed)
+		toolbar.addAction(action_showAttributes)
+		self.action_showAttributes=action_showAttributes
+
+		self.addToolBar(toolbar)
 		
 		self.setTabPosition( Qt.TopDockWidgetArea , QTabWidget.North )
 		self.setDockOptions( QMainWindow.AllowNestedDocks | QMainWindow.AllowTabbedDocks | QMainWindow.GroupedDragging)
@@ -407,6 +421,8 @@ class MainWindow(QMainWindow):
 		self.mergedModelView2.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked())
 		action_bswMode.triggered.connect(lambda:self.mergedModelView2.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked()))
 		self.mergedModelView2.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked())
+		action_showAttributes.triggered.connect(lambda:self.mergedModelView2.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked()))
+		self.mergedModelView2.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked())
 		#self.existing_changed()
 				
 	def closeEvent(self, *args, **kwargs):
@@ -416,6 +432,7 @@ class MainWindow(QMainWindow):
 		settings.setValue('position',self.pos())
 		settings.setValue('show non-existing',self.action_showNonExisting.isChecked())
 		settings.setValue('BSW Mode',self.action_bswMode.isChecked())
+		settings.setValue('show attributes',self.action_showAttributes.isChecked())
 
 		settings.beginGroup('Merged Model view')
 		settings.setValue('size',self.mergedModelView2.size())

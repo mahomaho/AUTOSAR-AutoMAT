@@ -234,9 +234,9 @@ def _set_EcucNumericalParamValue(self,selectedFile,value):
 	#todo validate value
 	if isinstance(value,str) and isinstance(self.definition.ref(),autosar_r4p0.EcucBooleanParamDef):
 		if value=='true':
-			value=True
+			value=1
 		elif value=='false':
-			value=False
+			value=0
 		else:
 			raise ValueError(f'{value} is not a valid value for {self.definition.ref().shortName}')
 	Editor(self).value=value
@@ -291,25 +291,37 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 		assert val is not None,'Property must have value specified'
 		ret=self.edit(file=selectedFile)
 		if isinstance(newdef,Group.EcucIntegerParamDef):
-			ret=ret.parameterValue.select.EcucNumericalParamValues()[-1]
+			ret=ret.parameterValue.select.EcucNumericalParamValues()
 		elif isinstance(newdef,Group.EcucEnumerationParamDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()[-1]
+			ret=ret.parameterValue.select.EcucTextualParamValues()
 		elif isinstance(newdef,Group.EcucFloatParamDef):
-			ret=ret.parameterValue.select.EcucNumericalParamValues()[-1]
+			ret=ret.parameterValue.select.EcucNumericalParamValues()
 		elif isinstance(newdef,Group.EcucFunctionNameDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()[-1]
+			ret=ret.parameterValue.select.EcucTextualParamValues()
 		elif isinstance(newdef,Group.EcucLinkerSymbolDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()[-1]
+			ret=ret.parameterValue.select.EcucTextualParamValues()
 		elif isinstance(newdef,Group.EcucMultilineStringParamDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()[-1]
+			ret=ret.parameterValue.select.EcucTextualParamValues()
 		elif isinstance(newdef,Group.EcucStringParamDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()[-1]
+			ret=ret.parameterValue.select.EcucTextualParamValues()
 		elif isinstance(newdef,Group.EcucAddInfoParamDef):
-			ret=ret.parameterValue.select.EcucAddInfoParamValues()[-1]
+			ret=ret.parameterValue.select.EcucAddInfoParamValues()
 		elif isinstance(newdef,Group.EcucBooleanParamDef):
-			ret=ret.parameterValue.select.EcucNumericalParamValues()[-1]
+			if val==True or val=='true':
+				val=1
+			elif val==False or val=='false':
+				val=0
+			else:
+				raise ValueError(f'Cannot set value {value} to boolean parameter')
+			ret=ret.parameterValue.select.EcucNumericalParamValues()
 		else:
 			raise AssertionError('automat error')
+		if newdef.upperMultiplicity==1:
+			# add or use first with correct definition
+			ret=next((e for e in ret if e.definition!=None and e.definition.ref()==newdef),ret[-1])
+		else:
+			# add one container
+			ret=ret[-1]
 		ret.definition=newdef
 		ret.value=val
 		return ret._instance
@@ -478,7 +490,7 @@ class Editor(object):
 				fileH.modified(xml.base)
 			return
 		res=getattr(self._instance,name)
-		if res==ModelNone:
+		if res==None:
 			self._instance._createchild(name,self._file, value)
 		else:
 			Editor(res,self._file,self._undo).set(value)

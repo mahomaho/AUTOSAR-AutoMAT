@@ -362,7 +362,7 @@ class {self.xmlname.replace('-','_')}(simplebase.SimpleStringSelectionElement):
 			simpleprinter << f'''
 
 class {self.xmlname.replace('-','_')}(simplebase.{base}):
-	_regex="{self.pattern}"'''
+	_regex=r"{self.pattern}"'''
 		elif self._base=="xsd:double":
 			simpleprinter << f'''
 
