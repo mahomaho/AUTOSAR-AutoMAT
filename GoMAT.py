@@ -117,6 +117,107 @@ class TreeDataModel(QAbstractItemModel):
 					t.element=child
 					self._subnodes.append(t)
 			return self._subnodes
+		def creatableChildren(self):
+			if self.type==3:
+				if self.isProperty and not self.modelValues or not self.isProperty and not self.modelContainers:
+					return []
+				if self.element.upperMultiplicity()<=len(self.element):
+					return []
+				desttype=self.element.desttype()
+				if isinstance(desttype,list):
+					ret=list(((e.__name__,None) for e in desttype))
+					ret.sort(key=lambda e:e[0])
+					return ret
+				else:
+					return [(self.element.name(),None),]
+			assert self.type!=1
+			ret=[]
+			if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
+				aggregations=self.model.ecucAggregations()
+				if isinstance(self.model.definition.ref(),(autosar_r4p0.Group.EcucChoiceContainerDef,autosar_r4p0.Group.EcucChoiceReferenceDef)):
+					res=aggregations.select.findall(lambda e:next(e.__iter__(),None) is not None)
+					if len(res)!=0:
+						aggregations=res
+			else:
+				aggregations=self.model.aggregations()
+			for aggregation in aggregations:
+				if aggregation.isProperty() and not self.modelValues or not aggregation.isProperty() and not self.modelContainers:
+					continue
+				if aggregation.upperMultiplicity()<=len(aggregation):
+					continue
+				aggregation_destType=aggregation.desttype()
+				if isinstance(aggregation_destType,list):
+					ret.append((aggregation.name(),list((e.__name__ for e in aggregation_destType))))						
+				else:
+					ret.append((aggregation.name(),None))
+					
+			ret.sort(key=lambda e:e[0])
+			return ret
+			return ret
+		def createnode(self,parentidx,name,groupname,treemodel):
+			if self.type==3:
+				# this is the group node
+				group=self
+				desttype=group.element.desttype()
+			else:
+				group=next((child for child in self._subnodes if child.element.name()==groupname),None)
+				if group==None:
+					if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
+						aggregations=self.model.ecucAggregations()
+					else:
+						aggregations=self.model.aggregations()
+					aggregation=aggregations.select.findfirst(lambda e:e.name()==groupname)
+					if aggregation.upperMultiplicity()>1:
+						group=self.__class__(self,0,self.model)
+						group.type=3
+					else:
+						model=getattr(self.model.edit(),groupname).model()
+						group=self.__class__(self,0,model)
+						group.type=2
+						if hasattr(model,'shortName'):
+							model.edit().shortName=groupname
+					group.element=aggregation
+					group.subnodes
+					pos=next((i for i,child in enumerate(self._subnodes) if groupname.lower() < child.element.name().lower()),len(self._subnodes))
+					self._subnodes.insert(pos,group)
+					for i,child in enumerate(self._subnodes[pos:],pos):
+						child.row=i
+					parentidx.model().rowsInserted.emit(parentidx, pos, pos)
+				parentidx=parentidx.model().index(group.row,0,parentidx)	
+				desttype=group.element.desttype()
+			if group.type!=3:
+				#done
+				return
+			if isinstance(desttype,list):
+				if name is None:
+					name=desttype[0].__name__
+				newItem=getattr(getattr(group.model.edit(),groupname).select,name+'s')()[-1]
+			else:
+				if name is None:
+					name=groupname
+				newItem=getattr(group.model.edit(),groupname)[-1]
+			newNode=group.__class__(group,0,newItem.model())
+			if hasattr(newItem,'shortName'):
+				if group.element.upperMultiplicity() > 1:
+					j=0
+					while hasattr(group.model,name+'_'+str(j)):
+						j+=1
+					newItem.shortName=name+'_'+str(j)
+				else:
+					newItem.shortName=name
+				pos=next((i for i,child in enumerate(group._subnodes) if newItem.shortName.__str__().lower() < child.model.shortName.__str__().lower()),len(group._subnodes))
+				newNode.type=4
+			else:
+				pos=len(group.element)-1
+				newNode.type=2
+			newNode.element=group.element
+			group._subnodes.insert(pos,newNode)
+			for i,child in enumerate(group._subnodes[pos:],pos):
+				child.row=i
+			parentidx.model().rowsInserted.emit(parentidx, pos, pos)
+			newindex=parentidx.model().index(pos, 0, parentidx)
+			treemodel.scrollTo(newindex)
+			treemodel.setCurrentIndex(newindex)
 			
 	def __init__(self,root=None):
 		super().__init__()
@@ -319,6 +420,60 @@ class ModelTree(QTreeView):
 		self.delegate=Delegate()
 		self.setItemDelegate(self.delegate)
 		self.setEditTriggers(QTreeView.EditTrigger.DoubleClicked | QTreeView.EditTrigger.SelectedClicked | QTreeView.EditTrigger.AnyKeyPressed)
+		self.doubleClicked.connect(self.isDoubleClicked)
+		
+	def isDoubleClicked(self,idx):
+		node=idx.internalPointer()
+		if idx.column()!=0 or node.type!=1 or node.isProperty:
+			return
+		newcont=getattr(node.model.edit(),node.element.name())
+		node.type=2
+		node.model=newcont.model()
+		self.update(idx)
+		self.setCurrentIndex(idx)
+	def contextMenuEvent(self, event):
+		idx=self.indexAt(event.pos())
+		if idx.column()!=0:
+			return
+		node=idx.internalPointer()
+		menu=QMenu(self)
+		if node.type==1:
+			menu.addAction('add').triggered.connect(lambda :self.isDoubleClicked(idx))
+		else:
+			creatableChildren=node.creatableChildren()
+			if len(creatableChildren)>0:
+				submenu=menu.addMenu('add')
+				#submenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
+				def create_lambda(idx,name,groupname=None):
+					return lambda : node.createnode(idx,name,groupname,self)# add(t.__name__)
+				for child,subtypes in creatableChildren:
+					if node.type==3:
+						submenu.addAction(child).triggered.connect(create_lambda(idx,child,node.element.name()))
+					elif subtypes==None:
+						submenu.addAction(child).triggered.connect(create_lambda(idx,None,child))
+					else:
+						groupmenu=submenu.addMenu(child)
+						#groupmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
+						for name in subtypes:
+							groupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
+		if node.type==3 and len(node.subnodes)>0:
+			def deleteAll():
+				delattr(node.model.edit(),node.element.name())
+				self.rowsRemoved(idx,0,len(node._subnodes)-1)
+				node._subnodes=[]
+				self.update(idx)
+				#self.removeRow()
+			menu.addAction('delete').triggered.connect(deleteAll)
+		if node.type in (2,4):
+			def delete():
+				parentidx=idx.model().parent(idx)
+				node.model.edit().delete()
+				node.parent._subnodes.pop(node.row)
+				for i,child in enumerate(node.parent._subnodes[node.row:],node.row):
+					child.row=i
+				self.rowsRemoved(parentidx, node.row, node.row)
+			menu.addAction('delete').triggered.connect(delete)
+		menu.exec_(event.globalPos())
 
 	def currentChanged(self, current, previous):
 		if self._refModel:

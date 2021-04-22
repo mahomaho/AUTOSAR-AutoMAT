@@ -551,7 +551,7 @@ class Aggregation(ModelList):
 	def isAttribute(self):
 		return self._element.__class__ is Attribute
 	def desttype(self):
-		return self._element._valueType if isinstance(self._element,Attribute) else (self._element._desttype if not issubclass(self._element._desttype,dict) else list(self._element._desttype.keys()))
+		return self._element._valueType if isinstance(self._element,Attribute) else (self._element._desttype if not isinstance(self._element._desttype,dict) else list(self._element._desttype.values()))
 	def __dir__(self):
 		ret=list(e for e in object.__dir__(self) if e[0]!='_')
 		if self._selected is None and self._element._numInstancesMax>1:

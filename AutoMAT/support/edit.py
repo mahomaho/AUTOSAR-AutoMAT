@@ -368,7 +368,10 @@ def _createchild_EcucList(self,selectedFile,val=None):
 		if val is None:
 			val=str(self._definition.shortName)
 		assert val not in (str(child.shortName) for child in self._instance._children if isinstance(child,Group.Referrable))
-		ret=self._instance.edit(file=selectedFile).subContainer[val]
+		if isinstance(self._instance,Group.EcucModuleConfigurationValues):
+			ret=self._instance.edit(file=selectedFile).container[val]
+		else:
+			ret=self._instance.edit(file=selectedFile).subContainer[val]
 		ret.definition=self._definition
 		return ret._instance
 	elif isinstance(self._definition,Group.EcucAbstractReferenceDef): #EcucReferenceDef
