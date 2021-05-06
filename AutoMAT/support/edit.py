@@ -132,7 +132,8 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 			newxml.attrib['DEST']=xmlname			
 		else:
 			val=newtype._valueType(val)
-			newxml.text=str(val)
+			val=val.__str__() if not isinstance(val,support.simplebase.Enum) else val.value
+			newxml.text=val
 	e=newtype()
 	childref=parent.__dict__[element._childname]
 	if type(childref) is list:
@@ -176,7 +177,7 @@ ContainerBase._createchild=_createchild_ContainerBase
 
 def _set_ValueTypeBase(self,selectedFile,value):
 	toval=self._valueType(value)
-	if toval==self._value():
+	if toval==self.val():
 		return
 	if self._binding._name=='shortName':
 		if selectedFile is not None:
@@ -218,7 +219,8 @@ def _set_ValueTypeBase(self,selectedFile,value):
 		return
 	for xml in self._xml:
 		fileH.modified(xml.base)
-		xml.text=str(toval)
+		toval=toval.__str__() if not isinstance(toval,support.simplebase.Enum) else toval.value
+		xml.text=toval
 	#self._setup()
 ValueTypeBase._set=_set_ValueTypeBase
 
@@ -238,7 +240,7 @@ def _set_EcucNumericalParamValue(self,selectedFile,value):
 		elif value=='false':
 			value=0
 		else:
-			raise ValueError(f'{value} is not a valid value for {self.definition.ref().shortName}')
+			raise ValueError(f'{value} is not a valid value for {self.definition.ref().shortName.val()}')
 	Editor(self).value=value
 Group.EcucNumericalParamValue._set=_set_EcucNumericalParamValue
 def _set_EcucAddInfoParamValue(self,selectedFile,value):
@@ -366,8 +368,8 @@ ElementList._createchild=_createchild_ElementList
 def _createchild_EcucList(self,selectedFile,val=None):
 	if isinstance(self._definition,Group.EcucContainerDef): #EcucParamConfContainerDef
 		if val is None:
-			val=str(self._definition.shortName)
-		assert val not in (str(child.shortName) for child in self._instance._children if isinstance(child,Group.Referrable))
+			val=self._definition.shortName.val()
+		assert val not in (child.shortName.val() for child in self._instance._children if isinstance(child,Group.Referrable))
 		if isinstance(self._instance,Group.EcucModuleConfigurationValues):
 			ret=self._instance.edit(file=selectedFile).container[val]
 		else:
@@ -377,7 +379,7 @@ def _createchild_EcucList(self,selectedFile,val=None):
 	elif isinstance(self._definition,Group.EcucAbstractReferenceDef): #EcucReferenceDef
 		_def=self._definition
 		assert len(self)<float(default('inf')._def.upperMultiplicity),'upperMultiplicity already reached'
-		return self._instance._createchild(str(_def.shortName),selectedFile,val)
+		return self._instance._createchild(_def.shortName.val(),selectedFile,val)
 	else:
 		todo
 EcucList._createchild=_createchild_EcucList
@@ -410,7 +412,12 @@ class Editor(object):
 	def __dict__(self):
 		return self._instance.__dict__
 	def __repr__(self):
-		return self._instance.__repr__()
+		args=[]
+		if self._file is not None:
+			args.append("file="+self._file._file)
+		if self._undo is not None:
+			args.append("undo="+self._undo.__repr__())
+		return f'{self._instance.__repr__()}.edit({",".join(args)})'
 	def __float__(self):
 		return self._instance.__float__()
 	def __int__(self):
@@ -486,7 +493,8 @@ class Editor(object):
 			object.__setattr__(self,'_instance',self._instance.__iter__().__next__())
 		binding=getattr(type(self._instance),name,None)
 		if isinstance(binding,Attribute):
-			value=binding._valueType(value).__str__()
+			valuetypevalue=binding._valueType(value)
+			value=valuetypevalue.__str__() if not isinstance(valuetypevalue,support.simplebase.Enum) else valuetypevalue.value
 			assert self._file is None or len(self._xml)==1 and self._file==self._xml[0].base,'Cannot update attribute when file specified on splitted model'			
 			for xml in self._xml:
 				xml.attrib[binding._xmlname]=value

@@ -228,6 +228,9 @@ class ModelList:
 			except:
 				raise IndexError(f'{key} is not a valid index')
 			#return next((i for i in vals if i._matchkey(key)),ModelNone)
+	def index(self,value, *args, **kwargs):
+		vals=tuple(self.__iter__())
+		return vals.index(value, *args, **kwargs)
 	def __len__(self):
 		return sum(1 for _ in self.__iter__())
 	def __contains__(self,val):
@@ -296,6 +299,10 @@ class ModelList:
 
 class ModelNoneType:
 	_hash=hash(None)
+	def __dir__(self):
+		return []
+	def val(self):
+		return self
 	def __init__(self):
 		assert 'ModelNone' not in globals()
 	@classmethod

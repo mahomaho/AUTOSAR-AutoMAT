@@ -447,6 +447,7 @@ class ComplexType:
 	def generate(self):
 		baseclasses=['Group.'+Group.types[name].annotation.name for name in self.getbaseclasses().__reversed__()]
 		if self.simple:
+			baseclasses.append("Group.ARObject")
 			simpletype=SimpleType.types[self.simpletype]
 			reftype=None
 			try:
@@ -456,7 +457,7 @@ class ComplexType:
 			if len(simpletype.enumeration)>0 and simpletype.enumeration[0][1] is not None:
 				baseclasses.extend(('complexbase.EnumTypeBase','complexbase.ContainerBase'))
 			elif reftype is not None:
-				baseclasses.extend(('Group.ARObject','complexbase.ModelReference','complexbase.ContainerBase'))
+				baseclasses.extend(('complexbase.ModelReference','complexbase.ContainerBase'))
 			elif hasattr(simpletype,'_base'):
 				if simpletype._base in ('SimpleFloatElement','SimpleUnlimitedFloatElement','xsd:double'):
 					baseclasses.extend(('complexbase.FloatTypeBase','complexbase.ContainerBase'))
@@ -656,7 +657,6 @@ for t in ComplexType.types.values():
 printer << '''
 
 Group._init()
-complexbase._init()
 '''
 for t in ComplexType.types.values():
 	if not t.simple:

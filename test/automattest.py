@@ -61,7 +61,7 @@ datatype.swDataDefProps.stepSize=1.1
 datatype.swDataDefProps.stepSize=datatype.swDataDefProps.stepSize.__float__()+2.6
 #datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.type()
 datatype.swDataDefProps.implementationDataType=datatype
-assert datatype.swDataDefProps.implementationDataType.ref().category=='BOOLEAN'
+assert datatype.swDataDefProps.implementationDataType.ref().category.val()=='BOOLEAN'
 datatype.swDataDefProps.compuMethod='/ghgf/ghfhgf/hgfhgf'
 datatype.swDataDefProps.compuMethod.DEST='COMPU-METHOD'
 datatype.swDataDefProps.compuMethod='/ghgf/ghfhgf/hgfhgf/hgfhgf'
@@ -158,19 +158,19 @@ try:
 	raise AssertionError('Shall not be possible to create another named container with different type but same name')
 except:pass
 Com.ComConfig.ipdu.ComIPduHandleId=2
-assert Com.ComConfig.ipdu.ComIPduHandleId==2
+assert Com.ComConfig.ipdu.ComIPduHandleId.val()==2
 Com.ComConfig.ipdu.shortName='ipdu1'
 try:
 	Com.ComConfig.ipdu1.ComIPduCallout.__dir__()
 	raise AssertionError('cannot create property without value')
 except:pass
 Com.ComConfig.ipdu1.ComIPduCallout='xcv'
-assert Com.ComConfig.ComIPdu['ipdu1'].ComIPduCallout=='xcv'
+assert Com.ComConfig.ComIPdu['ipdu1'].ComIPduCallout.val()=='xcv'
 Com.ComConfig.ComIPdu['ipdu1'].ComIPduCallout='asd'
 #todo assert Com.ComConfig.ipdu1.ComIPduDirection.values()==['RECEIVE','SEND']
 Com.ComConfig.ipdu1.ComIPduDirection='RECEIVE'
 Com.ComConfig.ipdu1.ComIPduDirection='SEND'
-assert Com.ComConfig.ipdu1.ComIPduDirection=='SEND'
+assert Com.ComConfig.ipdu1.ComIPduDirection.val()=='SEND'
 Com.ComConfig.ComIPduGroup['Group1']
 Com.ComConfig.ComIPduGroup['Group2']
 Com.ComConfig.ComIPduGroup['Group3'].ComIPduGroupHandleId=5

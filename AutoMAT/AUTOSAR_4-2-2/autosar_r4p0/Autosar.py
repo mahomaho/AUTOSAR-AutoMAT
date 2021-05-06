@@ -1541,7 +1541,7 @@ This is typically used to model a worst case activation scenario."""
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class CIdentifier(complexbase.StringTypeBase,complexbase.ContainerBase):
+class CIdentifier(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This datatype represents a string, that follows the rules of C-identifiers."""
 	_instances=[]
 	namePattern=complexbase.Attribute("namePattern",SimpleTypes.STRING__SIMPLE,'NAME-PATTERN',False,"""This attribute represents a pattern which shall be used to define the value of the identifier if the CIdentifier in question is part of a blueprint. 
@@ -1550,6 +1550,7 @@ For more details refer to TPS_StandardizationTemplate.""")
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"NAME-PATTERN":namePattern}
 	_valueType=SimpleTypes.C_IDENTIFIER__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -7045,12 +7046,13 @@ class ForbiddenSignalPath(Group.ForbiddenSignalPath,Group.SignalPathConstraint,G
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class ForeignModelReference(complexbase.StringTypeBase,complexbase.ContainerBase):
+class ForeignModelReference(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class represents the ability to express a late binding reference to a foreign model element. The foreign model element can be from every model. Even if it is modeled according to the association representation, it is not limited to refer to AUTOSAR model elements."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"BASE":Group.ForeignModelReference.base,"DEST":Group.ForeignModelReference.dest}
 	_valueType=SimpleTypes.REF__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -7696,7 +7698,7 @@ class ISignalTriggeringRefConditional(Group.ISignalTriggeringRefConditional,Grou
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Identifier(complexbase.StringTypeBase,complexbase.ContainerBase):
+class Identifier(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""An Identifier is a string with a number of constraints on its appearance, satisfying the requirements typical programming languages define for their Identifiers.
 
 This datatype represents a string, that can be used as a c-Identifier.
@@ -7709,6 +7711,7 @@ For more details refer to TPS_StandardizationTemplate.""")
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"NAME-PATTERN":namePattern}
 	_valueType=SimpleTypes.IDENTIFIER__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -8478,13 +8481,14 @@ class LifeCycleStateDefinitionGroup(Group.LifeCycleStateDefinitionGroup,Group.At
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Limit(complexbase.NumericalTypeBase,complexbase.ContainerBase):
+class Limit(Group.ARObject,complexbase.NumericalTypeBase,complexbase.ContainerBase):
 	"""This class represents the ability to express a numerical limit.  Note that this is in fact a NumericalVariationPoint but has the additional attribute intervalType."""
 	_instances=[]
 	intervalType=complexbase.Attribute("intervalType",SimpleTypes.INTERVAL_TYPE_ENUM__SIMPLE,'INTERVAL-TYPE',False,"""This specifies the type of the interval. If the attribute is missing the interval shall be considered as \"CLOSED\".""")
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"INTERVAL-TYPE":intervalType}
 	_valueType=SimpleTypes.LIMIT_VALUE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.NumericalTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -9348,12 +9352,13 @@ class Modification(Group.Modification,Group.ARObject,complexbase.ComplexTypeBase
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class MsrQueryArg(complexbase.StringTypeBase,complexbase.ContainerBase):
+class MsrQueryArg(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This represents an argument to the query. Note that the arguments are not standardized and therefore subject to mutual agreement."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"SI":Group.MsrQueryArg.si}
 	_valueType=SimpleTypes.STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -10750,7 +10755,7 @@ class RecordValueSpecification(Group.RecordValueSpecification,Group.ValueSpecifi
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Ref(complexbase.StringTypeBase,complexbase.ContainerBase):
+class Ref(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive denotes a name based reference. For detailed syntax see the xsd.pattern.
 
 * first slash (relative or absolute reference) [optional]
@@ -10764,6 +10769,7 @@ This primitive is used by the meta-model tools to create the references."""
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"BASE":base,"INDEX":index}
 	_valueType=SimpleTypes.REF__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -11156,12 +11162,13 @@ class ScaleConstr(Group.ScaleConstr,Group.ARObject,complexbase.ComplexTypeBase):
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Sd(complexbase.StringTypeBase,complexbase.ContainerBase):
+class Sd(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This class represents a primitive element in a special data group."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"GID":Group.Sd.gid,"space":Group.Sd.xmlSpace}
 	_valueType=SimpleTypes.VERBATIM_STRING_PLAIN__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -12325,7 +12332,7 @@ class SymbolProps(Group.SymbolProps,Group.ImplementationProps,Group.Referrable,G
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class SymbolString(complexbase.StringTypeBase,complexbase.ContainerBase):
+class SymbolString(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class has the ability to contain a string plus an additional namePattern. Please note that this meta-class has only been introduced to fix an issue with the backwards compatibility between R4.0.3 and R4.1.1 in the context of McDataInstance"""
 	_instances=[]
 	namePattern=complexbase.Attribute("namePattern",SimpleTypes.STRING__SIMPLE,'NAME-PATTERN',False,"""This attribute represents a pattern which shall be used to define the value of the identifier if the CIdentifier in question is part of a blueprint. 
@@ -12334,6 +12341,7 @@ For more details refer to TPS_StandardizationTemplate.""")
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"NAME-PATTERN":namePattern}
 	_valueType=SimpleTypes.SYMBOL_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -13196,12 +13204,13 @@ class TriggerToSignalMapping(Group.TriggerToSignalMapping,Group.DataMapping,Grou
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Tt(complexbase.StringTypeBase,complexbase.ContainerBase):
+class Tt(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class represents the ability to express specific technical terms.  The kind of term is denoted in the attribute \"type\"."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"TYPE":Group.Tt.type}
 	_valueType=SimpleTypes.STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -13425,12 +13434,13 @@ Note that this class might be used in the extended meta-model only."""
 		complexbase.IntegerTypeBase.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class Url(complexbase.StringTypeBase,complexbase.ContainerBase):
+class Url(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class specifies an Uniform Resource Locator (URL)."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"MIME-TYPE":Group.Url.mimeType}
 	_valueType=SimpleTypes.URI_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -13745,13 +13755,14 @@ class VariationPointProxy(Group.VariationPointProxy,Group.Identifiable,Group.Mul
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class VerbatimString(complexbase.StringTypeBase,complexbase.ContainerBase):
+class VerbatimString(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive represents a string in which white-space needs to be preserved."""
 	_instances=[]
 	xmlSpace=complexbase.Attribute("xmlSpace",SimpleTypes.STRING__SIMPLE,'space',False,"""This attribute is used to signal an intention that in that element, white space should be preserved by applications. It is defined according to xml:space as declared by W3C.""")
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"space":xmlSpace}
 	_valueType=SimpleTypes.VERBATIM_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -13939,70 +13950,77 @@ class XrefTarget(Group.XrefTarget,Group.SingleLanguageReferrable,Group.Referrabl
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class AclScopeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class AclScopeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator represents the scope of a definition in context of access control."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ACL_SCOPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class AdditionalBindingTimeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class AdditionalBindingTimeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration specifies the additional binding times applicable for vh.latestBindingTime of variation points."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ADDITIONAL_BINDING_TIME_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class Address(complexbase.StringTypeBase,complexbase.ContainerBase):
+class Address(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is used to specify an address within the CPU."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ADDRESS__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class AlignEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class AlignEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies horizontal alignment."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ALIGN_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class AlignmentType(complexbase.IntegerTypeBase,complexbase.ContainerBase):
+class AlignmentType(Group.ARObject,complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""This primitive represents the alignment of objects within a memory section. The value is in number of bits or UNKNOWN (deprecated), 8 , 16, 32 UNSPECIFIED or BOOLEAN. Typical values for numbers are 8, 16, 32."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ALIGNMENT_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.IntegerTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class AreaEnumNohref(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class AreaEnumNohref(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies the fact that the area has no reference."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.AREA_ENUM_NOHREF__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class AreaEnumShape(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class AreaEnumShape(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies the shape of the area."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.AREA_ENUM_SHAPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ArgumentDirectionEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ArgumentDirectionEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Use cases:
 
 * Arguments in ClientServerOperation can have different directions that need to be formally indicated because they have an impact on how the function signature looks like eventually.
@@ -14012,28 +14030,31 @@ class ArgumentDirectionEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ARGUMENT_DIRECTION_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ArraySizeHandlingEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ArraySizeHandlingEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration defines different ways to handle the sizes of variable size arrays."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ARRAY_SIZE_HANDLING_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ArraySizeSemanticsEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ArraySizeSemanticsEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This type controls how the information about the number of elements in an ApplicationArrayDataType is to be interpreted."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ARRAY_SIZE_SEMANTICS_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class AsamRecordLayoutSemantics(complexbase.StringTypeBase,complexbase.ContainerBase):
+class AsamRecordLayoutSemantics(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class is used to denote the semantics in particular in terms of the corresponding A2L-Keyword. This is to support the mapping of the more general record layouts in AUTOSAR/MSR to the specific A2L keywords. 
 
 It is possible to express the specific semantics of A2l RecordLayout keywords in SwRecordlayoutGroup but not always vice versa. Therefore the mapping is provided in this optional attribute.
@@ -14043,19 +14064,21 @@ It is specified as NMTOKEN to reduce the direct dependency of ASAM an AUTOSAR st
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ASAM_RECORD_LAYOUT_SEMANTICS__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class AutoCollectEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class AutoCollectEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator defines the possible approaches to determine the final set of elements in a collection."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.AUTO_COLLECT_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class AxisIndexType(complexbase.IntegerTypeBase,complexbase.ContainerBase):
+class AxisIndexType(Group.ARObject,complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""This meta-class specifies an axis in a curve/map data object. The index satisfies  the following convention:
 
 * 0 output \"axis\"
@@ -14073,65 +14096,72 @@ In addition to this, the Values STRING and ARRAY support specific iterations."""
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.AXIS_INDEX_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.IntegerTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class BaseTypeEncodingString(complexbase.StringTypeBase,complexbase.ContainerBase):
+class BaseTypeEncodingString(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is the string denotion of a BaseType encoding. It may be refined by specific use-cases."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.BASE_TYPE_ENCODING_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class BindingTimeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class BindingTimeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies the applicable binding times for the pre build variation points."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.BINDING_TIME_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class Boolean(complexbase.BooleanTypeBase,complexbase.ContainerBase):
+class Boolean(Group.ARObject,complexbase.BooleanTypeBase,complexbase.ContainerBase):
 	"""A Boolean value denotes a logical condition that is either 'true' or 'false'.
 It can be one of \"0\", \"1\", \"true\", \"false\""""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.BOOLEAN__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.BooleanTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class BswCallType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class BswCallType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Denotes the mechanism by which the entry into the Bsw module shall be called."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.BSW_CALL_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class BswExecutionContext(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class BswExecutionContext(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Specifies the execution context required or guaranteed for the call associated with this service."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.BSW_EXECUTION_CONTEXT__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class BswInterruptCategory(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class BswInterruptCategory(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Category of the interrupt service"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.BSW_INTERRUPT_CATEGORY__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ByteOrderEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ByteOrderEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""When more than one byte is stored in the memory the order of those bytes may differ depending on the architecture of the processing unit. If the least significant byte is stored at the lowest address, this architecture is called little endian and otherwise it is called big endian.
 
 ByteOrder is very important in case of communication between different PUs or ECUs."""
@@ -14139,82 +14169,91 @@ ByteOrder is very important in case of communication between different PUs or EC
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.BYTE_ORDER_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class CIdentifierWithIndex(complexbase.StringTypeBase,complexbase.ContainerBase):
+class CIdentifierWithIndex(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This datatype represents a string, that follows the rules of C-identifiers with an index."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.C_IDENTIFIER_WITH_INDEX__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class CSTransformerErrorReactionEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class CSTransformerErrorReactionEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Possible kinds of error reaction in case of a hard transformer error."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CS_TRANSFORMER_ERROR_REACTION_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class CalprmAxisCategoryEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class CalprmAxisCategoryEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enum specifies the possible values of the category property within  SwCalprmAxis."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CALPRM_AXIS_CATEGORY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class CanAddressingModeType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class CanAddressingModeType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Indicates whether standard or extended CAN identifiers are used"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CAN_ADDRESSING_MODE_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class CanFrameRxBehaviorEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class CanFrameRxBehaviorEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines different CAN protocols for frame reception behavior."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CAN_FRAME_RX_BEHAVIOR_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class CanFrameTxBehaviorEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class CanFrameTxBehaviorEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines different CAN protocols for frame transmission behavior."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CAN_FRAME_TX_BEHAVIOR_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class CanTpAddressingFormatType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class CanTpAddressingFormatType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Declares which communication addressing mode is supported."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CAN_TP_ADDRESSING_FORMAT_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class CanTpChannelModeType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class CanTpChannelModeType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""The CAN Transport Layer supports half and full duplex channel modes."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CAN_TP_CHANNEL_MODE_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class CategoryString(complexbase.StringTypeBase,complexbase.ContainerBase):
+class CategoryString(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This represents the pattern applicable to categories.
 
 It is basically the same as Identifier but has a different semantics. Therefore it is modeled as a primitive of its own."""
@@ -14222,64 +14261,71 @@ It is basically the same as Identifier but has a different semantics. Therefore 
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CATEGORY_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ChapterEnumBreak(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ChapterEnumBreak(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This allows to specify the page break policy of a paginatable element."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CHAPTER_ENUM_BREAK__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class CommunicationDirectionType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class CommunicationDirectionType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Describes the communication direction."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.COMMUNICATION_DIRECTION_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ContainedIPduCollectionSemanticsEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ContainedIPduCollectionSemanticsEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines the collection semantics for ContainedIPdus."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CONTAINED_I_PDU_COLLECTION_SEMANTICS_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ContainerIPduHeaderTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ContainerIPduHeaderTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Is used to define the header type and size of ContainerIPdus. The header size includes the header id and the length information."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CONTAINER_I_PDU_HEADER_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ContainerIPduTriggerEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ContainerIPduTriggerEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines when the transmission of the ContainerIPdu shall be requested."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CONTAINER_I_PDU_TRIGGER_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class CouplingElementEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class CouplingElementEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Identifies the Coupling type."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.COUPLING_ELEMENT_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class CseCodeType(complexbase.StringTypeBase,complexbase.ContainerBase):
+class CseCodeType(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive represents an ASAM CSE (Codes for Scaling Units) based on the definition in the ASAM-MCD-2MC-ASAP2  specification.
 
 The particular semantics is specified in [TPS_GST_00354]."""
@@ -14287,64 +14333,71 @@ The particular semantics is specified in [TPS_GST_00354]."""
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CSE_CODE_TYPE_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class CycleRepetitionType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class CycleRepetitionType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""The number of communication cycles (after the first cycle) whenever the frame is sent again. The FlexRay communication controller allows only determined values."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.CYCLE_REPETITION_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DataFilterTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DataFilterTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enum specifies the supported DataFilterTypes."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DATA_FILTER_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DataIdModeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DataIdModeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Supported inclusion modes to include the implicit two-byte Data ID in the one-byte CRC."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DATA_ID_MODE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DataLimitKindEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DataLimitKindEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Indicates whether the data element carries a minimum or maximum value, thereby limiting the current range of another value."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DATA_LIMIT_KIND_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DataTransformationErrorHandlingEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DataTransformationErrorHandlingEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration defines different ways how runnables shall handle transformer errors."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DATA_TRANSFORMATION_ERROR_HANDLING_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DataTypePolicyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DataTypePolicyEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This class lists the supported DataTypePolicies."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DATA_TYPE_POLICY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DateTime(complexbase.StringTypeBase,complexbase.ContainerBase):
+class DateTime(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""A datatype representing a timestamp. The smallest granularity is 1 second.
 
 This datatype represents a timestamp in the format yyyy-mm-dd followed by an optional time. The lead-in character for the time is \"T\" and the format is hh:mm:ss. In addition, a time zone designator must be specified. The time zone designator can either be \"Z\" (for UTC) or the time offset to UTC, i.e. (+|-)hh:mm.
@@ -14360,307 +14413,341 @@ Examples:
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DATE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DependencyUsageEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DependencyUsageEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Enumeration describing the process steps a dependency is valid in."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DEPENDENCY_USAGE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagPduType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagPduType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Used to distinguish a diagnostic request from a response."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAG_PDU_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagRequirementIdString(complexbase.StringTypeBase,complexbase.ContainerBase):
+class DiagRequirementIdString(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This string denotes an Identifier for a requirement."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAG_REQUIREMENT_ID_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticAccessPermissionValidityEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticAccessPermissionValidityEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This meta-class provides settings for how the accessPermission shall be resolved between DiagnosticServiceInstance and DiagnosticServiceClass."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_ACCESS_PERMISSION_VALIDITY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticAudienceEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticAudienceEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""The possible values of the intended audience for a diagnostic object."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_AUDIENCE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticClearDtcLimitationEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticClearDtcLimitationEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Scope of the DEM_ClearDTC Api."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_CLEAR_DTC_LIMITATION_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticClearEventBehaviorEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticClearEventBehaviorEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Possible behavior for clearing events."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_CLEAR_EVENT_BEHAVIOR_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticConnectedIndicatorBehaviorEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticConnectedIndicatorBehaviorEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Behavior of the indicator."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_CONNECTED_INDICATOR_BEHAVIOR_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticDataCaptureEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticDataCaptureEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Data triggering types"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_DATA_CAPTURE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticDebounceBehaviorEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticDebounceBehaviorEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Event debounce algorithm behavior options."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_DEBOUNCE_BEHAVIOR_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticEventClearAllowedEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticEventClearAllowedEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Denotes whether clearing of events is allowed."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_EVENT_CLEAR_ALLOWED_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticEventDisplacementStrategyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticEventDisplacementStrategyEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines the displacement strategy."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_EVENT_DISPLACEMENT_STRATEGY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticEventKindEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticEventKindEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Applicability of the diagnostic event."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_EVENT_KIND_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticEventWindowTimeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticEventWindowTimeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This represents the ability to define the semantics of the event window."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_EVENT_WINDOW_TIME_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticHandleDDDIConfigurationEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticHandleDDDIConfigurationEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This meta-class represents the options for controlling how the configuration of the DynamicallyDefineDataIdentifiers is done in the given context."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_HANDLE_DDDI_CONFIGURATION_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticIndicatorTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticIndicatorTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Type of an indicator."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_INDICATOR_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticInitialEventStatusEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticInitialEventStatusEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This represents the ability to define an initial status for the ROE service."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_INITIAL_EVENT_STATUS_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticJumpToBootLoaderEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticJumpToBootLoaderEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration contains the options for jumping to a boot loader."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_JUMP_TO_BOOT_LOADER_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticMemoryEntryStorageTriggerEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticMemoryEntryStorageTriggerEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Trigger types to allocate an event memory entry."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_MEMORY_ENTRY_STORAGE_TRIGGER_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticOccurrenceCounterProcessingEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticOccurrenceCounterProcessingEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""The occurrence counter triggering types."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_OCCURRENCE_COUNTER_PROCESSING_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticOperationCycleTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticOperationCycleTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Type of an operation cycle."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_OPERATION_CYCLE_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticProcessingStyleEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticProcessingStyleEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_PROCESSING_STYLE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticRecordTriggerEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticRecordTriggerEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Triggers to allocate an event memory entry."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_RECORD_TRIGGER_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticResponseToEcuResetEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticResponseToEcuResetEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_RESPONSE_TO_ECU_RESET_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticRoutineTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticRoutineTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies the different types of diagnostic routines."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_ROUTINE_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticServiceRequestCallbackTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticServiceRequestCallbackTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This represents the ability to define whether a Service Request Notification was used in the role of a manufacturer or a supplier."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_SERVICE_REQUEST_CALLBACK_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticSignificanceEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticSignificanceEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Significance level of a diagnostic event."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_SIGNIFICANCE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticStatusBitHandlingTestFailedSinceLastClearEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticStatusBitHandlingTestFailedSinceLastClearEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Aging and displacement has no impact on the \"TestFailedSinceLastClear\" status bits."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_STATUS_BIT_HANDLING_TEST_FAILED_SINCE_LAST_CLEAR_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticTypeOfDtcSupportedEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticTypeOfDtcSupportedEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Supported Dtc Types"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_TYPE_OF_DTC_SUPPORTED_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticTypeOfFreezeFrameRecordNumerationEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticTypeOfFreezeFrameRecordNumerationEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""FreezeFrame record numeration type"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_TYPE_OF_FREEZE_FRAME_RECORD_NUMERATION_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticUdsSeverityEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticUdsSeverityEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Severity types for a DTC according to ISO 14229-1."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_UDS_SEVERITY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiagnosticValueAccessEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiagnosticValueAccessEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines the access of the configured diagnostic current values which will be used by the DEM or DCM module."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DIAGNOSTIC_VALUE_ACCESS_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DiscoveryTechnologyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DiscoveryTechnologyEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Discovery technology information."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DISCOVERY_TECHNOLOGY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DisplayFormatString(complexbase.StringTypeBase,complexbase.ContainerBase):
+class DisplayFormatString(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is a display format specifier for the display of values  e.g. in documents or in measurement and calibration systems. 
 
 The display format specifier is a subset of the ANSI C printf specifiers with the following
@@ -14687,55 +14774,61 @@ Due to the numerical nature of value settings, only the following type character
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DISPLAY_FORMAT_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DoIpEntityRoleEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DoIpEntityRoleEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""DoIP role a network-node has."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DO_IP_ENTITY_ROLE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DtcFormatTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DtcFormatTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration specifies the DTC format."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DTC_FORMAT_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class DtcKindEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class DtcKindEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration defines the possible kinds of diagnostic monitors regarding the OBD relevance."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.DTC_KIND_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This specifies the possible kinds of emphasis as proposal how to render it on paper or screen. Note that it would have been better to use plain, weak (italic), strong (bold), veryStrong (bolditalic) ... But users complained about this."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.E_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EEnumFont(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EEnumFont(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This specifies the possible kind of fonts to be used for emphasis."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.E_ENUM_FONT__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EcucAffectionEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EcucAffectionEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Possible affections used by the EcucConfigurationClassAffection.
 
 This element is removed from the specifications and shall not be used."""
@@ -14743,145 +14836,161 @@ This element is removed from the specifications and shall not be used."""
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ECUC_AFFECTION_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EcucConfigurationClassEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EcucConfigurationClassEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Possible configuration classes for the AUTOSAR configuration parameters."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ECUC_CONFIGURATION_CLASS_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EcucConfigurationVariantEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EcucConfigurationVariantEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Specifies the possible Configuration Variants used for AUTOSAR BSW Modules."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ECUC_CONFIGURATION_VARIANT_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EcucDestinationUriNestingContractEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EcucDestinationUriNestingContractEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""EcucDestinationUriNestingContractEnum is used to determine what is qualified by the EcucDestinationUriPolicy."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ECUC_DESTINATION_URI_NESTING_CONTRACT_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EcucScopeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EcucScopeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Possible scope settings for a configuration element."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ECUC_SCOPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EndToEndProfileBehaviorEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EndToEndProfileBehaviorEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Behavior of the check functionality"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.END_TO_END_PROFILE_BEHAVIOR_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EnvironmentCaptureToReportingEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EnvironmentCaptureToReportingEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ENVIRONMENT_CAPTURE_TO_REPORTING_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EthernetConnectionNegotiationEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EthernetConnectionNegotiationEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Specifies connection negotiation types of Ethernet transceiver links."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ETHERNET_CONNECTION_NEGOTIATION_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EthernetCouplingPortSchedulerEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EthernetCouplingPortSchedulerEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines the schedule algorithm to be used."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ETHERNET_COUPLING_PORT_SCHEDULER_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EthernetPhysicalLayerTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EthernetPhysicalLayerTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Specifies physical layer types of Ethernet transceiver links."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ETHERNET_PHYSICAL_LAYER_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EthernetSwitchVlanEgressTaggingEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EthernetSwitchVlanEgressTaggingEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines the VLAN tag sending behavior."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ETHERNET_SWITCH_VLAN_EGRESS_TAGGING_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EventAcceptanceStatusEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EventAcceptanceStatusEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies the initial status for enable or disable of acceptance of event reports of a diagnostic event."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.EVENT_ACCEPTANCE_STATUS_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EventGroupControlTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EventGroupControlTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Types of a RoutingGroups for the event communication."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.EVENT_GROUP_CONTROL_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class EventOccurrenceKindEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class EventOccurrenceKindEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the type of the occurrence of an event within a given time interval."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.EVENT_OCCURRENCE_KIND_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ExecutionOrderConstraintTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ExecutionOrderConstraintTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the specific type of the ExecutionOrderConstraint."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.EXECUTION_ORDER_CONSTRAINT_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ExecutionTimeTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ExecutionTimeTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.EXECUTION_TIME_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ExtIdClassEnum(complexbase.StringTypeBase,complexbase.ContainerBase):
+class ExtIdClassEnum(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is in fact an enumerator. The possible values are all legal XML names of identifiable objects even those of other XML files. 
 
 If the schemas of all questionable files are generated from a common meta-model, this is something like an IdentifiableSubtypesEnum. Maybe a future version of the Schema generator can generate such an enum.
@@ -14891,172 +15000,191 @@ As of now it is specified as string."""
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.EXT_ID_CLASS_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class FMFeatureSelectionState(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class FMFeatureSelectionState(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines how a particular FMFeature contributes to a FMFSelectionSet."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.FM_FEATURE_SELECTION_STATE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class FilterDebouncingEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class FilterDebouncingEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration defines possible values for the filter debouncing strategy."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.FILTER_DEBOUNCING_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class FlexrayChannelName(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class FlexrayChannelName(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Name of the channel."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.FLEXRAY_CHANNEL_NAME__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class FlexrayNmScheduleVariant(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class FlexrayNmScheduleVariant(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""FrNm schedule variant according to FrNm SWS."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.FLEXRAY_NM_SCHEDULE_VARIANT__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class Float(complexbase.FloatTypeBase,complexbase.ContainerBase):
+class Float(Group.ARObject,complexbase.FloatTypeBase,complexbase.ContainerBase):
 	"""An instance of Float is an element from the set of real numbers. The value must comply with IEEE 754 and is limited to what can be expressed by a 64 bit binary representation."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.FLOAT__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.FloatTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class FloatEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class FloatEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies the policy how an objects floats on a page."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.FLOAT_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class FrArTpAckType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class FrArTpAckType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Type of Acknowledgement."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.FR_AR_TP_ACK_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class FrameEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class FrameEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies the policy, where to place a frame border around the table."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.FRAME_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class GlobalTimeCrcSupportEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class GlobalTimeCrcSupportEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration is used to define whether and how CRC on the TX side shall be utilized."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.GLOBAL_TIME_CRC_SUPPORT_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class GlobalTimeCrcValidationEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class GlobalTimeCrcValidationEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration provides values for the evaluation of the CRC"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.GLOBAL_TIME_CRC_VALIDATION_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class GraphicFitEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class GraphicFitEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies the policy how to place and scale the figure on the page."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.GRAPHIC_FIT_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class GraphicNotationEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class GraphicNotationEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies the various notations (finally file types) used to represent the figure."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.GRAPHIC_NOTATION_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class HandleInvalidEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class HandleInvalidEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Strategies of handling the reception of invalidValue."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.HANDLE_INVALID_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class HandleOutOfRangeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class HandleOutOfRangeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""A value of this type is taken for controlling the range checking behavior of the AUTOSAR RTE."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.HANDLE_OUT_OF_RANGE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class HandleOutOfRangeStatusEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class HandleOutOfRangeStatusEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration defines how the RTE handles values that are out of range."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.HANDLE_OUT_OF_RANGE_STATUS_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class HandleTerminationAndRestartEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class HandleTerminationAndRestartEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Controls the behavior of an AtomicSwComponentType with respect to stop and restart."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.HANDLE_TERMINATION_AND_RESTART_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class HandleTimeoutEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class HandleTimeoutEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Strategies of handling a reception timeout violation."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.HANDLE_TIMEOUT_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class IPduSignalProcessingEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class IPduSignalProcessingEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Definition of signal processing modes."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.I_PDU_SIGNAL_PROCESSING_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class Integer(complexbase.IntegerTypeBase,complexbase.ContainerBase):
+class Integer(Group.ARObject,complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""An instance of Integer is an element in the set of integer numbers ( ..., -2, -1, 0, 1, 2, ...).  
 
 The value can be expressed in decimal, octal, hexadecimal and binary representation. Negative numbers can only be expressed in decimal notation
@@ -15066,173 +15194,192 @@ Range is from -2147483648 and 2147483647."""
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.INTEGER__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.IntegerTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class IntervalTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class IntervalTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies the type of an interval."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.INTERVAL_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class Ip4AddressString(complexbase.StringTypeBase,complexbase.ContainerBase):
+class Ip4AddressString(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is used to specify an IP4 address. Notation: 255.255.255.255"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.IP4_ADDRESS_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class Ip6AddressString(complexbase.StringTypeBase,complexbase.ContainerBase):
+class Ip6AddressString(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is used to specify an IP6 address. 
 Notation:  FFFF:FFFF;FFFF;FFFF;FFFF;FFFF;FFFF;FFFF"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.IP6_ADDRESS_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class IpAddressKeepEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class IpAddressKeepEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines the behavior after a dynamic IP address has been assigned."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.IP_ADDRESS_KEEP_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class Ipv4AddressSourceEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class Ipv4AddressSourceEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines how the node obtains its IPv4-Address."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.IPV_4_ADDRESS_SOURCE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class Ipv6AddressSourceEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class Ipv6AddressSourceEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines how the node obtains its IPv6-Address."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.IPV_6_ADDRESS_SOURCE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ItemLabelPosEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ItemLabelPosEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies, how the label of a labeled list shall be rendered."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ITEM_LABEL_POS_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class KeepWithPreviousEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class KeepWithPreviousEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies a page break policy by controlling blocks which shall be kept together."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.KEEP_WITH_PREVIOUS_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class KeyUsageRestrictionEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class KeyUsageRestrictionEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.KEY_USAGE_RESTRICTION_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class LEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class LEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This denotes the possible language designators according to the two letter code of ISO 693."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.L_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class LatencyConstraintTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class LatencyConstraintTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the type of the latency timing constraint."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.LATENCY_CONSTRAINT_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class LinChecksumType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class LinChecksumType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Use of classic or enhanced checksum is managed by the master node and it is determined per frame identifier;"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.LIN_CHECKSUM_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ListEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ListEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This meta-class represents the notation of the various types of lists."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.LIST_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class MacAddressString(complexbase.StringTypeBase,complexbase.ContainerBase):
+class MacAddressString(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive specifies a Mac Address."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.MAC_ADDRESS_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class MappingDirectionEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class MappingDirectionEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Specifies the conversion direction for which the mapping is applicable."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.MAPPING_DIRECTION_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class MappingScopeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class MappingScopeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines the scope for the mapping constraints."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.MAPPING_SCOPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class MaxCommModeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class MaxCommModeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Maximum bus communication mode required by a user of the Communication Manager Service."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.MAX_COMM_MODE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class MaximumMessageLengthType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class MaximumMessageLengthType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Type of Acknowledgement."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.MAXIMUM_MESSAGE_LENGTH_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class McdIdentifier(complexbase.StringTypeBase,complexbase.ContainerBase):
+class McdIdentifier(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive denotes a name used for measurement and calibration systems and shall follow the restrictions for an ASAM ASAP2 ident. For detailed syntax see the xsd.pattern. The size limitations are not captured. 
 
 McdIdentifiers are random names which may contain characters A through Z, a through z, underscore (_), numerals 0 through 9, points (‘.’) and brackets ( ‘[‘,’]’ ).
@@ -15242,127 +15389,141 @@ contain a number or an alpha-numerical string (description of the index of an ar
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.MCD_IDENTIFIER__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class MemoryAllocationKeywordPolicyType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class MemoryAllocationKeywordPolicyType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Enumeration to specify the name pattern of the Memory Allocation Keyword."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.MEMORY_ALLOCATION_KEYWORD_POLICY_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class MemorySectionType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class MemorySectionType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Enumeration to specify the essential nature of the data which can be allocated in a common memory class by the means of the AUTOSAR Memory Mapping."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.MEMORY_SECTION_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class MimeTypeString(complexbase.StringTypeBase,complexbase.ContainerBase):
+class MimeTypeString(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive denotes the an Internet media type, originally called a MIME type after MIME and sometimes a Content-type after the name of a header in several protocols whose value is such a type, is a two-part identifier for file formats on the Internet."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.MIME_TYPE_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ModeActivationKind(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ModeActivationKind(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Kind of mode switch condition used for activation of an event, as further described for each enumeration field."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.MODE_ACTIVATION_KIND__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ModeErrorReactionPolicyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ModeErrorReactionPolicyEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This represents the ability to specify the reaction on a mode error."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.MODE_ERROR_REACTION_POLICY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ModificationTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ModificationTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator expresses if an object has been changed in its content or in its documentation."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.MODIFICATION_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class MonotonyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class MonotonyEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator denotes the values for specification of  monotony for e.g. curves."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.MONOTONY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class NameToken(complexbase.StringTypeBase,complexbase.ContainerBase):
+class NameToken(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is an identifier as used in xml, e.g. xml-names. Basic difference to Identifier is the fact that it can contain \"-\"."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.NMTOKEN_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class NameTokens(complexbase.StringTypeBase,complexbase.ContainerBase):
+class NameTokens(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is a white-space separated list of name tokens."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.NMTOKENS_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class NativeDeclarationString(complexbase.StringTypeBase,complexbase.ContainerBase):
+class NativeDeclarationString(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This string contains a native data declaration of a data type in a programming language. It is basically a string, but white-space must be preserved."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.NATIVE_DECLARATION_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class NetworkTargetAddressType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class NetworkTargetAddressType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Network Target Address type (see ISO 15765-2)."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.NETWORK_TARGET_ADDRESS_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class NmCoordinatorRoleEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class NmCoordinatorRoleEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Supported NmCoordinator roles."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.NM_COORDINATOR_ROLE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class NoteTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class NoteTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies the type of the note. It can be used to render a note label or even a note icon."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.NOTE_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class Numerical(complexbase.NumericalTypeBase,complexbase.ContainerBase):
+class Numerical(Group.ARObject,complexbase.NumericalTypeBase,complexbase.ContainerBase):
 	"""This primitive specifies a numerical value. It can be denoted in different formats such as Decimal, Octal, Hexadecimal, Float. See the xsd pattern for details.
 
 The value can be expressed in octal, hexadecimal, binary representation. Negative numbers can only be expressed in decimal or float notation."""
@@ -15370,10 +15531,11 @@ The value can be expressed in octal, hexadecimal, binary representation. Negativ
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.NUMERICAL_VALUE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.NumericalTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class NvBlockNeedsReliabilityEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class NvBlockNeedsReliabilityEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Reliability against data loss on the non-volatile medium.
 These requirements give only a relative indication, for example on the required degree of redundancy for storage. 
 
@@ -15382,155 +15544,172 @@ They do, however, not specify by which means (e.g. software or hardware) the rel
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.NV_BLOCK_NEEDS_RELIABILITY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class NvBlockNeedsWritingPriorityEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class NvBlockNeedsWritingPriorityEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Specifies the priority of writing this block in case of concurrent requests to write other blocks."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.NV_BLOCK_NEEDS_WRITING_PRIORITY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ObdRatioConnectionKindEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ObdRatioConnectionKindEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines the way how the IUMPR service connection between the DEM and the client component or module is handled (for details see the DEM Specification)."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.OBD_RATIO_CONNECTION_KIND_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class OperationCycleTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class OperationCycleTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""The possible values of the operation cycles types for the Dem."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.OPERATION_CYCLE_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class OrientEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class OrientEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies how the table shall be oriented."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.ORIENT_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class PduCollectionTriggerEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class PduCollectionTriggerEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines whether a Pdu contributes to the triggering of the socket transmission if Pdu collection is enabled for the socket."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.PDU_COLLECTION_TRIGGER_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class PgwideEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class PgwideEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies, if the table shall be rendered across the entire page, even if it is placed in side-head layouts."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.PGWIDE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class PncGatewayTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class PncGatewayTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines the PncGateway roles."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.PNC_GATEWAY_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class PositiveInteger(complexbase.IntegerTypeBase,complexbase.ContainerBase):
+class PositiveInteger(Group.ARObject,complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""This is a positive integer which can be denoted in decimal, octal and hexadecimal.
 The value is between 0 and 4294967295."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.POSITIVE_INTEGER__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.IntegerTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class PositiveUnlimitedInteger(complexbase.IntegerTypeBase,complexbase.ContainerBase):
+class PositiveUnlimitedInteger(Group.ARObject,complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""This is a positive unlimited integer which can be denoted in decimal, octal and hexadecimal."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.POSITIVE_UNLIMITED_INTEGER__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.IntegerTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class PrimitiveIdentifier(complexbase.StringTypeBase,complexbase.ContainerBase):
+class PrimitiveIdentifier(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class has the ability to contain a string. Please note that this meta-class has only been introduced to fix an issue with the generation of attributes on primitives in context with [TR_APRXML_00024]."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.PRIMITIVE_IDENTIFIER__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ProcessingKindEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ProcessingKindEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Kind of processing which has been applied to a data element."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.PROCESSING_KIND_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ProgramminglanguageEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ProgramminglanguageEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Programming language the implementation was created in."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.PROGRAMMINGLANGUAGE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class PulseTestEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class PulseTestEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This element indicates to the connected Actuator Software component whether the data-element can be used to generate pulse test sequences using the IoHwAbstraction layer"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.PULSE_TEST_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class RamBlockStatusControlEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class RamBlockStatusControlEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration type defines options for how the management of the ramBlock status is controlled."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.RAM_BLOCK_STATUS_CONTROL_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class RecordLayoutIteratorPoint(complexbase.IntegerTypeBase,complexbase.ContainerBase):
+class RecordLayoutIteratorPoint(Group.ARObject,complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""This meta-class denotes a start / endpoint for the iteration of a SwRecordLayoutGroup. It can be an integer or one of the keywords MAX-TEXT-SIZE|ARRAY-SIZE. Note that negative numbers are counted backwards. Therefore e.g. -1 refers to the last value."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.RECORD_LAYOUT_ITERATOR_POINT__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.IntegerTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ReentrancyLevelEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ReentrancyLevelEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Specifies if and in which kinds of environments an entity is reentrant."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.REENTRANCY_LEVEL_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class RegularExpression(complexbase.StringTypeBase,complexbase.ContainerBase):
+class RegularExpression(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is a regular expression as defined in 
 
 http://www.w3.org/TR/xmlschema-2
@@ -15540,55 +15719,61 @@ As of now it is still produced as a string in XSD."""
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.REGULAR_EXPRESSION__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class RemotingTechnologyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class RemotingTechnologyEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Remoting technology identifier."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.REMOTING_TECHNOLOGY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ReportBehaviorEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ReportBehaviorEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration specifies the report status of related events before or after diagnostic event initialization."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.REPORT_BEHAVIOR_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class RequestMethodEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class RequestMethodEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Available request methods for HTTPs."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.REQUEST_METHOD_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ResolutionPolicyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ResolutionPolicyEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This specifies if the content of the xref element follow a dedicated resolution policy."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.RESOLUTION_POLICY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ResumePosition(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ResumePosition(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines, where a schedule table shall be proceeded in case if it has been interrupted by a run-once table or MRF/SRF."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.RESUME_POSITION__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class RevisionLabelString(complexbase.StringTypeBase,complexbase.ContainerBase):
+class RevisionLabelString(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive represents a revision label which identifies an engineering object. It represents a pattern which 
 
 * requires three integers representing from left to right MajorVersion, MinorVersion, PatchVersion.
@@ -15605,64 +15790,71 @@ Legal patterns are for example:
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.REVISION_LABEL_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class RunMode(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class RunMode(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""The schedule table can be executed in two different modes."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.RUN_MODE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class RuntimeAddressConfigurationEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class RuntimeAddressConfigurationEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration defines the protocol to be used to obtain the address information."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.RUNTIME_ADDRESS_CONFIGURATION_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class RxAcceptContainedIPduEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class RxAcceptContainedIPduEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Defines whether this ContainerIPdu has a fixed set of containedIPdus assigned for reception."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.RX_ACCEPT_CONTAINED_I_PDU_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SOMEIPMessageTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class SOMEIPMessageTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Depending on the style of the communication different message types shall be set in the header of a SOME/IP message."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SOMEIP_MESSAGE_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SOMEIPTransformerSessionHandlingEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class SOMEIPTransformerSessionHandlingEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Enables or disable session handling for SOME/IP transformer"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SOMEIP_TRANSFORMER_SESSION_HANDLING_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ScaleConstrValidityEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ScaleConstrValidityEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies the possible values of a scale."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SCALE_CONSTR_VALIDITY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SectionInitializationPolicyType(complexbase.StringTypeBase,complexbase.ContainerBase):
+class SectionInitializationPolicyType(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""SectionInitializationPolicyType describes the intended initialization of MemorySections. 
 The following values are standardized in AUTOSAR Methodology:
 
@@ -15677,145 +15869,161 @@ Please note that the values are defined similar to the representation of enumera
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SECTION_INITIALIZATION_POLICY_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ServerArgumentImplPolicyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ServerArgumentImplPolicyEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This defines how the argument type of the servers RunnableEntity is implemented."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SERVER_ARGUMENT_IMPL_POLICY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ServiceProviderEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ServiceProviderEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This represents a list of possible service providers"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SERVICE_PROVIDER_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ShowContentEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ShowContentEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This specifies if the content of the xref element shall be rendered."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SHOW_CONTENT_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ShowResourceAliasNameEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ShowResourceAliasNameEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies if the alias names of the reference target shall be rendered with the xref."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SHOW_RESOURCE_ALIAS_NAME_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ShowResourceCategoryEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ShowResourceCategoryEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies if the category of the reference target shall be rendered with the xref."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SHOW_RESOURCE_CATEGORY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ShowResourceLongNameEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ShowResourceLongNameEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies if the long name of the reference target shall be rendered with the xref."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SHOW_RESOURCE_LONG_NAME_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ShowResourceNumberEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ShowResourceNumberEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies if the number (e.g. chapter number) of the reference target shall be rendered with the xref."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SHOW_RESOURCE_NUMBER_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ShowResourcePageEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ShowResourcePageEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies if the page numer of the reference target shall be rendered with the xref."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SHOW_RESOURCE_PAGE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ShowResourceShortNameEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ShowResourceShortNameEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies if the short name of the reference target shall be rendered with the xref."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SHOW_RESOURCE_SHORT_NAME_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ShowResourceTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ShowResourceTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies if the type (e.g. derived from the class) of the reference target shall be rendered with the xref."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SHOW_RESOURCE_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ShowSeeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ShowSeeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies if the word \"see\" shall be rendered before the xref."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SHOW_SEE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SignalFanEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class SignalFanEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Signal Fan inside the Composition Component Type."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SIGNAL_FAN_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SoAdConnectorType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class SoAdConnectorType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Availability of protocol plug-ins. Entries in the Socket and PDU Routing Tables."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SO_AD_CONNECTOR_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SoAdProtocolType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class SoAdProtocolType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Transport Protocols above IP."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SO_AD_PROTOCOL_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class StorageConditionStatusEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class StorageConditionStatusEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration specifies the initial status for enable or disable of storage of a diagnostic event."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.STORAGE_CONDITION_STATUS_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class String(complexbase.StringTypeBase,complexbase.ContainerBase):
+class String(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This represents a String in which white-space must be normalized before processing. For example: in order to compare two Strings:
 
 * leading and trailing white-space needs to be removed
@@ -15824,190 +16032,211 @@ class String(complexbase.StringTypeBase,complexbase.ContainerBase):
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class Superscript(complexbase.StringTypeBase,complexbase.ContainerBase):
+class Superscript(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This is text which is rendered superscript or subscript depending on the role."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SUPSCRIPT__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SwCalibrationAccessEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class SwCalibrationAccessEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Determines the access rights to a data object w.r.t. measurement and calibration."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SW_CALIBRATION_ACCESS_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SwImplPolicyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class SwImplPolicyEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Specifies the implementation strategy with respect to consistency mechanisms of variables."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SW_IMPL_POLICY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SwServiceImplPolicyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class SwServiceImplPolicyEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This specifies the legal values for the implementation policies for services (in AUTOSAR: BswModuleEntry-s)."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SW_SERVICE_IMPL_POLICY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SwServiceReentranceEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class SwServiceReentranceEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Specifies the legal values for reentrancy of services."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SW_SERVICE_REENTRANCE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SwVariableAccessImplPolicyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class SwVariableAccessImplPolicyEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Detailed access policy for variables, for which data consistency is implemented via messages."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SW_VARIABLE_ACCESS_IMPL_POLICY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SwcToEcuMappingConstraintType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class SwcToEcuMappingConstraintType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""There are two different SwcToEcuMapping constraints: dedicated mapping and exclusive mapping."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SWC_TO_ECU_MAPPING_CONSTRAINT_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SwcToSwcOperationArgumentsDirectionEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class SwcToSwcOperationArgumentsDirectionEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Direction addressed by this  element."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SWC_TO_SWC_OPERATION_ARGUMENTS_DIRECTION_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class SynchronizationTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class SynchronizationTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the type of the synchronization timing constraint."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.SYNCHRONIZATION_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TDEventBswInternalBehaviorTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TDEventBswInternalBehaviorTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the specific event type of a TDEventBswInternalBehavior."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TD_EVENT_BSW_INTERNAL_BEHAVIOR_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TDEventBswModeDeclarationTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TDEventBswModeDeclarationTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the specific event type of a TDEventBswModeDeclaration."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TD_EVENT_BSW_MODE_DECLARATION_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TDEventBswModuleTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TDEventBswModuleTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the specific event type of a TDEventBswModule."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TD_EVENT_BSW_MODULE_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TDEventFrameTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TDEventFrameTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the specific event type of a TDEventFrame."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TD_EVENT_FRAME_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TDEventIPduTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TDEventIPduTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the specific event type of a TDEventIPdu."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TD_EVENT_I_PDU_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TDEventISignalTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TDEventISignalTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the specific event type of a TDEventISignal."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TD_EVENT_I_SIGNAL_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TDEventModeDeclarationTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TDEventModeDeclarationTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the specific event type of a TDEventModeDeclaration"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TD_EVENT_MODE_DECLARATION_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TDEventOperationTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TDEventOperationTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the specific event type of a TDEventOperation."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TD_EVENT_OPERATION_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TDEventSwcInternalBehaviorTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TDEventSwcInternalBehaviorTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the specific event type of a TDEventSwcInternalBehavior."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TD_EVENT_SWC_INTERNAL_BEHAVIOR_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TDEventTriggerTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TDEventTriggerTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the specific event type of a TDEventTrigger."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TD_EVENT_TRIGGER_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TDEventVariableDataPrototypeTypeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TDEventVariableDataPrototypeTypeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This is used to describe the specific event type of a TDEventVariableDataPrototype"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TD_EVENT_VARIABLE_DATA_PROTOTYPE_TYPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TableSeparatorString(complexbase.IntegerTypeBase,complexbase.ContainerBase):
+class TableSeparatorString(Group.ARObject,complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""This represents the ability to denote a separator string within an OASIS exchange table.
 
 * '''0''': no line is displayed
@@ -16017,73 +16246,81 @@ class TableSeparatorString(complexbase.IntegerTypeBase,complexbase.ContainerBase
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TABLE_SEPARATOR_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.IntegerTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TimeSyncTechnologyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TimeSyncTechnologyEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Timesynchronization. Server/Client configuration."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TIME_SYNC_TECHNOLOGY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TimeValue(complexbase.FloatTypeBase,complexbase.ContainerBase):
+class TimeValue(Group.ARObject,complexbase.FloatTypeBase,complexbase.ContainerBase):
 	"""This primitive type is taken for expressing time values. The numerical value is supposed to be interpreted in the physical unit second."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TIME_VALUE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.FloatTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TpAckType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TpAckType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Type of Acknowledgement."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TP_ACK_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TransferPropertyEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TransferPropertyEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Transfer Properties of a Signal."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TRANSFER_PROPERTY_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TransformerClassEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TransformerClassEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""Specifies the transformer class of a transformer."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TRANSFORMER_CLASS_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TriggerMode(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TriggerMode(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""IPduM can be configured to send a transmission request for the new multiplexed I-PDU to the PDU-Router because of conditions/ modes."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TRIGGER_MODE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class TtcanTriggerType(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class TtcanTriggerType(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This type lists all trigger types for a time window."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.TTCAN_TRIGGER_TYPE__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class UnlimitedInteger(complexbase.IntegerTypeBase,complexbase.ContainerBase):
+class UnlimitedInteger(Group.ARObject,complexbase.IntegerTypeBase,complexbase.ContainerBase):
 	"""An instance of UnlimitedInteger is an element in the set of integer numbers ( ..., -2, -1, 0, 1, 2, ...). 
 
 The range is limited by constraint 2534.
@@ -16093,37 +16330,41 @@ The value can be expressed in decimal, octal, hexadecimal and binary representat
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.UNLIMITED_INTEGER__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.IntegerTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class UriString(complexbase.StringTypeBase,complexbase.ContainerBase):
+class UriString(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""A Uniform Resource Identifier (URI), is a compact string of characters used to identify or name a resource."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.URI_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ValignEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class ValignEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies vertical alignment."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.VALIGN_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class VariableAccessScopeEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class VariableAccessScopeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumeration defines scopes for communication."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.VARIABLE_ACCESS_SCOPE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class VerbatimStringPlain(complexbase.StringTypeBase,complexbase.ContainerBase):
+class VerbatimStringPlain(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive represents a string in which white-space needs to be preserved. 
 
 This primitive is applied in cases where xml:space attribute cannot be provided by the primitive type but needs to be provided by the container class. 
@@ -16133,24 +16374,27 @@ This is in particular the case in applications of TR_APRXML_00024."""
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.VERBATIM_STRING_PLAIN__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class ViewTokens(complexbase.StringTypeBase,complexbase.ContainerBase):
+class ViewTokens(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive specifies the tokens to specify a documentation view."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.VIEW_TOKENS__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class XmlSpaceEnum(complexbase.EnumTypeBase,complexbase.ContainerBase):
+class XmlSpaceEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	"""This enumerator specifies the fact that white-space shall be preserved."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.XML_SPACE_ENUM__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.EnumTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -16192,12 +16436,13 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr2(complexbase.StringTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr2(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
 	_valueType=SimpleTypes.REFERRABLE__SUBTYPES_ENUM
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -23231,12 +23476,13 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr373(complexbase.StringTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr373(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
 	_valueType=SimpleTypes.REF__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -25824,12 +26070,13 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr510(complexbase.StringTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr510(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
 	_valueType=SimpleTypes.STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -27752,12 +27999,13 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr612(complexbase.StringTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr612(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
 	_valueType=SimpleTypes.REFERRABLE__SUBTYPES_ENUM
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -28103,12 +28351,13 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr631(complexbase.StringTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr631(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
 	_valueType=SimpleTypes.VERBATIM_STRING_PLAIN__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -30791,12 +31040,13 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr773(complexbase.StringTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr773(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
 	_valueType=SimpleTypes.STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -30876,12 +31126,13 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ModelReference.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
-class _unnamedElementTypeNr778(complexbase.StringTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr778(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs={}
 	_valueType=SimpleTypes.URI_STRING__SIMPLE
 	def __init__(self):
+		Group.ARObject.__init__(self)
 		complexbase.StringTypeBase.__init__(self)
 		complexbase.ContainerBase.__init__(self)
 
@@ -31399,7 +31650,6 @@ This primitive is used by the meta-model tools to create the references."""
 		complexbase.ContainerBase.__init__(self)
 
 Group._init()
-complexbase._init()
 
 ARPackage._xmlchildren={"SHORT-NAME":Group.Referrable.__dict__["shortName"],"SHORT-NAME-FRAGMENTS":Group.Referrable.__dict__["shortNameFragment"],"DESC":Group.Identifiable.__dict__["desc"],"CATEGORY":Group.Identifiable.__dict__["category"],"ADMIN-DATA":Group.Identifiable.__dict__["adminData"],"INTRODUCTION":Group.Identifiable.__dict__["introduction"],"ANNOTATIONS":Group.Identifiable.__dict__["annotation"],"BLUEPRINT-POLICYS":Group.AtpBlueprint.__dict__["blueprintPolicy"],"LONG-NAME":Group.MultilanguageReferrable.__dict__["longName"],"SHORT-NAME-PATTERN":Group.AtpBlueprint.__dict__["shortNamePattern"],"REFERENCE-BASES":Group.ARPackage.__dict__["referenceBase"],"ELEMENTS":Group.ARPackage.__dict__["element"],"AR-PACKAGES":Group.ARPackage.__dict__["arPackage"],"VARIATION-POINT":Group.ARPackage.__dict__["variationPoint"]}
 AUTOSAR._xmlchildren={"ADMIN-DATA":Group.AUTOSAR.__dict__["adminData"],"INTRODUCTION":Group.AUTOSAR.__dict__["introduction"],"AR-PACKAGES":Group.AUTOSAR.__dict__["arPackage"]}
