@@ -5695,7 +5695,7 @@ class EcucInstanceReferenceDef(Group.EcucInstanceReferenceDef,Group.EcucAbstract
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class EcucInstanceReferenceValue(Group.EcucInstanceReferenceValue,Group.EcucAbstractReferenceValue,Group.EcucIndexableValue,Group.ARObject,complexbase.EcucReferenceTypeBase,complexbase.ModelReference):
+class EcucInstanceReferenceValue(Group.EcucInstanceReferenceValue,Group.EcucAbstractReferenceValue,Group.EcucIndexableValue,Group.ARObject,complexbase.EcucValueTypeBase,complexbase.ModelReference):
 	"""InstanceReference representation in the ECU Configuration."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -5704,7 +5704,7 @@ class EcucInstanceReferenceValue(Group.EcucInstanceReferenceValue,Group.EcucAbst
 		Group.EcucAbstractReferenceValue.__init__(self)
 		Group.EcucIndexableValue.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.EcucReferenceTypeBase.__init__(self)
+		complexbase.EcucValueTypeBase.__init__(self)
 		complexbase.ModelReference.__init__(self)
 
 class EcucIntegerParamDef(Group.EcucIntegerParamDef,Group.EcucParameterDef,Group.EcucCommonAttributes,Group.EcucDefinitionElement,Group.AtpDefinition,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
@@ -5918,7 +5918,7 @@ class EcucReferenceDef(Group.EcucReferenceDef,Group.EcucAbstractReferenceDef,Gro
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class EcucReferenceValue(Group.EcucReferenceValue,Group.EcucAbstractReferenceValue,Group.EcucIndexableValue,Group.ARObject,complexbase.EcucReferenceTypeBase,complexbase.ModelReference):
+class EcucReferenceValue(Group.EcucReferenceValue,Group.EcucAbstractReferenceValue,Group.EcucIndexableValue,Group.ARObject,complexbase.EcucValueTypeBase,complexbase.ModelReference):
 	"""Used to represent a configuration value that has a parameter definition of type EcucAbstractReferenceDef(used for all of its specializations excluding EcucInstanceReferenceDef)."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -5927,7 +5927,7 @@ class EcucReferenceValue(Group.EcucReferenceValue,Group.EcucAbstractReferenceVal
 		Group.EcucAbstractReferenceValue.__init__(self)
 		Group.EcucIndexableValue.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.EcucReferenceTypeBase.__init__(self)
+		complexbase.EcucValueTypeBase.__init__(self)
 		complexbase.ModelReference.__init__(self)
 
 class EcucStringParamDef(Group.EcucStringParamDef,Group.EcucAbstractStringParamDef,Group.EcucParameterDef,Group.EcucCommonAttributes,Group.EcucDefinitionElement,Group.AtpDefinition,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):

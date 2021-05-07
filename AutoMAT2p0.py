@@ -489,9 +489,9 @@ class ComplexType:
 		elif self.annotation.name in ('EcucAddInfoParamValue',):
 			baseclasses.extend(('complexbase.EcucValueTypeBase','complexbase.StringTypeBase'))
 		elif self.annotation.name in ('EcucInstanceReferenceValue',):
-			baseclasses.extend(('complexbase.EcucReferenceTypeBase','complexbase.ModelReference'))
+			baseclasses.extend(('complexbase.EcucValueTypeBase','complexbase.ModelReference'))
 		elif self.annotation.name in ('EcucReferenceValue',):
-			baseclasses.extend(('complexbase.EcucReferenceTypeBase','complexbase.ModelReference'))
+			baseclasses.extend(('complexbase.EcucValueTypeBase','complexbase.ModelReference'))
 		else:
 			baseclasses.append('complexbase.ComplexTypeBase')
 		printer << f'''

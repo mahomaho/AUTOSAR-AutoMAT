@@ -27,9 +27,9 @@ def no_ns(tag):
 	return tag.replace(AR_NS,'')
 
 class ContainerBase(object):
-	__slots__=('_xml','_parent','_binding')
-	def __init__(self):
-		self._xml=()
+	_xml=()
+	_parent=None
+	_binding=None
 	def _setup(self):
 		self._instances.append(self)
 	def _unsetup(self):
@@ -80,10 +80,11 @@ class ContainerBase(object):
 		cont=self
 		from ..autosar_r4p0 import Group
 		while cont._parent is not None:
-			if isinstance(cont,Group.Identifiable):
-				try:
-					names.append(cont._xml[0].find('{http://autosar.org/schema/r4.0}SHORT-NAME').text)
-				except:
+			if isinstance(cont,Group.Referrable):
+				shortname=cont._xml[0].find('{http://autosar.org/schema/r4.0}SHORT-NAME')
+				if shortname is not None:
+					names.append(shortname.text)
+				else:
 					child=cont._parent.__dict__[cont._binding._childname]
 					if child is cont:
 						names.append(cont._binding._name)
@@ -94,7 +95,11 @@ class ContainerBase(object):
 				if child is cont:
 					names.append(cont._binding._name)
 				else:
-					names.append(cont._binding._name+'['+str(child.index(cont))+']')
+					try:
+						names.append(cont._binding._name+'['+str(child.index(cont))+']')
+					except:
+						print('a')
+						raise
 			cont=cont._parent
 		names.append('autosar')
 		return '.'.join(reversed(names))
@@ -110,9 +115,16 @@ class ContainerBase(object):
 			return self
 		assert file in self.file(),f'file {file} not in merged content of {self.path()}'
 		return FileViewer(self,file)
+	def aggregations(self):
+		import inspect
+		def generator():
+			for name,e in inspect.getmembers(self.__class__, lambda e:isinstance(e,(Element,Elements,Attribute))):
+				yield Aggregation(self, e)
+		return ModelList(generator)
+	def binding(self):
+		return Aggregation(self.parent(),self._binding)
 
 class ValueTypeBase():
-	__slots__=()
 	def _xmlstr(self):
 		try:
 			return self._xml[0].text
@@ -127,7 +139,6 @@ class ValueTypeBase():
 		return str(self.val())
 
 class ModelReference(ValueTypeBase):
-	__slots__=()
 	"""This primitive denotes a name based reference. For detailed syntax see the xsd.pattern.
 
 * first slash (relative or absolute reference) [optional]
@@ -150,15 +161,6 @@ This primitive is used by the meta-model tools to create the references."""
 			self._dests[self.DEST]._references[self._valuepath()].remove(self)
 		except:
 			pass
-	#def __hash__(self):
-	#	return id(self)
-	@classmethod
-	def values(cls):
-		ret=[]
-		for group in cls._dests.values():
-			for subclass in group.__subclasses__():
-				ret.extend((ref.path()[7:].replace('.','/') for ref in subclass._instances))
-		return ret
 	def _valuepath(self):
 		"get absolute path to reference if possible, else throw exeption"
 		cont=self._xmlstr()
@@ -173,30 +175,21 @@ This primitive is used by the meta-model tools to create the references."""
 			return str(self._xmlstr())
 		except:
 			return self._xmlstr()
-	#def __repr__(self):
-	#	return type(self).__name__+': '+self._valuepath()+' ['+self._dests[self.DEST].__name__+']'
 
 class EnumTypeBase(ValueTypeBase):
-	__slots__=()
 	_basetype=str
 	def val(self):
 		try:
 			return self._valueType(self._xmlstr())
 		except:
 			return self._valueType.values()[0]
-	@classmethod
-	def values(cls):
-		''' returns all valid values supported by type'''
-		return cls._valueType.values()
 	def __str__(self):
 		return self.val().name
 
 class StringTypeBase(ValueTypeBase):
-	__slots__=()
 	_basetype=str
 
 class IntegerTypeBase(ValueTypeBase):
-	__slots__=()
 	_basetype=int
 	def val(self):
 		try:
@@ -209,7 +202,6 @@ class IntegerTypeBase(ValueTypeBase):
 		return self.val()
 
 class BooleanTypeBase(ValueTypeBase):
-	__slots__=()
 	_basetype=int
 	def val(self):
 		x=self._xml[0].text
@@ -221,16 +213,12 @@ class BooleanTypeBase(ValueTypeBase):
 		#	return int(,0)
 		#except:
 		#	return 0
-	@classmethod
-	def values(cls):
-		return ('true','false')
 	def __str__(self):
 		return ('false','true')[self.val()]
 	def __bool__(self):
 		return self.val()
 
 class FloatTypeBase(ValueTypeBase):
-	__slots__=()
 	_basetype=float
 	def val(self):
 		try:
@@ -241,7 +229,6 @@ class FloatTypeBase(ValueTypeBase):
 		return self.val()
 
 class NumericalTypeBase(ValueTypeBase):
-	__slots__=()
 	def val(self):
 		try:
 			return self._valueType(self._xmlstr())
@@ -261,9 +248,6 @@ class NumericalTypeBase(ValueTypeBase):
 	#	return self._valueType(self._xml[0].text)
 
 class ComplexTypeBase(ContainerBase):
-	_xml=()
-	_binding=None
-	_parent=None
 	def __init__(self):
 		self._children=[]
 	def children(self):
@@ -271,17 +255,7 @@ class ComplexTypeBase(ContainerBase):
 			for c in self._children:
 				yield c
 		return ModelList(generator)
-	def aggregations(self):
-		import inspect
-		def generator():
-			for name,e in inspect.getmembers(self.__class__, lambda e:isinstance(e,(Element,Elements,Attribute))):
-				yield Aggregation(self, e)
-		return ModelList(generator)
-	def binding(self):
-		return Aggregation(self.parent(),self._binding)
 	def _setup(self):
-		#if self.path()=='autosar.test3.mytype.annotation[1].annotationText.p[0].l1[0]':
-		#	print('\n\n\nsetup\n\n\n')
 		self._instances.append(self)
 		for element in self._xmlchildren.values():
 			me=self
@@ -367,10 +341,16 @@ class ComplexTypeBase(ContainerBase):
 				if a!=ModelNone:
 					ret.append(d)
 		return ret
-	#def __repr__(self):
-	#	return type(self).__name__+':'+str(self.path())
-ValueTypeBase.binding=ComplexTypeBase.binding
-ValueTypeBase.aggregations=ComplexTypeBase.aggregations
+
+class InstanceRefBase(ComplexTypeBase):
+	#def values(self):
+	#	pass
+	def iref(self):
+		return 0
+
+class TypedInstanceBase(ComplexTypeBase):
+	def isOfType(self):
+		return 0
 
 class EcucValueTypeBase(ComplexTypeBase):
 	def _xmlstr(self):
@@ -440,55 +420,6 @@ class EcucValueTypeBase(ComplexTypeBase):
 					return list((name.val() for name in _def.literal.shortName))
 				return op
 		raise AttributeError()
-	#def __repr__(self):
-	#	return str(self.definition).rsplit('/',1)[-1]+': '+repr(self._value())
-			
-class EcucReferenceTypeBase(EcucValueTypeBase):
-	def _refsearcher(self,ret,_def):
-		from .. import autosar_r4p0
-		try:
-			dests=[_def.destination.ref()]
-			for dest in dests[:]:
-				try:
-					path=[dest.shortName.val()]
-					module=dest.parent()
-					while type(module) is not autosar_r4p0.EcucModuleDef:
-						path.append(module.shortName.val())
-						module=module.parent()
-					refined=module.references().parent().select.findall(lambda e: type(e) is autosar_r4p0.EcucModuleDef)
-					for p in path.__reversed__():
-						refined=getattr(refined,p)
-					dests.extend(refined)
-				except:pass
-				for d in dests:
-					try:
-						a=d.references().parent().select.findall(lambda e: isinstance(e,autosar_r4p0.Group.EcucContainerValue))
-						ret.extend(a.path().select.foreach(lambda e:e[7:].replace('.','/')))
-					except:pass
-		except:pass
-	def values(self):
-		from .. import autosar_r4p0
-		ret=[]
-		try:
-			_def=self.definition.ref()
-			deftype=type(_def)
-			if deftype is autosar_r4p0.EcucForeignReferenceDef:
-				desttypexml=str(_def.destinationType)
-				group=type(self).value._desttype._dests.get(desttypexml,None)
-				for cls in group.__subclasses__():
-					ret.extend((ref.path()[7:].replace('.','/') for ref in cls._instances))
-			elif deftype is autosar_r4p0.EcucReferenceDef:
-				self._refsearcher(ret,_def)
-			elif deftype is autosar_r4p0.EcucSymbolicNameReferenceDef:
-				self._refsearcher(ret,_def)
-			elif deftype is autosar_r4p0.EcucChoiceReferenceDef:
-				self._refsearcher(ret,_def)
-			elif deftype is autosar_r4p0.EcucInstanceReferenceDef:
-				todo
-			else:
-				raise AssertionError('Automat error')
-		except:pass
-		return ret
 	
 class ElementSelect(Select):
 	def __dir__(self):
@@ -518,9 +449,6 @@ class Aggregation(ModelList):
 	@property
 	def __doc__(self):
 		return self._element.__doc__
-	#@property
-	#def select(self):
-	#	return ElementSelect(self)
 	def upperMultiplicity(self):
 		return self._element._numInstancesMax
 	def lowerMultiplicity(self):
@@ -573,10 +501,18 @@ class Aggregation(ModelList):
 				def valuetype(self):
 					return self._element._valueType.valuetype()
 				self.valuetype=types.MethodType(valuetype, self)
+			elif issubclass(element._desttype,ModelReference):
+				def values():
+					ret=[]
+					for group in element._desttype._dests.values():
+						for subclass in group.__subclasses__():
+							ret.extend((ref.path()[7:].replace('.','/') for ref in subclass._instances))
+					return ret
+				self.values=values
 			else:
-				if hasattr(self._element._desttype,'values'):
+				if hasattr(self._element._desttype._valueType,'values'):
 					def values(self):
-						return self._element._desttype.values()
+						return self._element._desttype._valueType.values()
 					self.values=types.MethodType(values, self)
 				elif(hasattr(self._element._desttype._valueType,'_regex')):
 					def regex(self):
@@ -596,9 +532,6 @@ class EcucAggregation(Aggregation):
 	@property
 	def __doc__(self):
 		return self._definition.desc.l2[0].__str__()
-	#@property
-	#def select(self):
-	#	return ElementSelect(self)
 	def upperMultiplicity(self):
 		return math.inf if self._definition.upperMultiplicityInfinite.val() is True else default(1).self._definition.upperMultiplicity.val()
 	def lowerMultiplicity(self):

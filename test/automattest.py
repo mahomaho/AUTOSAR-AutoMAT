@@ -167,7 +167,7 @@ except:pass
 Com.ComConfig.ipdu1.ComIPduCallout='xcv'
 assert Com.ComConfig.ComIPdu['ipdu1'].ComIPduCallout.val()=='xcv'
 Com.ComConfig.ComIPdu['ipdu1'].ComIPduCallout='asd'
-#todo assert Com.ComConfig.ipdu1.ComIPduDirection.values()==['RECEIVE','SEND']
+Com.ComConfig.ipdu1.model().ecucAggregations().select.findfirst(lambda e:e.name()=='ComIPduDirection').values()==['RECEIVE','SEND']
 Com.ComConfig.ipdu1.ComIPduDirection='RECEIVE'
 Com.ComConfig.ipdu1.ComIPduDirection='SEND'
 assert Com.ComConfig.ipdu1.ComIPduDirection.val()=='SEND'
