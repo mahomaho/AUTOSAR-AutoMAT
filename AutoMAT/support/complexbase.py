@@ -95,11 +95,7 @@ class ContainerBase(object):
 				if child is cont:
 					names.append(cont._binding._name)
 				else:
-					try:
-						names.append(cont._binding._name+'['+str(child.index(cont))+']')
-					except:
-						print('a')
-						raise
+					names.append(cont._binding._name+'['+str(child.index(cont))+']')
 			cont=cont._parent
 		names.append('autosar')
 		return '.'.join(reversed(names))
@@ -342,15 +338,48 @@ class ComplexTypeBase(ContainerBase):
 					ret.append(d)
 		return ret
 
+class InstanceRef():
+	def __init__(self,contexts,target):
+		self._contexts=contexts
+		self._target=target
+	def isOfType(self):
+		contexts=self._contexts[:]
+		contexts.append(self._target)
+		return InstanceRef(contexts,self._target.__dict__[self._target._isOfType].ref())
+	def __dir__(self):
+		return self._target.__dir__()
+	def __repr__(self):
+		ref=self._contexts[0]
+		ret=ref.path()
+		contexts=self._contexts[1:]
+		contexts.append(self._target)
+		for context in contexts:
+			targetpath=context.path()
+			root=ref.__dict__[ref._isOfType].ref().path()
+			assert targetpath.startswith(root)
+			if root==targetpath:
+				ret+='.isOfType()'
+			else:
+				ret+='.isOfType().'+targetpath.removeprefix(root+'.')
+			ref=context
+		return ret
+	def __getattr__(self,name):
+		from .. import autosar_r4p0
+		ret=getattr(self._target,name)
+		if isinstance(ret,autosar_r4p0.Group.ARObject):
+			return InstanceRef(self._contexts[:],ret)
+		return ret
+
 class InstanceRefBase(ComplexTypeBase):
 	#def values(self):
 	#	pass
 	def iref(self):
-		return 0
+		children=self.children()
+		return InstanceRef([e.ref() for e in children[:-1]],children[-1].ref())
 
-class TypedInstanceBase(ComplexTypeBase):
+class PrototypeBase(ComplexTypeBase):
 	def isOfType(self):
-		return 0
+		return InstanceRef([self,],self.__dict__[self._isOfType].ref())
 
 class EcucValueTypeBase(ComplexTypeBase):
 	def _xmlstr(self):
@@ -682,7 +711,7 @@ class EcucList(ElementList):
 	
 class Element(object):
 	_numInstancesMax=1
-	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_xmlname','_desttype','_childname','__doc__')
+	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_xmlname','_desttype','_childname','_sequenceOffset','__doc__')
 	def _setup(self,parent):
 		child=parent.__dict__[self._childname]
 		if child is not ModelNone:
@@ -691,7 +720,7 @@ class Element(object):
 		child=parent.__dict__[self._childname]
 		if child!=ModelNone:
 			child._unsetup()
-	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,xmlname,desttype,childname,doc):
+	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,xmlname,desttype,childname,sequenceOffset,doc):
 		self._parenttype=parenttype
 		self._name=name
 		self._property=property
@@ -701,6 +730,7 @@ class Element(object):
 		self._xmlname        =xmlname
 		self._desttype       =desttype
 		self._childname=childname
+		self._sequenceOffset =sequenceOffset
 		self.__doc__=doc
 	def _setxml(self,instance,xml,sort):
 		childobj=self._desttype()
@@ -745,8 +775,8 @@ class Element(object):
 		raise AttributeError() # to make it a data descriptor
 
 class Elements(object):
-	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_xmlname','_desttype','_childname','__doc__')
-	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,numInstancesMax,xmlname,childtypes,childname,doc):
+	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_xmlname','_desttype','_childname','_sequenceOffset','__doc__')
+	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,numInstancesMax,xmlname,childtypes,childname,sequenceOffset,doc):
 		self._parenttype=parenttype
 		self._name=name
 		self._property=property
@@ -757,6 +787,7 @@ class Elements(object):
 		self._xmlname=xmlname
 		self._desttype=childtypes
 		self._childname=childname
+		self._sequenceOffset=sequenceOffset
 		self.__doc__=doc
 	def _setup(self,parent):
 		children=parent.__dict__[self._childname]

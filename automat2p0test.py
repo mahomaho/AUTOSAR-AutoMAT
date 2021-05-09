@@ -44,6 +44,9 @@ print(b[0])
 b=a.arPackage.element
 autosar.AATD_pkg.aggregations()[9].__len__()
 print(b.path()[0])
+autosar.AATD_pkg.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.isOfType().__repr__()
+autosar.AATD_pkg.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.isOfType().AATDve_e_AmbientAirTempVld.isOfType().__repr__()
+autosar.AATD_pkg.AATD_swc.AATD.AATD.Runnable_AATD_100ms.serverCallPoint[0].operation.iref()
 #autosar._setxml(tree.getroot())
 #tree=
 
@@ -78,11 +81,9 @@ print(b.variationPoint.postBuildVariantCondition[0].value.shortLabel)
 autosar.AATD_pkg.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.references()
 a=default(2).autosar.AATD_pkg.AATD_dt.Boolean.category
 a=default(2).autosar.AATD_pkg.AATD_dt.Boolean.shortNameFragment
-c=autosar.arPackage[autosar_r4p0.ARPackage]
 #q=autosar.BSW_pkg.Os.definition
 autosar.AATD_pkg.AATD_dt.Boolean.__dir__()
 q=autosar.AATD_pkg.AATD_swc.AATD.AATD.dataTypeMapping[0]
-d=autosar.arPackage[autosar_r4p0.ARPackage,'BSW_pkg']
 b=autosar.arPackage[0]
 e=autosar.arPackage['SystemWeaver']
 e.path().__repr__()

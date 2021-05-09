@@ -223,7 +223,7 @@ class Annotation(Group.Annotation,Group.GeneralAnnotation,Group.ARObject,complex
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class AnyInstanceRef(Group.AnyInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class AnyInstanceRef(Group.AnyInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	"""Describes a reference to any instance in an AUTOSAR model. This is the most generic form of an instance ref. Refer to the superclass notes for more details."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -231,7 +231,7 @@ class AnyInstanceRef(Group.AnyInstanceRef,Group.AtpInstanceRef,Group.ARObject,co
 		Group.AnyInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class ApplicationArrayDataType(Group.ApplicationArrayDataType,Group.ApplicationCompositeDataType,Group.ApplicationDataType,Group.AutosarDataType,Group.AtpType,Group.AtpClassifier,Group.ARElement,Group.PackageableElement,Group.CollectableElement,Group.AtpBlueprintable,Group.AtpBlueprint,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""An application data type which is an array, each element is of the same application data type."""
@@ -255,10 +255,11 @@ class ApplicationArrayDataType(Group.ApplicationArrayDataType,Group.ApplicationC
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class ApplicationArrayElement(Group.ApplicationArrayElement,Group.ApplicationCompositeElementDataPrototype,Group.DataPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class ApplicationArrayElement(Group.ApplicationArrayElement,Group.ApplicationCompositeElementDataPrototype,Group.DataPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.PrototypeBase):
 	"""Describes the properties of the elements of an application array data type."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
+	_isOfType="_type_child"
 	def __init__(self):
 		Group.ApplicationArrayElement.__init__(self)
 		Group.ApplicationCompositeElementDataPrototype.__init__(self)
@@ -269,7 +270,7 @@ class ApplicationArrayElement(Group.ApplicationArrayElement,Group.ApplicationCom
 		Group.MultilanguageReferrable.__init__(self)
 		Group.Referrable.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.PrototypeBase.__init__(self)
 
 class ApplicationCompositeDataTypeSubElementRef(Group.ApplicationCompositeDataTypeSubElementRef,Group.SubElementRef,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents the specialization of SubElementMapping with respect to ApplicationCompositeDataTypes."""
@@ -281,7 +282,7 @@ class ApplicationCompositeDataTypeSubElementRef(Group.ApplicationCompositeDataTy
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class ApplicationCompositeElementInPortInterfaceInstanceRef(Group.ApplicationCompositeElementInPortInterfaceInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class ApplicationCompositeElementInPortInterfaceInstanceRef(Group.ApplicationCompositeElementInPortInterfaceInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -289,7 +290,7 @@ class ApplicationCompositeElementInPortInterfaceInstanceRef(Group.ApplicationCom
 		Group.ApplicationCompositeElementInPortInterfaceInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class ApplicationEndpoint(Group.ApplicationEndpoint,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""An application endpoint is the endpoint on an Ecu in terms of application addressing (e.g. socket). The application endpoint represents e.g. the listen socket in client-server-based communication."""
@@ -379,10 +380,11 @@ class ApplicationRecordDataType(Group.ApplicationRecordDataType,Group.Applicatio
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class ApplicationRecordElement(Group.ApplicationRecordElement,Group.ApplicationCompositeElementDataPrototype,Group.DataPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class ApplicationRecordElement(Group.ApplicationRecordElement,Group.ApplicationCompositeElementDataPrototype,Group.DataPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.PrototypeBase):
 	"""Describes the properties of one particular element of an application record data type."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
+	_isOfType="_type_child"
 	def __init__(self):
 		Group.ApplicationRecordElement.__init__(self)
 		Group.ApplicationCompositeElementDataPrototype.__init__(self)
@@ -393,7 +395,7 @@ class ApplicationRecordElement(Group.ApplicationRecordElement,Group.ApplicationC
 		Group.MultilanguageReferrable.__init__(self)
 		Group.Referrable.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.PrototypeBase.__init__(self)
 
 class ApplicationRuleBasedValueSpecification(Group.ApplicationRuleBasedValueSpecification,Group.AbstractRuleBasedValueSpecification,Group.ValueSpecification,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents rule based values for DataPrototypes typed by ApplicationDataTypes (ApplicationArrayDataType or a compound ApplicationPrimitiveDataType which also boils down to an array-nature)."""
@@ -480,10 +482,11 @@ For more details refer to the specification of HTML."""
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class ArgumentDataPrototype(Group.ArgumentDataPrototype,Group.AutosarDataPrototype,Group.DataPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class ArgumentDataPrototype(Group.ArgumentDataPrototype,Group.AutosarDataPrototype,Group.DataPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.PrototypeBase):
 	"""An argument of an operation, much like a data element, but also carries direction information and is owned by a particular ClientServerOperation."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
+	_isOfType="_type_child"
 	def __init__(self):
 		Group.ArgumentDataPrototype.__init__(self)
 		Group.AutosarDataPrototype.__init__(self)
@@ -494,7 +497,7 @@ class ArgumentDataPrototype(Group.ArgumentDataPrototype,Group.AutosarDataPrototy
 		Group.MultilanguageReferrable.__init__(self)
 		Group.Referrable.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.PrototypeBase.__init__(self)
 
 class ArrayValueSpecification(Group.ArrayValueSpecification,Group.ValueSpecification,Group.ARObject,complexbase.ComplexTypeBase):
 	"""Specifies the values for an array."""
@@ -2285,7 +2288,7 @@ class ComponentClustering(Group.ComponentClustering,Group.MappingConstraint,Grou
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class ComponentInCompositionInstanceRef(Group.ComponentInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class ComponentInCompositionInstanceRef(Group.ComponentInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	"""The ComponentInCompositionInstanceRef points to a concrete SwComponentPrototype within a CompositionSwComponentType."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -2293,9 +2296,9 @@ class ComponentInCompositionInstanceRef(Group.ComponentInCompositionInstanceRef,
 		Group.ComponentInCompositionInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class ComponentInSystemInstanceRef(Group.ComponentInSystemInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class ComponentInSystemInstanceRef(Group.ComponentInSystemInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -2303,7 +2306,7 @@ class ComponentInSystemInstanceRef(Group.ComponentInSystemInstanceRef,Group.AtpI
 		Group.ComponentInSystemInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class ComponentSeparation(Group.ComponentSeparation,Group.MappingConstraint,Group.ARObject,complexbase.ComplexTypeBase):
 	"""Constraint that forces the two referenced SW components (called A and B in the following) not to be mapped to the same ECU, Core, Partition depending on the defined mappingScope attribute. If mappingScope is not specified then mappingScopeEcu shall be assumed. 
@@ -2883,7 +2886,7 @@ class DataPrototypeGroup(Group.DataPrototypeGroup,Group.AtpStructureElement,Grou
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class DataPrototypeInSystemInstanceRef(Group.DataPrototypeInSystemInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class DataPrototypeInSystemInstanceRef(Group.DataPrototypeInSystemInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -2891,7 +2894,7 @@ class DataPrototypeInSystemInstanceRef(Group.DataPrototypeInSystemInstanceRef,Gr
 		Group.DataPrototypeInSystemInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class DataPrototypeMapping(Group.DataPrototypeMapping,Group.ARObject,complexbase.ComplexTypeBase):
 	"""Defines the mapping of two particular VariableDataPrototypes, ParameterDataPrototypes or ArgumentDataPrototypes with unequal names and/or unequal semantic (resolution or range) in context of two different SenderReceiverInterface, NvDataInterface or ParameterInterface or Operations.
@@ -7892,7 +7895,7 @@ class InitialSdDelayConfig(Group.InitialSdDelayConfig,Group.ARObject,complexbase
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class InnerDataPrototypeGroupInCompositionInstanceRef(Group.InnerDataPrototypeGroupInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class InnerDataPrototypeGroupInCompositionInstanceRef(Group.InnerDataPrototypeGroupInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	"""This meta-class represents the ability to define an InstanceRef to a nested DataPrototypeGroup"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -7900,9 +7903,9 @@ class InnerDataPrototypeGroupInCompositionInstanceRef(Group.InnerDataPrototypeGr
 		Group.InnerDataPrototypeGroupInCompositionInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class InnerPortGroupInCompositionInstanceRef(Group.InnerPortGroupInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class InnerPortGroupInCompositionInstanceRef(Group.InnerPortGroupInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -7910,9 +7913,9 @@ class InnerPortGroupInCompositionInstanceRef(Group.InnerPortGroupInCompositionIn
 		Group.InnerPortGroupInCompositionInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class InnerRunnableEntityGroupInCompositionInstanceRef(Group.InnerRunnableEntityGroupInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class InnerRunnableEntityGroupInCompositionInstanceRef(Group.InnerRunnableEntityGroupInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	"""This meta-class represents the ability to define an InstanceRef to a nested RunnableEntityGroup."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -7920,9 +7923,9 @@ class InnerRunnableEntityGroupInCompositionInstanceRef(Group.InnerRunnableEntity
 		Group.InnerRunnableEntityGroupInCompositionInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class InstanceEventInCompositionInstanceRef(Group.InstanceEventInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class InstanceEventInCompositionInstanceRef(Group.InstanceEventInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -7930,7 +7933,7 @@ class InstanceEventInCompositionInstanceRef(Group.InstanceEventInCompositionInst
 		Group.InstanceEventInCompositionInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class InstantiationDataDefProps(Group.InstantiationDataDefProps,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This is a general class allowing to apply additional SwDataDefProps to particular instantiations of a DataPrototype.
@@ -9119,10 +9122,11 @@ class ModeDeclarationGroup(Group.ModeDeclarationGroup,Group.AtpType,Group.AtpCla
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class ModeDeclarationGroupPrototype(Group.ModeDeclarationGroupPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class ModeDeclarationGroupPrototype(Group.ModeDeclarationGroupPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.PrototypeBase):
 	"""The ModeDeclarationGroupPrototype specifies a set of Modes (ModeDeclarationGroup) which is provided or required in the given context."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
+	_isOfType="_type_child"
 	def __init__(self):
 		Group.ModeDeclarationGroupPrototype.__init__(self)
 		Group.AtpPrototype.__init__(self)
@@ -9131,7 +9135,7 @@ class ModeDeclarationGroupPrototype(Group.ModeDeclarationGroupPrototype,Group.At
 		Group.MultilanguageReferrable.__init__(self)
 		Group.Referrable.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.PrototypeBase.__init__(self)
 
 class ModeDeclarationGroupPrototypeMapping(Group.ModeDeclarationGroupPrototypeMapping,Group.ARObject,complexbase.ComplexTypeBase):
 	"""Defines the mapping of two particular ModeDeclarationGroupPrototypes (in the given context) that are unequally named and/or require a reference to a ModeDeclarationMappingSet in order to become compatible by definition of ModeDeclarationMappings."""
@@ -9203,7 +9207,7 @@ class ModeErrorBehavior(Group.ModeErrorBehavior,Group.ARObject,complexbase.Compl
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class ModeInBswModuleDescriptionInstanceRef(Group.ModeInBswModuleDescriptionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class ModeInBswModuleDescriptionInstanceRef(Group.ModeInBswModuleDescriptionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -9211,7 +9215,7 @@ class ModeInBswModuleDescriptionInstanceRef(Group.ModeInBswModuleDescriptionInst
 		Group.ModeInBswModuleDescriptionInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class ModeInterfaceMapping(Group.ModeInterfaceMapping,Group.PortInterfaceMapping,Group.AtpBlueprintable,Group.AtpBlueprint,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""Defines the mapping of ModeDeclarationGroupPrototypes in context of two different ModeInterfaces."""
@@ -9887,7 +9891,7 @@ In contrast to LatencyTimingConstraint, there must not necessarily be a causal d
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class OperationArgumentInComponentInstanceRef(Group.OperationArgumentInComponentInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class OperationArgumentInComponentInstanceRef(Group.OperationArgumentInComponentInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -9895,9 +9899,9 @@ class OperationArgumentInComponentInstanceRef(Group.OperationArgumentInComponent
 		Group.OperationArgumentInComponentInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class OperationInSystemInstanceRef(Group.OperationInSystemInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class OperationInSystemInstanceRef(Group.OperationInSystemInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -9905,7 +9909,7 @@ class OperationInSystemInstanceRef(Group.OperationInSystemInstanceRef,Group.AtpI
 		Group.OperationInSystemInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class OperationInvokedEvent(Group.OperationInvokedEvent,Group.RTEEvent,Group.AtpStructureElement,Group.AtpFeature,Group.AtpClassifier,Group.AbstractEvent,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""The OperationInvokedEvent references the ClientServerOperation invoked by the client."""
@@ -9933,7 +9937,7 @@ class OrderedMaster(Group.OrderedMaster,Group.ARObject,complexbase.ComplexTypeBa
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class PModeGroupInAtomicSwcInstanceRef(Group.PModeGroupInAtomicSwcInstanceRef,Group.ModeGroupInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class PModeGroupInAtomicSwcInstanceRef(Group.PModeGroupInAtomicSwcInstanceRef,Group.ModeGroupInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -9942,9 +9946,9 @@ class PModeGroupInAtomicSwcInstanceRef(Group.PModeGroupInAtomicSwcInstanceRef,Gr
 		Group.ModeGroupInAtomicSwcInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class POperationInAtomicSwcInstanceRef(Group.POperationInAtomicSwcInstanceRef,Group.OperationInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class POperationInAtomicSwcInstanceRef(Group.POperationInAtomicSwcInstanceRef,Group.OperationInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -9953,9 +9957,9 @@ class POperationInAtomicSwcInstanceRef(Group.POperationInAtomicSwcInstanceRef,Gr
 		Group.OperationInAtomicSwcInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class PPortInCompositionInstanceRef(Group.PPortInCompositionInstanceRef,Group.PortInCompositionTypeInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class PPortInCompositionInstanceRef(Group.PPortInCompositionInstanceRef,Group.PortInCompositionTypeInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -9964,12 +9968,13 @@ class PPortInCompositionInstanceRef(Group.PPortInCompositionInstanceRef,Group.Po
 		Group.PortInCompositionTypeInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class PPortPrototype(Group.PPortPrototype,Group.AbstractProvidedPortPrototype,Group.PortPrototype,Group.AtpPrototype,Group.AtpFeature,Group.AtpBlueprintable,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class PPortPrototype(Group.PPortPrototype,Group.AbstractProvidedPortPrototype,Group.PortPrototype,Group.AtpPrototype,Group.AtpFeature,Group.AtpBlueprintable,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.PrototypeBase):
 	"""Component port providing a certain port interface."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
+	_isOfType="_providedInterface_child"
 	def __init__(self):
 		Group.PPortPrototype.__init__(self)
 		Group.AbstractProvidedPortPrototype.__init__(self)
@@ -9981,12 +9986,13 @@ class PPortPrototype(Group.PPortPrototype,Group.AbstractProvidedPortPrototype,Gr
 		Group.MultilanguageReferrable.__init__(self)
 		Group.Referrable.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.PrototypeBase.__init__(self)
 
-class PRPortPrototype(Group.PRPortPrototype,Group.AbstractRequiredPortPrototype,Group.AbstractProvidedPortPrototype,Group.PortPrototype,Group.AtpPrototype,Group.AtpFeature,Group.AtpBlueprintable,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class PRPortPrototype(Group.PRPortPrototype,Group.AbstractRequiredPortPrototype,Group.AbstractProvidedPortPrototype,Group.PortPrototype,Group.AtpPrototype,Group.AtpFeature,Group.AtpBlueprintable,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.PrototypeBase):
 	"""This kind of PortPrototype can take the role of both a required and a provided PortPrototype."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
+	_isOfType="_providedRequiredInterface_child"
 	def __init__(self):
 		Group.PRPortPrototype.__init__(self)
 		Group.AbstractRequiredPortPrototype.__init__(self)
@@ -9999,9 +10005,9 @@ class PRPortPrototype(Group.PRPortPrototype,Group.AbstractRequiredPortPrototype,
 		Group.MultilanguageReferrable.__init__(self)
 		Group.Referrable.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.PrototypeBase.__init__(self)
 
-class PTriggerInAtomicSwcTypeInstanceRef(Group.PTriggerInAtomicSwcTypeInstanceRef,Group.TriggerInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class PTriggerInAtomicSwcTypeInstanceRef(Group.PTriggerInAtomicSwcTypeInstanceRef,Group.TriggerInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -10010,7 +10016,7 @@ class PTriggerInAtomicSwcTypeInstanceRef(Group.PTriggerInAtomicSwcTypeInstanceRe
 		Group.TriggerInAtomicSwcInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class ParameterAccess(Group.ParameterAccess,Group.AtpStructureElement,Group.AtpFeature,Group.AtpClassifier,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""The presence of a ParameterAccess implies that a RunnableEntity needs access to a ParameterDataPrototype."""
@@ -10027,10 +10033,11 @@ class ParameterAccess(Group.ParameterAccess,Group.AtpStructureElement,Group.AtpF
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class ParameterDataPrototype(Group.ParameterDataPrototype,Group.AutosarDataPrototype,Group.DataPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class ParameterDataPrototype(Group.ParameterDataPrototype,Group.AutosarDataPrototype,Group.DataPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.PrototypeBase):
 	"""A parameter element used for parameter interface and internal behavior, supporting signal like parameter and characteristic value communication patterns and parameter and characteristic value definition."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
+	_isOfType="_type_child"
 	def __init__(self):
 		Group.ParameterDataPrototype.__init__(self)
 		Group.AutosarDataPrototype.__init__(self)
@@ -10041,9 +10048,9 @@ class ParameterDataPrototype(Group.ParameterDataPrototype,Group.AutosarDataProto
 		Group.MultilanguageReferrable.__init__(self)
 		Group.Referrable.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.PrototypeBase.__init__(self)
 
-class ParameterInAtomicSWCTypeInstanceRef(Group.ParameterInAtomicSWCTypeInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class ParameterInAtomicSWCTypeInstanceRef(Group.ParameterInAtomicSWCTypeInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	"""This class implements an instance reference which can be applied for variables as well as for parameters."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -10051,7 +10058,7 @@ class ParameterInAtomicSWCTypeInstanceRef(Group.ParameterInAtomicSWCTypeInstance
 		Group.ParameterInAtomicSWCTypeInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class ParameterInterface(Group.ParameterInterface,Group.DataInterface,Group.PortInterface,Group.AtpType,Group.AtpClassifier,Group.AtpBlueprintable,Group.AtpBlueprint,Group.ARElement,Group.PackageableElement,Group.CollectableElement,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""A parameter interface declares a number of parameter and characteristic values to be exchanged between parameter components and software components."""
@@ -10331,14 +10338,15 @@ class PortAPIOption(Group.PortAPIOption,Group.ARObject,complexbase.ComplexTypeBa
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class PortDefinedArgumentValue(Group.PortDefinedArgumentValue,Group.ARObject,complexbase.ComplexTypeBase):
+class PortDefinedArgumentValue(Group.PortDefinedArgumentValue,Group.ARObject,complexbase.PrototypeBase):
 	"""A PortDefinedArgumentValue is passed to a RunnableEntity dealing with the ClientServerOperations provided by a given PortPrototype. Note that this is restricted to PPortPrototypes of a ClientServerInterface."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
+	_isOfType="_valueType_child"
 	def __init__(self):
 		Group.PortDefinedArgumentValue.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.PrototypeBase.__init__(self)
 
 class PortGroup(Group.PortGroup,Group.AtpStructureElement,Group.AtpFeature,Group.AtpClassifier,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""Group of ports which share a common functionality, e.g. need specific network resources. This information shall be available on the VFB level in order to delegate it properly via compositions. When propagated into the ECU extract, this information is used as input for the configuration of Services like the Communication Manager. A PortGroup is defined locally in a component (which can be a composition) and refers to the \"outer\" ports belonging to the group as well as to the \"inner\" groups which propagate  this group into the components which are part of a composition. A PortGroup within an atomic SWC cannot be linked to inner groups."""
@@ -10355,7 +10363,7 @@ class PortGroup(Group.PortGroup,Group.AtpStructureElement,Group.AtpFeature,Group
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class PortGroupInSystemInstanceRef(Group.PortGroupInSystemInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class PortGroupInSystemInstanceRef(Group.PortGroupInSystemInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -10363,7 +10371,7 @@ class PortGroupInSystemInstanceRef(Group.PortGroupInSystemInstanceRef,Group.AtpI
 		Group.PortGroupInSystemInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class PortInterfaceBlueprintMapping(Group.PortInterfaceBlueprintMapping,Group.AtpBlueprintMapping,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents the ability to map two PortInterfaces of which one acts as the blueprint for the other."""
@@ -10637,7 +10645,7 @@ class QueuedSenderComSpec(Group.QueuedSenderComSpec,Group.SenderComSpec,Group.PP
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class RModeGroupInAtomicSWCInstanceRef(Group.RModeGroupInAtomicSWCInstanceRef,Group.ModeGroupInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class RModeGroupInAtomicSWCInstanceRef(Group.RModeGroupInAtomicSWCInstanceRef,Group.ModeGroupInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -10646,9 +10654,9 @@ class RModeGroupInAtomicSWCInstanceRef(Group.RModeGroupInAtomicSWCInstanceRef,Gr
 		Group.ModeGroupInAtomicSwcInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class RModeInAtomicSwcInstanceRef(Group.RModeInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class RModeInAtomicSwcInstanceRef(Group.RModeInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -10656,9 +10664,9 @@ class RModeInAtomicSwcInstanceRef(Group.RModeInAtomicSwcInstanceRef,Group.AtpIns
 		Group.RModeInAtomicSwcInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class ROperationInAtomicSwcInstanceRef(Group.ROperationInAtomicSwcInstanceRef,Group.OperationInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class ROperationInAtomicSwcInstanceRef(Group.ROperationInAtomicSwcInstanceRef,Group.OperationInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -10667,9 +10675,9 @@ class ROperationInAtomicSwcInstanceRef(Group.ROperationInAtomicSwcInstanceRef,Gr
 		Group.OperationInAtomicSwcInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class RPortInCompositionInstanceRef(Group.RPortInCompositionInstanceRef,Group.PortInCompositionTypeInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class RPortInCompositionInstanceRef(Group.RPortInCompositionInstanceRef,Group.PortInCompositionTypeInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -10678,12 +10686,13 @@ class RPortInCompositionInstanceRef(Group.RPortInCompositionInstanceRef,Group.Po
 		Group.PortInCompositionTypeInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class RPortPrototype(Group.RPortPrototype,Group.AbstractRequiredPortPrototype,Group.PortPrototype,Group.AtpPrototype,Group.AtpFeature,Group.AtpBlueprintable,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class RPortPrototype(Group.RPortPrototype,Group.AbstractRequiredPortPrototype,Group.PortPrototype,Group.AtpPrototype,Group.AtpFeature,Group.AtpBlueprintable,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.PrototypeBase):
 	"""Component port requiring a certain port interface."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
+	_isOfType="_requiredInterface_child"
 	def __init__(self):
 		Group.RPortPrototype.__init__(self)
 		Group.AbstractRequiredPortPrototype.__init__(self)
@@ -10695,9 +10704,9 @@ class RPortPrototype(Group.RPortPrototype,Group.AbstractRequiredPortPrototype,Gr
 		Group.MultilanguageReferrable.__init__(self)
 		Group.Referrable.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.PrototypeBase.__init__(self)
 
-class RTriggerInAtomicSwcInstanceRef(Group.RTriggerInAtomicSwcInstanceRef,Group.TriggerInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class RTriggerInAtomicSwcInstanceRef(Group.RTriggerInAtomicSwcInstanceRef,Group.TriggerInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -10706,9 +10715,9 @@ class RTriggerInAtomicSwcInstanceRef(Group.RTriggerInAtomicSwcInstanceRef,Group.
 		Group.TriggerInAtomicSwcInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class RVariableInAtomicSwcInstanceRef(Group.RVariableInAtomicSwcInstanceRef,Group.VariableInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class RVariableInAtomicSwcInstanceRef(Group.RVariableInAtomicSwcInstanceRef,Group.VariableInAtomicSwcInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -10717,7 +10726,7 @@ class RVariableInAtomicSwcInstanceRef(Group.RVariableInAtomicSwcInstanceRef,Grou
 		Group.VariableInAtomicSwcInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class RapidPrototypingScenario(Group.RapidPrototypingScenario,Group.ARElement,Group.PackageableElement,Group.CollectableElement,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta class provides the ability to describe a Rapid Prototyping Scenario. Such a Rapid Prototyping Scenario consist out of two main aspects, the description of the byPassPoints and the relation to an rptHook."""
@@ -10897,7 +10906,7 @@ class RoleBasedPortAssignment(Group.RoleBasedPortAssignment,Group.ARObject,compl
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class RootSwCompositionPrototype(Group.RootSwCompositionPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class RootSwCompositionPrototype(Group.RootSwCompositionPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.PrototypeBase):
 	"""The RootSwCompositionPrototype represents the top-level-composition of software components within a given System. According to the use case of the System, this may for example be the a more or less complete VFB description, the software of a System Extract or the software of a flat ECU Extract with only atomic SWCs. 
 
 Therefore the RootSwComposition will only occasionally contain all atomic software components that are used in a complete VFB System. The OEM is primarily interested in the required functionality and the interfaces defining the integration of the Software Component into the System. The internal structure of such a component contains often substantial intellectual property of a supplier. Therefore a top-level software composition will often contain empty compositions which represent subsystems. 
@@ -10905,6 +10914,7 @@ Therefore the RootSwComposition will only occasionally contain all atomic softwa
 The contained SwComponentPrototypes are fully specified by their SwComponentTypes (including PortPrototypes, PortInterfaces, VariableDataPrototypes, SwcInternalBehavior etc.), and their ports are interconnected using SwConnectorPrototypes."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
+	_isOfType="_softwareComposition_child"
 	def __init__(self):
 		Group.RootSwCompositionPrototype.__init__(self)
 		Group.AtpPrototype.__init__(self)
@@ -10913,7 +10923,7 @@ The contained SwComponentPrototypes are fully specified by their SwComponentType
 		Group.MultilanguageReferrable.__init__(self)
 		Group.Referrable.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.PrototypeBase.__init__(self)
 
 class RoughEstimateHeapUsage(Group.RoughEstimateHeapUsage,Group.HeapUsage,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""Rough estimation of the heap usage."""
@@ -10990,7 +11000,7 @@ class RptHook(Group.RptHook,Group.ARObject,complexbase.ComplexTypeBase):
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class RteEventInEcuInstanceRef(Group.RteEventInEcuInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class RteEventInEcuInstanceRef(Group.RteEventInEcuInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -10998,7 +11008,7 @@ class RteEventInEcuInstanceRef(Group.RteEventInEcuInstanceRef,Group.AtpInstanceR
 		Group.RteEventInEcuInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class RtpTp(Group.RtpTp,Group.TransportProtocolConfiguration,Group.ARObject,complexbase.ComplexTypeBase):
 	"""RTP over UDP or over TCP as transport protocol."""
@@ -11090,7 +11100,7 @@ class RunnableEntityGroup(Group.RunnableEntityGroup,Group.AtpStructureElement,Gr
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class RunnableEntityInCompositionInstanceRef(Group.RunnableEntityInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class RunnableEntityInCompositionInstanceRef(Group.RunnableEntityInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	"""This meta-class represents the ability to define an InstanceRef to a RunnableEntity in the context of a CompositionSwComponentType."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -11098,7 +11108,7 @@ class RunnableEntityInCompositionInstanceRef(Group.RunnableEntityInCompositionIn
 		Group.RunnableEntityInCompositionInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class RxIdentifierRange(Group.RxIdentifierRange,Group.ARObject,complexbase.ComplexTypeBase):
 	"""Optional definition of a CanId range to reduce the effort of specifying every possible FrameTriggering within the defined Id range during reception. All frames received within a range are mapped to the same Pdu that is passed to a upper layer module (e.g. Nm, CDD, PduR)."""
@@ -11865,10 +11875,11 @@ class SwComponentDocumentation(Group.SwComponentDocumentation,Group.ARObject,com
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class SwComponentPrototype(Group.SwComponentPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class SwComponentPrototype(Group.SwComponentPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.PrototypeBase):
 	"""Role of a software component within a composition."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
+	_isOfType="_type_child"
 	def __init__(self):
 		Group.SwComponentPrototype.__init__(self)
 		Group.AtpPrototype.__init__(self)
@@ -11877,7 +11888,7 @@ class SwComponentPrototype(Group.SwComponentPrototype,Group.AtpPrototype,Group.A
 		Group.MultilanguageReferrable.__init__(self)
 		Group.Referrable.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.PrototypeBase.__init__(self)
 
 class SwDataDefProps(Group.SwDataDefProps,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This class is a collection of properties relevant for data objects under various aspects. One could consider this class as a \"pattern of inheritance by aggregation\". The properties can be applied to all objects of all classes in which SwDataDefProps is aggregated.
@@ -12241,7 +12252,7 @@ class SwcServiceDependency(Group.SwcServiceDependency,Group.ServiceDependency,Gr
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class SwcServiceDependencyInCompositionInstanceRef(Group.SwcServiceDependencyInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class SwcServiceDependencyInCompositionInstanceRef(Group.SwcServiceDependencyInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -12249,7 +12260,7 @@ class SwcServiceDependencyInCompositionInstanceRef(Group.SwcServiceDependencyInC
 		Group.SwcServiceDependencyInCompositionInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class SwcTiming(Group.SwcTiming,Group.TimingExtension,Group.ARElement,Group.PackageableElement,Group.CollectableElement,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""The SwcTiming is used to describe the timing of an atomic software component.
@@ -13121,7 +13132,7 @@ The condition is used to define when the Pdu is triggered with the Com_TriggerIP
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class TriggerInSystemInstanceRef(Group.TriggerInSystemInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class TriggerInSystemInstanceRef(Group.TriggerInSystemInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -13129,7 +13140,7 @@ class TriggerInSystemInstanceRef(Group.TriggerInSystemInstanceRef,Group.AtpInsta
 		Group.TriggerInSystemInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class TriggerInterface(Group.TriggerInterface,Group.PortInterface,Group.AtpType,Group.AtpClassifier,Group.AtpBlueprintable,Group.AtpBlueprint,Group.ARElement,Group.PackageableElement,Group.CollectableElement,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""A trigger interface declares a number of triggers that can be sent by an trigger source."""
@@ -13651,7 +13662,7 @@ The kind of access is specified by the role in which the class is used."""
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class VariableAccessInEcuInstanceRef(Group.VariableAccessInEcuInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class VariableAccessInEcuInstanceRef(Group.VariableAccessInEcuInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -13659,7 +13670,7 @@ class VariableAccessInEcuInstanceRef(Group.VariableAccessInEcuInstanceRef,Group.
 		Group.VariableAccessInEcuInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class VariableAndParameterInterfaceMapping(Group.VariableAndParameterInterfaceMapping,Group.PortInterfaceMapping,Group.AtpBlueprintable,Group.AtpBlueprint,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""Defines the mapping of VariableDataPrototypes or ParameterDataPrototypes in context of two different SenderReceiverInterfaces, NvDataInterfaces or ParameterInterfaces."""
@@ -13676,12 +13687,13 @@ class VariableAndParameterInterfaceMapping(Group.VariableAndParameterInterfaceMa
 		Group.ARObject.__init__(self)
 		complexbase.ComplexTypeBase.__init__(self)
 
-class VariableDataPrototype(Group.VariableDataPrototype,Group.AutosarDataPrototype,Group.DataPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
+class VariableDataPrototype(Group.VariableDataPrototype,Group.AutosarDataPrototype,Group.DataPrototype,Group.AtpPrototype,Group.AtpFeature,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.PrototypeBase):
 	"""A VariableDataPrototype is used to contain values in an ECU application. This means that most likely a VariableDataPrototype allocates \"static\" memory on the  ECU. In some cases optimization strategies might lead to a situation where the  memory allocation can be avoided.
 
 In particular, the value of a VariableDataPrototype is likely to change as the ECU on which it is used executes."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
+	_isOfType="_type_child"
 	def __init__(self):
 		Group.VariableDataPrototype.__init__(self)
 		Group.AutosarDataPrototype.__init__(self)
@@ -13692,9 +13704,9 @@ In particular, the value of a VariableDataPrototype is likely to change as the E
 		Group.MultilanguageReferrable.__init__(self)
 		Group.Referrable.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.PrototypeBase.__init__(self)
 
-class VariableDataPrototypeInCompositionInstanceRef(Group.VariableDataPrototypeInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class VariableDataPrototypeInCompositionInstanceRef(Group.VariableDataPrototypeInCompositionInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	"""This meta-class represents the ability to define an InstanceRef to a VariableDataPrototype in the context of a CompositionSwComponentType."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -13702,9 +13714,9 @@ class VariableDataPrototypeInCompositionInstanceRef(Group.VariableDataPrototypeI
 		Group.VariableDataPrototypeInCompositionInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class VariableDataPrototypeInSystemInstanceRef(Group.VariableDataPrototypeInSystemInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class VariableDataPrototypeInSystemInstanceRef(Group.VariableDataPrototypeInSystemInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -13712,9 +13724,9 @@ class VariableDataPrototypeInSystemInstanceRef(Group.VariableDataPrototypeInSyst
 		Group.VariableDataPrototypeInSystemInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class VariableInAtomicSWCTypeInstanceRef(Group.VariableInAtomicSWCTypeInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class VariableInAtomicSWCTypeInstanceRef(Group.VariableInAtomicSWCTypeInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -13722,9 +13734,9 @@ class VariableInAtomicSWCTypeInstanceRef(Group.VariableInAtomicSWCTypeInstanceRe
 		Group.VariableInAtomicSWCTypeInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
-class VariableInComponentInstanceRef(Group.VariableInComponentInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.ComplexTypeBase):
+class VariableInComponentInstanceRef(Group.VariableInComponentInstanceRef,Group.AtpInstanceRef,Group.ARObject,complexbase.InstanceRefBase):
 	""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -13732,7 +13744,7 @@ class VariableInComponentInstanceRef(Group.VariableInComponentInstanceRef,Group.
 		Group.VariableInComponentInstanceRef.__init__(self)
 		Group.AtpInstanceRef.__init__(self)
 		Group.ARObject.__init__(self)
-		complexbase.ComplexTypeBase.__init__(self)
+		complexbase.InstanceRefBase.__init__(self)
 
 class VariationPoint(Group.VariationPoint,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents the ability to express a \"structural variation point\". The container of the variation point is part of the selected variant if swSyscond evaluates to true and each postBuildVariantCriterion is fulfilled."""

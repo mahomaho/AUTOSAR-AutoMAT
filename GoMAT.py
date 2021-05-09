@@ -355,7 +355,10 @@ class Delegate(QStyledItemDelegate):
 		node=index.internalPointer()
 		if hasattr(node.element,'values'):
 			ret=QComboBox(parent)
-			ret.addItems(node.element.values())
+			vals=node.element.values()
+			if len(vals)==0:
+				return None
+			ret.addItems(vals)
 			ret.activated.connect(lambda i: self.activatedCalled(i,ret))
 		else:
 			ret=QLineEdit(parent)
