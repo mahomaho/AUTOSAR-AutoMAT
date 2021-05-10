@@ -545,11 +545,6 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 		elif element is not None:
 			printer << f'''
 	_isOfType="_{element.annotation.name.rsplit('.',1)[-1]}_child"'''
-		if len(baseclasses) > 0:
-			printer << f'''
-	def __init__(self):
-		{"""
-		""".join(baseclass+'.__init__(self)' for baseclass in baseclasses)}'''
 		
 	
 class Group:
@@ -600,7 +595,8 @@ class {self.annotation.name}(groupBase):
 	_references=defaultdict(list)'''
 		if self.initstr._file.getvalue()!='':
 			groupprinter << '''
-	def __init__(self):'''
+	def __init__(self):
+		super().__init__()'''
 			groupprinter << self.initstr._file.getvalue()
 		for element in self.elements:
 			element.generate(groupinit,self)
