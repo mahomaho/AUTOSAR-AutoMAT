@@ -132,7 +132,7 @@ class RefsToSet():
 			except AssertionError as e:
 				with open(file) as f:
 					args=list(e.args)
-					args[0]=f'Error: {e.args[0]}\n\tFailed to set {base.path()}.{prop2set} to relative ref {name} in file {file} line {line} col {curpos}::{f.readlines()[line-1]}'
+					args[0]=f'Error: {e.args[0]}\n\tFailed to set {base.__repr__()}.{prop2set} to relative ref {name} in file {file} line {line} col {curpos}::{f.readlines()[line-1]}'
 					e.args=tuple(args)
 					raise
 		
@@ -176,8 +176,8 @@ class Bases():
 			if len(res)==0:
 				raise AssertionError(f'relative path {relref} does not exist')
 			elif len(res) > 1:
-				#raise AssertionError(f'multiple hits for relative path {relref}: {res.path()}')
-				print(f'Warning: multiple hits for relative path {relref}: {repr(res)}, using {res[0].path()}')
+				#raise AssertionError(f'multiple hits for relative path {relref}: {res.__repr__()}')
+				print(f'Warning: multiple hits for relative path {relref}: {repr(res)}, using {res[0].__repr__()}')
 			return res[0]
 				
 _shortName=re.compile('\^?([a-zA-Z]\w*)')
@@ -314,7 +314,7 @@ class Port():
 					self.comspecs[operation.shortName.val()]=1
 			for operation,length in self.comspecs.items():
 				if not hasattr(intf,operation):
-					raise AssertionError(f'operation {operation} specified for comspec not available in {intf.path()}')
+					raise AssertionError(f'operation {operation} specified for comspec not available in {intf.__repr__()}')
 				if length>0:
 					spec=self.path.providedComSpec.select.ServerComSpecs()[-1]
 					spec.queueLength=length
@@ -458,9 +458,9 @@ class Runnable():
 				if nextkey == 'as':
 					name=shortName(next(keyiter))
 					nextkey=next(keyiter)
-				access=self.path.parameterAccess[name].accessedParameter #.LOCAL_PARAMETER_REF(intbeh.path()+'/'+param,DEST='PARAMETER-DATA-PROTOTYPE')
+				access=self.path.parameterAccess[name].accessedParameter #.LOCAL_PARAMETER_REF(intbeh.__repr__()+'/'+param,DEST='PARAMETER-DATA-PROTOTYPE')
 				package.refs2set.replace_last_prop2set(access)
-				package.refs2set.prefix_last_dest_name(intbeh.path().split('.',1)[1]+'.')
+				package.refs2set.prefix_last_dest_name(intbeh.__repr__().split('.',1)[1]+'.')
 			elif nextkey=='dataSendPoint':
 				nextkey=SetAccess(self,keyiter,'dataSendPoint','providedInterface')
 			elif nextkey=='dataWriteAccess':
@@ -903,9 +903,9 @@ class Interface():
 					val=intval(next(keyiter))
 					if val<1 or val>63:
 						if val==0 and name=='E_OK':
-							print(f'Warning: Invalid application error code E_OK 0, should be in range 1 to 63. {self.path.path()}:E_OK shouldn\'t be listed here')
+							print(f'Warning: Invalid application error code E_OK 0, should be in range 1 to 63. {self.path.__repr__()}:E_OK shouldn\'t be listed here')
 						else:
-							raise AssertionError(f'Invalid application error code, should be in range 1 to 63. {self.path.path()}:{name}')
+							raise AssertionError(f'Invalid application error code, should be in range 1 to 63. {self.path.__repr__()}:{name}')
 					self.path.possibleError[name].errorCode=val
 					nextkey=next(keyiter)
 				elif nextkey=='operation':
@@ -1140,7 +1140,7 @@ class Type():
 			name=shortName(nextkey)
 			if typeclass=='fixed':
 #				raise AssertionError('Only allowed to have a compu method with a physical representation on application datatypes')
-				print(f'Warning:Only allowed to have a compu method with a physical representation on application datatypes {package.path()}:{name}')
+				print(f'Warning:Only allowed to have a compu method with a physical representation on application datatypes {package.__repr__()}:{name}')
 			self.path=package.element.select.ImplementationDataTypes()[name]
 			self.implpath=self.path			
 		elif nextkey=='app':

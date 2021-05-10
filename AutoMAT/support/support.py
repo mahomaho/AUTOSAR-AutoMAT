@@ -398,7 +398,7 @@ class FileViewer:
 				return FileViewer(ret,self._file)
 			if not getattr(ret,'shortName',None)==name: 
 				return ModelNone
-			raise AttributeError(f'No child named {name} in {self.path()}')
+			raise AttributeError(f'No child named {name} in {self.__repr__()}')
 		if isinstance(ret,ModelList) or isinstance(ret,list):
 			def generator():
 				for i in ret:

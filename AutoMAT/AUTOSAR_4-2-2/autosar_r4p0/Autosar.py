@@ -35,7 +35,7 @@ This is an extended version of MSR's SW-SYSTEM."""
 class AUTOSAR(Group.AUTOSAR,Group.ARObject,complexbase.ComplexTypeBase):
 	"""Root element of an AUTOSAR description, also the root element in corresponding XML documents."""
 	_instances=[]
-	def path(self):
+	def __repr__(self):
 		return "autosar"
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 

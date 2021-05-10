@@ -43,15 +43,15 @@ class ContainerBase(object):
 			parent._children.append(self)
 	def _appendxml(self,other):
 		if self._xml[0].text!=other._xml[0].text:
-			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].text}:{self._xml[0].base} != {other._xml[0].text}:{other._xml[0].base}')
+			print(f'Error: Merging simple content at {self.__repr__()} where value differs {self._xml[0].text}:{self._xml[0].base} != {other._xml[0].text}:{other._xml[0].base}')
 		if self._xml[0].attrib!=other._xml[0].attrib:
-			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].attrib}:{self._xml[0].base} != {other._xml[0].attrib}:{other._xml[0].base}')
+			print(f'Error: Merging simple content at {self.__repr__()} where value differs {self._xml[0].attrib}:{self._xml[0].base} != {other._xml[0].attrib}:{other._xml[0].base}')
 		self._xml=(*self._xml,other._xml[0])
 	def _merge(self,other,splitkey=None):
 		if self._xml[0].text!=other._xml[0].text:
-			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].text}:{self._xml[0].base} != {other._xml[0].text}:{other._xml[0].base}')
+			print(f'Error: Merging simple content at {self.__repr__()} where value differs {self._xml[0].text}:{self._xml[0].base} != {other._xml[0].text}:{other._xml[0].base}')
 		if self._xml[0].attrib!=other._xml[0].attrib:
-			print(f'Error: Merging simple content at {self.path()} where value differs {self._xml[0].attrib}:{self._xml[0].base} != {other._xml[0].attrib}:{other._xml[0].base}')
+			print(f'Error: Merging simple content at {self.__repr__()} where value differs {self._xml[0].attrib}:{self._xml[0].base} != {other._xml[0].attrib}:{other._xml[0].base}')
 		self._xml=(*self._xml,other._xml[0])
 
 	def __iter__(self):
@@ -59,10 +59,10 @@ class ContainerBase(object):
 	def __getitem__(self,key):
 		from ..autosar_r4p0 import Group
 		if isinstance(key,int):
-			assert key==0 or key==-1,f'{self.path()} is not an array'
+			assert key==0 or key==-1,f'{self.__repr__()} is not an array'
 			return self
-		assert isinstance(self,Group.Referrable),f'Trying to index {self.path()} with {key} which is not possible'
-		assert self.shortName.val()==key,f'Cannot index {self.path()} with {key}'
+		assert isinstance(self,Group.Referrable),f'Trying to index {self.__repr__()} with {key} which is not possible'
+		assert self.shortName.val()==key,f'Cannot index {self.__repr__()} with {key}'
 		return self
 	def __len__(self):
 		return 1
@@ -75,7 +75,7 @@ class ContainerBase(object):
 			from .. import LoadFile
 			file=LoadFile(file)
 		return edit.Editor(self,file,undo)
-	def path(self):
+	def __repr__(self):
 		names=[]
 		cont=self
 		from ..autosar_r4p0 import Group
@@ -109,7 +109,7 @@ class ContainerBase(object):
 	def model(self,file=None):
 		if file is None:
 			return self
-		assert file in self.file(),f'file {file} not in merged content of {self.path()}'
+		assert file in self.file(),f'file {file} not in merged content of {self.__repr__()}'
 		return FileViewer(self,file)
 	def aggregations(self):
 		import inspect
@@ -350,12 +350,12 @@ class InstanceRef():
 		return self._target.__dir__()
 	def __repr__(self):
 		ref=self._contexts[0]
-		ret=ref.path()
+		ret=ref.__repr__()
 		contexts=self._contexts[1:]
 		contexts.append(self._target)
 		for context in contexts:
-			targetpath=context.path()
-			root=ref.__dict__[ref._isOfType].ref().path()
+			targetpath=context.__repr__()
+			root=ref.__dict__[ref._isOfType].ref().__repr__()
 			assert targetpath.startswith(root)
 			if root==targetpath:
 				ret+='.isOfType()'
@@ -498,7 +498,7 @@ class Aggregation(ModelList):
 			ret.extend(e.__name__ for e in self._element._desttype.values())
 		return ret
 	def __repr__(self):
-		ret=self._instance.path()+'.'+self.name()
+		ret=self._instance.__repr__()+'.'+self.name()
 		if self._selected!=None:
 			ret+='.'+self._selected
 		return ret+super().__repr__()
@@ -535,7 +535,7 @@ class Aggregation(ModelList):
 					ret=[]
 					for group in element._desttype._dests.values():
 						for subclass in group.__subclasses__():
-							ret.extend((ref.path()[7:].replace('.','/') for ref in subclass._instances))
+							ret.extend((ref.__repr__()[7:].replace('.','/') for ref in subclass._instances))
 					return ret
 				self.values=values
 			else:
@@ -596,7 +596,7 @@ class EcucAggregation(Aggregation):
 				for d in dests:
 					try:
 						a=d.references().parent().select.findall(lambda e: isinstance(e,autosar_r4p0.Group.EcucContainerValue))
-						ret.extend(a.path().select.foreach(lambda e:e[7:].replace('.','/')))
+						ret.extend(a.__repr__().select.foreach(lambda e:e[7:].replace('.','/')))
 					except:pass
 		except:pass
 		return ret
@@ -606,7 +606,7 @@ class EcucAggregation(Aggregation):
 		desttypexml=str(self._definition.destinationType)
 		group=autosar_r4p0.EcucReferenceValue.value._desttype._dests.get(desttypexml,None)
 		for cls in group.__subclasses__():
-			ret.extend((ref.path()[7:].replace('.','/') for ref in cls._instances))
+			ret.extend((ref.__repr__()[7:].replace('.','/') for ref in cls._instances))
 		return ret
 	def __init__(self,instance,definition):
 		from .. import autosar_r4p0
@@ -621,7 +621,7 @@ class EcucAggregation(Aggregation):
 		self._definition=definition
 		def generator():
 			elist=getattr(self._instance,self._element._name)
-			defpath=self._definition.path()[7:].replace('.', '/')
+			defpath=self._definition.__repr__()[7:].replace('.', '/')
 			for e in elist:
 				if e.definition.val() == defpath:
 					yield e			
@@ -739,7 +739,7 @@ class Element(object):
 			childobj._setxml(xml,self,instance,sort)
 		except:
 			instance.__dict__[self._childname]=ModelNone
-			print(f'Invalid content at {instance.path()}.{self._name}, object will be ignored')
+			print(f'Invalid content at {instance.__repr__()}.{self._name}, object will be ignored')
 	def _appendxml(self,to,other):
 		otherval=other.__dict__[self._childname]
 		if otherval==ModelNone:
@@ -764,7 +764,7 @@ class Element(object):
 			otherval._setup()
 			return
 		if not self._splitable:
-			print(f'Error: Trying to merge unmergeable content at {toval.path()} from files {[otherval._xml[0].base,*(xml.base for xml in toval._xml)]}')
+			print(f'Error: Trying to merge unmergeable content at {toval.__repr__()} from files {[otherval._xml[0].base,*(xml.base for xml in toval._xml)]}')
 			return
 		toval._merge(otherval)
 	def __get__(self, instance, owner):
@@ -851,7 +851,7 @@ class Elements(object):
 				v._setup()
 			return
 		if not self._splitable:
-			print(f'Error: Trying to merge unmergeable content arrays at {to.path}.{self._name}, content from {otherval[0]._xml[0].base} will be ignored')
+			print(f'Error: Trying to merge unmergeable content arrays at {to.__repr__()}.{self._name}, content from {otherval[0]._xml[0].base} will be ignored')
 			return
 		merge={}
 		for t in toval:
@@ -866,7 +866,7 @@ class Elements(object):
 				o._setup()
 				merge[key]=o
 		children=list(merge.values())
-		assert len(children) <= self._numInstancesMax, f'To many child instances ({len(children)} > {self._numInstancesMax}) of {self._name} in {to.path()} after merge'
+		assert len(children) <= self._numInstancesMax, f'To many child instances ({len(children)} > {self._numInstancesMax}) of {self._name} in {to.__repr__()} after merge'
 		to.__dict__[self._childname]=children
 	def _setxml(self,instance,xml,sort):
 		if isinstance(self._desttype,dict):
@@ -882,7 +882,7 @@ class Elements(object):
 						childobj._setxml(child,self,instance,sort)
 					except:
 						children.pop()
-						print(f'Invalid content at {instance.path()}, object will be ignored')
+						print(f'Invalid content at {instance.__repr__()}, object will be ignored')
 			if sort:
 				self._sortxml(instance)
 		else:
@@ -894,7 +894,7 @@ class Elements(object):
 				childobj._setxml(xml,self,instance,sort)
 			except:
 				children.pop()
-				print(f'Invalid content at {instance.path()}, object will be ignored')			
+				print(f'Invalid content at {instance.__repr__()}, object will be ignored')			
 
 class Attribute:
 	__slots__=('_name','_numInstancesMin','_valueType','_xmlname','_required','__doc__')

@@ -87,7 +87,7 @@ datatype.save()
 assert len(datatype.model().annotation)==3
 
 assert datatype.annotation[1].annotationText.p[0].l1.__str__() == "['ggg', 'qwe', 'qqq', 'third']"
-assert datatype.annotation[1].annotationText.p[0].l1.path() == ['autosar.test1.mytype.annotation[1].annotationText.p[0].l1[0]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[1]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[2]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[3]']
+assert [e.__repr__() for e in datatype.annotation[1].annotationText.p[0].l1.model()] == ['autosar.test1.mytype.annotation[1].annotationText.p[0].l1[0]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[1]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[2]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[3]']
 
 autosar.edit().test1.element.select.ApplicationSwComponentTypes()['app_comp'].internalBehavior['mybeh'].runnable['Runnable'].canEnterExclusiveArea[0]='/can/enter'
 autosar.edit().test1.app_comp.mybeh.Runnable.canEnterExclusiveArea[0].DEST='EXCLUSIVE-AREA'

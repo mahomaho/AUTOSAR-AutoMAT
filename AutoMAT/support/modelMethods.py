@@ -4,9 +4,9 @@ from .support import *
 #	return id(self)
 #autosar_r4p0.Group.ARObject.__hash__=__hash__ARObject
 
-def __repr__ARObject(self):
-	return str(self.path())
-autosar_r4p0.Group.ARObject.__repr__=__repr__ARObject
+#def __repr__ARObject(self):
+#	return str(self.__repr__())
+#autosar_r4p0.Group.ARObject.__repr__=__repr__ARObject
 
 def __repr__EcucParameterValue_EcucAbstractReferenceValue(self):
 	binding=self.ecucBinding()
@@ -33,7 +33,7 @@ def __getattr__Referrable_AUTOSAR(self,name):
 	#ret=next((child for child in self._children if child._xml[0].findtext('{http://autosar.org/schema/r4.0}SHORT-NAME',None)==name),None)
 	ret=next((child for child in self._children if isinstance(child,autosar_r4p0.Group.Referrable) and child.shortName.val()==name),None)
 	if ret is None:
-		raise AttributeError(f'No element named {name} in {self.path()}')
+		raise AttributeError(f'No element named {name} in {self.__repr__()}')
 	return ret
 autosar_r4p0.Group.Referrable.__getattr__=__getattr__Referrable_AUTOSAR
 autosar_r4p0.Group.AUTOSAR.__getattr__=__getattr__Referrable_AUTOSAR
@@ -83,7 +83,7 @@ autosar_r4p0.Group.EcucContainerValue.__getattr__=__getattr__EcucModuleConfigura
 
 def references_Referrable(self):
 	def generator():
-		path=self.path()
+		path=self.__repr__()
 		for base in type(self).__mro__[1:-5]: # ignore self class, and obj and complexbase, groupbase and containerbase
 			if hasattr(base,'_references'):
 				for ref in base._references.get(path,()):

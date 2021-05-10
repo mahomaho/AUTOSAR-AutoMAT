@@ -87,7 +87,7 @@ def _complement(cont,file):
 	if str(file) in (xml.base for xml in cont._xml):
 		return
 	assert cont._parent is not None,'automat error'
-	assert cont._binding._splitable, f'current action will result in creation of a container split at {cont.path()} for a non splitable container'
+	assert cont._binding._splitable, f'current action will result in creation of a container split at {cont.__repr__()} for a non splitable container'
 
 	assert len(cont._xml) > 0, 'automat error'
 	newxml=_createxml(cont._parent,cont._binding,file,type(cont),setup=False)
@@ -119,7 +119,9 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 			shortName=ET.SubElement(newxml,AR_NS+'SHORT-NAME')
 			shortName.text=str(val)
 		elif issubclass(newtype,ModelReference) and isinstance(val,Group.Referrable):
-			value='/'+'/'.join(val.path().split('.')[1:])
+			if type(val) is Editor:
+				val=val._instance
+			value='/'+'/'.join(val.__repr__().split('.')[1:])
 			newxml.text=value
 			xmlname=None
 			for subtype in val.__class__.__mro__[1:]:
@@ -147,7 +149,7 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 		
 def _createchild_ContainerBase(self,name,selectedFile,val=None):
 	binding=getattr(type(self),name,None)
-	assert binding is not None,f'No child named {name} in {self.path()}'
+	assert binding is not None,f'No child named {name} in {self.__repr__()}'
 	if type(binding) is Attribute:
 		if val is not None:
 			assert selectedFile is None or len(self._xml)==1 and selectedFile==self._xml[0].base,'File selection makes it impossible to update attribute'
@@ -210,7 +212,9 @@ def _set_ValueTypeBase(self,selectedFile,value):
 				xmlname,group=next(((xmlname,group) for xmlname,group in type(self)._dests.items() if group is subtype))
 				break
 		assert xmlname is not None, f'{value} is not a valid destination for property'
-		value='/'+'/'.join(value.path().split('.')[1:])
+		if type(value) is Editor:
+			value=value._instance
+		value='/'+'/'.join(value.__repr__().split('.')[1:])
 		for xml in self._xml:
 			fileH.modified(xml.base)
 			xml.text=value

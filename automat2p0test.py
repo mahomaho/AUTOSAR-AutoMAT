@@ -39,11 +39,11 @@ duration = time.perf_counter()-startloadtime
 #autosar._setup()
 print(f'It took {startloadtime-starttime}s to load code and files, {duration}s to just load the {len(files)} files, {duration/len(files)}s per file and {time.perf_counter()-startloadtime-duration} to setup code')
 a=autosar.arPackage
-b=a.path()
+b=a.__repr__()
 print(b[0])
 b=a.arPackage.element
 autosar.AATD_pkg.aggregations()[9].__len__()
-print(b.path()[0])
+print(b.__repr__()[0])
 autosar.AATD_pkg.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.isOfType().__repr__()
 autosar.AATD_pkg.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.isOfType().AATDve_e_AmbientAirTempVld.isOfType().__repr__()
 autosar.AATD_pkg.AATD_swc.AATD.AATD.Runnable_AATD_100ms.serverCallPoint[0].operation.iref()
@@ -86,7 +86,7 @@ autosar.AATD_pkg.AATD_dt.Boolean.__dir__()
 q=autosar.AATD_pkg.AATD_swc.AATD.AATD.dataTypeMapping[0]
 b=autosar.arPackage[0]
 e=autosar.arPackage['SystemWeaver']
-e.path().__repr__()
+e.__repr__()
 a=b.shortName
 autosar.arPackage[0].shortName
 a=time.perf_counter()

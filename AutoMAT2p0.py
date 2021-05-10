@@ -508,7 +508,7 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 	_instances=[]'''
 		if self.annotation.name=='AUTOSAR':
 			printer << f'''
-	def path(self):
+	def __repr__(self):
 		return "autosar"'''
 		for attrib in self.getattribs():
 			atypename,aname=attrib.annotation.name.split('.')
