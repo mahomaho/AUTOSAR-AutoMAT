@@ -129,10 +129,8 @@ class SimpleBoolElement(int):
 			val=val.lower()
 			if val in ('1','true'):
 				val=1
-			elif val in ('0','false'):
-				val=0
 			else:
-				raise AssertionError('Invalid boolean format')
+				val=0
 		else:
 			assert val>=0 and val<=1, 'Invalid boolean value'
 		return int.__new__(cls, val)

@@ -132,8 +132,9 @@ class ValueTypeBase():
 			return ''
 	def val(self):
 		ret=self._xml[0].text
-		if ret is None:
-			return ''
+		assert ret is not None
+		#if ret is None:
+		#	return ''
 		return ret
 
 class ModelReference(ValueTypeBase):
@@ -172,10 +173,10 @@ This primitive is used by the meta-model tools to create the references."""
 class EnumTypeBase(ValueTypeBase):
 	_basetype=str
 	def val(self):
-		try:
-			return self._valueType(self._xmlstr())
-		except:
-			return self._valueType.values()[0]
+		#try:
+			return self._valueType(self._xml[0].text)
+		#except:
+			#return self._valueType.values()[0]
 
 class StringTypeBase(ValueTypeBase):
 	_basetype=str
@@ -183,10 +184,10 @@ class StringTypeBase(ValueTypeBase):
 class IntegerTypeBase(ValueTypeBase):
 	_basetype=int
 	def val(self):
-		try:
+		#try:
 			return int(self._xml[0].text,0)
-		except:
-			return 0
+		#except:
+		#	return 0
 
 class BooleanTypeBase(ValueTypeBase):
 	_basetype=int
@@ -204,17 +205,17 @@ class BooleanTypeBase(ValueTypeBase):
 class FloatTypeBase(ValueTypeBase):
 	_basetype=float
 	def val(self):
-		try:
+		#try:
 			return float(self._xml[0].text)
-		except:
-			return 0.0
+		#except:
+		#	return 0.0
 
 class NumericalTypeBase(ValueTypeBase):
 	def val(self):
-		try:
-			return self._valueType(self._xmlstr())
-		except:
-			return None#self._valueType(0)
+		#try:
+			return self._valueType(self._xml[0].text)
+		#except:
+		#	return None#self._valueType(0)
 	@property
 	def _basetype(self):
 		try:
@@ -365,12 +366,12 @@ class PrototypeBase(ComplexTypeBase):
 class EcucValueTypeBase(ComplexTypeBase):
 	def _xmlstr(self):
 		try:
-			return self.value._xmlstr()
+			return self.value._xml[0].text
 		except:
 			return ''
 	def val(self):
 		try:
-			return self._valueType(self.value._xmlstr())
+			return self._valueType(self.value._xml[0].text)
 		except:
 			return ModelNone
 	@property
@@ -470,7 +471,7 @@ class Aggregation(ModelList):
 	def isProperty(self):
 		return self._element._property
 	def desttype(self):
-		return self._element._valueType if isinstance(self._element,Attribute) else (self._element._desttype if not isinstance(self._element._desttype,dict) else list(self._element._desttype.values()))
+		return self._element._desttype if not isinstance(self._element._desttype,dict) else list(self._element._desttype.values())
 	def __dir__(self):
 		ret=list(e for e in object.__dir__(self) if e[0]!='_')
 		if self._selected is None and self._element._numInstancesMax>1:
@@ -497,42 +498,29 @@ class Aggregation(ModelList):
 						yield e			
 		super().__init__(generator)
 		if element._property:
-			if isinstance(element,Attribute):
-				if hasattr(self._element._valueType,'values'):
-					def values(self):
-						return self._element._valueType.values()
-					self.values=types.MethodType(values, self)
-				elif(hasattr(self._element._valueType,'_regex')):
-					def regex(self):
-						return self._element._valueType._regex
-					self.regex=types.MethodType(regex, self)
-				def valuetype(self):
-					return self._element._valueType.valuetype()
-				self.valuetype=types.MethodType(valuetype, self)
+			if not isinstance(element._desttype,type):
+				desttype=next(iter(self._element._desttype.values()))
 			else:
-				if not isinstance(element._desttype,type):
-					desttype=next(iter(self._element._desttype.values()))
-				else:
-					desttype=self._element._desttype
-				if issubclass(desttype,ModelReference):
-					def values():
-						ret=[]
-						for group in desttype._dests.values():
-							for subclass in group.__subclasses__():
-								ret.extend((ref.__repr__()[7:].replace('.','/') for ref in subclass._instances))
-						return ret
-					self.values=values
-				elif hasattr(desttype._valueType,'values'):
-					def values(self):
-						return desttype._valueType.values()
-					self.values=types.MethodType(values, self)
-				elif(hasattr(desttype._valueType,'_regex')):
-					def regex(self):
-						return desttype._valueType._regex
-					self.regex=types.MethodType(regex, self)
-				def valuetype(self):
-					return desttype._valueType.valuetype()
-				self.valuetype=types.MethodType(valuetype, self)
+				desttype=self._element._desttype
+			if issubclass(desttype,ModelReference):
+				def values():
+					ret=[]
+					for group in desttype._dests.values():
+						for subclass in group.__subclasses__():
+							ret.extend((ref.__repr__()[7:].replace('.','/') for ref in subclass._instances))
+					return ret
+				self.values=values
+			elif hasattr(desttype._valueType,'values'):
+				def values(self):
+					return desttype._valueType.values()
+				self.values=types.MethodType(values, self)
+			elif(hasattr(desttype._valueType,'_regex')):
+				def regex(self):
+					return desttype._valueType._regex
+				self.regex=types.MethodType(regex, self)
+			def valuetype(self):
+				return desttype._valueType.valuetype()
+			self.valuetype=types.MethodType(valuetype, self)
 	def __getattr__(self,val):
 		if self._selected is None and self._element._numInstancesMax>1 and val in (e.__name__ for e in self._element._desttype.values()):
 			ret=Aggregation(self._instance,self._element)
