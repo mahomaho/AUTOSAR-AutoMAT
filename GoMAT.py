@@ -71,7 +71,7 @@ class TreeDataModel(QAbstractItemModel):
 				objs=self.element[:]
 				if len(objs)>0 and isinstance(objs[0],autosar_r4p0.Group.Identifiable):
 					subtype=4
-					objs=sorted(objs,key=lambda e:str(e.shortName))
+					objs=sorted(objs,key=lambda e:e.shortName.val())
 				for obj in objs:
 					t=self.__class__(self,len(self._subnodes),obj)
 					t.type=subtype
@@ -203,7 +203,7 @@ class TreeDataModel(QAbstractItemModel):
 					newItem.shortName=name+'_'+str(j)
 				else:
 					newItem.shortName=name
-				pos=next((i for i,child in enumerate(group._subnodes) if newItem.shortName.__str__().lower() < child.model.shortName.__str__().lower()),len(group._subnodes))
+				pos=next((i for i,child in enumerate(group._subnodes) if newItem.shortName.val().lower() < child.model.shortName.val().lower()),len(group._subnodes))
 				newNode.type=4
 			else:
 				pos=len(group.element)-1
@@ -312,7 +312,7 @@ class TreeDataModel(QAbstractItemModel):
 			if node.type==0:
 				return 'autosar'
 			elif node.type==4:
-				return str(node.model.shortName)
+				return node.model.shortName.val()
 			elif node.type in (1,2):
 				return node.element.name()
 			elif node.type==3:
@@ -321,7 +321,7 @@ class TreeDataModel(QAbstractItemModel):
 		if index.column() == 1:
 			if node.isProperty:
 				if node.type==2:
-					return str(node.model)
+					return str(node.model.val())
 				elif node.type==1:
 					return '-'
 			return None
@@ -356,7 +356,7 @@ class Delegate(QStyledItemDelegate):
 			vals=node.element.values()
 			if len(vals)==0:
 				return None
-			ret.addItems(vals)
+			ret.addItems((str(val) for val in vals))
 			ret.activated.connect(lambda i: self.activatedCalled(i,ret))
 		else:
 			ret=QLineEdit(parent)
@@ -383,9 +383,9 @@ class Delegate(QStyledItemDelegate):
 			pass
 		else:
 			if hasattr(editor,'setCurrentText'):
-				editor.setCurrentText(str(node.model))
+				editor.setCurrentText(str(node.model.val()))
 			else:
-				editor.setText(str(node.model))
+				editor.setText(str(node.model.val()))
 		if isinstance(editor,QComboBox):
 			editor.showPopup()
 	def setModelData(self, editor, model, index):

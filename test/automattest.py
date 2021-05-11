@@ -56,9 +56,9 @@ datatype.swDataDefProps.invalidValue.value=2.7
 datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value=2.7
 #datatype.swDataDefProps.invalidValue.value.__dir__()
 datatype.swDataDefProps.invalidValue.select.NumericalValueSpecifications().value.__dir__()
-assert 2.7==float(datatype.swDataDefProps.invalidValue.value)
+assert 2.7==datatype.swDataDefProps.invalidValue.value.val()
 datatype.swDataDefProps.stepSize=1.1
-datatype.swDataDefProps.stepSize=datatype.swDataDefProps.stepSize.__float__()+2.6
+datatype.swDataDefProps.stepSize=datatype.swDataDefProps.stepSize.val()+2.6
 #datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.type()
 datatype.swDataDefProps.implementationDataType=datatype
 assert datatype.swDataDefProps.implementationDataType.ref().category.val()=='BOOLEAN'
@@ -86,7 +86,7 @@ datatype.annotation[1].annotationText.p[0].l1[2].ie.sub='aassdd'
 datatype.save()
 assert len(datatype.model().annotation)==3
 
-assert datatype.annotation[1].annotationText.p[0].l1.__str__() == "['ggg', 'qwe', 'qqq', 'third']"
+assert datatype.annotation[1].annotationText.p[0].l1.val() == ['ggg', 'qwe', 'qqq', 'third']
 assert [e.__repr__() for e in datatype.annotation[1].annotationText.p[0].l1.model()] == ['autosar.test1.mytype.annotation[1].annotationText.p[0].l1[0]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[1]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[2]', 'autosar.test1.mytype.annotation[1].annotationText.p[0].l1[3]']
 
 autosar.edit().test1.element.select.ApplicationSwComponentTypes()['app_comp'].internalBehavior['mybeh'].runnable['Runnable'].canEnterExclusiveArea[0]='/can/enter'
@@ -167,7 +167,7 @@ except:pass
 Com.ComConfig.ipdu1.ComIPduCallout='xcv'
 assert Com.ComConfig.ComIPdu['ipdu1'].ComIPduCallout.val()=='xcv'
 Com.ComConfig.ComIPdu['ipdu1'].ComIPduCallout='asd'
-Com.ComConfig.ipdu1.model().ecucAggregations().select.findfirst(lambda e:e.name()=='ComIPduDirection').values()==['RECEIVE','SEND']
+next(iter((e for e in Com.ComConfig.ipdu1.model().ecucAggregations() if e.name()=='ComIPduDirection'))).values()==['RECEIVE','SEND']
 Com.ComConfig.ipdu1.ComIPduDirection='RECEIVE'
 Com.ComConfig.ipdu1.ComIPduDirection='SEND'
 assert Com.ComConfig.ipdu1.ComIPduDirection.val()=='SEND'

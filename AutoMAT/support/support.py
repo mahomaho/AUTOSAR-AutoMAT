@@ -224,7 +224,7 @@ class ModelList:
 			return ModelList(generator)
 		else:
 			try:
-				return next((i for i in vals if getattr(i,'shortName','').__str__()==key))
+				return next((i for i in vals if getattr(i,'shortName','').val()==key))
 			except:
 				raise IndexError(f'{key} is not a valid index')
 			#return next((i for i in vals if i._matchkey(key)),ModelNone)

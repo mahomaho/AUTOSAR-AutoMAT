@@ -135,8 +135,6 @@ class ValueTypeBase():
 		if ret is None:
 			return ''
 		return ret
-	def __str__(self):
-		return str(self.val())
 
 class ModelReference(ValueTypeBase):
 	"""This primitive denotes a name based reference. For detailed syntax see the xsd.pattern.
@@ -170,11 +168,6 @@ This primitive is used by the meta-model tools to create the references."""
 	def ref(self):
 		from .. import autosar
 		return reduce(getattr,self.val().split('/')[1:],autosar)
-	def __str__(self):
-		try:
-			return str(self._xmlstr())
-		except:
-			return self._xmlstr()
 
 class EnumTypeBase(ValueTypeBase):
 	_basetype=str
@@ -183,8 +176,6 @@ class EnumTypeBase(ValueTypeBase):
 			return self._valueType(self._xmlstr())
 		except:
 			return self._valueType.values()[0]
-	def __str__(self):
-		return self.val().name
 
 class StringTypeBase(ValueTypeBase):
 	_basetype=str
@@ -196,10 +187,6 @@ class IntegerTypeBase(ValueTypeBase):
 			return int(self._xml[0].text,0)
 		except:
 			return 0
-	def __index__(self): # needed to inform python that the base type is int, not value that can be converted to int
-		return self.val()
-	def __int__(self):
-		return self.val()
 
 class BooleanTypeBase(ValueTypeBase):
 	_basetype=int
@@ -213,10 +200,6 @@ class BooleanTypeBase(ValueTypeBase):
 		#	return int(,0)
 		#except:
 		#	return 0
-	def __str__(self):
-		return ('false','true')[self.val()]
-	def __bool__(self):
-		return self.val()
 
 class FloatTypeBase(ValueTypeBase):
 	_basetype=float
@@ -225,8 +208,6 @@ class FloatTypeBase(ValueTypeBase):
 			return float(self._xml[0].text)
 		except:
 			return 0.0
-	def __float__(self):
-		return self.val()
 
 class NumericalTypeBase(ValueTypeBase):
 	def val(self):
@@ -240,10 +221,6 @@ class NumericalTypeBase(ValueTypeBase):
 			return self.val()._valtype
 		except:
 			return float
-	def __float__(self):
-		return float(self.val())
-	def __int__(self):
-		return self.val()
 	#def _value(self):
 	#	return self._valueType(self._xml[0].text)
 
@@ -327,7 +304,7 @@ class ComplexTypeBase(ContainerBase):
 				ref=self
 				for cont in splitkey.split('.'):
 					ref=getattr(ref,cont)
-				if str(ref)!=keyval:
+				if str(ref.val())!=keyval:
 					return False
 			return True
 		except StopIteration as e:
@@ -834,7 +811,7 @@ class Elements(object):
 				ret=cont
 				for spl in key.split('.'):
 					ret=getattr(ret,spl,ModelNone)
-				yield str(ret)
+				yield str(ret.val())
 		return tuple(generator(cont,self._splitkey))
 	def _sortxml(self,instance):
 		if isinstance(self._desttype,dict):

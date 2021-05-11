@@ -79,7 +79,7 @@ b.variationPoint.postBuildVariantCondition[0].value=3
 b.variationPoint.postBuildVariantCondition[0].value.shortLabel='gfhfgh'
 print(b.variationPoint.postBuildVariantCondition[0].value.shortLabel)
 autosar.AATD_pkg.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.references()
-a=default(2).autosar.AATD_pkg.AATD_dt.Boolean.category
+a=default(2).autosar.AATD_pkg.AATD_dt.Boolean.category.val()
 a=default(2).autosar.AATD_pkg.AATD_dt.Boolean.shortNameFragment
 #q=autosar.BSW_pkg.Os.definition
 autosar.AATD_pkg.AATD_dt.Boolean.__dir__()

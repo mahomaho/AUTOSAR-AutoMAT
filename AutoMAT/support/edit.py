@@ -422,14 +422,6 @@ class Editor(object):
 		if self._undo is not None:
 			args.append("undo="+self._undo.__repr__())
 		return f'{self._instance.__repr__()}.edit({",".join(args)})'
-	def __float__(self):
-		return self._instance.__float__()
-	def __int__(self):
-		return self._instance.__int__()
-	def __bool__(self):
-		return self._instance.__bool__()
-	def __str__(self):
-		return self._instance.__str__()
 	def __eq__(self, other):
 		return self._instance==other
 	def __ne__(self, other):
