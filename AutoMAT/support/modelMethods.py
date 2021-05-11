@@ -1,12 +1,5 @@
 from AutoMAT import *
 from .support import *
-#def __hash__ARObject(self):
-#	return id(self)
-#autosar_r4p0.Group.ARObject.__hash__=__hash__ARObject
-
-#def __repr__ARObject(self):
-#	return str(self.__repr__())
-#autosar_r4p0.Group.ARObject.__repr__=__repr__ARObject
 
 def __repr__EcucParameterValue_EcucAbstractReferenceValue(self):
 	binding=self.ecucBinding()
@@ -92,31 +85,26 @@ def references_Referrable(self):
 autosar_r4p0.Group.Referrable.references=references_Referrable
 
 def ecucAggregations_EcucContainerValue(self):
-	def generator():
-		definition=self.definition.ref()
-		if hasattr(definition,'choice'):
-			for d in definition.choice:
-				yield support.complexbase.EcucAggregation(self,d)
-		else:
-			for d in definition.subContainer:
-				yield support.complexbase.EcucAggregation(self,d)
-			for d in definition.parameter:
-				yield support.complexbase.EcucAggregation(self,d)
-			for d in definition.reference:
-				yield support.complexbase.EcucAggregation(self,d)
-	return ModelList(generator)
+	definition=self.definition.ref()
+	if hasattr(definition,'choice'):
+		ret=[support.complexbase.EcucAggregation(self,d) for d in definition.choice]
+	else:
+		ret=[support.complexbase.EcucAggregation(self,d) for d in definition.subContainer]
+		ret.extend([support.complexbase.EcucAggregation(self,d) for d in definition.parameter])
+		ret.extend([support.complexbase.EcucAggregation(self,d) for d in definition.reference])
+	ret.sort(key=lambda e:e.name())
+	return ret
+	
 autosar_r4p0.Group.EcucContainerValue.ecucAggregations=ecucAggregations_EcucContainerValue
 
 def ecucAggregations_EcucModuleConfigurationValues(self):
-	def generator():
-		for d in self.definition.ref().container:
-			yield support.complexbase.EcucAggregation(self,d)
-	return ModelList(generator)
+	ret=[support.complexbase.EcucAggregation(self,d) for d in definition.container]
+	ret.sort(key=lambda e:e.name())
+	return ret
 autosar_r4p0.Group.EcucModuleConfigurationValues.ecucAggregations=ecucAggregations_EcucModuleConfigurationValues
 
 def ecucBinding_EcucIndexableValue(self):
 	return support.complexbase.EcucAggregation(self.parent(),self.definition.ref())
-#Group.EcucContainerValue.ecucBinding=ecucBinding
 autosar_r4p0.Group.EcucIndexableValue.ecucBinding=ecucBinding_EcucIndexableValue
 
 def val_LimitValueVariationPoint(self):

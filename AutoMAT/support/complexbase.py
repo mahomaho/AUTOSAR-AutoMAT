@@ -20,6 +20,8 @@ from collections import defaultdict
 from functools import reduce
 import types,sys
 import math
+import inspect
+
 
 AR_NS='{http://autosar.org/schema/r4.0}'
 AR={None : AR_NS}
@@ -112,11 +114,13 @@ class ContainerBase(object):
 		assert file in self.file(),f'file {file} not in merged content of {self.__repr__()}'
 		return FileViewer(self,file)
 	def aggregations(self):
-		import inspect
-		def generator():
-			for name,e in inspect.getmembers(self.__class__, lambda e:isinstance(e,(Element,Elements,Attribute))):
-				yield Aggregation(self, e)
-		return ModelList(generator)
+		ret=[Aggregation(self, e) for name,e in inspect.getmembers(self.__class__, lambda e:isinstance(e,(Element,Elements)))]
+		ret.sort(key=lambda e:(e._element._sequenceOffset,e.name()))
+		return ret
+	def attributes(self):
+		ret=[name for name,e in inspect.getmembers(self.__class__, lambda e:isinstance(e,Attribute))]
+		ret.sort()
+		return ret		
 	def binding(self):
 		return Aggregation(self.parent(),self._binding)
 
@@ -488,8 +492,6 @@ class Aggregation(ModelList):
 		return self._instance
 	def isProperty(self):
 		return self._element._property
-	def isAttribute(self):
-		return self._element.__class__ is Attribute
 	def desttype(self):
 		return self._element._valueType if isinstance(self._element,Attribute) else (self._element._desttype if not isinstance(self._element._desttype,dict) else list(self._element._desttype.values()))
 	def __dir__(self):
@@ -530,25 +532,29 @@ class Aggregation(ModelList):
 				def valuetype(self):
 					return self._element._valueType.valuetype()
 				self.valuetype=types.MethodType(valuetype, self)
-			elif issubclass(element._desttype,ModelReference):
-				def values():
-					ret=[]
-					for group in element._desttype._dests.values():
-						for subclass in group.__subclasses__():
-							ret.extend((ref.__repr__()[7:].replace('.','/') for ref in subclass._instances))
-					return ret
-				self.values=values
 			else:
-				if hasattr(self._element._desttype._valueType,'values'):
+				if not isinstance(element._desttype,type):
+					desttype=next(iter(self._element._desttype.values()))
+				else:
+					desttype=self._element._desttype
+				if issubclass(desttype,ModelReference):
+					def values():
+						ret=[]
+						for group in desttype._dests.values():
+							for subclass in group.__subclasses__():
+								ret.extend((ref.__repr__()[7:].replace('.','/') for ref in subclass._instances))
+						return ret
+					self.values=values
+				elif hasattr(desttype._valueType,'values'):
 					def values(self):
-						return self._element._desttype._valueType.values()
+						return desttype._valueType.values()
 					self.values=types.MethodType(values, self)
-				elif(hasattr(self._element._desttype._valueType,'_regex')):
+				elif(hasattr(desttype._valueType,'_regex')):
 					def regex(self):
-						return self._element._desttype._valueType._regex
+						return desttype._valueType._regex
 					self.regex=types.MethodType(regex, self)
 				def valuetype(self):
-					return self._element._desttype._valueType.valuetype()
+					return desttype._valueType.valuetype()
 				self.valuetype=types.MethodType(valuetype, self)
 	def __getattr__(self,val):
 		if self._selected is None and self._element._numInstancesMax>1 and val in (e.__name__ for e in self._element._desttype.values()):

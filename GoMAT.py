@@ -88,15 +88,13 @@ class TreeDataModel(QAbstractItemModel):
 					childs=list(self.model.ecucAggregations())
 				else:
 					childs=list(self.model.aggregations())
-				childs.sort(key=lambda e:e.name().lower())
-				childs.sort(key=lambda e:e.isProperty())
+				#childs.sort(key=lambda e:e.name().lower())
+				#childs.sort(key=lambda e:e.isProperty())
 				self._subnodes=[]
 				for child in childs:
 					if child.isProperty() and not self.modelValues or not child.isProperty() and not self.modelContainers:
 						continue
 					if child.upperMultiplicity() == 1:
-						if child.isAttribute() and not self.showAttributes:
-							continue
 						if next(child.__iter__(),None) is None: # check if empty list
 							if not self.showNonExisting:
 								continue
