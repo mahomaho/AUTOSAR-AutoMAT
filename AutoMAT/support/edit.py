@@ -274,7 +274,7 @@ def _createchild_EcucModuleConfigurationValues(self,name,selectedFile,val=None):
 		return super(Group.EcucModuleConfigurationValues,self)._createchild(name,selectedFile,val)
 	if val is None:
 		val=name
-	ret=self.edit(file=selectedFile).container[val]
+	ret=self.editor(file=selectedFile).container[val]
 	ret.definition=newdef
 	return ret._instance
 Group.EcucModuleConfigurationValues._createchild=_createchild_EcucModuleConfigurationValues
@@ -290,28 +290,28 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 	if isinstance(newdef,Group.EcucContainerDef):
 		if val is None:
 			val=name
-		ret=self.edit(file=selectedFile).subContainer[val]
+		ret=self.editor(file=selectedFile).subContainer[val]
 		ret.definition=newdef
 		return ret._instance
 	elif isinstance(newdef,Group.EcucParameterDef):
 		assert val is not None,'Property must have value specified'
-		ret=self.edit(file=selectedFile)
+		ret=self.editor(file=selectedFile)
 		if isinstance(newdef,Group.EcucIntegerParamDef):
-			ret=ret.parameterValue.select.EcucNumericalParamValues()
+			ret=ret.parameterValue.EcucNumericalParamValue
 		elif isinstance(newdef,Group.EcucEnumerationParamDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()
+			ret=ret.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucFloatParamDef):
-			ret=ret.parameterValue.select.EcucNumericalParamValues()
+			ret=ret.parameterValue.EcucNumericalParamValue
 		elif isinstance(newdef,Group.EcucFunctionNameDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()
+			ret=ret.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucLinkerSymbolDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()
+			ret=ret.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucMultilineStringParamDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()
+			ret=ret.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucStringParamDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()
+			ret=ret.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucAddInfoParamDef):
-			ret=ret.parameterValue.select.EcucAddInfoParamValues()
+			ret=ret.parameterValue.EcucAddInfoParamValue
 		elif isinstance(newdef,Group.EcucBooleanParamDef):
 			if val==True or val=='true':
 				val=1
@@ -319,7 +319,7 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 				val=0
 			else:
 				raise ValueError(f'Cannot set value {value} to boolean parameter')
-			ret=ret.parameterValue.select.EcucNumericalParamValues()
+			ret=ret.parameterValue.EcucNumericalParamValue
 		else:
 			raise AssertionError('automat error')
 		if newdef.upperMultiplicity==1:
@@ -333,11 +333,11 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 		return ret._instance
 	elif isinstance(newdef,Group.EcucAbstractReferenceDef):
 		assert val is not None,'Property must have value specified'
-		ret=self.edit(file=selectedFile)
+		ret=self.editor(file=selectedFile)
 		if isinstance(newdef,Group.EcucInstanceReferenceDef):
-			ret=ret.referenceValue.select.EcucInstanceReferenceValues()[-1]
+			ret=ret.referenceValue.EcucInstanceReferenceValue[-1]
 		else:
-			ret=ret.referenceValue.select.EcucReferenceValues()[-1]
+			ret=ret.referenceValue.EcucReferenceValue[-1]
 		ret.definition=newdef
 		ret.value=val
 		return ret._instance
@@ -354,8 +354,6 @@ def _createchild_ElementList(self,selectedFile,val=None):
 		if newtype==None:
 			assert len(self._element._desttype)==1, 'Cannot create arraymember when multiple member types supported and no type selected'
 			newtype=next(self._element._desttype.values().__iter__())
-		else:
-			newtype=next(t for t in self._element._desttype.values() if t.__name__==newtype)
 	else:
 		newtype=self._element._desttype
 	if self._element._property:
@@ -375,9 +373,9 @@ def _createchild_EcucList(self,selectedFile,val=None):
 			val=self._definition.shortName.val()
 		assert val not in (child.shortName.val() for child in self._instance._children if isinstance(child,Group.Referrable))
 		if isinstance(self._instance,Group.EcucModuleConfigurationValues):
-			ret=self._instance.edit(file=selectedFile).container[val]
+			ret=self._instance.editor(file=selectedFile).container[val]
 		else:
-			ret=self._instance.edit(file=selectedFile).subContainer[val]
+			ret=self._instance.editor(file=selectedFile).subContainer[val]
 		ret.definition=self._definition
 		return ret._instance
 	elif isinstance(self._definition,Group.EcucAbstractReferenceDef): #EcucReferenceDef
@@ -421,7 +419,7 @@ class Editor(object):
 			args.append("file="+self._file._file)
 		if self._undo is not None:
 			args.append("undo="+self._undo.__repr__())
-		return f'{self._instance.__repr__()}.edit({",".join(args)})'
+		return f'{self._instance.__repr__()}.editor({",".join(args)})'
 	def __eq__(self, other):
 		return self._instance==other
 	def __ne__(self, other):
@@ -462,13 +460,11 @@ class Editor(object):
 		if callable(ret):
 			def op(*args,**kwargs):
 				res=ret(*args,**kwargs)
-				if issubclass(type(res),ModelList) or issubclass(type(res),ContainerBase): # use subclass instead of isinstance to handle edit call
-					if issubclass(type(res),ElementList) and res._element._numInstancesMax==1 and res._selected is not None:
-						res=Editor(res._instance,self._file,self._undo)._createchild(res._element,newtype=res._selected)
+				if issubclass(type(res),ContainerBase): # use subclass instead of isinstance to handle edit call
 					return Editor(res,self._file,self._undo)
 				return res
 			return op
-		elif isinstance(ret,ModelList) or isinstance(ret,ElementSelect):
+		elif isinstance(ret,ModelList):
 			return Editor(ret,self._file,self._undo)
 		elif isinstance(ret,ContainerBase):	
 			return Editor(ret,self._file,self._undo)

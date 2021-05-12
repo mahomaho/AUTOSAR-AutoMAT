@@ -70,7 +70,7 @@ class ContainerBase(object):
 		return 1
 	def __bool__(self):
 		return True
-	def edit(self,file=None,undo=None):
+	def editor(self,file=None,undo=None):
 		#todo: get fileInfo
 		from . import edit
 		if file is not None:
@@ -432,29 +432,6 @@ class EcucValueTypeBase(ComplexTypeBase):
 				return op
 		raise AttributeError()
 	
-class ElementSelect(Select):
-	def __dir__(self):
-		ret=list((e for e in object.__dir__(self) if e[0]!='_'))
-		ret.extend((t.__name__+'s' for t in self._contList._element._desttype.values()))
-		return list(ret)
-	def __getattr__(self,name):
-		typename=name[:-1]
-		if typename not in (t.__name__ for t in self._contList._element._desttype.values()):
-			raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'")
-		def op():
-			if self._contList._element._numInstancesMax==1:
-				child=next(self._contList.__iter__(),None)
-				if type(child).__name__==typename:
-					return child
-			def generator():
-				for cont in self._contList:
-					if type(cont).__name__==typename:
-						yield cont
-			ret=ElementList(generator,self._contList._instance,self._contList._element)
-			ret._selected=typename
-			return ret
-		return op
-
 class Aggregation(ModelList):
 	_selected=None
 	@property
@@ -574,15 +551,34 @@ class EcucAggregation(Aggregation):
 	def _values_EcucForeignReferenceDef(self):
 		from .. import autosar_r4p0
 		ret=[]
-		desttypexml=str(self._definition.destinationType)
+		desttypexml=self._definition.destinationType.val()
 		group=autosar_r4p0.EcucReferenceValue.value._desttype._dests.get(desttypexml,None)
 		for cls in group.__subclasses__():
 			ret.extend((ref.__repr__()[7:].replace('.','/') for ref in cls._instances))
 		return ret
+	def _values_EcucInstanceReferenceDef(self):
+		from .. import autosar_r4p0
+		#InstanceRef()
+		desttypexml=self._definition.destinationType.val()
+		group=autosar_r4p0.EcucInstanceReferenceValue.value._desttype.target._desttype._dests.get(desttypexml,None)
+		dests=[]
+		for cls in group.__subclasses__():
+			dests.extend(((e,e.__repr__()) for e in cls._instances))
+		contexttypexml=self._definition.destinationContext.val()
+		group=autosar_r4p0.EcucInstanceReferenceValue.value._desttype.contextElement._desttype._dests.get(contexttypexml,None)
+		contexts=[]
+		for cls in group.__subclasses__():
+			contexts.extend(cls._instances)
+		ret=[]
+		for context in contexts:
+			isOfType=context.isOfType().model().__repr__()
+			for dest,path in dests:
+				if path.startswith(isOfType):
+					ret.append(InstanceRef([context,],dest))
+		return ret
 	def __init__(self,instance,definition):
 		from .. import autosar_r4p0
 		self._instance=instance
-		from .. import autosar_r4p0
 		if isinstance(definition,autosar_r4p0.Group.EcucContainerDef):
 			self._element=instance.__class__.container if isinstance(instance,autosar_r4p0.EcucModuleConfigurationValues) else instance.__class__.subContainer
 		elif isinstance(definition,autosar_r4p0.Group.EcucParameterDef):
@@ -609,7 +605,7 @@ class EcucAggregation(Aggregation):
 				elif deftype is autosar_r4p0.EcucChoiceReferenceDef:
 					values=self._values_general
 				elif deftype is autosar_r4p0.EcucInstanceReferenceDef:
-					todo
+					values=self._values_EcucInstanceReferenceDef
 				else:
 					raise AssertionError('Automat error')
 				self.values=values
@@ -648,16 +644,32 @@ class EcucAggregation(Aggregation):
 	
 class ElementList(ModelList):
 	_selected=None
+	def __dir__(self):
+		ret=ModelList.__dir__(self)
+		if self._selected is None:
+			ret.extend((e.__name__ for e in self._element._desttype.values()))
+		return ret
 	@property
-	def select(self):
-		return ElementSelect(self)
+	def __doc__(self):
+		return 'List of all objects in '+self._element._name+('' if self._selected is None else 'of type '+self._selected.__name__)
 	def __init__(self,generator,instance,element):
 		super().__init__(generator)
 		self._instance=instance
 		self._element=element
 	def __getattr__(self,val):
-		if self._element._numInstancesMax==1 and len(self)==1:
-			return getattr(next(self.__iter__()),val)
+		if self._selected is None and type(self._element._desttype) is dict:
+			subtype=next(iter(e[1] for e in self._element._desttype.items() if e[1].__name__==val),None)
+			if subtype is not None:
+				def generator():
+					for e in self._g():
+						if type(e) is subtype:
+							yield e
+				ret=ElementList(generator,self._instance,self._element)
+				ret._selected=subtype
+				return ret
+		if self._element._numInstancesMax==1:
+			if self._selected is None or len(self)==1 and type(self[0]) is self._selected:
+				return getattr(self[0],val)
 		return super().__getattr__(val)
 
 class EcucList(ElementList):

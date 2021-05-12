@@ -98,6 +98,7 @@ def ecucAggregations_EcucContainerValue(self):
 autosar_r4p0.Group.EcucContainerValue.ecucAggregations=ecucAggregations_EcucContainerValue
 
 def ecucAggregations_EcucModuleConfigurationValues(self):
+	definition=self.definition.ref()
 	ret=[support.complexbase.EcucAggregation(self,d) for d in definition.container]
 	ret.sort(key=lambda e:e.name())
 	return ret

@@ -59,14 +59,14 @@ autosar.AATD_pkg.arPackage.select.__dir__()
 autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.__dir__()
 r=autosar.AATD_pkg.AATD_if.AITDve_T_AirIntakeTemp.references()
 
-a=autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.edit()
+a=autosar.AATD_pkg.AATD_dt.Boolean.swDataDefProps.editor()
 a.swIsVirtual=True
 print(str(a.swIsVirtual))
 a.swIsVirtual=False
 
 
-del autosar.AATD_pkg.AATD_if.edit().AITDve_T_AirIntakeTemp
-a=autosar.edit().AATD_pkg
+del autosar.AATD_pkg.AATD_if.editor().AITDve_T_AirIntakeTemp
+a=autosar.editor().AATD_pkg
 b=a.AATD_swc.AATD.AATDve_e_AmbientAirTempVld.providedComSpec
 b.__dir__()
 b=b.initValue[0]
