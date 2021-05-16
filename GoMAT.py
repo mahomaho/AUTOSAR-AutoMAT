@@ -71,7 +71,7 @@ class TreeDataModel(QAbstractItemModel):
 				objs=self.element[:]
 				if len(objs)>0 and isinstance(objs[0],autosar_r4p0.Group.Identifiable):
 					subtype=4
-					objs=sorted(objs,key=lambda e:str(e.shortName))
+					objs=sorted(objs,key=lambda e:e.shortName.val())
 				for obj in objs:
 					t=self.__class__(self,len(self._subnodes),obj)
 					t.type=subtype
@@ -88,15 +88,13 @@ class TreeDataModel(QAbstractItemModel):
 					childs=list(self.model.ecucAggregations())
 				else:
 					childs=list(self.model.aggregations())
-				childs.sort(key=lambda e:e.name().lower())
-				childs.sort(key=lambda e:e.isProperty())
+				#childs.sort(key=lambda e:e.name().lower())
+				#childs.sort(key=lambda e:e.isProperty())
 				self._subnodes=[]
 				for child in childs:
 					if child.isProperty() and not self.modelValues or not child.isProperty() and not self.modelContainers:
 						continue
 					if child.upperMultiplicity() == 1:
-						if child.isAttribute() and not self.showAttributes:
-							continue
 						if next(child.__iter__(),None) is None: # check if empty list
 							if not self.showNonExisting:
 								continue
@@ -135,8 +133,8 @@ class TreeDataModel(QAbstractItemModel):
 			if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
 				aggregations=self.model.ecucAggregations()
 				if isinstance(self.model.definition.ref(),(autosar_r4p0.Group.EcucChoiceContainerDef,autosar_r4p0.Group.EcucChoiceReferenceDef)):
-					res=aggregations.select.findall(lambda e:next(e.__iter__(),None) is not None)
-					if len(res)!=0:
+					res=next(iter(aggregation for aggregation in aggregations if next(iter(aggregation),None) is not None),None)
+					if res is not None:
 						aggregations=res
 			else:
 				aggregations=self.model.aggregations()
@@ -166,16 +164,16 @@ class TreeDataModel(QAbstractItemModel):
 						aggregations=self.model.ecucAggregations()
 					else:
 						aggregations=self.model.aggregations()
-					aggregation=aggregations.select.findfirst(lambda e:e.name()==groupname)
+					aggregation=next(iter(aggregation for aggregation in aggregations if aggregation.name()==groupname))
 					if aggregation.upperMultiplicity()>1:
 						group=self.__class__(self,0,self.model)
 						group.type=3
 					else:
-						model=getattr(self.model.edit(),groupname).model()
+						model=getattr(self.model.editor(),groupname).model()
 						group=self.__class__(self,0,model)
 						group.type=2
 						if hasattr(model,'shortName'):
-							model.edit().shortName=groupname
+							model.editor().shortName=groupname
 					group.element=aggregation
 					group.subnodes
 					pos=next((i for i,child in enumerate(self._subnodes) if groupname.lower() < child.element.name().lower()),len(self._subnodes))
@@ -185,39 +183,37 @@ class TreeDataModel(QAbstractItemModel):
 					parentidx.model().rowsInserted.emit(parentidx, pos, pos)
 				parentidx=parentidx.model().index(group.row,0,parentidx)	
 				desttype=group.element.desttype()
-			if group.type!=3:
-				#done
-				return
-			if isinstance(desttype,list):
-				if name is None:
-					name=desttype[0].__name__
-				newItem=getattr(getattr(group.model.edit(),groupname).select,name+'s')()[-1]
-			else:
-				if name is None:
-					name=groupname
-				newItem=getattr(group.model.edit(),groupname)[-1]
-			newNode=group.__class__(group,0,newItem.model())
-			if hasattr(newItem,'shortName'):
-				if group.element.upperMultiplicity() > 1:
-					j=0
-					while hasattr(group.model,name+'_'+str(j)):
-						j+=1
-					newItem.shortName=name+'_'+str(j)
+			if group.type==3:
+				if isinstance(desttype,list):
+					if name is None:
+						name=desttype[0].__name__
+					newItem=getattr(getattr(group.model.editor(),groupname),name)[-1]
 				else:
-					newItem.shortName=name
-				pos=next((i for i,child in enumerate(group._subnodes) if newItem.shortName.__str__().lower() < child.model.shortName.__str__().lower()),len(group._subnodes))
-				newNode.type=4
-			else:
-				pos=len(group.element)-1
-				newNode.type=2
-			newNode.element=group.element
-			group._subnodes.insert(pos,newNode)
-			for i,child in enumerate(group._subnodes[pos:],pos):
-				child.row=i
-			parentidx.model().rowsInserted.emit(parentidx, pos, pos)
-			newindex=parentidx.model().index(pos, 0, parentidx)
-			treemodel.scrollTo(newindex)
-			treemodel.setCurrentIndex(newindex)
+					if name is None:
+						name=groupname
+					newItem=getattr(group.model.editor(),groupname)[-1]
+				newNode=group.__class__(group,0,newItem.model())
+				if hasattr(newItem,'shortName'):
+					if group.element.upperMultiplicity() > 1:
+						j=0
+						while hasattr(group.model,name+'_'+str(j)):
+							j+=1
+						newItem.shortName=name+'_'+str(j)
+					else:
+						newItem.shortName=name
+					pos=next((i for i,child in enumerate(group._subnodes) if newItem.shortName.val().lower() < child.model.shortName.val().lower()),len(group._subnodes))
+					newNode.type=4
+				else:
+					pos=len(group.element)-1
+					newNode.type=2
+				newNode.element=group.element
+				group._subnodes.insert(pos,newNode)
+				for i,child in enumerate(group._subnodes[pos:],pos):
+					child.row=i
+				parentidx.model().rowsInserted.emit(parentidx, pos, pos)
+				parentidx=parentidx.model().index(pos, 0, parentidx)
+			treemodel.scrollTo(parentidx)
+			treemodel.setCurrentIndex(parentidx)
 			
 	def __init__(self,root=None):
 		super().__init__()
@@ -314,7 +310,7 @@ class TreeDataModel(QAbstractItemModel):
 			if node.type==0:
 				return 'autosar'
 			elif node.type==4:
-				return str(node.model.shortName)
+				return node.model.shortName.val()
 			elif node.type in (1,2):
 				return node.element.name()
 			elif node.type==3:
@@ -323,7 +319,7 @@ class TreeDataModel(QAbstractItemModel):
 		if index.column() == 1:
 			if node.isProperty:
 				if node.type==2:
-					return str(node.model)
+					return str(node.model.val())
 				elif node.type==1:
 					return '-'
 			return None
@@ -355,7 +351,10 @@ class Delegate(QStyledItemDelegate):
 		node=index.internalPointer()
 		if hasattr(node.element,'values'):
 			ret=QComboBox(parent)
-			ret.addItems(node.element.values())
+			vals=node.element.values()
+			if len(vals)==0:
+				return None
+			ret.addItems((str(val) for val in vals))
 			ret.activated.connect(lambda i: self.activatedCalled(i,ret))
 		else:
 			ret=QLineEdit(parent)
@@ -382,9 +381,9 @@ class Delegate(QStyledItemDelegate):
 			pass
 		else:
 			if hasattr(editor,'setCurrentText'):
-				editor.setCurrentText(str(node.model))
+				editor.setCurrentText(str(node.model.val()))
 			else:
-				editor.setText(str(node.model))
+				editor.setText(str(node.model.val()))
 		if isinstance(editor,QComboBox):
 			editor.showPopup()
 	def setModelData(self, editor, model, index):
@@ -394,11 +393,11 @@ class Delegate(QStyledItemDelegate):
 		else:
 			val=editor.text()
 		if node.type==1:
-			setattr(node.model.edit(),node.element.name(),val)
+			setattr(node.model.editor(),node.element.name(),val)
 			node.model=getattr(node.model,node.element.name())
 			node.type=2
 		else:
-			setattr(node.parent.model.edit(),node.element.name(),val)
+			setattr(node.parent.model.editor(),node.element.name(),val)
 			node.model=getattr(node.parent.model,node.element.name())
 		#from enum import Enum
 		#if issubclass(node.model.valuetype(),Enum):
@@ -407,7 +406,7 @@ class Delegate(QStyledItemDelegate):
 		#	val=node.model.valuetype()(editor.currentText())
 		#else:
 		#	val=node.model.valuetype()(editor.text())
-		#node.model.edit().set(val)
+		#node.model.editor().set(val)
 	def updateEditorGeometry(self, editor, option, index):
 		editor.setGeometry(option.rect)
 	
@@ -426,7 +425,7 @@ class ModelTree(QTreeView):
 		node=idx.internalPointer()
 		if idx.column()!=0 or node.type!=1 or node.isProperty:
 			return
-		newcont=getattr(node.model.edit(),node.element.name())
+		newcont=getattr(node.model.editor(),node.element.name())
 		node.type=2
 		node.model=newcont.model()
 		self.update(idx)
@@ -458,7 +457,7 @@ class ModelTree(QTreeView):
 							groupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
 		if node.type==3 and len(node.subnodes)>0:
 			def deleteAll():
-				delattr(node.model.edit(),node.element.name())
+				delattr(node.model.editor(),node.element.name())
 				self.rowsRemoved(idx,0,len(node._subnodes)-1)
 				node._subnodes=[]
 				self.update(idx)
@@ -467,7 +466,7 @@ class ModelTree(QTreeView):
 		if node.type in (2,4):
 			def delete():
 				parentidx=idx.model().parent(idx)
-				node.model.edit().delete()
+				node.model.editor().delete()
 				node.parent._subnodes.pop(node.row)
 				for i,child in enumerate(node.parent._subnodes[node.row:],node.row):
 					child.row=i

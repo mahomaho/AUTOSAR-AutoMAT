@@ -87,7 +87,7 @@ def _complement(cont,file):
 	if str(file) in (xml.base for xml in cont._xml):
 		return
 	assert cont._parent is not None,'automat error'
-	assert cont._binding._splitable, f'current action will result in creation of a container split at {cont.path()} for a non splitable container'
+	assert cont._binding._splitable, f'current action will result in creation of a container split at {cont.__repr__()} for a non splitable container'
 
 	assert len(cont._xml) > 0, 'automat error'
 	newxml=_createxml(cont._parent,cont._binding,file,type(cont),setup=False)
@@ -119,7 +119,9 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 			shortName=ET.SubElement(newxml,AR_NS+'SHORT-NAME')
 			shortName.text=str(val)
 		elif issubclass(newtype,ModelReference) and isinstance(val,Group.Referrable):
-			value='/'+'/'.join(val.path().split('.')[1:])
+			if type(val) is Editor:
+				val=val._instance
+			value='/'+'/'.join(val.__repr__().split('.')[1:])
 			newxml.text=value
 			xmlname=None
 			for subtype in val.__class__.__mro__[1:]:
@@ -132,7 +134,8 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 			newxml.attrib['DEST']=xmlname			
 		else:
 			val=newtype._valueType(val)
-			newxml.text=str(val)
+			val=val.__str__() if not isinstance(val,support.simplebase.Enum) else val.value
+			newxml.text=val
 	e=newtype()
 	childref=parent.__dict__[element._childname]
 	if type(childref) is list:
@@ -146,7 +149,7 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 		
 def _createchild_ContainerBase(self,name,selectedFile,val=None):
 	binding=getattr(type(self),name,None)
-	assert binding is not None,f'No child named {name} in {self.path()}'
+	assert binding is not None,f'No child named {name} in {self.__repr__()}'
 	if type(binding) is Attribute:
 		if val is not None:
 			assert selectedFile is None or len(self._xml)==1 and selectedFile==self._xml[0].base,'File selection makes it impossible to update attribute'
@@ -176,7 +179,7 @@ ContainerBase._createchild=_createchild_ContainerBase
 
 def _set_ValueTypeBase(self,selectedFile,value):
 	toval=self._valueType(value)
-	if toval==self._value():
+	if toval==self.val():
 		return
 	if self._binding._name=='shortName':
 		if selectedFile is not None:
@@ -209,7 +212,9 @@ def _set_ValueTypeBase(self,selectedFile,value):
 				xmlname,group=next(((xmlname,group) for xmlname,group in type(self)._dests.items() if group is subtype))
 				break
 		assert xmlname is not None, f'{value} is not a valid destination for property'
-		value='/'+'/'.join(value.path().split('.')[1:])
+		if type(value) is Editor:
+			value=value._instance
+		value='/'+'/'.join(value.__repr__().split('.')[1:])
 		for xml in self._xml:
 			fileH.modified(xml.base)
 			xml.text=value
@@ -218,7 +223,8 @@ def _set_ValueTypeBase(self,selectedFile,value):
 		return
 	for xml in self._xml:
 		fileH.modified(xml.base)
-		xml.text=str(toval)
+		toval=toval.__str__() if not isinstance(toval,support.simplebase.Enum) else toval.value
+		xml.text=toval
 	#self._setup()
 ValueTypeBase._set=_set_ValueTypeBase
 
@@ -238,7 +244,7 @@ def _set_EcucNumericalParamValue(self,selectedFile,value):
 		elif value=='false':
 			value=0
 		else:
-			raise ValueError(f'{value} is not a valid value for {self.definition.ref().shortName}')
+			raise ValueError(f'{value} is not a valid value for {self.definition.ref().shortName.val()}')
 	Editor(self).value=value
 Group.EcucNumericalParamValue._set=_set_EcucNumericalParamValue
 def _set_EcucAddInfoParamValue(self,selectedFile,value):
@@ -268,7 +274,7 @@ def _createchild_EcucModuleConfigurationValues(self,name,selectedFile,val=None):
 		return super(Group.EcucModuleConfigurationValues,self)._createchild(name,selectedFile,val)
 	if val is None:
 		val=name
-	ret=self.edit(file=selectedFile).container[val]
+	ret=self.editor(file=selectedFile).container[val]
 	ret.definition=newdef
 	return ret._instance
 Group.EcucModuleConfigurationValues._createchild=_createchild_EcucModuleConfigurationValues
@@ -284,28 +290,28 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 	if isinstance(newdef,Group.EcucContainerDef):
 		if val is None:
 			val=name
-		ret=self.edit(file=selectedFile).subContainer[val]
+		ret=self.editor(file=selectedFile).subContainer[val]
 		ret.definition=newdef
 		return ret._instance
 	elif isinstance(newdef,Group.EcucParameterDef):
 		assert val is not None,'Property must have value specified'
-		ret=self.edit(file=selectedFile)
+		ret=self.editor(file=selectedFile)
 		if isinstance(newdef,Group.EcucIntegerParamDef):
-			ret=ret.parameterValue.select.EcucNumericalParamValues()
+			ret=ret.parameterValue.EcucNumericalParamValue
 		elif isinstance(newdef,Group.EcucEnumerationParamDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()
+			ret=ret.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucFloatParamDef):
-			ret=ret.parameterValue.select.EcucNumericalParamValues()
+			ret=ret.parameterValue.EcucNumericalParamValue
 		elif isinstance(newdef,Group.EcucFunctionNameDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()
+			ret=ret.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucLinkerSymbolDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()
+			ret=ret.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucMultilineStringParamDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()
+			ret=ret.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucStringParamDef):
-			ret=ret.parameterValue.select.EcucTextualParamValues()
+			ret=ret.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucAddInfoParamDef):
-			ret=ret.parameterValue.select.EcucAddInfoParamValues()
+			ret=ret.parameterValue.EcucAddInfoParamValue
 		elif isinstance(newdef,Group.EcucBooleanParamDef):
 			if val==True or val=='true':
 				val=1
@@ -313,7 +319,7 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 				val=0
 			else:
 				raise ValueError(f'Cannot set value {value} to boolean parameter')
-			ret=ret.parameterValue.select.EcucNumericalParamValues()
+			ret=ret.parameterValue.EcucNumericalParamValue
 		else:
 			raise AssertionError('automat error')
 		if newdef.upperMultiplicity==1:
@@ -327,11 +333,11 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 		return ret._instance
 	elif isinstance(newdef,Group.EcucAbstractReferenceDef):
 		assert val is not None,'Property must have value specified'
-		ret=self.edit(file=selectedFile)
+		ret=self.editor(file=selectedFile)
 		if isinstance(newdef,Group.EcucInstanceReferenceDef):
-			ret=ret.referenceValue.select.EcucInstanceReferenceValues()[-1]
+			ret=ret.referenceValue.EcucInstanceReferenceValue[-1]
 		else:
-			ret=ret.referenceValue.select.EcucReferenceValues()[-1]
+			ret=ret.referenceValue.EcucReferenceValue[-1]
 		ret.definition=newdef
 		ret.value=val
 		return ret._instance
@@ -348,8 +354,6 @@ def _createchild_ElementList(self,selectedFile,val=None):
 		if newtype==None:
 			assert len(self._element._desttype)==1, 'Cannot create arraymember when multiple member types supported and no type selected'
 			newtype=next(self._element._desttype.values().__iter__())
-		else:
-			newtype=next(t for t in self._element._desttype.values() if t.__name__==newtype)
 	else:
 		newtype=self._element._desttype
 	if self._element._property:
@@ -366,18 +370,18 @@ ElementList._createchild=_createchild_ElementList
 def _createchild_EcucList(self,selectedFile,val=None):
 	if isinstance(self._definition,Group.EcucContainerDef): #EcucParamConfContainerDef
 		if val is None:
-			val=str(self._definition.shortName)
-		assert val not in (str(child.shortName) for child in self._instance._children if isinstance(child,Group.Referrable))
+			val=self._definition.shortName.val()
+		assert val not in (child.shortName.val() for child in self._instance._children if isinstance(child,Group.Referrable))
 		if isinstance(self._instance,Group.EcucModuleConfigurationValues):
-			ret=self._instance.edit(file=selectedFile).container[val]
+			ret=self._instance.editor(file=selectedFile).container[val]
 		else:
-			ret=self._instance.edit(file=selectedFile).subContainer[val]
+			ret=self._instance.editor(file=selectedFile).subContainer[val]
 		ret.definition=self._definition
 		return ret._instance
 	elif isinstance(self._definition,Group.EcucAbstractReferenceDef): #EcucReferenceDef
 		_def=self._definition
 		assert len(self)<float(default('inf')._def.upperMultiplicity),'upperMultiplicity already reached'
-		return self._instance._createchild(str(_def.shortName),selectedFile,val)
+		return self._instance._createchild(_def.shortName.val(),selectedFile,val)
 	else:
 		todo
 EcucList._createchild=_createchild_EcucList
@@ -410,15 +414,12 @@ class Editor(object):
 	def __dict__(self):
 		return self._instance.__dict__
 	def __repr__(self):
-		return self._instance.__repr__()
-	def __float__(self):
-		return self._instance.__float__()
-	def __int__(self):
-		return self._instance.__int__()
-	def __bool__(self):
-		return self._instance.__bool__()
-	def __str__(self):
-		return self._instance.__str__()
+		args=[]
+		if self._file is not None:
+			args.append("file="+self._file._file)
+		if self._undo is not None:
+			args.append("undo="+self._undo.__repr__())
+		return f'{self._instance.__repr__()}.editor({",".join(args)})'
 	def __eq__(self, other):
 		return self._instance==other
 	def __ne__(self, other):
@@ -459,13 +460,11 @@ class Editor(object):
 		if callable(ret):
 			def op(*args,**kwargs):
 				res=ret(*args,**kwargs)
-				if issubclass(type(res),ModelList) or issubclass(type(res),ContainerBase): # use subclass instead of isinstance to handle edit call
-					if issubclass(type(res),ElementList) and res._element._numInstancesMax==1 and res._selected is not None:
-						res=Editor(res._instance,self._file,self._undo)._createchild(res._element,newtype=res._selected)
+				if issubclass(type(res),ContainerBase): # use subclass instead of isinstance to handle edit call
 					return Editor(res,self._file,self._undo)
 				return res
 			return op
-		elif isinstance(ret,ModelList) or isinstance(ret,ElementSelect):
+		elif isinstance(ret,ModelList):
 			return Editor(ret,self._file,self._undo)
 		elif isinstance(ret,ContainerBase):	
 			return Editor(ret,self._file,self._undo)
@@ -486,7 +485,8 @@ class Editor(object):
 			object.__setattr__(self,'_instance',self._instance.__iter__().__next__())
 		binding=getattr(type(self._instance),name,None)
 		if isinstance(binding,Attribute):
-			value=binding._valueType(value).__str__()
+			valuetypevalue=binding._valueType(value)
+			value=valuetypevalue.__str__() if not isinstance(valuetypevalue,support.simplebase.Enum) else valuetypevalue.value
 			assert self._file is None or len(self._xml)==1 and self._file==self._xml[0].base,'Cannot update attribute when file specified on splitted model'			
 			for xml in self._xml:
 				xml.attrib[binding._xmlname]=value

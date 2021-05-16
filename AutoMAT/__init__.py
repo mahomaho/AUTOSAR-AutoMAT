@@ -64,3 +64,5 @@ def LoadFile(file):
 	autosar._merge(model)
 	fileH._root=tree
 	return fileH
+
+from .support import modelMethods as _modelMethods

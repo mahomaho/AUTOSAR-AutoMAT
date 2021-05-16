@@ -224,10 +224,13 @@ class ModelList:
 			return ModelList(generator)
 		else:
 			try:
-				return next((i for i in vals if getattr(i,'shortName','').__str__()==key))
+				return next((i for i in vals if getattr(i,'shortName','').val()==key))
 			except:
 				raise IndexError(f'{key} is not a valid index')
 			#return next((i for i in vals if i._matchkey(key)),ModelNone)
+	def index(self,value, *args, **kwargs):
+		vals=tuple(self.__iter__())
+		return vals.index(value, *args, **kwargs)
 	def __len__(self):
 		return sum(1 for _ in self.__iter__())
 	def __contains__(self,val):
@@ -296,6 +299,10 @@ class ModelList:
 
 class ModelNoneType:
 	_hash=hash(None)
+	def __dir__(self):
+		return []
+	def val(self):
+		return self
 	def __init__(self):
 		assert 'ModelNone' not in globals()
 	@classmethod
@@ -391,7 +398,7 @@ class FileViewer:
 				return FileViewer(ret,self._file)
 			if not getattr(ret,'shortName',None)==name: 
 				return ModelNone
-			raise AttributeError(f'No child named {name} in {self.path()}')
+			raise AttributeError(f'No child named {name} in {self.__repr__()}')
 		if isinstance(ret,ModelList) or isinstance(ret,list):
 			def generator():
 				for i in ret:

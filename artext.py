@@ -24,21 +24,92 @@ import sys
 
 
 class WordIterator():
+	class RefSaver():
+		def __init__(self,keyiter):
+			self.name=ref(next(keyiter))
+			self.file=keyiter.file
+			self.line=keyiter._lineidx
+			self.curpos=keyiter._curpos
+		def get_ref(self,bases):
+			try:
+				return bases.get(self.name)
+			except Exception as e:
+				fileline=''
+				with open(self.file) as f:
+					fileline=f.readlines()[self.line-1]
+				raise AssertionError(f'Error: {e.__str__()}.\nFile {self.file} line {self.line} col {self.curpos}::{fileline}')
+		def set_ref(self,base,ref2set,bases):
+			ref=self.get_ref(bases)
+			try:
+				setattr(base,ref2set,ref)
+			except Exception as e:
+				fileline=''
+				with open(self.file) as f:
+					fileline=f.readlines()[self.line-1]
+				raise AssertionError(f'Error: {e.__str__()}.\nFile {self.file} line {self.line} col {self.curpos}::{fileline}')
 	_buf=None
-	_wordsearch=re.compile('\s+|/\*.*?\*/|//.*?\n|(?P<special>[={},\[\]\(\)])|(?P<numerical>(?P<int>[+-]?0[xX][0-9a-fA-F]+|[+-]?0[bB][01]+|[+-]?\d+)|(?P<real>[+-]?\d+\.\d+(?:[eE][+-]?\d+)?))|:(?P<enum>[a-zA-Z_]\w*)|\^?(?P<path>(?:[a-zA-Z_]\w*(?:\.\^?[a-zA-Z_]\w*)*\.(?:\*|[a-zA-Z_]\w*))|(?P<name>[a-zA-Z_]\w*))|"(?P<braced>\w+?)"|(?P<error>.)',re.MULTILINE|re.DOTALL)
+	_lineiter=None
+	_lineidx=1
+	_curpos=0
+	_idx=0
+	_wordsearch=re.compile('(\s*)(\^?[a-zA-Z_]\w*(\.\^?[a-zA-Z_]\w*)*(\.\*)?|[+-]?0[xX][\da-fA-F]+|[+-]?\d+(\.\d+)?([eE][+-]?\d+)?|\:\w+|\".+\"|//|/\*|[,\[\]\{\}=])')
+	def __iter__(self):
+		return self
 	def __init__(self, obj):
-		self._buf=obj.read()
-		self._iter=self._wordsearch.finditer(self._buf)
+		if obj is None:
+			return
+		if isinstance(obj,str):
+			self._lineiter=iter(obj.splitlines())
+		else:
+			self._lineiter=iter(obj.readlines())
+		self._buf=next(self._lineiter)
+	def split(self):
+		import itertools
+		ret=WordIterator(None)
+		self._lineiter,ret._lineiter=itertools.tee(self._lineiter,2)
+		ret._buf=self._buf
+		ret._lineidx=self._lineidx
+		ret._curpos=self._curpos
+		ret._idx=self._idx
+		ret.file=self.file
+		return ret
+	def current_ref(self):
+		self._idx=self._curpos
+		return self.RefSaver(self)
+	def next_ref(self):
+		return self.RefSaver(self)
 	def __next__(self):
-		while True:
-			m=next(self._iter)
-			if m.lastgroup:
-				if m.lastgroup=='error':
-					raise AssertionError('Invalid content')
-				return m
-	def getSpecial(self):
-		
-		
+		while(True):
+			m=self._wordsearch.match(self._buf, self._idx)
+			if m is None:
+				if not self._buf[self._idx:].isspace():
+					if self._buf[self._idx:]=='':
+						raise StopIteration()
+					else:
+						raise AssertionError('Invalid artext format')
+				self._buf=next(self._lineiter)
+				self._idx=0
+				self._lineidx+=1
+				continue
+			nextword=m.group(2)
+			self._curpos=self._idx+m.group(1).__len__()
+			self._idx=self._curpos+nextword.__len__()
+			if nextword=='//':
+				self._buf=next(self._lineiter)
+				self._idx=0
+				self._lineidx+=1
+				continue
+			elif nextword=='/*':
+				while(True):
+					idx=self._buf.find('*/', self._idx)
+					if idx >=0:
+						self._idx=idx+2
+						break
+					self._buf=next(self._lineiter)
+					self._idx=0
+					self._lineidx+=1
+				continue
+			return nextword
 
 class RefsToSet():
 	def __init__(self):
@@ -61,7 +132,7 @@ class RefsToSet():
 			except AssertionError as e:
 				with open(file) as f:
 					args=list(e.args)
-					args[0]=f'Error: {e.args[0]}\n\tFailed to set {base.path()}.{prop2set} to relative ref {name} in file {file} line {line} col {curpos}::{f.readlines()[line-1]}'
+					args[0]=f'Error: {e.args[0]}\n\tFailed to set {base.__repr__()}.{prop2set} to relative ref {name} in file {file} line {line} col {curpos}::{f.readlines()[line-1]}'
 					e.args=tuple(args)
 					raise
 		
@@ -105,8 +176,8 @@ class Bases():
 			if len(res)==0:
 				raise AssertionError(f'relative path {relref} does not exist')
 			elif len(res) > 1:
-				#raise AssertionError(f'multiple hits for relative path {relref}: {res.path()}')
-				print(f'Warning: multiple hits for relative path {relref}: {repr(res)}, using {res[0].path()}')
+				#raise AssertionError(f'multiple hits for relative path {relref}: {res.__repr__()}')
+				print(f'Warning: multiple hits for relative path {relref}: {repr(res)}, using {res[0].__repr__()}')
 			return res[0]
 				
 _shortName=re.compile('\^?([a-zA-Z]\w*)')
@@ -239,11 +310,11 @@ class Port():
 			intf=self.path.model().providedInterface.ref()
 			for operation in intf.operation:
 				# add a default comspec with length 1 if noone else provided
-				if operation.shortName.__str__() not in self.comspecs:
-					self.comspecs[operation.shortName.__str__()]=1
+				if operation.shortName.val() not in self.comspecs:
+					self.comspecs[operation.shortName.val()]=1
 			for operation,length in self.comspecs.items():
 				if not hasattr(intf,operation):
-					raise AssertionError(f'operation {operation} specified for comspec not available in {intf.path()}')
+					raise AssertionError(f'operation {operation} specified for comspec not available in {intf.__repr__()}')
 				if length>0:
 					spec=self.path.providedComSpec.select.ServerComSpecs()[-1]
 					spec.queueLength=length
@@ -337,7 +408,7 @@ class Runnable():
 					if dataelements.__len__()==0:
 						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
 					for pref in dataelements:
-						iref=getattr(self.path,accesstype)[access[:-2]+'_'+pref.shortName.__str__()].accessedVariable.autosarVariable
+						iref=getattr(self.path,accesstype)[access[:-2]+'_'+pref.shortName.val()].accessedVariable.autosarVariable
 						iref.portPrototype=port
 						iref.targetDataPrototype=pref
 				else:
@@ -387,9 +458,9 @@ class Runnable():
 				if nextkey == 'as':
 					name=shortName(next(keyiter))
 					nextkey=next(keyiter)
-				access=self.path.parameterAccess[name].accessedParameter #.LOCAL_PARAMETER_REF(intbeh.path()+'/'+param,DEST='PARAMETER-DATA-PROTOTYPE')
+				access=self.path.parameterAccess[name].accessedParameter #.LOCAL_PARAMETER_REF(intbeh.__repr__()+'/'+param,DEST='PARAMETER-DATA-PROTOTYPE')
 				package.refs2set.replace_last_prop2set(access)
-				package.refs2set.prefix_last_dest_name(intbeh.path().split('.',1)[1]+'.')
+				package.refs2set.prefix_last_dest_name(intbeh.__repr__().split('.',1)[1]+'.')
 			elif nextkey=='dataSendPoint':
 				nextkey=SetAccess(self,keyiter,'dataSendPoint','providedInterface')
 			elif nextkey=='dataWriteAccess':
@@ -406,7 +477,7 @@ class Runnable():
 					pref=port.requiredInterface.model().ref().modeGroup
 					if pref==ModelNone:
 						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
-					name=access[:-2]+'_'+pref.shortName.__str__()
+					name=access[:-2]+'_'+pref.shortName.val()
 					accesspt=self.path.modeAccessPoint[-1]
 					accesspt.ident.shortName=name
 					iref=accesspt.modeGroup
@@ -434,7 +505,7 @@ class Runnable():
 					pref=port.providedInterface.model().ref().modeGroup
 					if pref==ModelNone:
 						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
-					name=access[:-2]+'_'+pref.shortName.__str__()
+					name=access[:-2]+'_'+pref.shortName.val()
 					accesspt=self.path.modeSwitchPoint[name]
 					iref=accesspt.modeGroup
 					iref.contextPPort=port
@@ -470,7 +541,7 @@ class Runnable():
 					if operations==ModelNone:
 						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
 					for opref in operations:
-						acc=getattr(self.path.serverCallPoint.select,accesstype)()[access[:-2]+'_'+opref.shortName.__str__()].operation
+						acc=getattr(self.path.serverCallPoint.select,accesstype)()[access[:-2]+'_'+opref.shortName.val()].operation
 						acc.contextRPort=port
 						acc.targetRequiredOperation=opref
 				else:
@@ -572,7 +643,7 @@ class Runnable():
 					name=shortName(next(keyiter))
 					nextkey=next(keyiter)
 				else:
-					name='Event_'+self.path.shortName.__str__()
+					name='Event_'+self.path.shortName.val()
 				ev=intbeh.event.select.TimingEvents()[name]
 				ev.period=period
 				ev.startOnEvent=self.path
@@ -582,7 +653,7 @@ class Runnable():
 					name=shortName(next(keyiter))
 					nextkey=next(keyiter)
 				else:
-					name='Event_'+self.path.shortName.__str__()
+					name='Event_'+self.path.shortName.val()
 				ev=intbeh.select.BackgroundEvents()[name]
 				ev.startOnEvent=self.path
 			elif nextkey=='initEvent':
@@ -591,7 +662,7 @@ class Runnable():
 					name=shortName(next(keyiter))
 					nextkey=next(keyiter)
 				else:
-					name='Event_'+self.path.shortName.__str__()
+					name='Event_'+self.path.shortName.val()
 				ev=intbeh.event.select.InitEvents()[name]
 				ev.startOnEvent=self.path
 			else:
@@ -619,9 +690,9 @@ class Value():
 	def _interpret(self,path,_type,nextkey,idx=None):
 		#compu=_type.swDataDefProps.compuMethod.ref()
 		if _type.__class__ in (autosar_r4p0.ImplementationDataType,autosar_r4p0.ImplementationDataTypeElement):
-			while _type.category=='TYPE_REFERENCE':
+			while _type.category.val()=='TYPE_REFERENCE':
 				_type=_type.swDataDefProps.implementationDataType.ref()
-			if _type.category in ('VALUE','BOOLEAN'):
+			if _type.category.val() in ('VALUE','BOOLEAN'):
 				if nextkey[0]==':':
 					nextkey=nextkey[1:]
 					val=path.select.TextValueSpecifications()
@@ -630,7 +701,7 @@ class Value():
 				if idx is not None:
 					val=val[idx]
 				val.value=nextkey
-			elif _type.category=='ARRAY':
+			elif _type.category.val()=='ARRAY':
 				ASSERT_EQ(nextkey, '{')
 				if idx is None:
 					array=path.select.ArrayValueSpecifications().element
@@ -648,12 +719,12 @@ class Value():
 					ASSERT_EQ(nextkey,'}')
 					break
 						
-			elif _type.category=='RECORD':
+			elif _type.category.val()=='RECORD':
 				raise AssertionError('Not implemented yet')
 			else:
-				raise AssertionError(f'type category {_type.category} not supported')
+				raise AssertionError(f'type category {_type.category.val()} not supported')
 		elif _type.__class__ is autosar_r4p0.ApplicationPrimitiveDataType:
-			if _type.category in ('VALUE','BOOLEAN'):
+			if _type.category.val() in ('VALUE','BOOLEAN'):
 				val=path.select.ApplicationValueSpecifications()
 				if idx is not None:
 					val=val[idx]
@@ -666,12 +737,12 @@ class Value():
 					val.swValueCont.swValuesPhys.vt=nextkey[1:]
 				else:
 					val.swValueCont.swValuesPhys.v=nextkey
-				val.category=_type.category.__str__()
+				val.category=_type.category.val()
 			else:
 				ASSERT_EQ(nextkey, '{')
 				nextkey=next(self._keyiter)
 				val=path.select.ApplicationValueSpecifications()
-				if _type.category=='COM_AXIS':
+				if _type.category.val()=='COM_AXIS':
 					swDataDefProps=_type.swDataDefProps.SW_CALPRM_AXIS_SET.SW_CALPRM_AXIS.SW_AXIS_INDIVIDUAL
 				else:
 					swDataDefProps=_type.swDataDefProps
@@ -681,7 +752,7 @@ class Value():
 					val.swValueCont.unit=swDataDefProps.unit.model().ref()
 				if idx is not None:
 					val=val[idx]
-				val.category=_type.category.__str__()
+				val.category=_type.category.val()
 				val=val.swValueCont.swValuesPhys
 				idx=0
 				numEnumVals=0
@@ -724,7 +795,7 @@ class Value():
 		elif _type.__class__ is autosar_r4p0.ApplicationRecordDataType:
 			raise AssertionError('Not implemented yet')
 		else:
-			raise AssertionError(f'type category {_type.category} not supported')
+			raise AssertionError(f'type category {_type.category.val()} not supported')
 	def complete(self):
 		self._interpret(getattr(self._base,self._valuename),getattr(self._base.model(),self._typename).ref(),next(self._keyiter))
 		
@@ -832,9 +903,9 @@ class Interface():
 					val=intval(next(keyiter))
 					if val<1 or val>63:
 						if val==0 and name=='E_OK':
-							print(f'Warning: Invalid application error code E_OK 0, should be in range 1 to 63. {self.path.path()}:E_OK shouldn\'t be listed here')
+							print(f'Warning: Invalid application error code E_OK 0, should be in range 1 to 63. {self.path.__repr__()}:E_OK shouldn\'t be listed here')
 						else:
-							raise AssertionError(f'Invalid application error code, should be in range 1 to 63. {self.path.path()}:{name}')
+							raise AssertionError(f'Invalid application error code, should be in range 1 to 63. {self.path.__repr__()}:{name}')
 					self.path.possibleError[name].errorCode=val
 					nextkey=next(keyiter)
 				elif nextkey=='operation':
@@ -1024,7 +1095,7 @@ class ArrayType():
 				self.element.category='VALUE'
 				self.elementtype.set_ref(self.element.swDataDefProps,'baseType',referencebases)
 			else:
-				raise AssertionError(f'Error: Implementation datatype array {self.path.shortName.__str__()} must have elements of BaseType or Implementationtype, not {reftype.__class__}')
+				raise AssertionError(f'Error: Implementation datatype array {self.path.shortName.val()} must have elements of BaseType or Implementationtype, not {reftype.__class__}')
 		elif self.typeoftype == 'app':
 			self.element.category='VALUE'
 			self.elementtype.set_ref(self.element,'type',referencebases)
@@ -1069,7 +1140,7 @@ class Type():
 			name=shortName(nextkey)
 			if typeclass=='fixed':
 #				raise AssertionError('Only allowed to have a compu method with a physical representation on application datatypes')
-				print(f'Warning:Only allowed to have a compu method with a physical representation on application datatypes {package.path()}:{name}')
+				print(f'Warning:Only allowed to have a compu method with a physical representation on application datatypes {package.__repr__()}:{name}')
 			self.path=package.element.select.ImplementationDataTypes()[name]
 			self.implpath=self.path			
 		elif nextkey=='app':
@@ -1229,13 +1300,13 @@ class Type():
 		compu=default(ModelNone).self.path.swDataDefProps.compuMethod.model().ref()
 		if self.unit is not None:
 			if not compu==ModelNone and compu.unit==ModelNone:
-				self.unit.set_ref(compu.edit(),'unit',referencebases)
+				self.unit.set_ref(compu.editor(),'unit',referencebases)
 			self.unit.set_ref(self.path.swDataDefProps,'unit',referencebases)
 			constr=self.path.swDataDefProps.dataConstr.model().ref()
 			if self.constraint is None and not constr==ModelNone:
 				# autogenerated contraints, set unit
 				for phys_constr in constr.dataConstrRule.physConstrs:
-					self.unit.set_ref(phys_constr.edit(),'unit',referencebases)
+					self.unit.set_ref(phys_constr.editor(),'unit',referencebases)
 
 class DataConstraint():	
 	def interpret(self,package,keyiter):
@@ -1290,7 +1361,7 @@ class DataTypeMappingSet():
 		for impltype,applormode in self.mappings:
 			impl=referencebases.get(impltype)
 			if impl.__class__ is not autosar_r4p0.ImplementationDataType:
-				raise AssertionError(f'Trying to create datatypemappingset {self.path.parent().shortName.__str__()} and map from {impltype} which is a {impl.__class__} not an ImplementationDataType')
+				raise AssertionError(f'Trying to create datatypemappingset {self.path.parent().shortName.val()} and map from {impltype} which is a {impl.__class__} not an ImplementationDataType')
 			datatype=referencebases.get(applormode)
 			if isinstance(datatype,autosar_r4p0.Group.ApplicationDataType):
 				mapping=self.path.dataTypeMap[-1]
@@ -1301,7 +1372,7 @@ class DataTypeMappingSet():
 				mapping.implementationDataType=impl
 				mapping.modeGroup=datatype
 			else:
-				raise AssertionError(f'Trying to create datatypemappingset {self.path.parent().shortName.__str__()} and map to {applormode} which is a {datatype.__class__} which is not a valid type')
+				raise AssertionError(f'Trying to create datatypemappingset {self.path.parent().shortName.val()} and map to {applormode} which is a {datatype.__class__} which is not a valid type')
 				
 class Implementation():
 	def interpret(self,package,keyiter):
@@ -1468,7 +1539,7 @@ class ArPackage():
 			component.complete(self.bases)
 
 def LoadArtext(packagelist,filename,outfile):
-	editor=autosar.edit(file=outfile)
+	editor=autosar.editor(file=outfile)
 	with open(filename) as file:
 		keyiter=WordIterator(file)
 		keyiter.file=filename
@@ -1558,5 +1629,5 @@ def main(argv):
 		sys.stderr.write('\n'+e.args[0]+'\n')
 		return 1
 
-	autosar.edit().save()
+	autosar.editor().save()
 	vprint('done')

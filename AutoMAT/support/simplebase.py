@@ -126,17 +126,17 @@ class SimpleBoolElement(int):
 	__slots__=()
 	def __new__(cls, val):
 		if isinstance(val, str):
+			val=val.lower()
 			if val in ('1','true'):
 				val=1
-			elif val in ('0','false'):
-				val=0
 			else:
-				raise AssertionError('Invalid boolean format')
+				val=0
 		else:
 			assert val>=0 and val<=1, 'Invalid boolean value'
 		return int.__new__(cls, val)
 	def __init__(self,val):
 		if isinstance(val, str):
+			val=val.lower()
 			assert re.fullmatch(self._regex,val), f'"{val}" does not fulfill regular expression ("{self._regex}")'
 	def __str__(self):
 		if self==0:
@@ -148,7 +148,7 @@ class SimpleBoolElement(int):
 		return 'True'
 	@classmethod
 	def values(cls):
-		return ('true','false')
+		return (True,False)
 	@classmethod
 	def valuetype(cls):
 		return bool
