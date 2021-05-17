@@ -85,11 +85,11 @@ class TreeDataModel(QAbstractItemModel):
 					if self.isProperty:
 						self._subnodes=[]
 						return self._subnodes
-					childs=list(self.model.ecucAggregations())
+					childs=self.model.ecucAggregations()
+					if hasattr(self.model,'shortName'):
+						childs.insert(0,self.model.shortName.binding())
 				else:
-					childs=list(self.model.aggregations())
-				#childs.sort(key=lambda e:e.name().lower())
-				#childs.sort(key=lambda e:e.isProperty())
+					childs=self.model.aggregations()
 				self._subnodes=[]
 				for child in childs:
 					if child.isProperty() and not self.modelValues or not child.isProperty() and not self.modelContainers:

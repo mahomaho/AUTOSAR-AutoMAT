@@ -508,7 +508,7 @@ class Aggregation(ModelList):
 class EcucAggregation(Aggregation):
 	@property
 	def __doc__(self):
-		return self._definition.desc.l2[0].__str__()
+		return self._definition.desc.l2[0].val()
 	def upperMultiplicity(self):
 		return math.inf if self._definition.upperMultiplicityInfinite.val() is True else default(1).self._definition.upperMultiplicity.val()
 	def lowerMultiplicity(self):
@@ -548,6 +548,8 @@ class EcucAggregation(Aggregation):
 					except:pass
 		except:pass
 		return ret
+	def _values_EcucSymbolicNameReferenceDef(self):
+		return [e for e in self._values_general() if e.definition.ref().symbolicNameValue.val()==True]
 	def _values_EcucForeignReferenceDef(self):
 		from .. import autosar_r4p0
 		ret=[]
@@ -601,7 +603,7 @@ class EcucAggregation(Aggregation):
 				elif deftype is autosar_r4p0.EcucReferenceDef:
 					values=self._values_general
 				elif deftype is autosar_r4p0.EcucSymbolicNameReferenceDef:
-					values=self._values_general
+					values=self._values_EcucSymbolicNameReferenceDef
 				elif deftype is autosar_r4p0.EcucChoiceReferenceDef:
 					values=self._values_general
 				elif deftype is autosar_r4p0.EcucInstanceReferenceDef:
@@ -632,7 +634,17 @@ class EcucAggregation(Aggregation):
 							return list((name.val() for name in self._definition.literal.shortName))
 						self.values=types.MethodType(values, self)
 					else:
-						if self._definition.regularExpression!=None:
+						if deftype is autosar_r4p0.EcucLinkerSymbolDef:
+							# see TPS_ECUC_02030
+							def regex():
+								return '[a-zA-Z][a-zA-Z0-9_.$%]{0,254}'
+							self.regex=regex
+						elif deftype is autosar_r4p0.EcucFunctionNameDef:
+							# see TPS_ECUC_06075
+							def regex():
+								return '[a-zA-Z_][a-zA-Z0-9_]*'
+							self.regex=regex
+						elif self._definition.regularExpression!=None:
 							def regex(self):
 								return str(self._definition.regularExpression)
 							self.regex=types.MethodType(regex, self)

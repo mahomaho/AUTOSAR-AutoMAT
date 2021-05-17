@@ -237,11 +237,7 @@ class ModelList:
 		vals=tuple(self.__iter__())
 		return val in vals
 	def __bool__(self):
-		try:
-			next(self.__iter__())
-			return True
-		except:
-			return False		
+		return next(self.__iter__(),None) is not None
 	def __getattr__(self,val):
 		first=next(self.__iter__(),None)
 		if first is None:
