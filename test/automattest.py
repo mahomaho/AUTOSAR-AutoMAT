@@ -127,11 +127,11 @@ sr.shortNameFragment[1].fragment='eff'
 sr.shortNameFragment[3].fragment='ljhj'
 sr2=autosar.editor(file='test2.xml').arPackage['SimpleArrayTest'].element.EcucModuleDef['kjkh']
 
-sr2.supportedConfigVariant[0]=autosar_r4p0.SimpleTypes.ECUC_CONFIGURATION_VARIANT_ENUM__SIMPLE.VariantPostBuild
-sr2.supportedConfigVariant[0]=autosar_r4p0.SimpleTypes.ECUC_CONFIGURATION_VARIANT_ENUM__SIMPLE.PreconfiguredConfiguration
-sr2.supportedConfigVariant[1]=autosar_r4p0.SimpleTypes.ECUC_CONFIGURATION_VARIANT_ENUM__SIMPLE.RecommendedConfiguration
+sr2.supportedConfigVariant[0]=autosar_r4p0.SimpleTypes.EcucConfigurationVariantEnum.VariantPostBuild
+sr2.supportedConfigVariant[0]=autosar_r4p0.SimpleTypes.EcucConfigurationVariantEnum.PreconfiguredConfiguration
+sr2.supportedConfigVariant[1]=autosar_r4p0.SimpleTypes.EcucConfigurationVariantEnum.RecommendedConfiguration
 try:
-	sr2.supportedConfigVariant[3]=autosar_r4p0.SimpleTypes.ECUC_CONFIGURATION_VARIANT_ENUM__SIMPLE.PreconfiguredConfiguration
+	sr2.supportedConfigVariant[3]=autosar_r4p0.SimpleTypes.EcucConfigurationVariantEnum.PreconfiguredConfiguration
 	raise AssertionError('Should not be possible to create empty array properties')
 except:pass
 #datatype.annotation[1].annotationText.p[0].l1[2].editor(file='test2.xml')

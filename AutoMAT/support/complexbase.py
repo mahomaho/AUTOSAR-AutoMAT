@@ -146,7 +146,7 @@ class ModelReference(ValueTypeBase):
 
 This primitive is used by the meta-model tools to create the references."""
 	from ..autosar_r4p0 import SimpleTypes
-	_valueType=SimpleTypes.REF__SIMPLE
+	_valueType=SimpleTypes.Ref
 	_basetype=str
 	def _setup(self):
 		self._instances.append(self)
@@ -382,15 +382,15 @@ class EcucValueTypeBase(ComplexTypeBase):
 		except:
 			return ModelNone
 		if deftype is autosar_r4p0.EcucBooleanParamDef:
-			return autosar_r4p0.SimpleTypes.BOOLEAN__SIMPLE
+			return autosar_r4p0.SimpleTypes.Boolean
 		elif deftype is autosar_r4p0.EcucIntegerParamDef:
-			return autosar_r4p0.SimpleTypes.INTEGER__SIMPLE
+			return autosar_r4p0.SimpleTypes.Integer
 		elif deftype is autosar_r4p0.EcucFloatParamDef:
-			return autosar_r4p0.SimpleTypes.FLOAT__SIMPLE
+			return autosar_r4p0.SimpleTypes.Float
 		elif deftype in (autosar_r4p0.EcucEnumerationParamDef,autosar_r4p0.EcucFunctionNameDef,autosar_r4p0.EcucLinkerSymbolDef,autosar_r4p0.EcucMultilineStringParamDef,autosar_r4p0.EcucStringParamDef):
-			return autosar_r4p0.SimpleTypes.VERBATIM_STRING__SIMPLE
+			return autosar_r4p0.SimpleTypes.VerbatimString
 		elif issubclass(deftype,autosar_r4p0.Group.EcucAbstractReferenceDef):
-			return autosar_r4p0.SimpleTypes.REF__SIMPLE
+			return autosar_r4p0.SimpleTypes.Ref
 		else:
 			raise AssertionError('Automat error')
 

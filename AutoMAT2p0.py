@@ -60,6 +60,7 @@ printer << header
 groupinit=iostream(io.StringIO())
 
 class Annotation:
+	dummyAnnotation=False
 	def __init__(self,element):
 		annotation=element.find('{http://www.w3.org/2001/XMLSchema}annotation')
 		doc=annotation.find('{http://www.w3.org/2001/XMLSchema}documentation')
@@ -146,6 +147,7 @@ class Element:
 				return ComplexType.types[self.xmltypename]
 			else:
 				class dummycomplex:
+					typeUsed=True
 					simple=True
 					mixed=False
 					elements=[]
@@ -170,6 +172,7 @@ class Element:
 			class dummy:
 				doc='""'
 				name='_unnamedElementTypeNr'+str(unnamedcounter)
+				dummyAnnotation=True
 			self.type.annotation=dummy()
 			unnamedcounter+=1
 			self.xmltypename='AR:'+self.type.xmlname
@@ -234,6 +237,9 @@ class Element:
 		if typen!=parent.annotation.name and len(list(g for g in Group.types.values() if g.annotation.name==typen))!=1:
 			typen=parent.annotation.name
 		etype=self.gettype()
+		etype.typeUsed=True
+		for element in etype.getelements():
+			element.gettype().typeUsed=True
 		#if typen=='ClientServerOperation' and name=='possibleError':
 		#	a=4
 		if self.annotation.maxOccurs==1:
@@ -278,6 +284,7 @@ class Attrib:
 				name="dummyAttrib."+attrib.attrib['name'].replace('-','_')
 				elementname=attrib.attrib['name'].replace('-','_')
 				doc='""'
+				dummyAnnotation=True
 			self.annotation=dummyAttribAnnotation()
 		try:
 			self.xmlname=attrib.attrib['name']
@@ -311,6 +318,7 @@ class SimpleType:
 			self.annotation=Annotation(simple)
 		except:
 			class dummyAnnotation:
+				dummyAnnotation=True
 				doc='""'
 				name=simple.attrib['name'].replace('-','_')
 			self.annotation=dummyAnnotation()
@@ -333,7 +341,8 @@ class SimpleType:
 		if len(self.enumeration)>0 and self.enumeration[0][1] is not None:
 			simpleprinter << f'''
 
-class {self.xmlname.replace('-','_')}(simplebase.Enum):'''
+class {self.annotation.name}(simplebase.Enum):
+	{self.annotation.doc}'''
 			for val,an in self.enumeration:
 				ename=an.name.split('.')[1]
 				ename=ename.replace('/','_')
@@ -345,7 +354,8 @@ class {self.xmlname.replace('-','_')}(simplebase.Enum):'''
 		elif len(self.enumeration)>0:
 			simpleprinter << f'''
 
-class {self.xmlname.replace('-','_')}(simplebase.SimpleStringSelectionElement):
+class {self.annotation.name}(simplebase.SimpleStringSelectionElement):
+	{self.annotation.doc}
 	_validStrings=("{'","'.join(value for value,annotation in self.enumeration)}",)'''
 		elif hasattr(self, 'pattern'):
 			base='SimpleStringElement'
@@ -364,21 +374,23 @@ class {self.xmlname.replace('-','_')}(simplebase.SimpleStringSelectionElement):
 			self._base=base
 			simpleprinter << f'''
 
-class {self.xmlname.replace('-','_')}(simplebase.{base}):
+class {self.annotation.name}(simplebase.{base}):
+	{self.annotation.doc}
 	_regex=r"{self.pattern}"'''
 		elif self._base=="xsd:double":
 			simpleprinter << f'''
 
-class {self.xmlname.replace('-','_')}(simplebase.SimpleUnlimitedFloatElement):
-	pass'''			
+class {self.annotation.name}(simplebase.SimpleUnlimitedFloatElement):
+	{self.annotation.doc}'''			
 		else:
 			simpleprinter << f'''
 
-class {self.xmlname.replace('-','_')}(simplebase.SimpleUnlimitedStringElement):
-	pass'''			
+class {self.annotation.name}(simplebase.SimpleUnlimitedStringElement):
+	{self.annotation.doc}'''
 	
 
 class ComplexType:
+	typeUsed=False
 	types={}
 	simple=False
 	def __init__(self,complex):
@@ -447,7 +459,13 @@ class ComplexType:
 		for attrib in self.attrib:
 			attribnames.append(f'"{attrib.xmlname}":{attrib.annotation.elementname}')
 		return '{'+','.join(attribnames)+'}'
+	def complementsimple(self):
+		if self.simple and hasattr(self,'annotation') and ('atpObject' not in self.annotation.stereotypes or 'primitive' in self.annotation.stereotypes and not self.annotation.dummyAnnotation):
+			simpletype=SimpleType.types[self.simpletype]
+			simpletype.annotation=self.annotation
 	def generate(self):
+		if not self.typeUsed and self.annotation.name!='AUTOSAR':
+			return
 		baseclasses=['Group.'+Group.types[name].annotation.name for name in self.getbaseclasses().__reversed__()]
 		element=None
 		if self.simple:
@@ -519,7 +537,7 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 			if aname in keyword.kwlist:
 				aname+='_'
 			printer << f'''
-	{aname}=complexbase.Attribute("{aname}",SimpleTypes.{attrib.xmltype[3:].replace('-','_')},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
+	{aname}=complexbase.Attribute("{aname}",SimpleTypes.{SimpleType.types[attrib.xmltype].annotation.name},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
 		printer << f'''
 	_attribs={self.getattriblist()}'''
 
@@ -532,19 +550,19 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 		elif self.mixed:
 			if self.annotation.name in ('BooleanValueVariationPoint',):
 				printer << f'''
-	_valueType=SimpleTypes.BOOLEAN__SIMPLE'''				
+	_valueType=SimpleTypes.Boolean'''				
 			elif self.annotation.name in ('FloatValueVariationPoint','LimitValueVariationPoint'):
 				printer << f'''
-	_valueType=SimpleTypes.FLOAT__SIMPLE'''				
+	_valueType=SimpleTypes.Float'''				
 			elif self.annotation.name in ('NumericalValueVariationPoint',):
 				printer << f'''
-	_valueType=SimpleTypes.NUMERICAL_VALUE__SIMPLE'''				
+	_valueType=SimpleTypes.Numerical'''				
 			elif self.annotation.name in ('IndexEntry','IntegerValueVariationPoint','PositiveIntegerValueVariationPoint','UnlimitedIntegerValueVariationPoint',):
 				printer << f'''
-	_valueType=SimpleTypes.INTEGER__SIMPLE'''				
+	_valueType=SimpleTypes.Integer'''				
 			else: 
 				printer << f'''
-	_valueType=SimpleTypes.STRING__SIMPLE'''
+	_valueType=SimpleTypes.String'''
 		elif element is not None:
 			printer << f'''
 	_isOfType="_{element.annotation.name.rsplit('.',1)[-1]}_child"'''
@@ -592,7 +610,7 @@ class {self.annotation.name}(groupBase):
 			if aname in keyword.kwlist:
 				aname+='_'
 			groupprinter << f'''
-	{aname}=complexbase.Attribute("{aname}",SimpleTypes.{attrib.xmltype[3:].replace('-','_')},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
+	{aname}=complexbase.Attribute("{aname}",SimpleTypes.{SimpleType.types[attrib.xmltype].annotation.name},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
 		if self.xmlname in (v[0] for v in SimpleType.types['AR:REFERRABLE--SUBTYPES-ENUM'].enumeration):
 			groupprinter << f'''
 	_references=defaultdict(list)'''
@@ -649,6 +667,10 @@ from collections import defaultdict
 for e in Element.elements:
 	e.generate_groupinit()
 	
+for t in ComplexType.types.values():
+	if hasattr(t,'complementsimple'):
+		t.complementsimple()
+
 for t in SimpleType.types.values():
 	t.generate()
 
@@ -668,7 +690,7 @@ printer << '''
 Group._init()
 '''
 for t in ComplexType.types.values():
-	if not t.simple:
+	if not t.simple and (t.typeUsed or t.annotation.name=='AUTOSAR'):
 		elist=[]
 		for element in t.getelements():
 			elist.append((element.childref,element.annotation.sequenceOffset))
