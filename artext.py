@@ -226,7 +226,7 @@ class Port():
 	def interpret(self,package,component,keyiter,nextkey):
 		self.type=nextkey
 		if nextkey == 'server':
-			self.path=component.port.select.PPortPrototypes()[next(keyiter)]
+			self.path=component.port.PPortPrototype[next(keyiter)]
 			if next(keyiter) != 'provides':
 				raise AssertionError(f'Server must provide an interface, not {nextkey}')
 			package.refs2set_1.append(self.path,'providedInterface',keyiter)
@@ -253,13 +253,13 @@ class Port():
 						nextkey=next(keyiter)
 				nextkey=next(keyiter)
 		elif nextkey == 'client':
-			self.path=component.port.select.RPortPrototypes()[next(keyiter)]
+			self.path=component.port.RPortPrototype[next(keyiter)]
 			if next(keyiter) != 'requires':
 				raise AssertionError(f'Receiver requires an interface, not {nextkey}')
 			package.refs2set_1.append(self.path,'requiredInterface',keyiter)
 			nextkey=next(keyiter)
 		elif nextkey == 'sender':
-			self.path=component.port.select.PPortPrototypes()[next(keyiter)]
+			self.path=component.port.PPortPrototype[next(keyiter)]
 			if next(keyiter) != 'provides':
 				raise AssertionError(f'Sender must provide an interface, not {nextkey}')
 			package.refs2set_1.append(self.path,'providedInterface',keyiter)
@@ -282,7 +282,7 @@ class Port():
 						raise AssertionError(f'Expected queuedComSpec or unqueuedComSpec, not {nextkey}')
 				nextkey=next(keyiter)
 		elif nextkey == 'receiver':
-			self.path=component.port.select.RPortPrototypes()[next(keyiter)]
+			self.path=component.port.RPortPrototype[next(keyiter)]
 			if next(keyiter) != 'requires':
 				raise AssertionError(f'Receiver requires an interface, not {nextkey}')
 			package.refs2set_1.append(self.path,'requiredInterface',keyiter)
@@ -291,13 +291,13 @@ class Port():
 			name=next(keyiter)
 			nextkey=next(keyiter)
 			if nextkey=='provides':
-				self.path=component.port.select.PPortPrototypes()[name]
+				self.path=component.port.PPortPrototype[name]
 				package.refs2set_1.append(self.path,'providedInterface',keyiter)
 			elif nextkey=='requires':
-				self.path=component.port.select.RPortPrototypes()[name]
+				self.path=component.port.RPortPrototype[name]
 				package.refs2set_1.append(self.path,'requiredInterface',keyiter)
 			elif nextkey=='requiresAndProvides':
-				self.path=component.port.select.PRPortPrototypes()[name]
+				self.path=component.port.PRPortPrototype[name]
 				package.refs2set_1.append(self.path,'providedRequiredInterface',keyiter)
 			else:
 				raise AssertionError(f'Parameter port requires,provides or both, an interface, not {nextkey}')
@@ -316,7 +316,7 @@ class Port():
 				if not hasattr(intf,operation):
 					raise AssertionError(f'operation {operation} specified for comspec not available in {intf.__repr__()}')
 				if length>0:
-					spec=self.path.providedComSpec.select.ServerComSpecs()[-1]
+					spec=self.path.providedComSpec.ServerComSpec[-1]
 					spec.queueLength=length
 					spec.operation=getattr(intf,operation)
 			
@@ -327,17 +327,17 @@ class Component():
 	def interpret(self,package,keyiter):
 		nextkey=next(keyiter)
 		if nextkey=='service':
-			self.path=package.path.element.select.ServiceSwComponentTypes()[next(keyiter)]
+			self.path=package.path.element.ServiceSwComponentType[next(keyiter)]
 		elif nextkey=='sensorActuator':
-			self.path=package.path.element.select.SensorActuatorSwComponentTypes()[next(keyiter)]
+			self.path=package.path.element.SensorActuatorSwComponentType[next(keyiter)]
 		elif nextkey=='param':
-			self.path=package.path.element.select.ParameterSwComponentTypes()[next(keyiter)]
+			self.path=package.path.element.ParameterSwComponentType[next(keyiter)]
 		elif nextkey=='ecuAbstraction':
-			self.path=package.path.element.select.EcuAbstractionSwComponentTypes()[next(keyiter)]
+			self.path=package.path.element.EcuAbstractionSwComponentType[next(keyiter)]
 		elif nextkey=='application':
-			self.path=package.path.element.select.ApplicationSwComponentTypes()[next(keyiter)]
+			self.path=package.path.element.ApplicationSwComponentType[next(keyiter)]
 		elif nextkey=='complexDeviceDriver':
-			self.path=package.path.element.select.ComplexDeviceDriverSwComponentTypes()[next(keyiter)]
+			self.path=package.path.element.ComplexDeviceDriverSwComponentType[next(keyiter)]
 		else:
 			raise AssertionError('Invalid component specification')
 		nextkey=next(keyiter,None)
@@ -460,7 +460,7 @@ class Runnable():
 					nextkey=next(keyiter)
 				access=self.path.parameterAccess[name].accessedParameter #.LOCAL_PARAMETER_REF(intbeh.__repr__()+'/'+param,DEST='PARAMETER-DATA-PROTOTYPE')
 				package.refs2set.replace_last_prop2set(access)
-				package.refs2set.prefix_last_dest_name(intbeh.__repr__().split('.',1)[1]+'.')
+				package.refs2set.prefix_last_dest_name(intbeh.model().__repr__().split('.',1)[1]+'.')
 			elif nextkey=='dataSendPoint':
 				nextkey=SetAccess(self,keyiter,'dataSendPoint','providedInterface')
 			elif nextkey=='dataWriteAccess':
@@ -481,8 +481,8 @@ class Runnable():
 					accesspt=self.path.modeAccessPoint[-1]
 					accesspt.ident.shortName=name
 					iref=accesspt.modeGroup
-					iref.select.RModeGroupInAtomicSWCInstanceRefs().contextRPort=port
-					iref.select.RModeGroupInAtomicSWCInstanceRefs().targetModeGroup=pref
+					iref.RModeGroupInAtomicSWCInstanceRef.contextRPort=port
+					iref.RModeGroupInAtomicSWCInstanceRef.targetModeGroup=pref
 				else:
 					access=access.split('.',1)
 					port=getattr(swc,access[0])
@@ -495,8 +495,8 @@ class Runnable():
 					accesspt=self.path.modeAccessPoint[-1]
 					accesspt.ident.shortName=name
 					iref=accesspt.modeGroup
-					iref.select.RModeGroupInAtomicSWCInstanceRefs().contextRPort=port
-					iref.select.RModeGroupInAtomicSWCInstanceRefs().targetModeGroup=pref
+					iref.RModeGroupInAtomicSWCInstanceRef.contextRPort=port
+					iref.RModeGroupInAtomicSWCInstanceRef.targetModeGroup=pref
 			elif nextkey=='modeSwitchPoint':
 				access=ref(next(keyiter))
 				nextkey=next(keyiter)
@@ -526,12 +526,12 @@ class Runnable():
 			elif nextkey=='serverCallPoint':
 				nextkey=next(keyiter)
 				if nextkey=='asynchronous':
-					accesstype='AsynchronousServerCallPoints'
+					accesstype='AsynchronousServerCallPoint'
 					nextkey=next(keyiter)
 				else:
 					if nextkey=='synchronous':
 						nextkey=next(keyiter)
-					accesstype='SynchronousServerCallPoints'
+					accesstype='SynchronousServerCallPoint'
 				access=ref(nextkey)
 				nextkey=next(keyiter)
 				if access.endswith('.*'):
@@ -541,7 +541,7 @@ class Runnable():
 					if operations==ModelNone:
 						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
 					for opref in operations:
-						acc=getattr(self.path.serverCallPoint.select,accesstype)()[access[:-2]+'_'+opref.shortName.val()].operation
+						acc=getattr(self.path.serverCallPoint,accesstype)[access[:-2]+'_'+opref.shortName.val()].operation
 						acc.contextRPort=port
 						acc.targetRequiredOperation=opref
 				else:
@@ -553,7 +553,7 @@ class Runnable():
 						nextkey=next(keyiter)
 					else:
 						name=access[0]+'_'+access[1]
-					acc=getattr(self.path.serverCallPoint.select,accesstype)()[name].operation
+					acc=getattr(self.path.serverCallPoint,accesstype)[name].operation
 					acc.contextRPort=port
 					acc.targetRequiredOperation=opref
 			elif nextkey=='asynchronousServerCallReturnsEvent':
@@ -605,7 +605,7 @@ class Runnable():
 					nextkey=next(keyiter)
 				else:
 					name='Ev_'+op[0]+'_'+op[1]
-				ev=intbeh.event.select.OperationInvokedEvents()[name]
+				ev=intbeh.event.OperationInvokedEvent[name]
 				iref=ev.operation
 				iref.contextPPort=port
 				iref.targetProvidedOperation=opref
@@ -628,7 +628,7 @@ class Runnable():
 					nextkey=next(keyiter)
 				else:
 					name='Ev_'+mode[0]+'_'+mode[1]+'_'+mode[2]
-				ev=intbeh.event.select.SwcModeSwitchEvents()[name]
+				ev=intbeh.event.SwcModeSwitchEvent[name]
 				ev.activation=activation
 				iref=ev.mode[-1]
 				iref.contextPort=port
@@ -644,7 +644,7 @@ class Runnable():
 					nextkey=next(keyiter)
 				else:
 					name='Event_'+self.path.shortName.val()
-				ev=intbeh.event.select.TimingEvents()[name]
+				ev=intbeh.event.TimingEvent[name]
 				ev.period=period
 				ev.startOnEvent=self.path
 			elif nextkey=='backgroundEvent':
@@ -654,7 +654,7 @@ class Runnable():
 					nextkey=next(keyiter)
 				else:
 					name='Event_'+self.path.shortName.val()
-				ev=intbeh.select.BackgroundEvents()[name]
+				ev=intbeh.BackgroundEvent[name]
 				ev.startOnEvent=self.path
 			elif nextkey=='initEvent':
 				nextkey=next(keyiter)
@@ -663,7 +663,7 @@ class Runnable():
 					nextkey=next(keyiter)
 				else:
 					name='Event_'+self.path.shortName.val()
-				ev=intbeh.event.select.InitEvents()[name]
+				ev=intbeh.event.InitEvent[name]
 				ev.startOnEvent=self.path
 			else:
 				raise AssertionError(f'Unexpected property {nextkey}')
@@ -695,18 +695,18 @@ class Value():
 			if _type.category.val() in ('VALUE','BOOLEAN'):
 				if nextkey[0]==':':
 					nextkey=nextkey[1:]
-					val=path.select.TextValueSpecifications()
+					val=path.TextValueSpecification
 				else:
-					val=path.select.NumericalValueSpecifications()
+					val=path.NumericalValueSpecification
 				if idx is not None:
 					val=val[idx]
 				val.value=nextkey
 			elif _type.category.val()=='ARRAY':
 				ASSERT_EQ(nextkey, '{')
 				if idx is None:
-					array=path.select.ArrayValueSpecifications().element
+					array=path.ArrayValueSpecification.element
 				else:
-					array=path.select.ArrayValueSpecifications()[idx].element
+					array=path.ArrayValueSpecification[idx].element
 				nextkey=next(self._keyiter)
 				idx=0
 				while True:
@@ -725,7 +725,7 @@ class Value():
 				raise AssertionError(f'type category {_type.category.val()} not supported')
 		elif _type.__class__ is autosar_r4p0.ApplicationPrimitiveDataType:
 			if _type.category.val() in ('VALUE','BOOLEAN'):
-				val=path.select.ApplicationValueSpecifications()
+				val=path.ApplicationValueSpecification
 				if idx is not None:
 					val=val[idx]
 				swDataDefProps=_type.swDataDefProps
@@ -741,7 +741,7 @@ class Value():
 			else:
 				ASSERT_EQ(nextkey, '{')
 				nextkey=next(self._keyiter)
-				val=path.select.ApplicationValueSpecifications()
+				val=path.ApplicationValueSpecification
 				if _type.category.val()=='COM_AXIS':
 					swDataDefProps=_type.swDataDefProps.SW_CALPRM_AXIS_SET.SW_CALPRM_AXIS.SW_AXIS_INDIVIDUAL
 				else:
@@ -773,11 +773,11 @@ class Value():
 					break
 					if numIntVals!=0 and numEnumVals!=0:
 						raise AssertionError('Cannot mix initialization with enum vals and value vals')
-				path.select.ApplicationValueSpecifications()[0].swValueCont.swArraysize.v[0]=str(idx)
+				path.ApplicationValueSpecification[0].swValueCont.swArraysize.v[0]=str(idx)
 		elif _type.__class__ is autosar_r4p0.ApplicationArrayDataType:
 			ASSERT_EQ(nextkey, '{')
 			nextkey=next(self._keyiter)
-			val=path.select.ArrayValueSpecifications()
+			val=path.ArrayValueSpecification
 			if idx is not None:
 				val=val[idx]
 			val=val.element
@@ -893,7 +893,7 @@ class Interface():
 			if nextkey == 'service':
 				service=True
 				nextkey=next(keyiter)
-			self.path=package.path.element.select.ClientServerInterfaces()[shortName(nextkey)]
+			self.path=package.path.element.ClientServerInterface[shortName(nextkey)]
 			if next(keyiter) != '{':
 				raise AssertionError('Expected start if group, {')
 			nextkey=next(keyiter)
@@ -939,7 +939,7 @@ class Interface():
 			if nextkey == 'service':
 				service=True
 				nextkey=next(keyiter)
-			self.path=package.path.element.select.SenderReceiverInterfaces()[shortName(nextkey)]
+			self.path=package.path.element.SenderReceiverInterface[shortName(nextkey)]
 			if next(keyiter) != '{':
 				raise AssertionError('Expected start if group, {')
 			nextkey=next(keyiter)
@@ -956,7 +956,7 @@ class Interface():
 			if nextkey == 'service':
 				service=True
 				nextkey=next(keyiter)
-			self.path=package.path.element.select.ParameterInterfaces()[shortName(nextkey)]
+			self.path=package.path.element.ParameterInterface[shortName(nextkey)]
 			if next(keyiter) != '{':
 				raise AssertionError('Expected start if group, {')
 			nextkey=next(keyiter)
@@ -973,7 +973,7 @@ class Interface():
 			if nextkey == 'service':
 				service=True
 				nextkey=next(keyiter)
-			self.path=package.path.element.select.ModeSwitchInterfaces()[shortName(nextkey)]
+			self.path=package.path.element.ModeSwitchInterface[shortName(nextkey)]
 			ASSERT_EQ(next(keyiter),'{')
 			ASSERT_EQ(next(keyiter),'mode')
 			package.refs2set_1.append(self.path.modeGroup,'type',keyiter)
@@ -998,7 +998,7 @@ class Unit():
 		return arraylen
 	def interpret(self,package,keyiter):
 		name=shortName(next(keyiter))
-		self.path=package.element.select.Units()[name]
+		self.path=package.element.Unit[name]
 		nextkey=next(keyiter,None)
 		factorSiToUnit=1.0
 		offsetSiToUnit=0.0
@@ -1029,14 +1029,14 @@ class ArrayType():
 		return arraylen
 	def interpret(self,package,keyiter):
 		# always create a datatype mappingset when types in package
-		package.element.select.DataTypeMappingSets()['dataTypeMappingSet']
+		package.element.DataTypeMappingSet['dataTypeMappingSet']
 		nextkey=next(keyiter)
 		if nextkey=='impl':
 			self.typeoftype=nextkey
 			self.elementtype=keyiter.next_ref()
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
-			self.path=package.element.select.ImplementationDataTypes()[name]
+			self.path=package.element.ImplementationDataType[name]
 			self.implpath = self.path
 			self.element=self.path.subElement[name]
 			self.path.category='ARRAY'
@@ -1047,7 +1047,7 @@ class ArrayType():
 			self.elementtype=keyiter.next_ref()
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
-			self.path=package.element.select.ApplicationArrayDataTypes()[name]
+			self.path=package.element.ApplicationArrayDataType[name]
 			self.path.swDataDefProps.swCalibrationAccess='READ-ONLY'
 			self.element=self.path.ELEMENT
 			self.element.shortName=name
@@ -1060,19 +1060,19 @@ class ArrayType():
 			self.elementtype=keyiter.current_ref()
 			len=self._getlen(keyiter)
 			name=shortName(next(keyiter))
-			self.path=package.element.select.ApplicationArrayDataTypes()[name]
+			self.path=package.element.ApplicationArrayDataType[name]
 			self.path.swDataDefProps.swCalibrationAccess='READ-ONLY'
 			self.element=self.path.element
 			self.element.shortName=name
 			self.path.category='ARRAY'
 			self.element.arraySizeSemantics='FIXED-SIZE'
 			self.element.maxNumberOfElements=len
-			self.implpath=package.arPackage['ImplementationDataTypes'].element.select.ImplementationDataTypes()[name]
+			self.implpath=package.arPackage['ImplementationDataTypes'].element.ImplementationDataType[name]
 			self.implelement=self.implpath.subElement[name]
 			self.implpath.category='ARRAY'
 			self.implelement.arraySize=len
 			self.implelement.arraySizeSemantics='FIXED-SIZE'
-			map=package.element.select.DataTypeMappingSets()['dataTypeMappingSet'].dataTypeMap[-1]
+			map=package.element.DataTypeMappingSet['dataTypeMappingSet'].dataTypeMap[-1]
 			map.applicationDataType=self.path
 			map.implementationDataType=self.implpath
 		nextkey=next(keyiter,None)
@@ -1122,7 +1122,7 @@ class Type():
 	unit=None
 	def interpret(self,package,keyiter,typeclass):
 		# always create a datatype mappingset when types in package
-		package.element.select.DataTypeMappingSets()['dataTypeMappingSet']
+		package.element.DataTypeMappingSet['dataTypeMappingSet']
 		self.package=package
 		if typeclass=='boolean':
 			self.min=0
@@ -1141,13 +1141,13 @@ class Type():
 			if typeclass=='fixed':
 #				raise AssertionError('Only allowed to have a compu method with a physical representation on application datatypes')
 				print(f'Warning:Only allowed to have a compu method with a physical representation on application datatypes {package.__repr__()}:{name}')
-			self.path=package.element.select.ImplementationDataTypes()[name]
+			self.path=package.element.ImplementationDataType[name]
 			self.implpath=self.path			
 		elif nextkey=='app':
 			self.typeoftype=nextkey
 			nextkey=next(keyiter)
 			name=shortName(nextkey)
-			self.path=package.element.select.ApplicationPrimitiveDataTypes()[name]
+			self.path=package.element.ApplicationPrimitiveDataType[name]
 			self.path.category='VALUE'
 			self.path.swDataDefProps.swCalibrationAccess='READ-ONLY'
 			self.implpath=None
@@ -1155,12 +1155,12 @@ class Type():
 			if nextkey=='default':
 				nextkey=next(keyiter)
 			name=shortName(nextkey)
-			self.path=package.element.select.ApplicationPrimitiveDataTypes()[name]
+			self.path=package.element.ApplicationPrimitiveDataType[name]
 			self.path.swDataDefProps.swCalibrationAccess='READ-ONLY'
 			self.path.category='VALUE'
-			self.implpath=package.arPackage['ImplementationDataTypes'].element.select.ImplementationDataTypes()[name]
+			self.implpath=package.arPackage['ImplementationDataTypes'].element.ImplementationDataType[name]
 			self.implpath.category='VALUE'
-			map=package.element.select.DataTypeMappingSets()['dataTypeMappingSet'].dataTypeMap[-1]
+			map=package.element.DataTypeMappingSet['dataTypeMappingSet'].dataTypeMap[-1]
 			map.applicationDataType=self.path
 			map.implementationDataType=self.implpath
 		
@@ -1221,7 +1221,7 @@ class Type():
 				nextkey=next(keyiter,None)
 			elif typeclass=='enum' and nextkey=='{':
 				nextkey=next(keyiter)
-				compu=package.element.select.CompuMethods()['COMPU_'+name]
+				compu=package.element.CompuMethod['COMPU_'+name]
 				compu.category='TEXTTABLE'
 				scales=compu.compuInternalToPhys.compuScale
 				idx=0
@@ -1249,7 +1249,7 @@ class Type():
 		dc=None
 		if self.typeoftype=='impl':
 			if min is not None or max is not None:
-				dc=package.element.select.DataConstrs()['DC_'+name]
+				dc=package.element.DataConstr['DC_'+name]
 				ic=dc.dataConstrRule[0].internalConstrs
 				if min is not None:
 					ic.lowerLimit=min
@@ -1259,7 +1259,7 @@ class Type():
 					ic.upperLimit.intervalType=maxtype
 		else:
 			if min is not None or max is not None:
-				dc=package.element.select.DataConstrs()['DC_'+name]
+				dc=package.element.DataConstr['DC_'+name]
 				pc=dc.dataConstrRule[0].physConstrs
 				if min is not None:
 					pc.lowerLimit=min
@@ -1268,7 +1268,7 @@ class Type():
 					pc.upperLimit=max
 					pc.upperLimit.intervalType=maxtype
 		if typeclass=='fixed':
-			compu=package.element.select.CompuMethods()['COMPU_'+name]
+			compu=package.element.CompuMethod['COMPU_'+name]
 			compu.category='LINEAR'
 			coeffs=compu.compuInternalToPhys.compuScale[-1].compuRationalCoeffs
 			from fractions import Fraction
@@ -1286,7 +1286,7 @@ class Type():
 		if self.extend is not None:
 			if self.implpath is None:
 				#typeref must be an impl type
-				map=self.package.element.select.DataTypeMappingSets()['dataTypeMappingSet'].dataTypeMap[-1]
+				map=self.package.element.DataTypeMappingSet['dataTypeMappingSet'].dataTypeMap[-1]
 				map.applicationDataType=self.path
 				self.extend.set_ref(map,'implementationDataType',referencebases)
 			elif type(self.extend.get_ref(referencebases))==autosar_r4p0.ImplementationDataType:
@@ -1310,7 +1310,7 @@ class Type():
 
 class DataConstraint():	
 	def interpret(self,package,keyiter):
-		dc=package.element.select.DataConstrs()[shortName(next(keyiter))].dataConstrRule[-1]
+		dc=package.element.DataConstr[shortName(next(keyiter))].dataConstrRule[-1]
 		ASSERT_EQ(next(keyiter),'{')
 		nextkey=next(keyiter)
 		while True:
@@ -1346,7 +1346,7 @@ class DataConstraint():
 
 class DataTypeMappingSet():
 	def interpret(self,package,keyiter):
-		self.path=package.element.select.DataTypeMappingSets()[shortName(next(keyiter))]
+		self.path=package.element.DataTypeMappingSet[shortName(next(keyiter))]
 		self.mappings=[]
 		ASSERT_EQ(next(keyiter),'{')
 		nextkey=next(keyiter)
@@ -1376,7 +1376,7 @@ class DataTypeMappingSet():
 				
 class Implementation():
 	def interpret(self,package,keyiter):
-		implementation=package.path.element.select.SwcImplementations()[shortName(next(keyiter))]
+		implementation=package.path.element.SwcImplementation[shortName(next(keyiter))]
 		ASSERT_EQ(next(keyiter),'for')
 		package.refs2set.append(implementation,'behavior',keyiter)
 		nextkey=next(keyiter)
@@ -1495,7 +1495,7 @@ class ArPackage():
 				nextkey=datatype.interpret(self.path, keyiter,nextkey)
 			#elif typeclass=='record':
 			elif nextkey=='modeGroup':
-				modeGroup=self.path.element.select.ModeDeclarationGroups()[shortName(next(keyiter))]
+				modeGroup=self.path.element.ModeDeclarationGroup[shortName(next(keyiter))]
 				nextkey=next(keyiter)
 				initial=None
 				if nextkey=='initial':

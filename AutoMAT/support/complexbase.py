@@ -648,6 +648,8 @@ class ElementList(ModelList):
 		ret=ModelList.__dir__(self)
 		if self._selected is None:
 			ret.extend((e.__name__ for e in self._element._desttype.values()))
+		if self._element._numInstancesMax==1 and (self._selected is None or len(self)==1 and type(self[0]) is self._selected):
+			ret.extend(dir(self[0]))
 		return ret
 	@property
 	def __doc__(self):
@@ -667,10 +669,11 @@ class ElementList(ModelList):
 				ret=ElementList(generator,self._instance,self._element)
 				ret._selected=subtype
 				return ret
-		if self._element._numInstancesMax==1:
-			if self._selected is None or len(self)==1 and type(self[0]) is self._selected:
+		if self._element._numInstancesMax==1 and (self._selected is None or len(self)==1 and type(self[0]) is self._selected):
 				return getattr(self[0],val)
 		return super().__getattr__(val)
+	def binding(self):
+		return Aggregation(self._instance, self._element)
 
 class EcucList(ElementList):
 	def __init__(self,generator,instance,definition):
@@ -690,7 +693,8 @@ class EcucList(ElementList):
 			print('todo')
 		else:
 			from ..autosar_r4p0 import Group
-			return next((i for i in vals if isinstance(i,Group.Referrable) and i.shortName.val()==key),ModelNone)	
+			return next((i for i in vals if isinstance(i,Group.Referrable) and i.shortName.val()==key),ModelNone)
+		
 	
 class Element(object):
 	_numInstancesMax=1

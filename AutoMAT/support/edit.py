@@ -436,9 +436,6 @@ class Editor(object):
 				_complement(instance, file)
 			elif isinstance(instance, ElementList):
 				_complement(instance._instance,file)
-			elif not isinstance(instance, ElementSelect):
-				for i in instance:
-					_complement(i,file)
 	def __dir__(self):
 		ret=list((d for d in type.__dir__(Editor) if d[0]!='_'))
 		ret+=list((d for d in object.__dir__(self._instance) if d[0]!='_'))
@@ -464,6 +461,13 @@ class Editor(object):
 					return Editor(res,self._file,self._undo)
 				return res
 			return op
+		elif type(ret) is ElementList:
+			if ret._element._numInstancesMax==1:
+				#if len(ret)==1:
+				#	return Editor(ret[0],self._file,self._undo)
+				if isinstance(ret._element._desttype,type) or ret._selected is not None:
+					return Editor(ret,self._file,self._undo)[0]
+			return Editor(ret,self._file,self._undo)
 		elif isinstance(ret,ModelList):
 			return Editor(ret,self._file,self._undo)
 		elif isinstance(ret,ContainerBase):	
