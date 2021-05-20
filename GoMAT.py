@@ -187,11 +187,11 @@ class TreeDataModel(QAbstractItemModel):
 				if isinstance(desttype,list):
 					if name is None:
 						name=desttype[0].__name__
-					newItem=getattr(getattr(group.model.editor(),groupname),name)[-1]
+					newItem=getattr(getattr(group.model.editor(),groupname),name).append()
 				else:
 					if name is None:
 						name=groupname
-					newItem=getattr(group.model.editor(),groupname)[-1]
+					newItem=getattr(group.model.editor(),groupname).append()
 				newNode=group.__class__(group,0,newItem.model())
 				if hasattr(newItem,'shortName'):
 					if group.element.upperMultiplicity() > 1:

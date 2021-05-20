@@ -83,7 +83,7 @@ datatype.annotation[1].annotationText.p[0].l1[1].l='EN'
 datatype.annotation[1].annotationText.p[0].l1[2]='qqq'
 datatype.annotation[1].annotationText.p[0].l1[2].l='EN'
 datatype.annotation[1].annotationText.p[0].l1[1]='qwe'
-datatype.annotation[1].annotationText.p[0].l1[-1]='third'
+datatype.annotation[1].annotationText.p[0].l1.append('third')
 datatype.annotation[1].annotationText.p[0].l1[3].l='EN'
 
 datatype.annotation[1].annotationText.p[0].l1[2].ie=3
@@ -185,7 +185,7 @@ Com.ComConfig.ComIPduGroup['Group1']
 Com.ComConfig.ipdu1.ComIPduGroupRef[0]=Com.ComConfig.Group2
 Com.ComConfig.ipdu1.ComIPduGroupRef[1]=Com.ComConfig.Group2
 Com.ComConfig.ipdu1.ComIPduGroupRef[0]=Com.ComConfig.Group1
-Com.ComConfig.ipdu1.ComIPduGroupRef[-1]=Com.ComConfig.Group3
+Com.ComConfig.ipdu1.ComIPduGroupRef.append(Com.ComConfig.Group3)
 #autosar.editor(file='test_conf1.xml').arPackage['Extract'].ELEMENTS.SYSTEM_SIGNAL['MySystemSignal']
 autosar.editor(file='test_conf1.xml').arPackage['Extract'].element.ISignal['MyISignal']
 autosar.editor(file='test_conf1.xml').arPackage['Extract'].element.ISignalIPdu['MyIpdu'].iSignalToPduMapping['MyISignalMapping'].iSignal=autosar.Extract.MyISignal

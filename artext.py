@@ -316,7 +316,7 @@ class Port():
 				if not hasattr(intf,operation):
 					raise AssertionError(f'operation {operation} specified for comspec not available in {intf.__repr__()}')
 				if length>0:
-					spec=self.path.providedComSpec.ServerComSpec[-1]
+					spec=self.path.providedComSpec.ServerComSpec.append()
 					spec.queueLength=length
 					spec.operation=getattr(intf,operation)
 			
@@ -385,13 +385,13 @@ class Runnable():
 		while nextkey != '{':
 			if nextkey == 'in':
 				while True:
-					self.path.runsInsideExclusiveArea[-1]=self.path.parent().exclusiveArea[shortName(next(keyiter))]
+					self.path.runsInsideExclusiveArea.append(self.path.parent().exclusiveArea[shortName(next(keyiter))])
 					nextkey=next(keyiter)
 					if nextkey!=',':
 						break
 			elif nextkey == 'uses':
 				while True:
-					self.path.canEnterExclusiveArea[-1]=self.path.parent().exclusiveArea[shortName(next(keyiter))]
+					self.path.canEnterExclusiveArea.append(self.path.parent().exclusiveArea[shortName(next(keyiter))])
 					nextkey=next(keyiter)
 					if nextkey!=',':
 						break
@@ -478,7 +478,7 @@ class Runnable():
 					if pref==ModelNone:
 						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
 					name=access[:-2]+'_'+pref.shortName.val()
-					accesspt=self.path.modeAccessPoint[-1]
+					accesspt=self.path.modeAccessPoint.append()
 					accesspt.ident.shortName=name
 					iref=accesspt.modeGroup
 					iref.RModeGroupInAtomicSWCInstanceRef.contextRPort=port
@@ -492,7 +492,7 @@ class Runnable():
 						nextkey=next(keyiter)
 					else:
 						name=access[0]+'_'+access[1]
-					accesspt=self.path.modeAccessPoint[-1]
+					accesspt=self.path.modeAccessPoint.append()
 					accesspt.ident.shortName=name
 					iref=accesspt.modeGroup
 					iref.RModeGroupInAtomicSWCInstanceRef.contextRPort=port
@@ -630,7 +630,7 @@ class Runnable():
 					name='Ev_'+mode[0]+'_'+mode[1]+'_'+mode[2]
 				ev=intbeh.event.SwcModeSwitchEvent[name]
 				ev.activation=activation
-				iref=ev.mode[-1]
+				iref=ev.mode.append()
 				iref.contextPort=port
 				modedeclgroup=getattr(port.requiredInterface.model().ref(),mode[1])
 				iref.contextModeDeclarationGroupPrototype=modedeclgroup
@@ -759,10 +759,10 @@ class Value():
 				numIntVals=0
 				while True:
 					if nextkey[0]==':':
-						val.vt[-1]=nextkey[1:]
+						val.vt.append(nextkey[1:])
 						numEnumVals+=1
 					else:
-						val.v[-1]=nextkey
+						val.v.append(nextkey)
 						numIntVals+=1
 					idx+=1
 					nextkey=next(self._keyiter)
@@ -854,7 +854,7 @@ class InternalBehavior():
 				self.path.exclusiveArea[shortName(next(keyiter))]
 				nextkey=next(keyiter)
 			elif nextkey=='portAPIOption':
-				portAPIOption=self.path.portAPIOption[-1]
+				portAPIOption=self.path.portAPIOption.append()
 				nextkey=next(keyiter)
 				if nextkey=='enableTakeAddress':
 					portAPIOption.enableTakeAddress=True
@@ -863,7 +863,7 @@ class InternalBehavior():
 				nextkey=next(keyiter)
 				if nextkey=='{':
 					while True:
-						val=portAPIOption.portArgValue[-1]
+						val=portAPIOption.portArgValue.append()
 						val.valueType=package.bases.get(next(keyiter))
 						Value(keyiter,val,'value','valueType') #val.VALUE.NUMERICAL_VALUE_SPECIFICATION.VALUE=intval(next(keyiter))
 						nextkey=next(keyiter)
@@ -876,7 +876,7 @@ class InternalBehavior():
 				ASSERT_EQ(next(keyiter),'{')
 				nextkey=next(keyiter)
 				while nextkey!='}':
-					self.path.dataTypeMapping[-1]=package.bases.get(ref(nextkey))
+					self.path.dataTypeMapping.append(package.bases.get(ref(nextkey)))
 					nextkey=next(keyiter)
 				nextkey=next(keyiter)
 			else:
@@ -915,7 +915,7 @@ class Interface():
 					if nextkey=='possibleErrors':
 						while(True):
 							app_err=getattr(self.path,shortName(next(keyiter)))
-							op.possibleError[-1]=app_err
+							op.possibleError.append(app_err)
 							nextkey=next(keyiter)
 							if nextkey!=',':
 								break
@@ -1072,7 +1072,7 @@ class ArrayType():
 			self.implpath.category='ARRAY'
 			self.implelement.arraySize=len
 			self.implelement.arraySizeSemantics='FIXED-SIZE'
-			map=package.element.DataTypeMappingSet['dataTypeMappingSet'].dataTypeMap[-1]
+			map=package.element.DataTypeMappingSet['dataTypeMappingSet'].dataTypeMap.append()
 			map.applicationDataType=self.path
 			map.implementationDataType=self.implpath
 		nextkey=next(keyiter,None)
@@ -1160,7 +1160,7 @@ class Type():
 			self.path.category='VALUE'
 			self.implpath=package.arPackage['ImplementationDataTypes'].element.ImplementationDataType[name]
 			self.implpath.category='VALUE'
-			map=package.element.DataTypeMappingSet['dataTypeMappingSet'].dataTypeMap[-1]
+			map=package.element.DataTypeMappingSet['dataTypeMappingSet'].dataTypeMap.append()
 			map.applicationDataType=self.path
 			map.implementationDataType=self.implpath
 		
@@ -1270,7 +1270,7 @@ class Type():
 		if typeclass=='fixed':
 			compu=package.element.CompuMethod['COMPU_'+name]
 			compu.category='LINEAR'
-			coeffs=compu.compuInternalToPhys.compuScale[-1].compuRationalCoeffs
+			coeffs=compu.compuInternalToPhys.compuScale.append().compuRationalCoeffs
 			from fractions import Fraction
 			f=Fraction.from_float(slope)
 			num=coeffs.compuNumerator
@@ -1286,7 +1286,7 @@ class Type():
 		if self.extend is not None:
 			if self.implpath is None:
 				#typeref must be an impl type
-				map=self.package.element.DataTypeMappingSet['dataTypeMappingSet'].dataTypeMap[-1]
+				map=self.package.element.DataTypeMappingSet['dataTypeMappingSet'].dataTypeMap.append()
 				map.applicationDataType=self.path
 				self.extend.set_ref(map,'implementationDataType',referencebases)
 			elif type(self.extend.get_ref(referencebases))==autosar_r4p0.ImplementationDataType:
@@ -1310,7 +1310,7 @@ class Type():
 
 class DataConstraint():	
 	def interpret(self,package,keyiter):
-		dc=package.element.DataConstr[shortName(next(keyiter))].dataConstrRule[-1]
+		dc=package.element.DataConstr[shortName(next(keyiter))].dataConstrRule.append()
 		ASSERT_EQ(next(keyiter),'{')
 		nextkey=next(keyiter)
 		while True:
@@ -1364,11 +1364,11 @@ class DataTypeMappingSet():
 				raise AssertionError(f'Trying to create datatypemappingset {self.path.parent().shortName.val()} and map from {impltype} which is a {impl.__class__} not an ImplementationDataType')
 			datatype=referencebases.get(applormode)
 			if isinstance(datatype,autosar_r4p0.Group.ApplicationDataType):
-				mapping=self.path.dataTypeMap[-1]
+				mapping=self.path.dataTypeMap.append()
 				mapping.implementationDataType=impl
 				mapping.applicationDataType=datatype
 			elif datatype.__class__ is autosar_r4p0.ModeDeclarationGroup:
-				mapping=self.path.modeRequestTypeMap[-1]
+				mapping=self.path.modeRequestTypeMap.append()
 				mapping.implementationDataType=impl
 				mapping.modeGroup=datatype
 			else:

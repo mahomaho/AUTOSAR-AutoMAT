@@ -21,6 +21,7 @@ from copy import deepcopy
 from ..autosar_r4p0 import Group
 from .. import *
 from .. import files as fileH
+import math
 
 def _dirmembers(cont):
 	ret=set()
@@ -324,10 +325,10 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 			raise AssertionError('automat error')
 		if newdef.upperMultiplicity==1:
 			# add or use first with correct definition
-			ret=next((e for e in ret if e.definition!=None and e.definition.ref()==newdef),ret[-1])
+			ret=next((e for e in ret if e.definition!=None and e.definition.ref()==newdef),ret.append())
 		else:
 			# add one container
-			ret=ret[-1]
+			ret=ret.append()
 		ret.definition=newdef
 		ret.value=val
 		return ret._instance
@@ -335,9 +336,9 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 		assert val is not None,'Property must have value specified'
 		ret=self.editor(file=selectedFile)
 		if isinstance(newdef,Group.EcucInstanceReferenceDef):
-			ret=ret.referenceValue.EcucInstanceReferenceValue[-1]
+			ret=ret.referenceValue.EcucInstanceReferenceValue.append()
 		else:
-			ret=ret.referenceValue.EcucReferenceValue[-1]
+			ret=ret.referenceValue.EcucReferenceValue.append()
 		ret.definition=newdef
 		ret.value=val
 		return ret._instance
@@ -380,14 +381,14 @@ def _createchild_EcucList(self,selectedFile,val=None):
 		return ret._instance
 	elif isinstance(self._definition,Group.EcucAbstractReferenceDef): #EcucReferenceDef
 		_def=self._definition
-		assert len(self)<float(default('inf')._def.upperMultiplicity),'upperMultiplicity already reached'
+		assert len(self)<default(math.inf)._def.upperMultiplicity.val(),'upperMultiplicity already reached'
 		return self._instance._createchild(_def.shortName.val(),selectedFile,val)
 	else:
 		todo
 EcucList._createchild=_createchild_EcucList
 
 class Editor(object):
-	__slots__=('_instance','_file','_undo')
+	__slots__=('_instance','_file','_undo','append')
 	def _createchild(self,binding,val=None,newtype=None):
 		if isinstance(self._instance,ElementList):
 			parent=self._instance._instance
@@ -431,10 +432,12 @@ class Editor(object):
 		object.__setattr__(self,'_instance',instance)
 		object.__setattr__(self,'_file',file)
 		object.__setattr__(self,'_undo',undo)
-		if file is not None:
-			if isinstance(instance,ContainerBase):
+		if isinstance(instance,ContainerBase):
+			if file is not None:
 				_complement(instance, file)
-			elif isinstance(instance, ElementList):
+		elif isinstance(instance, ElementList):
+			object.__setattr__(self,'append',lambda val=None:Editor(self._instance._createchild(self._file,val),self._file,self._undo))
+			if file is not None:
 				_complement(instance._instance,file)
 	def __dir__(self):
 		ret=list((d for d in type.__dir__(Editor) if d[0]!='_'))
@@ -506,14 +509,17 @@ class Editor(object):
 		#	raise AttributeError('Object is not a list')
 		if isinstance(key,int):
 			length=len(self._instance)
-			if key >=0 and key < length:
-				ret=self._instance[key]
-				return Editor(ret,self._file,self._undo)
-			assert key>=-1,'Index out of range, use -1 or arraylength to create new instance'
-			if key > 0:
-				for i in range(length,key):
-					self[i]
-			key=None
+			if key >=0:
+				if key>=length:
+					for i in range(length,key):
+						self.append()
+					return self.append()
+			else:
+				key=1-key
+				if key>=length:
+					assert False,"currently no support for insert before"
+			ret=self._instance[key]
+			return Editor(ret,self._file,self._undo)
 		elif isinstance(key,str):
 			try:
 				ret=self._instance[key]
@@ -523,25 +529,25 @@ class Editor(object):
 				ret=ModelNone
 			assert isinstance(self._instance,ElementList),'Cannot create named container on this list.'
 			#assert issubclass(self._instance._element._desttype.values().__iter__().__next__(),Group.Referrable), 'This element does not contain named containers'
+			return self.append(key)
 		else:
 			raise AssertionError('Index key type not supported')
-		res=self._instance._createchild(self._file,key)
-		return Editor(res,self._file,self._undo)
 	def __setitem__(self,key,value):
 		if not isinstance(self._instance,ModelList):
 			raise AttributeError('Object is not a list')
 		if isinstance(key,int):
 			length=len(self._instance)
-			if key >=0 and key < length:
-				res=self._instance[key]
-				Editor(res,self._file,self._undo).set(value)
-			else:
-				assert key>=-1,'Index out of range, use -1 or arraylength to create new instance'
-				assert isinstance(self._instance,ElementList),'index out of range for general list, can only create container on element lists'
-				if key > length:
+			if key>=0:
+				if key>=length:
 					for i in range(length,key):
-						self[i]
-				self._instance._createchild(self._file,value)
+						self.append()
+					return self.append(value)
+			else:
+				key=1-key
+				if key>=length:
+					assert 0,'insert before currently not supported'
+			res=self._instance[key]
+			return Editor(res,self._file,self._undo).set(value)
 		else:
 			raise AttributeError('Cannot index arrays with names when setting properties')
 	def delete(self):
