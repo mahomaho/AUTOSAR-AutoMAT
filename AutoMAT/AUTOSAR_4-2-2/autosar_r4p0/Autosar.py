@@ -345,7 +345,7 @@ class BackgroundEvent(Group.BackgroundEvent,Group.RTEEvent,Group.AtpStructureEle
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
 
-class BlueprintFormula(Group.BlueprintFormula,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class BlueprintFormula(Group.BlueprintFormula,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This class express the extension of the Formula Language to provide formalized blueprint-Value resp. blueprintCondition."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -376,7 +376,7 @@ class BlueprintPolicySingle(Group.BlueprintPolicySingle,Group.BlueprintPolicyMod
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 
-class BooleanValueVariationPoint(Group.BooleanValueVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.BooleanTypeBase,complexbase.ComplexTypeBase):
+class BooleanValueVariationPoint(Group.BooleanValueVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.BooleanTypeBase,complexbase.MixedStringBase):
 	"""This class represents an attribute value variation point for Boolean attributes.
 
 Note that this class might be used in the extended meta-model on"""
@@ -1052,7 +1052,7 @@ class CompuConst(Group.CompuConstTextContent,Group.CompuConstNumericContent,Grou
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 
-class CompuGenericMath(Group.CompuGenericMath,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class CompuGenericMath(Group.CompuGenericMath,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This meta-class represents the ability to specify a generic formula expression."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"LEVEL":Group.CompuGenericMath.level}
@@ -1085,7 +1085,7 @@ class ConcretePatternEventTriggering(Group.ConcretePatternEventTriggering,Group.
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
 
-class ConditionByFormula(Group.ConditionByFormula,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class ConditionByFormula(Group.ConditionByFormula,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This class represents a condition which is computed based on system constants according to the specified expression. The expected result is considered as boolean value.
 
 The result of the expression is interpreted as a condition. 
@@ -2171,7 +2171,7 @@ class EcucChoiceReferenceDef(Group.EcucChoiceReferenceDef,Group.EcucAbstractRefe
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
 
-class EcucConditionFormula(Group.EcucConditionFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class EcucConditionFormula(Group.EcucConditionFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This formula must yield a boolean expression depending on ecuc queries. Note that the EcucConditionFormula is a mixed string. Therefore, the properties have the upper multiplicity 1."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -2331,7 +2331,7 @@ class EcucParamConfContainerDef(Group.EcucParamConfContainerDef,Group.EcucContai
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
 
-class EcucParameterDerivationFormula(Group.EcucParameterDerivationFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class EcucParameterDerivationFormula(Group.EcucParameterDerivationFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This formula is intended to specify how an ecu parameter can be derived from other information in the Autosar Templates."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -2342,7 +2342,7 @@ class EcucQuery(Group.EcucQuery,Group.Identifiable,Group.MultilanguageReferrable
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
 
-class EcucQueryExpression(Group.EcucQueryExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class EcucQueryExpression(Group.EcucQueryExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""Defines a query expression to the ECUC Description and output the result as an numerical value. Due to the \"mixedString\" nature of the formula there can be several EcuQueryExpressions used."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -2398,7 +2398,7 @@ class EcucValueConfigurationClass(Group.EcucValueConfigurationClass,Group.EcucAb
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 
-class EmphasisText(Group.EmphasisText,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class EmphasisText(Group.EmphasisText,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This is an emphasized text. As a compromise it contains some rendering oriented attributes such as color and font."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"COLOR":Group.EmphasisText.color,"FONT":Group.EmphasisText.font,"TYPE":Group.EmphasisText.type}
@@ -2608,13 +2608,13 @@ class FMAttributeValue(Group.FMAttributeValue,Group.ARObject,complexbase.Complex
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 
-class FMConditionByFeaturesAndAttributes(Group.FMConditionByFeaturesAndAttributes,Group.FMFormulaByFeaturesAndAttributes,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class FMConditionByFeaturesAndAttributes(Group.FMConditionByFeaturesAndAttributes,Group.FMFormulaByFeaturesAndAttributes,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""A boolean expression that has the syntax of the AUTOSAR formula language but uses only references to features or feature attributes (not system constants) as operands."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.String
 
-class FMConditionByFeaturesAndSwSystemconsts(Group.FMConditionByFeaturesAndSwSystemconsts,Group.FMFormulaByFeaturesAndSwSystemconsts,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class FMConditionByFeaturesAndSwSystemconsts(Group.FMConditionByFeaturesAndSwSystemconsts,Group.FMFormulaByFeaturesAndSwSystemconsts,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""A boolean expression that has the syntax of the AUTOSAR formula language and may use references to features or system constants as operands."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -2851,7 +2851,7 @@ class FlexrayTpPduPool(Group.FlexrayTpPduPool,Group.Identifiable,Group.Multilang
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
 
-class FloatValueVariationPoint(Group.FloatValueVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.FloatTypeBase,complexbase.ComplexTypeBase):
+class FloatValueVariationPoint(Group.FloatValueVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.FloatTypeBase,complexbase.MixedStringBase):
 	"""This class represents an attribute value variation point for Float attributes.
 
 Note that this class might be used in the extended meta-model only"""
@@ -3226,7 +3226,7 @@ class IndentSample(Group.IndentSample,Group.ARObject,complexbase.ComplexTypeBase
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"ITEM-LABEL-POS":Group.IndentSample.itemLabelPos}
 
-class IndexEntry(Group.IndexEntry,Group.ARObject,complexbase.IntegerTypeBase,complexbase.ComplexTypeBase):
+class IndexEntry(Group.IndexEntry,Group.ARObject,complexbase.IntegerTypeBase,complexbase.MixedStringBase):
 	"""This class represents an index entry."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -3288,7 +3288,7 @@ class InstantiationTimingEventProps(Group.InstantiationTimingEventProps,Group.In
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 
-class IntegerValueVariationPoint(Group.IntegerValueVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.IntegerTypeBase,complexbase.ComplexTypeBase):
+class IntegerValueVariationPoint(Group.IntegerValueVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.IntegerTypeBase,complexbase.MixedStringBase):
 	"""This class represents an attribute value variation point for Integer attributes.
 
 Note that this class might be used in the extended meta-model only."""
@@ -3436,31 +3436,31 @@ class KeywordSet(Group.KeywordSet,Group.AtpBlueprintable,Group.AtpBlueprint,Grou
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
 
-class LLongName(Group.LLongName,Group.MixedContentForLongName,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class LLongName(Group.LLongName,Group.MixedContentForLongName,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""MixedContentForLongNames  in one particular language. The language is denoted in the attribute l."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"L":Group.LanguageSpecific.l}
 	_valueType=SimpleTypes.String
 
-class LOverviewParagraph(Group.LOverviewParagraph,Group.MixedContentForOverviewParagraph,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class LOverviewParagraph(Group.LOverviewParagraph,Group.MixedContentForOverviewParagraph,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""MixedContentForOverviewParagraph in one particular language. The language is denoted in the attribute l."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"L":Group.LanguageSpecific.l}
 	_valueType=SimpleTypes.String
 
-class LParagraph(Group.LParagraph,Group.MixedContentForParagraph,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class LParagraph(Group.LParagraph,Group.MixedContentForParagraph,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This is the text for a paragraph in one particular language. The language is denoted in the attribute l."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"L":Group.LanguageSpecific.l}
 	_valueType=SimpleTypes.String
 
-class LPlainText(Group.LPlainText,Group.MixedContentForPlainText,Group.WhitespaceControlled,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class LPlainText(Group.LPlainText,Group.MixedContentForPlainText,Group.WhitespaceControlled,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This represents plain string in one particular language. The language is denoted in the attribute l."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"L":Group.LanguageSpecific.l,"space":Group.WhitespaceControlled.xmlSpace}
 	_valueType=SimpleTypes.String
 
-class LVerbatim(Group.LVerbatim,Group.MixedContentForVerbatim,Group.WhitespaceControlled,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class LVerbatim(Group.LVerbatim,Group.MixedContentForVerbatim,Group.WhitespaceControlled,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""MixedContentForVerbatim in one particular language. The language is denoted in the attribute l."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"L":Group.LanguageSpecific.l,"space":Group.WhitespaceControlled.xmlSpace}
@@ -3521,7 +3521,7 @@ class Limit(Group.ARObject,complexbase.NumericalTypeBase,complexbase.ContainerBa
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"INTERVAL-TYPE":intervalType}
 	_valueType=SimpleTypes.Limit
 
-class LimitValueVariationPoint(Group.LimitValueVariationPoint,Group.AbstractNumericalVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.FloatTypeBase,complexbase.ComplexTypeBase):
+class LimitValueVariationPoint(Group.LimitValueVariationPoint,Group.AbstractNumericalVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.FloatTypeBase,complexbase.MixedStringBase):
 	"""This class represents the ability to express a numerical limit.  Note that this is in fact a NumericalValuationPoint but has the additional attribute intervalType.
 
 Note that the xml.name is \"LIMIT\" for backward compatibility reasons."""
@@ -4063,7 +4063,7 @@ Note that the numerical value is a variant, it can be computed by a formula."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 
-class NumericalValueVariationPoint(Group.NumericalValueVariationPoint,Group.AbstractNumericalVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.NumericalTypeBase,complexbase.ComplexTypeBase):
+class NumericalValueVariationPoint(Group.NumericalValueVariationPoint,Group.AbstractNumericalVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.NumericalTypeBase,complexbase.MixedStringBase):
 	"""This class represents an attribute value variation point for Numerical attributes.
 
 Note that this class might be used in the extended meta-model only."""
@@ -4386,7 +4386,7 @@ class PortPrototypeRefConditional(Group.PortPrototypeRefConditional,Group.ARObje
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 
-class PositiveIntegerValueVariationPoint(Group.PositiveIntegerValueVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.IntegerTypeBase,complexbase.ComplexTypeBase):
+class PositiveIntegerValueVariationPoint(Group.PositiveIntegerValueVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.IntegerTypeBase,complexbase.MixedStringBase):
 	"""This class represents an attribute value variation point for positive Integer attributes.
 
 Note that this class might be used in the extended meta-model only."""
@@ -4895,13 +4895,13 @@ class SimulatedExecutionTime(Group.SimulatedExecutionTime,Group.ExecutionTime,Gr
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
 
-class SingleLanguageLongName(Group.SingleLanguageLongName,Group.MixedContentForLongName,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class SingleLanguageLongName(Group.SingleLanguageLongName,Group.MixedContentForLongName,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""SingleLanguageLongName"""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 	_valueType=SimpleTypes.String
 
-class SingleLanguageUnitNames(Group.SingleLanguageUnitNames,Group.MixedContentForUnitNames,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class SingleLanguageUnitNames(Group.SingleLanguageUnitNames,Group.MixedContentForUnitNames,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This represents the ability to express a display name."""
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
@@ -5373,7 +5373,7 @@ Filter criteria can be variable and argument values, i.e. the timing event only 
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp}
 
-class TDEventOccurrenceExpressionFormula(Group.TDEventOccurrenceExpressionFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.ComplexTypeBase):
+class TDEventOccurrenceExpressionFormula(Group.TDEventOccurrenceExpressionFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This is an extension of the FormulaExpression for the AUTOSAR Timing Extensions.
 
 A TDEventOccurrenceExpressionFormula provides the means to express the temporal characteristics of timing event occurrences in correlation with specific variable and argument values.
@@ -5717,7 +5717,7 @@ Note that the UnitGroup does not ensure the physical compliance of the units. Th
 	_instances=[]
 	_attribs={"S":Group.ARObject.checksum,"T":Group.ARObject.timestamp,"UUID":Group.Identifiable.uuid}
 
-class UnlimitedIntegerValueVariationPoint(Group.UnlimitedIntegerValueVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.IntegerTypeBase,complexbase.ComplexTypeBase):
+class UnlimitedIntegerValueVariationPoint(Group.UnlimitedIntegerValueVariationPoint,Group.AttributeValueVariationPoint,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.IntegerTypeBase,complexbase.MixedStringBase):
 	"""This class represents an attribute value variation point for unlimited Integer attributes.
 
 Note that this class might be used in the extended meta-model only."""

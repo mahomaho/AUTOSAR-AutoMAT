@@ -96,16 +96,8 @@ class SimpleNumericalElement(float):
 		return SimpleFloatElement
 	def __new__(cls, val):
 		if isinstance(val, str):
-			try:
-				val=int(val,0)
-				valtype=int
-			except:
-				try:
-					val=float(val)
-					valtype=float
-				except:
-					raise ValueError('Not a valid numerical value')
-		elif isinstance(val,int):
+			val=eval(val)
+		if isinstance(val,int):
 			valtype=int
 		elif isinstance(val,float):
 			valtype=float

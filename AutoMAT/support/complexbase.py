@@ -184,10 +184,7 @@ class StringTypeBase(ValueTypeBase):
 class IntegerTypeBase(ValueTypeBase):
 	_basetype=int
 	def val(self):
-		#try:
-			return int(self._xml[0].text,0)
-		#except:
-		#	return 0
+		return int(self._xml[0].text,0)
 
 class BooleanTypeBase(ValueTypeBase):
 	_basetype=int
@@ -197,33 +194,21 @@ class BooleanTypeBase(ValueTypeBase):
 			return True
 		assert x in ('false','0')
 		return False
-		#try:
-		#	return int(,0)
-		#except:
-		#	return 0
 
 class FloatTypeBase(ValueTypeBase):
 	_basetype=float
 	def val(self):
-		#try:
-			return float(self._xml[0].text)
-		#except:
-		#	return 0.0
+		return float(self._xml[0].text)
 
 class NumericalTypeBase(ValueTypeBase):
 	def val(self):
-		#try:
-			return self._valueType(self._xml[0].text)
-		#except:
-		#	return None#self._valueType(0)
+		return self._valueType(self._xml[0].text)
 	@property
 	def _basetype(self):
 		try:
 			return self.val()._valtype
 		except:
 			return float
-	#def _value(self):
-	#	return self._valueType(self._xml[0].text)
 
 class ComplexTypeBase(ContainerBase):
 	def __init__(self):
@@ -320,41 +305,18 @@ class ComplexTypeBase(ContainerBase):
 					ret.append(d)
 		return ret
 
-class InstanceRef():
-	def __init__(self,contexts,target):
-		self._contexts=contexts
-		self._target=target
-	def isOfType(self):
-		contexts=self._contexts[:]
-		contexts.append(self._target)
-		return InstanceRef(contexts,self._target.__dict__[self._target._isOfType].ref())
-	def __dir__(self):
-		return self._target.__dir__()
-	def __repr__(self):
-		ref=self._contexts[0]
-		ret=ref.__repr__()
-		contexts=self._contexts[1:]
-		contexts.append(self._target)
-		for context in contexts:
-			targetpath=context.__repr__()
-			root=ref.__dict__[ref._isOfType].ref().__repr__()
-			assert targetpath.startswith(root)
-			if root==targetpath:
-				ret+='.isOfType()'
-			else:
-				ret+='.isOfType().'+targetpath.removeprefix(root+'.')
-			ref=context
-		return ret
-	def __getattr__(self,name):
-		from .. import autosar_r4p0
-		ret=getattr(self._target,name)
-		if isinstance(ret,autosar_r4p0.Group.ARObject):
-			return InstanceRef(self._contexts[:],ret)
-		return ret
+class MixedStringBase(ComplexTypeBase):
+	def mixedstring(self):
+		def generator():
+			text=self._xml[0].text
+			yield text.strip() if text else ''
+			for child in self.children():
+				yield child
+				tail=child._xml[0].tail
+				yield tail.strip() if tail else ''
+		return ModelList(generator)
 
 class InstanceRefBase(ComplexTypeBase):
-	#def values(self):
-	#	pass
 	def iref(self):
 		children=self.children()
 		return InstanceRef([e.ref() for e in children[:-1]],children[-1].ref())
@@ -432,6 +394,38 @@ class EcucValueTypeBase(ComplexTypeBase):
 				return op
 		raise AttributeError()
 	
+class InstanceRef():
+	def __init__(self,contexts,target):
+		self._contexts=contexts
+		self._target=target
+	def isOfType(self):
+		contexts=self._contexts[:]
+		contexts.append(self._target)
+		return InstanceRef(contexts,self._target.__dict__[self._target._isOfType].ref())
+	def __dir__(self):
+		return self._target.__dir__()
+	def __repr__(self):
+		ref=self._contexts[0]
+		ret=ref.__repr__()
+		contexts=self._contexts[1:]
+		contexts.append(self._target)
+		for context in contexts:
+			targetpath=context.__repr__()
+			root=ref.__dict__[ref._isOfType].ref().__repr__()
+			assert targetpath.startswith(root)
+			if root==targetpath:
+				ret+='.isOfType()'
+			else:
+				ret+='.isOfType().'+targetpath.removeprefix(root+'.')
+			ref=context
+		return ret
+	def __getattr__(self,name):
+		from .. import autosar_r4p0
+		ret=getattr(self._target,name)
+		if isinstance(ret,autosar_r4p0.Group.ARObject):
+			return InstanceRef(self._contexts[:],ret)
+		return ret
+
 class Aggregation(ModelList):
 	_selected=None
 	@property

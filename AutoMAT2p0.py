@@ -495,15 +495,15 @@ class ComplexType:
 				baseclasses.extend(('complexbase.StringTypeBase','complexbase.ContainerBase'))
 		elif self.mixed:
 			if self.annotation.name in ('IndexEntry','IntegerValueVariationPoint','PositiveIntegerValueVariationPoint','UnlimitedIntegerValueVariationPoint',):
-				baseclasses.extend(('complexbase.IntegerTypeBase','complexbase.ComplexTypeBase'))
+				baseclasses.extend(('complexbase.IntegerTypeBase','complexbase.MixedStringBase'))
 			elif self.annotation.name in ('BooleanValueVariationPoint',):
-				baseclasses.extend(('complexbase.BooleanTypeBase','complexbase.ComplexTypeBase'))
+				baseclasses.extend(('complexbase.BooleanTypeBase','complexbase.MixedStringBase'))
 			elif self.annotation.name in ('FloatValueVariationPoint','LimitValueVariationPoint'):
-				baseclasses.extend(('complexbase.FloatTypeBase','complexbase.ComplexTypeBase'))
+				baseclasses.extend(('complexbase.FloatTypeBase','complexbase.MixedStringBase'))
 			elif self.annotation.name in ('NumericalValueVariationPoint',):
-				baseclasses.extend(('complexbase.NumericalTypeBase','complexbase.ComplexTypeBase'))
+				baseclasses.extend(('complexbase.NumericalTypeBase','complexbase.MixedStringBase'))
 			else:
-				baseclasses.extend(('complexbase.StringTypeBase','complexbase.ComplexTypeBase'))
+				baseclasses.extend(('complexbase.StringTypeBase','complexbase.MixedStringBase'))
 		elif self.annotation.name in ('EcucTextualParamValue',):
 			baseclasses.extend(('complexbase.EcucValueTypeBase','complexbase.StringTypeBase'))
 		elif self.annotation.name in ('EcucNumericalParamValue',):
@@ -602,7 +602,7 @@ class Group:
 	def generate(self):
 		groupprinter << f'''
 
-class {self.annotation.name}(groupBase):
+class {self.annotation.name}():
 	{self.annotation.doc}'''
 		for attrib in (attrib for attribGroup in self.attribGroups for attrib in attribGroup.attribute):
 			atypename,aname=attrib.annotation.name.split('.')
