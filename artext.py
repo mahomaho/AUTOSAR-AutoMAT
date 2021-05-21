@@ -536,7 +536,7 @@ class Runnable():
 				nextkey=next(keyiter)
 				if access.endswith('.*'):
 					port=getattr(swc,access[:-2])
-					assert port.__class__ is autosar_r4p0.Autosar.RPortPrototype, 'not a client port'
+					assert port.__class__ is autosar_r4p0.RPortPrototype, 'not a client port'
 					operations=port.requiredInterface.model().ref().operation
 					if operations==ModelNone:
 						raise AssertionError(f'interface for port {access[:-2]} not in SWC')

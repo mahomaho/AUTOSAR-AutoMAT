@@ -17,12 +17,17 @@
 from .support.support import *
 import lxml.etree as _ET
 import os as _os
+# set import path to import correct version schema version
 __path__.append(_os.path.join(_os.path.dirname(__file__), './AUTOSAR_4-2-2'))
-
+#import relevant objects
 from . import autosar_r4p0,files
-
+# clear path to inhibit import of more files
 __path__=[]
+# init the loaded modules
+#autosar_r4p0.Group._init()
+autosar_r4p0._init()
 
+# create the root autosar object
 autosar=autosar_r4p0.AUTOSAR()
 autosar._parent=None
 autosar._xml=[]
