@@ -178,6 +178,29 @@ def _createchild_ContainerBase(self,name,selectedFile,val=None):
 	return newcont
 ContainerBase._createchild=_createchild_ContainerBase
 
+def _set_ModelReference(self,selectedFile,value):
+	if isinstance(value,autosar_r4p0.Group.Referrable):
+		if type(value) is Editor:
+			value=value._instance
+		if self.val()==str(value):
+			return
+		self._unsetup()
+		xmlname=None
+		for subtype in value.__class__.__mro__:
+			if subtype in type(self)._dests.values():
+				xmlname,group=next(((xmlname,group) for xmlname,group in type(self)._dests.items() if group is subtype))
+				break
+		assert xmlname is not None, f'{value} is not a valid destination for property'
+		value='/'+'/'.join(value.__repr__().split('.')[1:])
+		for xml in self._xml:
+			fileH.modified(xml.base)
+			xml.text=value
+			xml.attrib['DEST']=xmlname
+		self._setup()
+		return
+	super(ModelReference,self)._set(selectedFile,value)
+ModelReference._set=_set_ModelReference
+	
 def _set_ValueTypeBase(self,selectedFile,value):
 	toval=self._valueType(value)
 	if toval==self.val():
@@ -205,23 +228,6 @@ def _set_ValueTypeBase(self,selectedFile,value):
 		return
 	if selectedFile is not None:
 		assert len(self._xml)==1 and selectedFile==self._xml[0].base,'Cannot set splitted property when not all variants are updated'
-	if isinstance(self,ModelReference) and isinstance(value,ContainerBase):
-		self._unsetup()
-		xmlname=None
-		for subtype in value.__class__.__mro__:
-			if subtype in type(self)._dests.values():
-				xmlname,group=next(((xmlname,group) for xmlname,group in type(self)._dests.items() if group is subtype))
-				break
-		assert xmlname is not None, f'{value} is not a valid destination for property'
-		if type(value) is Editor:
-			value=value._instance
-		value='/'+'/'.join(value.__repr__().split('.')[1:])
-		for xml in self._xml:
-			fileH.modified(xml.base)
-			xml.text=value
-			xml.attrib['DEST']=xmlname
-		self._setup()
-		return
 	for xml in self._xml:
 		fileH.modified(xml.base)
 		toval=toval.__str__() if not isinstance(toval,support.simplebase.Enum) else toval.value

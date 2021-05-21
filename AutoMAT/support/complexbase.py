@@ -17,10 +17,10 @@
 from .support import *
 import lxml.etree as ET
 from collections import defaultdict
-from functools import reduce
 import types,sys
 import math
 import inspect
+import functools
 
 
 AR_NS='{http://autosar.org/schema/r4.0}'
@@ -38,7 +38,7 @@ class ContainerBase(object):
 		self._instances.remove(self)
 	def _setxml(self,xml,binding,parent,sort=False):
 		self._parent=parent
-		self._valueType(xml.text)
+		self._valueType._validate(xml.text)
 		self._xml=(xml,)
 		self._binding=binding
 		if parent is not None:
@@ -77,6 +77,8 @@ class ContainerBase(object):
 			from .. import LoadFile
 			file=LoadFile(file)
 		return edit.Editor(self,file,undo)
+	def __str__(self):
+		return self.__repr__()[7:].replace('.','/')
 	def __repr__(self):
 		names=[]
 		cont=self
@@ -168,7 +170,7 @@ This primitive is used by the meta-model tools to create the references."""
 		return 'autosar'+cont.replace('/','.')
 	def ref(self):
 		from .. import autosar
-		return reduce(getattr,self.val().split('/')[1:],autosar)
+		return functools.reduce(getattr,self.val().split('/')[1:],autosar)
 
 class EnumTypeBase(ValueTypeBase):
 	_basetype=str
@@ -328,7 +330,7 @@ class PrototypeBase(ComplexTypeBase):
 class EcucValueTypeBase(ComplexTypeBase):
 	def _xmlstr(self):
 		try:
-			return self.value._xml[0].text
+			return str(self.value._xml[0].text)
 		except:
 			return ''
 	def val(self):
@@ -339,10 +341,10 @@ class EcucValueTypeBase(ComplexTypeBase):
 	@property
 	def _valueType(self):
 		from .. import autosar_r4p0
-		try:
-			deftype=type(self.definition.ref())
-		except:
-			return ModelNone
+		#try:
+		deftype=type(self.definition.ref())
+		#except:
+		#	return ModelNone
 		if deftype is autosar_r4p0.EcucBooleanParamDef:
 			return autosar_r4p0.SimpleTypes.Boolean
 		elif deftype is autosar_r4p0.EcucIntegerParamDef:
@@ -524,22 +526,18 @@ class EcucAggregation(Aggregation):
 		try:
 			dests=[self._definition.destination.ref()]
 			for dest in dests[:]:
-				try:
-					path=[dest.shortName.val()]
-					module=dest.parent()
-					while type(module) is not autosar_r4p0.EcucModuleDef:
-						path.append(module.shortName.val())
-						module=module.parent()
-					refined=module.references().parent().select.findall(lambda e: type(e) is autosar_r4p0.EcucModuleDef)
-					for p in path.__reversed__():
-						refined=getattr(refined,p)
-					dests.extend(refined)
-				except:pass
-				for d in dests:
-					try:
-						a=d.references().parent().select.findall(lambda e: isinstance(e,autosar_r4p0.Group.EcucContainerValue))
-						ret.extend(a.__repr__().select.foreach(lambda e:e[7:].replace('.','/')))
-					except:pass
+				path=[dest.shortName.val()]
+				module=dest.parent()
+				while type(module) is not autosar_r4p0.EcucModuleDef:
+					path.append(module.shortName.val())
+					module=module.parent()
+				refined=module.references().parent().select.findall(lambda e: type(e) is autosar_r4p0.EcucModuleDef)
+				pathreversed=path.__reversed__()
+				refined=refined.select.foreach(lambda e:functools.reduce(getattr,pathreversed,e))
+			
+			for d in dests:
+				a=d.references().parent().select.findall(lambda e: isinstance(e,autosar_r4p0.Group.EcucContainerValue))
+				ret.extend(a.select.foreach(lambda e:repr(e)[7:].replace('.','/')))
 		except:pass
 		return ret
 	def _values_EcucSymbolicNameReferenceDef(self):
@@ -732,7 +730,7 @@ class Element(object):
 			childobj._setxml(xml,self,instance,sort)
 		except:
 			instance.__dict__[self._childname]=ModelNone
-			print(f'Invalid content at {instance.__repr__()}.{self._name}, object will be ignored')
+			print(f'Invalid content {xml.text} at {instance.__repr__()}.{self._name}, object will be ignored')
 	def _appendxml(self,to,other):
 		otherval=other.__dict__[self._childname]
 		if otherval==ModelNone:
@@ -875,7 +873,7 @@ class Elements(object):
 						childobj._setxml(child,self,instance,sort)
 					except:
 						children.pop()
-						print(f'Invalid content at {instance.__repr__()}, object will be ignored')
+						print(f'Invalid content {child.text} at {instance.__repr__()}, object will be ignored')
 			if sort:
 				self._sortxml(instance)
 		else:
@@ -887,7 +885,7 @@ class Elements(object):
 				childobj._setxml(xml,self,instance,sort)
 			except:
 				children.pop()
-				print(f'Invalid content at {instance.__repr__()}, object will be ignored')			
+				print(f'Invalid content  {xml.text} at {instance.__repr__()}, object will be ignored')			
 
 class Attribute:
 	__slots__=('_name','_numInstancesMin','_valueType','_xmlname','_required','__doc__')

@@ -29,14 +29,21 @@ class SimpleStringSelectionElement(str):
 	@classmethod
 	def values(cls):
 		return cls._validStrings
+	@classmethod
+	def _validate(cls,val):
+		assert val in cls._validStrings
 
 class SimpleUnlimitedStringElement(str):
 	__slots__=()
 	def __new__(cls, val):
+		assert isinstance(val,str)
 		return str.__new__(cls, val)
 	@classmethod
 	def valuetype(cls):
 		return str
+	@classmethod
+	def _validate(cls,val):
+		assert isinstance(val,str)
 	
 class SimpleUnlimitedFloatElement(float):
 	__slots__=()
@@ -45,19 +52,26 @@ class SimpleUnlimitedFloatElement(float):
 	@classmethod
 	def valuetype(cls):
 		return float
+	@classmethod
+	def _validate(cls,val):
+		float(val)
 	
 class SimpleStringElement(str):
 	__slots__=()
 	def __new__(cls, val):
+		assert isinstance(val,str)
 		return str.__new__(cls, val)
 	def __init__(self,val):
-		try:
-			assert re.fullmatch(self._regex,str(val)), f'"{str(val)}" does not fulfill regular expression ("{self._regex}")'
-		except:
-			pass
+		#try:
+		assert re.fullmatch(self._regex,val), f'"{str(val)}" does not fulfill regular expression ("{self._regex}")'
+		#except:
+		#	pass
 	@classmethod
 	def valuetype(cls):
 		return str
+	@classmethod
+	def _validate(cls,val):
+		assert re.fullmatch(cls._regex,val)
 
 class SimpleIntegerElement(int):
 	__slots__=()
@@ -71,6 +85,9 @@ class SimpleIntegerElement(int):
 	@classmethod
 	def valuetype(cls):
 		return int
+	@classmethod
+	def _validate(cls,val):
+		int(val,0)
 
 class SimpleFloatElement(float):
 	__slots__=()
@@ -84,6 +101,9 @@ class SimpleFloatElement(float):
 	@classmethod
 	def valuetype(cls):
 		return float
+	@classmethod
+	def _validate(cls,val):
+		float(val)
 
 class SimpleNumericalElement(float):
 	__slots__=('_valtype',)
@@ -96,7 +116,7 @@ class SimpleNumericalElement(float):
 		return SimpleFloatElement
 	def __new__(cls, val):
 		if isinstance(val, str):
-			val=eval(val)
+			val=eval(val,{'true':True,'TRUE':True,'false':False,'FALSE':False},{})
 		if isinstance(val,int):
 			valtype=int
 		elif isinstance(val,float):
@@ -112,6 +132,9 @@ class SimpleNumericalElement(float):
 	@classmethod
 	def valuetype(cls):
 		return self._valtype
+	@classmethod
+	def _validate(cls,val):
+		assert re.fullmatch(cls._regex,val)
 	
 
 class SimpleBoolElement(int):
@@ -144,6 +167,9 @@ class SimpleBoolElement(int):
 	@classmethod
 	def valuetype(cls):
 		return bool
+	@classmethod
+	def _validate(cls,val):
+		assert val in ('true','TRUE','false','FALSE')
 
 class Enum(enum.Enum):
 	__slots__=()
@@ -166,3 +192,6 @@ class Enum(enum.Enum):
 		return self.name
 	def __repr__(self):
 		return enum.Enum.__str__(self)
+	@classmethod
+	def _validate(cls,val):
+		assert val in (e.value for e in cls.__members__.values())

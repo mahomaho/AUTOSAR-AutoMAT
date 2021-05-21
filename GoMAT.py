@@ -541,42 +541,38 @@ class MainWindow(QMainWindow):
 		
 		
 		datamodel=TreeDataModel(autosar)
-		self.mergedModelView2=DockWidget('Merged Model view',ModelTree(datamodel))
-		self.mergedModelView2.widget.hideColumn(1)
-		self.addDockWidget(Qt.TopDockWidgetArea, self.mergedModelView2)
+		self.mergedModelView=DockWidget('Merged Model view',ModelTree(datamodel))
+		self.mergedModelView.widget.hideColumn(1)
+		self.addDockWidget(Qt.TopDockWidgetArea, self.mergedModelView)
 		
 		datamodel=PropertyDataModel()
 		datamodel.enableNonExisting=True
-		self.propertywindow2=DockWidget('properties',ModelTree(datamodel))
-		self.addDockWidget(Qt.BottomDockWidgetArea, self.propertywindow2)
+		self.propertywindow=DockWidget('properties',ModelTree(datamodel))
+		self.addDockWidget(Qt.BottomDockWidgetArea, self.propertywindow)
 
-		self.mergedModelView2.widget._refModel=datamodel
+		self.mergedModelView.widget._refModel=datamodel
 
 		settings.beginGroup('Merged Model view')
-		#mergedModelView.resize(settings.value('size',self.mergedModelView.size()))
-		#mergedModelView.move(settings.value('position',self.mergedModelView.pos()))
-		self.mergedModelView2.widget.setColumnWidth(0,settings.value('column0 width',250,int))
-		self.mergedModelView2.widget.setColumnWidth(1,settings.value('column1 width',250,int))
-		self.mergedModelView2.widget.setColumnWidth(2,settings.value('column2 width',250,int))
+		self.mergedModelView.widget.setColumnWidth(0,settings.value('column0 width',250,int))
+		self.mergedModelView.widget.setColumnWidth(1,settings.value('column1 width',250,int))
+		self.mergedModelView.widget.setColumnWidth(2,settings.value('column2 width',250,int))
 		settings.endGroup()
 		settings.beginGroup('properties')
-		#mergedModelView.resize(settings.value('size',self.mergedModelView.size()))
-		#mergedModelView.move(settings.value('position',self.mergedModelView.pos()))
-		self.propertywindow2.widget.setColumnWidth(0,settings.value('column0 width',250,int))
-		self.propertywindow2.widget.setColumnWidth(1,settings.value('column1 width',250,int))
-		self.propertywindow2.widget.setColumnWidth(2,settings.value('column2 width',250,int))
+		self.propertywindow.widget.setColumnWidth(0,settings.value('column0 width',250,int))
+		self.propertywindow.widget.setColumnWidth(1,settings.value('column1 width',250,int))
+		self.propertywindow.widget.setColumnWidth(2,settings.value('column2 width',250,int))
 		settings.endGroup()
 		
 		self.restoreGeometry(settings.value("geometry",self.saveGeometry()))
 		self.restoreState(settings.value("windowState",self.saveState()))
 		
 		settings.endGroup()
-		action_showNonExisting.triggered.connect(lambda:self.mergedModelView2.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked()))
-		self.mergedModelView2.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked())
-		action_bswMode.triggered.connect(lambda:self.mergedModelView2.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked()))
-		self.mergedModelView2.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked())
-		action_showAttributes.triggered.connect(lambda:self.mergedModelView2.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked()))
-		self.mergedModelView2.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked())
+		action_showNonExisting.triggered.connect(lambda:self.mergedModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked()))
+		self.mergedModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked())
+		action_bswMode.triggered.connect(lambda:self.mergedModelView.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked()))
+		self.mergedModelView.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked())
+		action_showAttributes.triggered.connect(lambda:self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked()))
+		self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked())
 		#self.existing_changed()
 				
 	def closeEvent(self, *args, **kwargs):
@@ -589,18 +585,18 @@ class MainWindow(QMainWindow):
 		settings.setValue('show attributes',self.action_showAttributes.isChecked())
 
 		settings.beginGroup('Merged Model view')
-		settings.setValue('size',self.mergedModelView2.size())
-		settings.setValue('position',self.mergedModelView2.pos())
-		settings.setValue('column0 width',self.mergedModelView2.widget.columnWidth(0))
-		settings.setValue('column1 width',self.mergedModelView2.widget.columnWidth(1))
-		settings.setValue('column2 width',self.mergedModelView2.widget.columnWidth(2))
+		settings.setValue('size',self.mergedModelView.size())
+		settings.setValue('position',self.mergedModelView.pos())
+		settings.setValue('column0 width',self.mergedModelView.widget.columnWidth(0))
+		settings.setValue('column1 width',self.mergedModelView.widget.columnWidth(1))
+		settings.setValue('column2 width',self.mergedModelView.widget.columnWidth(2))
 		settings.endGroup()
 		settings.beginGroup('properties')
-		settings.setValue('size',self.propertywindow2.size())
-		settings.setValue('position',self.propertywindow2.pos())
-		settings.setValue('column0 width',self.propertywindow2.widget.columnWidth(0))
-		settings.setValue('column1 width',self.propertywindow2.widget.columnWidth(1))
-		settings.setValue('column2 width',self.propertywindow2.widget.columnWidth(2))
+		settings.setValue('size',self.propertywindow.size())
+		settings.setValue('position',self.propertywindow.pos())
+		settings.setValue('column0 width',self.propertywindow.widget.columnWidth(0))
+		settings.setValue('column1 width',self.propertywindow.widget.columnWidth(1))
+		settings.setValue('column2 width',self.propertywindow.widget.columnWidth(2))
 		settings.endGroup()
 		settings.setValue("geometry",self.saveGeometry())
 		settings.setValue("windowState",self.saveState())
@@ -610,6 +606,12 @@ app = QApplication([])
 
 QApplication.setOrganizationName('AutoMAT')
 QApplication.setApplicationName('GoMAT')
+
+import ctypes
+myappid = 'GoMAT' # arbitrary string
+ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid) # must tell windows that it should use my app icon and not python icon
+app.setWindowIcon(QIcon('automat.svg'))
+
 QSettings.setDefaultFormat(QSettings.IniFormat)
 #mainwindow=themain()
 #loader = QUiLoader()
