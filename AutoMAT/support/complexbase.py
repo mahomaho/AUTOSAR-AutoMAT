@@ -248,8 +248,8 @@ class ComplexTypeBase(ContainerBase):
 		self._parent=parent
 		if sort:
 			self._sortxml(xml)
-		for child in xml.iterchildren('{*}*'):
-			tag=child.tag.replace('{http://autosar.org/schema/r4.0}','')
+		for child in xml:
+			tag=child.tag.removeprefix('{http://autosar.org/schema/r4.0}')
 			if tag in self._xmlchildren:
 				element=self._xmlchildren[tag]
 				me=self
@@ -730,7 +730,8 @@ class Element(object):
 			childobj._setxml(xml,self,instance,sort)
 		except:
 			instance.__dict__[self._childname]=ModelNone
-			print(f'Invalid content {xml.text} at {instance.__repr__()}.{self._name}, object will be ignored')
+			print(f'Invalid content {xml.text} at {instance.__repr__()}.{self._name}, object will be deleted')
+			xml.getparent().remove(xml)
 	def _appendxml(self,to,other):
 		otherval=other.__dict__[self._childname]
 		if otherval==ModelNone:
@@ -862,7 +863,7 @@ class Elements(object):
 	def _setxml(self,instance,xml,sort):
 		if isinstance(self._desttype,dict):
 			children=instance.__dict__[self._childname]
-			for child in xml.iterchildren('{*}*'):
+			for child in xml:
 				tag=no_ns(child.tag)
 				if tag in self._desttype:
 					assert len(children) < self._numInstancesMax, f'To many child instances in {no_ns(xml.tag)}, file {child.base}, line {child.sourceline}'
@@ -873,7 +874,8 @@ class Elements(object):
 						childobj._setxml(child,self,instance,sort)
 					except:
 						children.pop()
-						print(f'Invalid content {child.text} at {instance.__repr__()}, object will be ignored')
+						print(f'Invalid content {child.text} at {instance.__repr__()}, object will be deleted')
+						child.getparent().remove(child)
 			if sort:
 				self._sortxml(instance)
 		else:
@@ -885,7 +887,8 @@ class Elements(object):
 				childobj._setxml(xml,self,instance,sort)
 			except:
 				children.pop()
-				print(f'Invalid content  {xml.text} at {instance.__repr__()}, object will be ignored')			
+				print(f'Invalid content  {xml.text} at {instance.__repr__()}, object will be deleted')
+				xml.getparent().remove(xml)
 
 class Attribute:
 	__slots__=('_name','_numInstancesMin','_valueType','_xmlname','_required','__doc__')

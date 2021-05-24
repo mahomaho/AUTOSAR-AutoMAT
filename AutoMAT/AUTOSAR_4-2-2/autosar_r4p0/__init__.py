@@ -25,6 +25,7 @@ __path__=[]
 AR_NS='http://autosar.org/schema/r4.0'
 AR={None : AR_NS}
 schemaLocation='http://autosar.org/schema/r4.0 AUTOSAR_4-2-2.xsd'
+schemafile="AutoMAT/AUTOSAR_4-2-2/AUTOSAR_4-2-2.xsd"
 from collections import defaultdict
 
 

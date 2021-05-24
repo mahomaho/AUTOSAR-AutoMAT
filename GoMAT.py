@@ -36,24 +36,32 @@ class TreeDataModel(QAbstractItemModel):
 	def existing_changed(self,show):
 		self.beginResetModel()
 		self.TreeNode.showNonExisting=show
-		self.setRoot(autosar)
+		for e in self._root:
+			if hasattr(e,'_subnodes'):
+				del e._subnodes
+		#self.setRoot(autosar)
 		self.endResetModel()
 	def bswMode_changed(self,bswMode):
 		self.beginResetModel()
 		self.TreeNode.bswMode=bswMode
-		self.setRoot(autosar)
+		for e in self._root:
+			if hasattr(e,'_subnodes'):
+				del e._subnodes
+		#self.setRoot(autosar)
 		self.endResetModel()
 	def showAttributes_changed(self,show):
 		self.beginResetModel()
 		self.TreeNode.showAttributes=show
-		self.setRoot(autosar)
+		for e in self._root:
+			if hasattr(e,'_subnodes'):
+				del e._subnodes
+		#self.setRoot(autosar)
 		self.endResetModel()
 	class TreeNode:
 		modelValues=False
 		modelContainers=True
 		type=0
 		isProperty=False
-		root=False
 		showNonExisting=True
 		showAttributes=True
 		bswMode=True
@@ -226,8 +234,6 @@ class TreeDataModel(QAbstractItemModel):
 			self._root=self.TreeNode(None,0,root).subnodes
 		else:
 			self._root=[self.TreeNode(None,0,root),]
-		for e in self._root:
-			e.root=True
 				
 	def index(self, row, column , parent):
 		node=parent.internalPointer()
@@ -238,7 +244,7 @@ class TreeDataModel(QAbstractItemModel):
 		return self.createIndex(row, column, node)
 	def parent(self,child):
 		node=child.internalPointer()
-		if node.root:
+		if node.parent is None:
 			return QModelIndex()
 		return self.createIndex(node.parent.row, 0, node.parent)
 	def rowCount(self,parent):
@@ -480,8 +486,10 @@ class ModelTree(QTreeView):
 			self._refModel.beginResetModel()
 			if node.type in (2,4):
 				self._refModel.setRoot(node.model,True)
+				self._refModel._widget.setWindowTitle(f'properties of {str(node.model)}')
 			else:
 				self._refModel.setRoot([])
+				self._refModel._widget.setWindowTitle(f'properties')
 			self._refModel.endResetModel()
 		e=current.internalPointer()
 		#self._parent._propertywindow._itemmodel.beginResetModel()
@@ -550,12 +558,29 @@ class MainWindow(QMainWindow):
 		self.propertywindow=DockWidget('properties',ModelTree(datamodel))
 		self.addDockWidget(Qt.BottomDockWidgetArea, self.propertywindow)
 
+		basmatmodel=TreeDataModel()
+		basmatmodel._root=sorted(list(TreeDataModel.TreeNode(None,idx,e) for idx,e in enumerate(autosar_r4p0.EcucModuleConfigurationValues._instances)), key=lambda e:e.model.shortName.val())
+		for e in basmatmodel._root:
+			e.type=4
+			e.isProperty=False
+			e.element=e.model.binding()
+		self.bswModelView=DockWidget('BasMAT BSW Configuration view',ModelTree(basmatmodel))
+		self.bswModelView.widget.hideColumn(1)
+		self.addDockWidget(Qt.TopDockWidgetArea, self.bswModelView)
+		
 		self.mergedModelView.widget._refModel=datamodel
+		self.bswModelView.widget._refModel=datamodel
+		datamodel._widget=self.propertywindow
 
 		settings.beginGroup('Merged Model view')
 		self.mergedModelView.widget.setColumnWidth(0,settings.value('column0 width',250,int))
 		self.mergedModelView.widget.setColumnWidth(1,settings.value('column1 width',250,int))
 		self.mergedModelView.widget.setColumnWidth(2,settings.value('column2 width',250,int))
+		settings.endGroup()
+		settings.beginGroup('BasMAT Model view')
+		self.bswModelView.widget.setColumnWidth(0,settings.value('column0 width',250,int))
+		self.bswModelView.widget.setColumnWidth(1,settings.value('column1 width',250,int))
+		self.bswModelView.widget.setColumnWidth(2,settings.value('column2 width',250,int))
 		settings.endGroup()
 		settings.beginGroup('properties')
 		self.propertywindow.widget.setColumnWidth(0,settings.value('column0 width',250,int))
@@ -569,10 +594,14 @@ class MainWindow(QMainWindow):
 		settings.endGroup()
 		action_showNonExisting.triggered.connect(lambda:self.mergedModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked()))
 		self.mergedModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked())
+		action_showNonExisting.triggered.connect(lambda:self.bswModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked()))
+		self.bswModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked())
 		action_bswMode.triggered.connect(lambda:self.mergedModelView.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked()))
 		self.mergedModelView.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked())
 		action_showAttributes.triggered.connect(lambda:self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked()))
 		self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked())
+		action_showAttributes.triggered.connect(lambda:self.bswModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked()))
+		self.bswModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked())
 		#self.existing_changed()
 				
 	def closeEvent(self, *args, **kwargs):
@@ -590,6 +619,13 @@ class MainWindow(QMainWindow):
 		settings.setValue('column0 width',self.mergedModelView.widget.columnWidth(0))
 		settings.setValue('column1 width',self.mergedModelView.widget.columnWidth(1))
 		settings.setValue('column2 width',self.mergedModelView.widget.columnWidth(2))
+		settings.endGroup()
+		settings.beginGroup('BasMAT Model view')
+		settings.setValue('size',self.bswModelView.size())
+		settings.setValue('position',self.bswModelView.pos())
+		settings.setValue('column0 width',self.bswModelView.widget.columnWidth(0))
+		settings.setValue('column1 width',self.bswModelView.widget.columnWidth(1))
+		settings.setValue('column2 width',self.bswModelView.widget.columnWidth(2))
 		settings.endGroup()
 		settings.beginGroup('properties')
 		settings.setValue('size',self.propertywindow.size())

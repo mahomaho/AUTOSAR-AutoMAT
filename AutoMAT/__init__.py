@@ -35,8 +35,9 @@ autosar._children=[]
 
 
 _ET.register_namespace('AR',"http://autosar.org/schema/r4.0")
-_schema=_ET.XMLSchema(file=_os.path.join(_os.path.dirname(__file__), './AUTOSAR_4-2-2/AUTOSAR_4-2-2.xsd'))
+_schema=_ET.XMLSchema(file=_os.path.join(_os.path.dirname(__file__), autosar_r4p0.schemafile.replace('AutoMAT', '.')))
 _vprint=print
+_parser = _ET.XMLParser(remove_blank_text=True,collect_ids=False,remove_comments=True)
 
 def LoadFile(file):
 	from . import files
@@ -44,8 +45,7 @@ def LoadFile(file):
 	if hasattr(fileH,'_root'):
 		return fileH
 	try:
-		parser = _ET.XMLParser(remove_blank_text=True)
-		tree = _ET.parse(file,parser)
+		tree = _ET.parse(file,_parser)
 	except (OSError,_ET.XMLSyntaxError):
 		xsi = "http://www.w3.org/2001/XMLSchema-instance"
 		tree = _ET.Element(
@@ -57,7 +57,7 @@ def LoadFile(file):
 		tree=fileH._root
 		with open(file, 'wb') as f:
 			f.write(_ET.tostring(fileH._root,pretty_print=True, xml_declaration=True, encoding='utf-8'))
-		tree = _ET.parse(file,parser)
+		tree = _ET.parse(file,_parser)
 	try:
 		_schema.assertValid(tree)
 	except _ET.DocumentInvalid:

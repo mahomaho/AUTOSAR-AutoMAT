@@ -668,6 +668,7 @@ __path__=[]
 AR_NS='http://autosar.org/schema/r4.0'
 AR={{None : AR_NS}}
 schemaLocation='http://autosar.org/schema/r4.0 {schemafile.split('/')[-1]}'
+schemafile="{schemafile}"
 from collections import defaultdict
 '''
 
