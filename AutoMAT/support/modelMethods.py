@@ -54,15 +54,17 @@ def __getattr__EcucModuleConfigurationValues_EcucContainerValue(self,name):
 	try:
 		pdef=getattr(_def,name)
 		if isinstance(pdef,autosar_r4p0.Group.EcucDefinitionElement):
-			path=self.definition.val()+'/'+name
-			if pdef.upperMultiplicity.val()==1:
-				return next((child for child in self._children if hasattr(child,'definition') and child.definition.val()==path),ModelNone)
+			if not (pdef.upperMultiplicityInfinite.val() is True or default(1).pdef.upperMultiplicity.val()>1):
+				try:
+					return next((child for child in self._children if isinstance(child,autosar_r4p0.Group.EcucIndexableValue) and child.definition.ref() is pdef))
+				except:
+					return ModelNone
 			else:
 				def generator():
 					for child in self._children:
 						if isinstance(child,autosar_r4p0.Group.EcucIndexableValue):
 							try:
-								if child.definition.val()!=path:
+								if child.definition.ref() is not  pdef:
 									continue
 							except:
 								continue

@@ -115,10 +115,6 @@ class ContainerBase(object):
 			return self
 		assert file in self.file(),f'file {file} not in merged content of {self.__repr__()}'
 		return FileViewer(self,file)
-	def aggregations(self):
-		ret=[Aggregation(self, e) for name,e in inspect.getmembers(self.__class__, lambda e:isinstance(e,(Element,Elements)))]
-		ret.sort(key=lambda e:(e._element._sequenceOffset,e.name()))
-		return ret
 	def attributes(self):
 		ret=[name for name,e in inspect.getmembers(self.__class__, lambda e:isinstance(e,Attribute))]
 		ret.sort()
@@ -305,6 +301,9 @@ class ComplexTypeBase(ContainerBase):
 				a=getattr(self,d)
 				if a!=ModelNone:
 					ret.append(d)
+		return ret
+	def aggregations(self):
+		ret=((Aggregation(self,e) for e in self._aggregations))
 		return ret
 
 class MixedStringBase(ComplexTypeBase):
@@ -698,6 +697,8 @@ class EcucList(ElementList):
 		else:
 			from ..autosar_r4p0 import Group
 			return next((i for i in vals if isinstance(i,Group.Referrable) and i.shortName.val()==key),ModelNone)
+	def binding(self):
+		return EcucAggregation(self._instance,self._definition)
 		
 	
 class Element(object):

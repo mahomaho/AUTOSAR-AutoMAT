@@ -161,6 +161,8 @@ class Element:
 					getelements=ComplexType.getelements
 					getattribs=ComplexType.getattribs
 					getattriblist=ComplexType.getattriblist
+					def getaggregationlist(self):
+						return []
 					def getbaseclasses(self):
 						return self.baseclasses
 					#def getattribs(self):
@@ -240,6 +242,7 @@ class Element:
 			typen=parent.annotation.name
 		etype=self.gettype()
 		etype.typeUsed=True
+		self.ingroup=typen
 		for element in etype.getelements():
 			element.gettype().typeUsed=True
 		#if typen=='ClientServerOperation' and name=='possibleError':
@@ -271,7 +274,8 @@ class Element:
 			else:
 				printer << f'''
 	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{etype.annotation.name},"_{name}_children",{self.annotation.sequenceOffset},{self.annotation.doc})'''
-		self.childref=f'"{self.xmlname}":Group.{typen}.__dict__["{name}"]'
+		self.childref=f'"{self.xmlname}":Group.{typen}.{name}'
+		Group.classtogroup[typen].aggregationslist.append((name,self))
 # 		if 'isOfType' in self.annotation.stereotypes:
 # 			printer << f'''
 # 	{typen}._isOfType={typen}.{name}'''
@@ -454,13 +458,22 @@ class ComplexType:
 		for group in (AttributeGroup.types[name] for name in self.attribGroups):
 			if group.ingroup is not None:
 				for attrib in group.attribute:
-					attribnames.append(f'"{attrib.xmlname}":Group.{group.ingroup.annotation.name}.{attrib.annotation.elementname}')
+					attribnames.append(f'Group.{group.ingroup.annotation.name}.{attrib.annotation.elementname}')
 			else:
 				for attrib in group.attribute:
-					attribnames.append(f'"{attrib.xmlname}":{attrib.annotation.elementname}')
+					attribnames.append(f'{attrib.annotation.elementname}')
 		for attrib in self.attrib:
-			attribnames.append(f'"{attrib.xmlname}":{attrib.annotation.elementname}')
-		return '{'+','.join(attribnames)+'}'
+			attribnames.append(f'{attrib.annotation.elementname}')
+		return '('+','.join(attribnames)+')'
+	def getaggregationlist(self):
+		aggregations=[]
+		for base in self.getbaseclasses():
+			aggregations.extend(Group.types[base].aggregationslist)
+		aggregations.sort(key=lambda e:(e[1].annotation.sequenceOffset,e[0]))
+		aggregationnames=[]
+		for aggname,agg in aggregations:
+			aggregationnames.append(f'Group.{agg.ingroup}.{aggname}')
+		return '('+','.join(aggregationnames)+')'
 	def complementsimple(self):
 		if self.simple and hasattr(self,'annotation') and ('atpObject' not in self.annotation.stereotypes or 'primitive' in self.annotation.stereotypes and not self.annotation.dummyAnnotation):
 			simpletype=SimpleType.types[self.simpletype]
@@ -583,6 +596,7 @@ class Group:
 		self.classtogroup[self.annotation.name]=self
 		self.elements=[]
 		self.attribGroups=[]
+		self.aggregationslist=[]
 		self.baseclasses=[]
 		self.attrib=[]
 		self.initstr=iostream(io.StringIO())
@@ -708,6 +722,8 @@ for t in ComplexType.types.values():
 		elist.sort(key=lambda e:e[1])
 		printer << f'''
 	{t.annotation.name}._xmlchildren={{{','.join((e for (e,idx) in elist))}}}'''
+		printer << f'''
+	{t.annotation.name}._aggregations={t.getaggregationlist()}'''
 
 #groupprinter << f'''
 #def _init():

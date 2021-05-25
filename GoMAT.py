@@ -89,10 +89,10 @@ class TreeDataModel(QAbstractItemModel):
 			elif not isinstance(self.model,(support.complexbase.ContainerBase,support.complexbase.ValueTypeBase)):
 				self._subnodes=[]
 			else:
+				if self.isProperty:
+					self._subnodes=[]
+					return self._subnodes
 				if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
-					if self.isProperty:
-						self._subnodes=[]
-						return self._subnodes
 					childs=self.model.ecucAggregations()
 					if hasattr(self.model,'shortName'):
 						childs.insert(0,self.model.shortName.binding())
