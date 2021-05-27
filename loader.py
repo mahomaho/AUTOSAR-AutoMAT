@@ -29,7 +29,7 @@ if __name__ == '__main__':
 	parser = argparse.ArgumentParser(description='AutoMat arxml script tool')
 	parser.add_argument('-s', '--scripts', nargs='*', help='script files to be executed. It is also possible to pass arguments to the script. To do so, surround the script and arguments with quotations', default=[])
 
-	#parser.add_argument('-d', '--debug', action='store_true', help='debug mode, rerun scrips forever', default=False)
+	parser.add_argument('-d', '--debug', action='store_true', help='debug mode, rerun scrips forever', default=False)
 	#parser.add_argument('-D', '--enironment_debug', action='store_true', help='debug mode, reload environment on every debug rerun', default=False)
 	parser.add_argument('-v', '--verbose', action='store_true', help='enable debug printouts', default=False)
 	#parser.add_argument('-n', '--no_validation', action='store_true', help='disable arxml content schema validation', default=False)
