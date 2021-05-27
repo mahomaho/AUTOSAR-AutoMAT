@@ -236,7 +236,7 @@ def _set_ValueTypeBase(self,selectedFile,value):
 ValueTypeBase._set=_set_ValueTypeBase
 
 def _set_ComplexTypeBase(self,selectedFile,value):
-	raise AssertionError('Curruntly no support for setting non properties')
+	raise AssertionError('Currently no support for setting non properties')
 ComplexTypeBase._set=_set_ComplexTypeBase
 
 def _set_EcucTextualParamValue(self,selectedFile,value):

@@ -131,3 +131,9 @@ class InstanceRef: #remove
 		return print('todo')
 autosar_r4p0.Group.AtpInstanceRef.InstanceRef=InstanceRef()
 
+def isValid_EcucContainerValue(self):
+	if not self.binding().isValid():
+		return False
+	#todo
+	return  True
+autosar_r4p0.Group.EcucContainerValue.isValid=isValid_EcucContainerValue

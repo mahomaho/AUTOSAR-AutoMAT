@@ -17,20 +17,19 @@
 class default:
 	__exception=False
 	__stat=None
+	__default=None
 	def __init__(self,default,env=None,*,stat=None):
 		self.__default=default
-		if stat is not None:
-			if stat:
-				self.__stat=stat
-			else:
-				self.__stat=default
-				self.__exception=True
-			return
-		elif env is None:
-			import inspect
-			frame = inspect.currentframe()
-			env=frame.f_back.f_locals
-		self.__stat=type('',(),env)()
+		if stat is ModelNone:
+			self.__stat=default
+			self.__exception=True
+		elif stat is not None:
+			self.__stat=stat
+		else:
+			if env is None:
+				import inspect
+				env=inspect.currentframe().f_back.f_locals
+			self.__stat=type('',(),env)()
 	def __dir__(self):
 		return self.__stat.__dir__()
 	def __repr__(self):
@@ -41,16 +40,18 @@ class default:
 		if self.__exception:
 			return self
 		try:
-			return default(self.__default,stat=getattr(self.__stat,key))
+			stat=self.__stat
+			return default(self.__default,stat=getattr(stat,key))
 		except Exception as e:
-			self.__exception=True
 			self.__stat=self.__default
+			self.__exception=True
 			return self
 	def __call__(self,*arg,**kwarg):
 		if self.__exception:
 			return self
 		try:
-			return default(self.__default,stat=self.__stat.__call__(*arg,**kwarg))
+			stat=self.__stat
+			return default(self.__default,stat=stat.__call__(*arg,**kwarg))
 		except:
 			self.__exception=True
 			self.__stat=self.__default

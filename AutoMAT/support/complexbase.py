@@ -121,6 +121,8 @@ class ContainerBase(object):
 		return ret		
 	def binding(self):
 		return Aggregation(self.parent(),self._binding)
+	def validate(self):
+		return self.binding().validate()
 
 class ValueTypeBase():
 	def _xmlstr(self):
@@ -386,24 +388,11 @@ class EcucValueTypeBase(ComplexTypeBase):
 			return str
 		else:
 			raise AssertionError('Automat error')
-	
-	def __getattr__(self,name):
-		from .. import autosar_r4p0
-		try:
-			_def=self.definition.ref()
-			deftype=type(_def)
-		except:
-			raise AttributeError()
-		if name=='values':
-			if deftype is autosar_r4p0.EcucBooleanParamDef:
-				def op():
-					return ['true','false']
-				return op
-			if deftype is autosar_r4p0.EcucEnumerationParamDef:
-				def op():
-					return list((name.val() for name in _def.literal.shortName))
-				return op
-		raise AttributeError()
+
+	def validate(self):
+		assert self.definition.ref()!=None,'Definition is missing'
+		self.ecucBinding().validate()
+		#todo
 	
 class InstanceRef():
 	def __init__(self,contexts,target):
@@ -508,6 +497,10 @@ class Aggregation(ModelList):
 			ret._selected=val
 			return ret
 		return super().__getattr__(val)
+	def validate(self):
+		mult=len(self)
+		assert self.lowerMultiplicity()<=mult, 'multiplicity low'
+		assert mult<=self.upperMultiplicity(), 'multiplicity to high'
 
 class EcucAggregation(Aggregation):
 	@property
@@ -516,7 +509,8 @@ class EcucAggregation(Aggregation):
 	def upperMultiplicity(self):
 		return math.inf if self._definition.upperMultiplicityInfinite.val() is True else default(1).self._definition.upperMultiplicity.val()
 	def lowerMultiplicity(self):
-		return default(0).self._definition.lowerMultiplicity.val()
+		ret=default(0).self._definition.lowerMultiplicity.val()
+		return ret
 	def name(self):
 		return self._definition.shortName.val()
 	def definition(self):
@@ -650,6 +644,11 @@ class EcucAggregation(Aggregation):
 			self.valuetype=valuetype
 	def __getattr__(self,val):
 		ModelList.__getattr__(self, val)	
+	def validate(self):
+		assert self._definition!=None,'missing definition'
+		mult=len(self)
+		assert self.lowerMultiplicity()<=mult, 'multiplicity low'
+		assert mult<=self.upperMultiplicity(), 'multiplicity to high'
 	
 class ElementList(ModelList):
 	_selected=None
@@ -683,6 +682,8 @@ class ElementList(ModelList):
 		return super().__getattr__(val)
 	def binding(self):
 		return Aggregation(self._instance, self._element)
+	def validate(self):
+		return self.binding().validate()
 
 class EcucList(ElementList):
 	def __init__(self,generator,instance,definition):

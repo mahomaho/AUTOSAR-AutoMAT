@@ -1,6 +1,6 @@
 # This file is part the AutoMAT AUTOSAR product suite.
 # AutoMAT product suite (https://bitbucket.com/mahomaho/AutoMAT).
-# Copyright (c) 2019 Mattias Holmqvist.
+# Copyright (c) 2021 Mattias Holmqvist.
 # 
 # AutoMAT is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -23,7 +23,7 @@ Install Python 3 on your computer, preferrably the 64-bit variant since the Auto
 
 Install python package manager if not included in your installation, pip
 
-Install pyxb package (python -m pip install Pyxb)
+Install lxml package (python -m pip install lxml)
 
 Install rpyc package if you plan to use the remote access server (python -m pip install rpyc)
 

@@ -31,7 +31,9 @@ import sys
 import os
 import time
 
-PadLock=QIcon('padlock.svg')
+PadLockIcon=QIcon('padlock.svg')
+ErrorIcon=QIcon('error.svg')
+WarnIcon=QIcon('warning.svg')
 
 class TreeDataModel(QAbstractItemModel):
 	enableNonExisting=False
@@ -275,7 +277,7 @@ class TreeDataModel(QAbstractItemModel):
 		if not (node.type==1 and not self.enableNonExisting or node.type==3 and len(node.subnodes)==0):
 			ret |= Qt.ItemIsEnabled
 		if index.column()==1:
-			if node.type!=0 and node.isProperty and not (node.model if node.type!=1 else node.parent.model).editor().readonly():
+			if node.type!=0 and node.isProperty and not node.model.editor().readonly():
 				return ret | Qt.ItemIsEditable
 		return ret
 	def data(self,index, role):
@@ -312,9 +314,15 @@ class TreeDataModel(QAbstractItemModel):
 		#			return app.palette().color(QPalette.Disabled, QPalette.Text)
 		if role==Qt.DecorationRole:
 			if index.column()==0:
-				model=node.model if node.type!=1 else node.parent.model
-				if model.editor().readonly():
-					return PadLock
+				try:
+					if node.type in (1,3):
+						node.element.validate()
+					elif node.type in (2,4):
+						node.model.validate()
+				except:
+					return ErrorIcon					
+				if node.model.editor().readonly():
+					return PadLockIcon
 			return None
 		if role!=Qt.DisplayRole:
 			return None
@@ -449,6 +457,8 @@ class ModelTree(QTreeView):
 		if idx.column()!=0:
 			return
 		node=idx.internalPointer()
+		if node.model.editor().readonly():
+			return
 		menu=QMenu(self)
 		if node.type==1:
 			menu.addAction('add').triggered.connect(lambda :self.isDoubleClicked(idx))
