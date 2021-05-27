@@ -618,7 +618,7 @@ class Group:
 	def generate(self):
 		groupprinter << f'''
 
-class {self.annotation.name}():
+class {self.annotation.name}(complexbase.GroupBase):
 	{self.annotation.doc}'''
 		for attrib in (attrib for attribGroup in self.attribGroups for attrib in attribGroup.attribute):
 			atypename,aname=attrib.annotation.name.split('.')

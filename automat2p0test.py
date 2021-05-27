@@ -98,4 +98,6 @@ print(f'It took {time.perf_counter()-starttime}s to run whole test')
 autosar_=autosar.model('test/AUTOSAR_MOD_ECUConfigurationParameters.arxml_')
 autosar_.__dir__()
 
+a=autosar.BSW_pkg.Rte.instances()
+b=autosar_r4p0.Group.EcucAbstractReferenceDef.instances()
 pass

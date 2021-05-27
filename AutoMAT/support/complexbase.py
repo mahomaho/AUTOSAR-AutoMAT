@@ -208,6 +208,17 @@ class NumericalTypeBase(ValueTypeBase):
 		except:
 			return float
 
+class GroupBase(object):
+	@classmethod
+	def instances(cls):
+		if issubclass(cls,ContainerBase):
+			return cls._instances[:]
+		ret=[]
+		for subclass in cls.__subclasses__():
+			if issubclass(subclass,ContainerBase):
+				ret.extend(subclass._instances)
+		return ret
+
 class ComplexTypeBase(ContainerBase):
 	def __init__(self):
 		self._children=[]
@@ -303,8 +314,7 @@ class ComplexTypeBase(ContainerBase):
 					ret.append(d)
 		return ret
 	def aggregations(self):
-		ret=((Aggregation(self,e) for e in self._aggregations))
-		return ret
+		return tuple((Aggregation(self,e) for e in self._aggregations))
 
 class MixedStringBase(ComplexTypeBase):
 	def mixedstring(self):
@@ -336,7 +346,7 @@ class EcucValueTypeBase(ComplexTypeBase):
 		try:
 			return self._valueType(self.value._xml[0].text)
 		except:
-			return ModelNone
+			return default(ModelNone).self.definition.ref().defaultValue.val()
 	@property
 	def _valueType(self):
 		from .. import autosar_r4p0
@@ -476,11 +486,10 @@ class Aggregation(ModelList):
 				desttype=self._element._desttype
 			if issubclass(desttype,ModelReference):
 				def values():
-					ret=[]
+					ret=set()
 					for group in desttype._dests.values():
-						for subclass in group.__subclasses__():
-							ret.extend((ref.__repr__()[7:].replace('.','/') for ref in subclass._instances))
-					return ret
+						ret.update(group.instances())
+					return [str(e) for e in ret]
 				self.values=values
 			elif hasattr(desttype._valueType,'values'):
 				def values(self):
@@ -543,30 +552,27 @@ class EcucAggregation(Aggregation):
 		return [e for e in self._values_general() if e.definition.ref().symbolicNameValue.val()==True]
 	def _values_EcucForeignReferenceDef(self):
 		from .. import autosar_r4p0
-		ret=[]
+		ret=set()
 		desttypexml=self._definition.destinationType.val()
 		group=autosar_r4p0.EcucReferenceValue.value._desttype._dests.get(desttypexml,None)
-		for cls in group.__subclasses__():
-			ret.extend((ref.__repr__()[7:].replace('.','/') for ref in cls._instances))
-		return ret
+		ret.update(group.instances())
+		return [str(e) for e in ret]
 	def _values_EcucInstanceReferenceDef(self):
 		from .. import autosar_r4p0
 		#InstanceRef()
 		desttypexml=self._definition.destinationType.val()
 		group=autosar_r4p0.EcucInstanceReferenceValue.value._desttype.target._desttype._dests.get(desttypexml,None)
-		dests=[]
-		for cls in group.__subclasses__():
-			dests.extend(((e,e.__repr__()) for e in cls._instances))
+		dests=set()
+		dests.update(group.instances())
 		contexttypexml=self._definition.destinationContext.val()
 		group=autosar_r4p0.EcucInstanceReferenceValue.value._desttype.contextElement._desttype._dests.get(contexttypexml,None)
-		contexts=[]
-		for cls in group.__subclasses__():
-			contexts.extend(cls._instances)
+		contexts=set()
+		contexts.update(group.instances())
 		ret=[]
 		for context in contexts:
 			isOfType=context.isOfType().model().__repr__()
-			for dest,path in dests:
-				if path.startswith(isOfType):
+			for dest in dests:
+				if dest.__repr__().startswith(isOfType):
 					ret.append(InstanceRef([context,],dest))
 		return ret
 	def __init__(self,instance,definition):

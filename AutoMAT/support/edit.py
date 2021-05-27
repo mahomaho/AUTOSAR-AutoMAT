@@ -615,3 +615,10 @@ class Editor(object):
 			for filename in filenames:
 				file=fileH.get(filename)
 				savefile(file)
+	def readonly(self):
+		filenames=set((xml.base for cont in self._instance for xml in cont._xml))
+		for filename in filenames:
+			if fileH.get(filename).readonly():
+				return True
+		return False
+		

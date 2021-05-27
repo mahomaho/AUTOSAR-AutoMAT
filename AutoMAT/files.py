@@ -34,6 +34,8 @@ class File:
 		_os.remove(self._abspath)
 		_loadedabspath.pop(self._abspath)
 		_loaded.pop(str(self))
+	def readonly(self):
+		return not _os.access(self._abspath, _os.W_OK)
 
 def clearmodified(file):
 	f=get(file)

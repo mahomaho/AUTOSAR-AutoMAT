@@ -31,6 +31,8 @@ import sys
 import os
 import time
 
+PadLock=QIcon('padlock.svg')
+
 class TreeDataModel(QAbstractItemModel):
 	enableNonExisting=False
 	def existing_changed(self,show):
@@ -273,7 +275,7 @@ class TreeDataModel(QAbstractItemModel):
 		if not (node.type==1 and not self.enableNonExisting or node.type==3 and len(node.subnodes)==0):
 			ret |= Qt.ItemIsEnabled
 		if index.column()==1:
-			if node.type!=0 and node.isProperty:
+			if node.type!=0 and node.isProperty and not (node.model if node.type!=1 else node.parent.model).editor().readonly():
 				return ret | Qt.ItemIsEditable
 		return ret
 	def data(self,index, role):
@@ -308,6 +310,12 @@ class TreeDataModel(QAbstractItemModel):
 		#	if index.column() == 0:
 		#		if node.type==1 or node.type==3 and len(node.subnodes)==0:
 		#			return app.palette().color(QPalette.Disabled, QPalette.Text)
+		if role==Qt.DecorationRole:
+			if index.column()==0:
+				model=node.model if node.type!=1 else node.parent.model
+				if model.editor().readonly():
+					return PadLock
+			return None
 		if role!=Qt.DisplayRole:
 			return None
 		if index.column() == 0:
@@ -559,7 +567,7 @@ class MainWindow(QMainWindow):
 		self.addDockWidget(Qt.BottomDockWidgetArea, self.propertywindow)
 
 		basmatmodel=TreeDataModel()
-		basmatmodel._root=sorted(list(TreeDataModel.TreeNode(None,idx,e) for idx,e in enumerate(autosar_r4p0.EcucModuleConfigurationValues._instances)), key=lambda e:e.model.shortName.val())
+		basmatmodel._root=sorted(list(TreeDataModel.TreeNode(None,idx,e) for idx,e in enumerate(autosar_r4p0.EcucModuleConfigurationValues.instances())), key=lambda e:e.model.shortName.val())
 		for e in basmatmodel._root:
 			e.type=4
 			e.isProperty=False
