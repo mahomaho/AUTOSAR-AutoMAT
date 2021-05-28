@@ -1,3 +1,19 @@
+# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# Copyright (c) 2021 Mattias Holmqvist.
+# 
+# AutoMAT is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+# 
+# AutoMAT is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU General Public License
+# along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
+
 from AutoMAT import *
 from .support import *
 
@@ -131,9 +147,21 @@ class InstanceRef: #remove
 		return print('todo')
 autosar_r4p0.Group.AtpInstanceRef.InstanceRef=InstanceRef()
 
-def isValid_EcucContainerValue(self):
-	if not self.binding().isValid():
-		return False
-	#todo
-	return  True
-autosar_r4p0.Group.EcucContainerValue.isValid=isValid_EcucContainerValue
+def validate_EcucIndexableValue(self):
+	definition=self.definition.ref()
+	assert definition!=None,'Definition is missing'
+	definition._validate(self)
+	for vc in definition._validationConds:
+		vc(self)
+autosar_r4p0.Group.EcucIndexableValue.validate=validate_EcucIndexableValue
+def validate_EcucModuleConfigurationValues(self):
+	definition=self.definition.ref()
+	assert definition!=None,'Definition is missing'
+	definition._validate(self)
+	for vc in definition._validationConds:
+		vc(self)
+autosar_r4p0.Group.EcucModuleConfigurationValues.validate=validate_EcucModuleConfigurationValues
+# EcucDefinitionElement
+def _validate_EcucDefinitionElement(self,instance):
+	pass
+autosar_r4p0.Group.EcucDefinitionElement._validate=_validate_EcucDefinitionElement

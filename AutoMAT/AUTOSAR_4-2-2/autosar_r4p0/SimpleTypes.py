@@ -1,6 +1,6 @@
 
 # This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
-# Copyright (c) 2020 Mattias Holmqvist.
+# Copyright (c) 2021 Mattias Holmqvist.
 # 
 # AutoMAT is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by

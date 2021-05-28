@@ -1,6 +1,6 @@
 # This file is part the GoMAT AUTOSAR viewer which is part of the
 # AutoMAT product suite (https://bitbucket.com/mahomaho/AutoMAT).
-# Copyright (c) 2019 Mattias Holmqvist.
+# Copyright (c) 2021 Mattias Holmqvist.
 # 
 # AutoMAT is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -293,21 +293,32 @@ class TreeDataModel(QAbstractItemModel):
 					#font.setBold(True)
 				return font
 		if role in (Qt.WhatsThisRole,Qt.ToolTipRole) and node.type!=0:
+			ret=None
 			if isinstance(node.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.TreeNode.bswMode:
 				try:
-					return node.element.__doc__
+					ret=node.element.__doc__
 				except:
-					return None
+					ret=None
 			if index.column() == 0:
-				return node.element.__doc__
+				ret=node.element.__doc__
 			if index.column() in (1,2):
 				if node.type in (0,2,4):
-					return type(node.model).__doc__
+					ret=type(node.model).__doc__
 				elif node.type==1:
-					return node.element.desttype().__doc__
+					ret=node.element.desttype().__doc__
 				else:
-					return node.element.__doc__
-			return None
+					ret=node.element.__doc__
+			try:
+				if node.type in (1,3):
+					node.element.validate()
+				else:
+					node.model.validate()
+			except AssertionError as e:
+				if ret is None:
+					return 'Error: '+str(e)
+				else:
+					return ret+'\n\nError: '+str(e)
+			return ret
 		#if role==Qt.ForegroundRole:
 		#	if index.column() == 0:
 		#		if node.type==1 or node.type==3 and len(node.subnodes)==0:
@@ -319,7 +330,7 @@ class TreeDataModel(QAbstractItemModel):
 						node.element.validate()
 					elif node.type in (2,4):
 						node.model.validate()
-				except:
+				except AssertionError as e:
 					return ErrorIcon					
 				if node.model.editor().readonly():
 					return PadLockIcon

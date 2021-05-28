@@ -122,7 +122,7 @@ class ContainerBase(object):
 	def binding(self):
 		return Aggregation(self.parent(),self._binding)
 	def validate(self):
-		return self.binding().validate()
+		pass
 
 class ValueTypeBase():
 	def _xmlstr(self):
@@ -388,11 +388,6 @@ class EcucValueTypeBase(ComplexTypeBase):
 			return str
 		else:
 			raise AssertionError('Automat error')
-
-	def validate(self):
-		assert self.definition.ref()!=None,'Definition is missing'
-		self.ecucBinding().validate()
-		#todo
 	
 class InstanceRef():
 	def __init__(self,contexts,target):

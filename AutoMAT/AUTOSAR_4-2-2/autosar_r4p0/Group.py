@@ -1,6 +1,6 @@
 
 # This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
-# Copyright (c) 2020 Mattias Holmqvist.
+# Copyright (c) 2021 Mattias Holmqvist.
 # 
 # AutoMAT is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -4038,6 +4038,7 @@ If not stated otherwise the default multiplicity is exactly one mandatory occurr
 		self._upperMultiplicity_child=ModelNone
 		self._upperMultiplicityInfinite_child=ModelNone
 		self._scope_child=ModelNone
+		self._validationConds=[]
 
 class EcucDerivationSpecification(complexbase.GroupBase):
 	"""Allows to define configuration items that are calculated based on the value of

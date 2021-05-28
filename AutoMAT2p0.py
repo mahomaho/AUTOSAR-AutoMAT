@@ -1,5 +1,5 @@
 # This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
-# Copyright (c) 2020 Mattias Holmqvist.
+# Copyright (c) 2021 Mattias Holmqvist.
 # 
 # AutoMAT is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -37,7 +37,7 @@ class iostream:
 
 header='''
 # This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
-# Copyright (c) 2020 Mattias Holmqvist.
+# Copyright (c) 2021 Mattias Holmqvist.
 # 
 # AutoMAT is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -473,7 +473,7 @@ class ComplexType:
 		aggregationnames=[]
 		for aggname,agg in aggregations:
 			aggregationnames.append(f'Group.{agg.ingroup}.{aggname}')
-		return '('+','.join(aggregationnames)+')'
+		return '('+','.join(aggregationnames)+(')' if len(aggregationnames)!=1 else ',)')
 	def complementsimple(self):
 		if self.simple and hasattr(self,'annotation') and ('atpObject' not in self.annotation.stereotypes or 'primitive' in self.annotation.stereotypes and not self.annotation.dummyAnnotation):
 			simpletype=SimpleType.types[self.simpletype]
@@ -616,6 +616,9 @@ class Group:
 		return ret
 
 	def generate(self):
+		if self.annotation.name=='EcucDefinitionElement':
+			self.initstr << f'''
+		self._validationConds=[]'''
 		groupprinter << f'''
 
 class {self.annotation.name}(complexbase.GroupBase):

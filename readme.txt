@@ -25,6 +25,8 @@ Install python package manager if not included in your installation, pip
 
 Install lxml package (python -m pip install lxml)
 
+Install pyside6 package if you plan to use GoMAT (python -m pip install pyside6)
+
 Install rpyc package if you plan to use the remote access server (python -m pip install rpyc)
 
 Done!
