@@ -29,6 +29,7 @@ def no_ns(tag):
 	return tag.replace(AR_NS,'')
 
 class ContainerBase(object):
+	_atpMixed=False
 	_xml=()
 	_parent=None
 	_binding=None
@@ -493,9 +494,10 @@ class Aggregation(ModelList):
 			return ret
 		return super().__getattr__(val)
 	def validate(self):
-		mult=len(self)
-		assert self.lowerMultiplicity()<=mult, 'multiplicity low'
-		assert mult<=self.upperMultiplicity(), 'multiplicity to high'
+		if not self._instance._atpMixed:
+			mult=len(self)
+			assert self.lowerMultiplicity()<=mult, 'multiplicity low'
+			assert mult<=self.upperMultiplicity(), 'multiplicity to high'
 
 class EcucAggregation(Aggregation):
 	@property

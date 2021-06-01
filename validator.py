@@ -32,7 +32,7 @@ def validate(val):
 		try:
 			aggregation.validate()
 		except AssertionError as e:
-			print('Error in ',val,'.',aggregation.name(),': ',e)
+			print('Error in',str(val)+'.'+aggregation.name()+':',e)
 		for child in aggregation:
 			validate(child)
 

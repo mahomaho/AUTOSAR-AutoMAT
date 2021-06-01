@@ -177,6 +177,7 @@ class Element:
 				doc='""'
 				name='_unnamedElementTypeNr'+str(unnamedcounter)
 				dummyAnnotation=True
+				stereotypes=[]
 			self.type.annotation=dummy()
 			unnamedcounter+=1
 			self.xmltypename='AR:'+self.type.xmlname
@@ -542,6 +543,9 @@ class ComplexType:
 class {self.annotation.name}({','.join(b for b in baseclasses)}):
 	{self.annotation.doc}
 	_instances=[]'''
+		if not self.simple and ('atpMixed' in self.annotation.stereotypes or 'atpMixedString' in self.annotation.stereotypes):
+			printer << f'''
+	_atpMixed=True'''
 		if self.annotation.name=='AUTOSAR':
 			printer << f'''
 	def __repr__(self):

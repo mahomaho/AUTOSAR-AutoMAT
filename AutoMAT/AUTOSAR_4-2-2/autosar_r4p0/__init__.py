@@ -354,6 +354,7 @@ class BackgroundEvent(Group.BackgroundEvent,Group.RTEEvent,Group.AtpStructureEle
 class BlueprintFormula(Group.BlueprintFormula,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This class express the extension of the Formula Language to provide formalized blueprint-Value resp. blueprintCondition."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.String
 
@@ -387,6 +388,7 @@ class BooleanValueVariationPoint(Group.BooleanValueVariationPoint,Group.Attribut
 
 Note that this class might be used in the extended meta-model on"""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.AttributeValueVariationPoint.bindingTime,Group.AttributeValueVariationPoint.blueprintValue,Group.AttributeValueVariationPoint.sd,Group.AttributeValueVariationPoint.shortLabel)
 	_valueType=SimpleTypes.Boolean
 
@@ -1061,6 +1063,7 @@ class CompuConst(Group.CompuConstTextContent,Group.CompuConstNumericContent,Grou
 class CompuGenericMath(Group.CompuGenericMath,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This meta-class represents the ability to specify a generic formula expression."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.CompuGenericMath.level)
 	_valueType=SimpleTypes.String
 
@@ -1100,6 +1103,7 @@ The result of the expression is interpreted as a condition.
 
 * a value other than zero is considered \"true\""""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.ConditionByFormula.bindingTime)
 	_valueType=SimpleTypes.String
 
@@ -2073,6 +2077,7 @@ class Documentation(Group.Documentation,Group.ARElement,Group.PackageableElement
 class DocumentationBlock(Group.DocumentationBlock,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This class represents a documentation block. It is made of basic text structure elements which can be displayed in a table cell."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 
 class DocumentationContext(Group.DocumentationContext,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
@@ -2180,6 +2185,7 @@ class EcucChoiceReferenceDef(Group.EcucChoiceReferenceDef,Group.EcucAbstractRefe
 class EcucConditionFormula(Group.EcucConditionFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This formula must yield a boolean expression depending on ecuc queries. Note that the EcucConditionFormula is a mixed string. Therefore, the properties have the upper multiplicity 1."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.String
 
@@ -2340,6 +2346,7 @@ class EcucParamConfContainerDef(Group.EcucParamConfContainerDef,Group.EcucContai
 class EcucParameterDerivationFormula(Group.EcucParameterDerivationFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This formula is intended to specify how an ecu parameter can be derived from other information in the Autosar Templates."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.String
 
@@ -2351,6 +2358,7 @@ class EcucQuery(Group.EcucQuery,Group.Identifiable,Group.MultilanguageReferrable
 class EcucQueryExpression(Group.EcucQueryExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""Defines a query expression to the ECUC Description and output the result as an numerical value. Due to the \"mixedString\" nature of the formula there can be several EcuQueryExpressions used."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.String
 
@@ -2407,6 +2415,7 @@ class EcucValueConfigurationClass(Group.EcucValueConfigurationClass,Group.EcucAb
 class EmphasisText(Group.EmphasisText,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This is an emphasized text. As a compromise it contains some rendering oriented attributes such as color and font."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.EmphasisText.color,Group.EmphasisText.font,Group.EmphasisText.type)
 	_valueType=SimpleTypes.String
 
@@ -2617,12 +2626,14 @@ class FMAttributeValue(Group.FMAttributeValue,Group.ARObject,complexbase.Complex
 class FMConditionByFeaturesAndAttributes(Group.FMConditionByFeaturesAndAttributes,Group.FMFormulaByFeaturesAndAttributes,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""A boolean expression that has the syntax of the AUTOSAR formula language but uses only references to features or feature attributes (not system constants) as operands."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.String
 
 class FMConditionByFeaturesAndSwSystemconsts(Group.FMConditionByFeaturesAndSwSystemconsts,Group.FMFormulaByFeaturesAndSwSystemconsts,Group.SwSystemconstDependentFormula,Group.FormulaExpression,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""A boolean expression that has the syntax of the AUTOSAR formula language and may use references to features or system constants as operands."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.String
 
@@ -2862,6 +2873,7 @@ class FloatValueVariationPoint(Group.FloatValueVariationPoint,Group.AttributeVal
 
 Note that this class might be used in the extended meta-model only"""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.AttributeValueVariationPoint.bindingTime,Group.AttributeValueVariationPoint.blueprintValue,Group.AttributeValueVariationPoint.sd,Group.AttributeValueVariationPoint.shortLabel)
 	_valueType=SimpleTypes.Float
 
@@ -3056,6 +3068,7 @@ class HwPinGroupConnector(Group.HwPinGroupConnector,Group.Describable,Group.AROb
 class HwPinGroupContent(Group.HwPinGroupContent,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class specifies a mixture of hwPins and hwPinGroups."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 
 class HwPortMapping(Group.HwPortMapping,Group.ARObject,complexbase.ComplexTypeBase):
@@ -3235,6 +3248,7 @@ class IndentSample(Group.IndentSample,Group.ARObject,complexbase.ComplexTypeBase
 class IndexEntry(Group.IndexEntry,Group.ARObject,complexbase.IntegerTypeBase,complexbase.MixedStringBase):
 	"""This class represents an index entry."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.Integer
 
@@ -3299,6 +3313,7 @@ class IntegerValueVariationPoint(Group.IntegerValueVariationPoint,Group.Attribut
 
 Note that this class might be used in the extended meta-model only."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.AttributeValueVariationPoint.bindingTime,Group.AttributeValueVariationPoint.blueprintValue,Group.AttributeValueVariationPoint.sd,Group.AttributeValueVariationPoint.shortLabel)
 	_valueType=SimpleTypes.Integer
 
@@ -3445,30 +3460,35 @@ class KeywordSet(Group.KeywordSet,Group.AtpBlueprintable,Group.AtpBlueprint,Grou
 class LLongName(Group.LLongName,Group.MixedContentForLongName,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""MixedContentForLongNames  in one particular language. The language is denoted in the attribute l."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.LanguageSpecific.l)
 	_valueType=SimpleTypes.String
 
 class LOverviewParagraph(Group.LOverviewParagraph,Group.MixedContentForOverviewParagraph,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""MixedContentForOverviewParagraph in one particular language. The language is denoted in the attribute l."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.LanguageSpecific.l)
 	_valueType=SimpleTypes.String
 
 class LParagraph(Group.LParagraph,Group.MixedContentForParagraph,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This is the text for a paragraph in one particular language. The language is denoted in the attribute l."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.LanguageSpecific.l)
 	_valueType=SimpleTypes.String
 
 class LPlainText(Group.LPlainText,Group.MixedContentForPlainText,Group.WhitespaceControlled,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This represents plain string in one particular language. The language is denoted in the attribute l."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.LanguageSpecific.l,Group.WhitespaceControlled.xmlSpace)
 	_valueType=SimpleTypes.String
 
 class LVerbatim(Group.LVerbatim,Group.MixedContentForVerbatim,Group.WhitespaceControlled,Group.LanguageSpecific,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""MixedContentForVerbatim in one particular language. The language is denoted in the attribute l."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.LanguageSpecific.l,Group.WhitespaceControlled.xmlSpace)
 	_valueType=SimpleTypes.String
 
@@ -3532,6 +3552,7 @@ class LimitValueVariationPoint(Group.LimitValueVariationPoint,Group.AbstractNume
 
 Note that the xml.name is \"LIMIT\" for backward compatibility reasons."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.AttributeValueVariationPoint.bindingTime,Group.AttributeValueVariationPoint.blueprintValue,Group.AttributeValueVariationPoint.sd,Group.AttributeValueVariationPoint.shortLabel,Group.LimitValueVariationPoint.intervalType)
 	_valueType=SimpleTypes.Float
 
@@ -4074,6 +4095,7 @@ class NumericalValueVariationPoint(Group.NumericalValueVariationPoint,Group.Abst
 
 Note that this class might be used in the extended meta-model only."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.AttributeValueVariationPoint.bindingTime,Group.AttributeValueVariationPoint.blueprintValue,Group.AttributeValueVariationPoint.sd,Group.AttributeValueVariationPoint.shortLabel)
 	_valueType=SimpleTypes.Numerical
 
@@ -4397,6 +4419,7 @@ class PositiveIntegerValueVariationPoint(Group.PositiveIntegerValueVariationPoin
 
 Note that this class might be used in the extended meta-model only."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.AttributeValueVariationPoint.bindingTime,Group.AttributeValueVariationPoint.blueprintValue,Group.AttributeValueVariationPoint.sd,Group.AttributeValueVariationPoint.shortLabel)
 	_valueType=SimpleTypes.Integer
 
@@ -4652,6 +4675,7 @@ class RtpTp(Group.RtpTp,Group.TransportProtocolConfiguration,Group.ARObject,comp
 class RuleArguments(Group.RuleArguments,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This represents the arguments for a rule-based value specification."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 
 class RuleBasedAxisCont(Group.RuleBasedAxisCont,Group.ARObject,complexbase.ComplexTypeBase):
@@ -4904,12 +4928,14 @@ class SimulatedExecutionTime(Group.SimulatedExecutionTime,Group.ExecutionTime,Gr
 class SingleLanguageLongName(Group.SingleLanguageLongName,Group.MixedContentForLongName,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""SingleLanguageLongName"""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.String
 
 class SingleLanguageUnitNames(Group.SingleLanguageUnitNames,Group.MixedContentForUnitNames,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This represents the ability to express a display name."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.String
 
@@ -5075,6 +5101,7 @@ Use cases:
 class SwDataDependencyArgs(Group.SwDataDependencyArgs,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This element specifies the elements used in a SwDataDependency."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 
 class SwGenericAxisParam(Group.SwGenericAxisParam,Group.ARObject,complexbase.ComplexTypeBase):
@@ -5159,6 +5186,7 @@ In case of multidimensional structures, the values are ordered such that the low
 
 Note that numerical values and textual values should not be mixed."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 
 class SwVariableRefProxy(Group.SwVariableRefProxy,Group.ARObject,complexbase.ComplexTypeBase):
@@ -5386,6 +5414,7 @@ A TDEventOccurrenceExpressionFormula provides the means to express the temporal 
 
 The formal definition of the extended functions (ExtUnaryFunctions) is described in detail in the AUTOSAR Timing Extensions."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.String
 
@@ -5511,6 +5540,7 @@ They also do not appear in the table of content. Topics can be used to produce i
 class TopicContent(Group.TopicContent,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents the content of a topic. It is mainly a documentation block, but can also be a table."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 
 class TpAddress(Group.TpAddress,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
@@ -5728,6 +5758,7 @@ class UnlimitedIntegerValueVariationPoint(Group.UnlimitedIntegerValueVariationPo
 
 Note that this class might be used in the extended meta-model only."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.AttributeValueVariationPoint.bindingTime,Group.AttributeValueVariationPoint.blueprintValue,Group.AttributeValueVariationPoint.sd,Group.AttributeValueVariationPoint.shortLabel)
 	_valueType=SimpleTypes.Integer
 
@@ -5810,6 +5841,7 @@ class ValueGroup(Group.SwValues,Group.ValueGroup,Group.ARObject,complexbase.Comp
 class ValueList(Group.ValueList,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This is a generic list of numerical values."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 
 class VariableAccess(Group.VariableAccess,Group.AtpStructureElement,Group.AtpFeature,Group.AtpClassifier,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
