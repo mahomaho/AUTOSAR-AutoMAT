@@ -7259,7 +7259,7 @@ This primitive is used by the meta-model tools to create the references."""
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,base,index,DEST)
 	_dests={"SO-AD-ROUTING-GROUP":Group.SoAdRoutingGroup}
 
-class _unnamedElementTypeNr2(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr2(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs=()
@@ -16382,7 +16382,7 @@ This primitive is used by the meta-model tools to create the references."""
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,base,index,DEST)
 	_dests={"AR-PACKAGE":Group.ARPackage}
 
-class _unnamedElementTypeNr612(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
+class _unnamedElementTypeNr612(Group.ARObject,complexbase.EnumTypeBase,complexbase.ContainerBase):
 	""
 	_instances=[]
 	_attribs=()

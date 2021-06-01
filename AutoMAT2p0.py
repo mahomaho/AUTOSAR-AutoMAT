@@ -342,7 +342,16 @@ class SimpleType:
 			try:
 				annotation=Annotation(enumeration)
 			except:
-				annotation=None
+				class dummyEnumAnnotation:
+					doc='""'
+					dummyAnnotation=True
+				annotation=dummyEnumAnnotation()
+			if not hasattr(annotation,'name'):
+				annotation.name="dummyAttrib."+enumeration.attrib['value'].replace('-','_')
+				annotation.dummyAnnotation=True
+			if not hasattr(annotation,'elementname'):
+				annotation.elementname=enumeration.attrib['value'].replace('-','_')
+				annotation.dummyAnnotation=True
 			self.enumeration.append((value,annotation))
 	def generate(self):
 		if len(self.enumeration)>0 and self.enumeration[0][1] is not None:
@@ -701,7 +710,10 @@ for t in ComplexType.types.values():
 		t.complementsimple()
 
 for t in SimpleType.types.values():
-	t.generate()
+	try:
+		t.generate()
+	except:
+		raise
 
 for xag,ag in AttributeGroup.types.items():
 	if xag in Group.types:

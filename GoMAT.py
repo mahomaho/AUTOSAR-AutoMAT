@@ -31,9 +31,11 @@ import sys
 import os
 import time
 
-PadLockIcon=QIcon('padlock.svg')
-ErrorIcon=QIcon('error.svg')
-WarnIcon=QIcon('warning.svg')
+gomatpath=os.path.dirname(__file__)
+
+PadLockIcon=QIcon(os.path.join(gomatpath,'padlock.svg'))
+ErrorIcon=QIcon(os.path.join(gomatpath,'error.svg'))
+WarnIcon=QIcon(os.path.join(gomatpath,'warning.svg'))
 
 class TreeDataModel(QAbstractItemModel):
 	enableNonExisting=False
@@ -549,6 +551,7 @@ class MainWindow(QMainWindow):
 		
 		#toolbar
 		toolbar = QToolBar(self)
+		toolbar.setObjectName('toolbar')
 		
 		action_showNonExisting = QAction("show non-existing", toolbar)
 		action_showNonExisting.setCheckable(True)
@@ -675,7 +678,7 @@ QApplication.setApplicationName('GoMAT')
 import ctypes
 myappid = 'GoMAT' # arbitrary string
 ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid) # must tell windows that it should use my app icon and not python icon
-app.setWindowIcon(QIcon('automat.svg'))
+app.setWindowIcon(QIcon(os.path.join(gomatpath,'automat.svg')))
 
 QSettings.setDefaultFormat(QSettings.IniFormat)
 #mainwindow=themain()

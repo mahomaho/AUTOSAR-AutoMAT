@@ -735,7 +735,7 @@ class Element(object):
 			childobj._setxml(xml,self,instance,sort)
 		except:
 			instance.__dict__[self._childname]=ModelNone
-			print(f'Invalid content {xml.text} at {instance.__repr__()}.{self._name}, object will be deleted')
+			print(f'Invalid content {xml.text} at {instance.__str__()}/{self._name}, object will be deleted')
 			xml.getparent().remove(xml)
 	def _appendxml(self,to,other):
 		otherval=other.__dict__[self._childname]
@@ -879,7 +879,7 @@ class Elements(object):
 						childobj._setxml(child,self,instance,sort)
 					except:
 						children.pop()
-						print(f'Invalid content {child.text} at {instance.__repr__()}, object will be deleted')
+						print(f'Invalid content {child.text} at {instance.__str__()}, object will be deleted')
 						child.getparent().remove(child)
 			if sort:
 				self._sortxml(instance)
@@ -892,7 +892,7 @@ class Elements(object):
 				childobj._setxml(xml,self,instance,sort)
 			except:
 				children.pop()
-				print(f'Invalid content  {xml.text} at {instance.__repr__()}, object will be deleted')
+				print(f'Invalid content  {xml.text} at {instance.__str__()}, object will be deleted')
 				xml.getparent().remove(xml)
 
 class Attribute:
