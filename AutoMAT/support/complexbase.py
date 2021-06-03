@@ -245,13 +245,14 @@ class ComplexTypeBase(ContainerBase):
 				me=me._parent
 			element._unsetup(me)
 	def _sortxml(self,xml):
-		order=tuple(self._xmlchildren.keys())
-		def index(val):
-			try:
-				return order.index(no_ns(val.tag))
-			except:
-				return 0
-		xml[:]=sorted(xml,key=index)
+		if not self._atpMixed:
+			order=tuple(self._xmlchildren.keys())
+			def index(val):
+				try:
+					return order.index(no_ns(val.tag))
+				except:
+					return 0
+			xml[:]=sorted(xml,key=index)
 	def _setxml(self,xml,binding,parent,sort=False):
 		self._xml=(xml,)
 		self._binding=binding
@@ -820,13 +821,13 @@ class Elements(object):
 		assert 0,f'Trying to merge unmergeable content'
 	def _key(self,cont):
 		def generator(cont,splitkey):
-			yield type(cont).__name__
 			for key in splitkey:
 				ret=cont
 				for spl in key.split('.'):
 					ret=getattr(ret,spl,ModelNone)
 				yield str(ret.val())
-		return tuple(generator(cont,self._splitkey))
+			yield type(cont).__name__
+		return ','.join(generator(cont,self._splitkey))
 	def _sortxml(self,instance):
 		if isinstance(self._desttype,dict):
 			children=instance.__dict__[self._childname]

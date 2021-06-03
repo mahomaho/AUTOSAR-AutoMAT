@@ -165,3 +165,19 @@ autosar_r4p0.Group.EcucModuleConfigurationValues.validate=validate_EcucModuleCon
 def _validate_EcucDefinitionElement(self,instance):
 	pass
 autosar_r4p0.Group.EcucDefinitionElement._validate=_validate_EcucDefinitionElement
+def _validate_EcucIntegerParamDef(self,instance):
+	val=instance.val()
+	assert isinstance(val,int),f'Value {val} is not a valid integer'
+	assert self.min==None or val >= self.min.val(), f'Value below min {self.min.val()}'
+	assert self.max==None or val <= self.max.val(), f'Value above max {self.max.val()}'
+autosar_r4p0.Group.EcucIntegerParamDef._validate=_validate_EcucIntegerParamDef
+def _validate_EcucFloatParamDef(self,instance):
+	val=instance.val()
+	assert isinstance(val,float),f'Value {val} is not a valid float value'
+	assert self.min==None or val >= self.min.val(), f'Value below min {self.min.val()}'
+	assert self.max==None or val <= self.max.val(), f'Value above max {self.max.val()}'
+autosar_r4p0.Group.EcucFloatParamDef._validate=_validate_EcucFloatParamDef
+def _validate_EcucBooleanParamDef(self,instance):
+	val=instance.val()
+	assert isinstance(val,bool),f'Value {val} is not a valid boolean value'
+autosar_r4p0.Group.EcucBooleanParamDef._validate=_validate_EcucBooleanParamDef

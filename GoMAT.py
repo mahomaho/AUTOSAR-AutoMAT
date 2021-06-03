@@ -552,6 +552,9 @@ class MainWindow(QMainWindow):
 		#toolbar
 		toolbar = QToolBar(self)
 		toolbar.setObjectName('toolbar')
+		action_save = QAction("save", toolbar)
+		action_save.triggered.connect(lambda:autosar.editor().save())
+		toolbar.addAction(action_save)
 		
 		action_showNonExisting = QAction("show non-existing", toolbar)
 		action_showNonExisting.setCheckable(True)

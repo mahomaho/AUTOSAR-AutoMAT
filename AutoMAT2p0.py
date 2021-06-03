@@ -450,9 +450,9 @@ class ComplexType:
 				ret.extend(group.getbaseclasses())
 		return ret
 	def getelements(self):
-		ret=self.elements[:]
+		ret=sorted(self.elements,key=lambda e:(e.annotation.sequenceOffset if hasattr(e,'annotation') and hasattr(e.annotation,'sequenceOffset') else 0,e.xmlname))
 		for base in self.getbaseclasses():
-			ret.extend(Group.types[base].elements)
+			ret.extend(sorted(Group.types[base].elements,key=lambda e:(e.annotation.sequenceOffset if hasattr(e,'annotation') and hasattr(e.annotation,'sequenceOffset') else 0,e.xmlname)))
 		return ret
 	def getattribs(self):
 		attribs={}
@@ -737,8 +737,8 @@ for t in ComplexType.types.values():
 		elist=[]
 		for element in t.getelements():
 			elist.append((element.childref,element.annotation.sequenceOffset))
-		elist.sort(key=lambda e:e[0])
-		elist.sort(key=lambda e:e[1])
+		#elist.sort(key=lambda e:e[0])
+		#elist.sort(key=lambda e:e[1])
 		printer << f'''
 	{t.annotation.name}._xmlchildren={{{','.join((e for (e,idx) in elist))}}}'''
 		printer << f'''
