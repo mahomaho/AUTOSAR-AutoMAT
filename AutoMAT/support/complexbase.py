@@ -523,6 +523,7 @@ class EcucAggregation(Aggregation):
 	def _values_general(self):
 		from .. import autosar_r4p0
 		ret=[]
+		#fixa: finns redan metod, och returnerqa objekt istallet for strangar
 		try:
 			dests=[self._definition.destination.ref()]
 			for dest in dests[:]:
@@ -544,11 +545,9 @@ class EcucAggregation(Aggregation):
 		return [e for e in self._values_general() if e.definition.ref().symbolicNameValue.val()==True]
 	def _values_EcucForeignReferenceDef(self):
 		from .. import autosar_r4p0
-		ret=set()
 		desttypexml=self._definition.destinationType.val()
 		group=autosar_r4p0.EcucReferenceValue.value._desttype._dests.get(desttypexml,None)
-		ret.update(group.instances())
-		return [str(e) for e in ret]
+		return list(group.instances())
 	def _values_EcucInstanceReferenceDef(self):
 		from .. import autosar_r4p0
 		#InstanceRef()
@@ -635,7 +634,7 @@ class EcucAggregation(Aggregation):
 							self.regex=regex
 						elif self._definition.regularExpression!=None:
 							def regex(self):
-								return str(self._definition.regularExpression)
+								return self._definition.regularExpression.val()
 							self.regex=types.MethodType(regex, self)
 				else:
 					raise AssertionError('Automat error')

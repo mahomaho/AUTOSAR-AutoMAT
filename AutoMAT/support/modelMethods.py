@@ -16,6 +16,7 @@
 
 from AutoMAT import *
 from .support import *
+import re
 
 def __repr__EcucParameterValue_EcucAbstractReferenceValue(self):
 	binding=self.ecucBinding()
@@ -179,5 +180,33 @@ def _validate_EcucFloatParamDef(self,instance):
 autosar_r4p0.Group.EcucFloatParamDef._validate=_validate_EcucFloatParamDef
 def _validate_EcucBooleanParamDef(self,instance):
 	val=instance.val()
-	assert isinstance(val,bool),f'Value {val} is not a valid boolean value'
+	assert isinstance(val,int) and int(val) in (0,1),f'Value {val} is not a valid boolean value'
 autosar_r4p0.Group.EcucBooleanParamDef._validate=_validate_EcucBooleanParamDef
+def _validate_EcucEnumerationParamDef(self,instance):
+	val=instance.val()
+	assert val in self.literal.shortName.val(), f'Value {val} not in valid range'
+autosar_r4p0.Group.EcucEnumerationParamDef._validate=_validate_EcucEnumerationParamDef
+def _validate_EcucLinkerSymbolDef(self,instance):
+	val=instance.val()
+	pattern='[a-zA-Z][a-zA-Z0-9_.$%]{0,254}'
+	assert re.fullmatch(pattern, val), f'Value {val} does not fulfill regex {pattern}'
+autosar_r4p0.Group.EcucLinkerSymbolDef._validate=_validate_EcucLinkerSymbolDef
+def _validate_EcucFunctionNameDef(self,instance):
+	val=instance.val()
+	pattern='[a-zA-Z_][a-zA-Z0-9_]*'
+	assert re.fullmatch(pattern, val), f'Value {val} does not fulfill regex {pattern}'
+autosar_r4p0.Group.EcucFunctionNameDef._validate=_validate_EcucFunctionNameDef
+def _validate_EcucStringParamDef_EcucMultilineStringParamDef(self,instance):
+	val=instance.val()
+	assert isinstance(val,str),f'Value {val} is not a valid string'
+	pattern=self.regularExpression.val()
+	if pattern!=None:
+		assert re.fullmatch(pattern, val), f'Value {val} does not fulfill regex {pattern}'
+autosar_r4p0.Group.EcucStringParamDef._validate=_validate_EcucStringParamDef_EcucMultilineStringParamDef
+autosar_r4p0.Group.EcucMultilineStringParamDef._validate=_validate_EcucStringParamDef_EcucMultilineStringParamDef
+def _validate_EcucAbstractReferenceDef(self,instance):
+	val=default(None).instance.ref()
+	assert val!=None,f'referred object {instance.val()} not in loaded model'
+	values=support.complexbase.EcucAggregation(instance.parent(),self).values()
+	assert val in values, f'referred object not in valid list {[str(e) for e in values]}'
+autosar_r4p0.Group.EcucAbstractReferenceDef._validate=_validate_EcucAbstractReferenceDef
