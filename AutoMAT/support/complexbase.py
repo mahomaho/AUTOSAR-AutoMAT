@@ -707,7 +707,7 @@ class EcucList(ElementList):
 	
 class Element(object):
 	_numInstancesMax=1
-	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_xmlname','_desttype','_childname','_sequenceOffset','__doc__')
+	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_xmlname','_desttype','_childname','__doc__')
 	def _setup(self,parent):
 		child=parent.__dict__[self._childname]
 		if child is not ModelNone:
@@ -716,7 +716,7 @@ class Element(object):
 		child=parent.__dict__[self._childname]
 		if child!=ModelNone:
 			child._unsetup()
-	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,xmlname,desttype,childname,sequenceOffset,doc):
+	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,xmlname,desttype,childname,doc):
 		self._parenttype=parenttype
 		self._name=name
 		self._property=property
@@ -726,7 +726,6 @@ class Element(object):
 		self._xmlname        =xmlname
 		self._desttype       =desttype
 		self._childname=childname
-		self._sequenceOffset =sequenceOffset
 		self.__doc__=doc
 	def _setxml(self,instance,xml,sort):
 		childobj=self._desttype()
@@ -772,8 +771,8 @@ class Element(object):
 		raise AttributeError() # to make it a data descriptor
 
 class Elements(object):
-	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_xmlname','_desttype','_childname','_sequenceOffset','__doc__')
-	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,numInstancesMax,xmlname,childtypes,childname,sequenceOffset,doc):
+	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_xmlname','_desttype','_childname','__doc__')
+	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,numInstancesMax,xmlname,childtypes,childname,doc):
 		self._parenttype=parenttype
 		self._name=name
 		self._property=property
@@ -784,7 +783,6 @@ class Elements(object):
 		self._xmlname=xmlname
 		self._desttype=childtypes
 		self._childname=childname
-		self._sequenceOffset=sequenceOffset
 		self.__doc__=doc
 	def _setup(self,parent):
 		children=parent.__dict__[self._childname]

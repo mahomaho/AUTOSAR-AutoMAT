@@ -428,12 +428,14 @@ class Delegate(QStyledItemDelegate):
 		else:
 			val=editor.text()
 		if node.type==1:
-			setattr(node.model.editor(),node.element.name(),val)
-			node.model=getattr(node.model,node.element.name())
+			if node.element.upperMultiplicity()==1:
+				setattr(node.model.editor(),node.element.name(),val)
+				node.model=getattr(node.model,node.element.name())
+			else:
+				node.model=node.model.editor().append(val).model()
 			node.type=2
 		else:
-			setattr(node.parent.model.editor(),node.element.name(),val)
-			node.model=getattr(node.parent.model,node.element.name())
+			node.model.editor().set(val)
 		#from enum import Enum
 		#if issubclass(node.model.valuetype(),Enum):
 		#	val=getattr(node.model.valuetype(),editor.currentText())
