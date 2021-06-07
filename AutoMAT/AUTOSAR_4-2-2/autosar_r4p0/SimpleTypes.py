@@ -3869,7 +3869,7 @@ old_value: last value of the message (initialized with the initial value of the 
 new_value: current value of the message"""
 	maskedNewEqualsX = 'MASKED-NEW-EQUALS-X', """Pass messages whose masked value is equal to a specific value x
 
-(new_value&amp;mask) == x
+(new_value&mask) == x
 new_value: current value of the message"""
 	never = 'NEVER', """The filter removes all messages."""
 	newIsOutside = 'NEW-IS-OUTSIDE', """Pass a message if its value is outside a predefined boundary.
@@ -4956,7 +4956,7 @@ class SOMEIPMessageTypeEnum(simplebase.Enum):
 	error = 'ERROR', """The response containing an error."""
 	notification = 'NOTIFICATION', """A request of a notification expecting no response."""
 	request = 'REQUEST', """A request expecting a response."""
-	requestNoReturn = 'REQUEST-NO-RETURN', """A fire&amp;forget request."""
+	requestNoReturn = 'REQUEST-NO-RETURN', """A fire&forget request."""
 	response = 'RESPONSE', """The response message."""
 
 class SOMEIPTransformerSessionHandlingEnum(simplebase.Enum):

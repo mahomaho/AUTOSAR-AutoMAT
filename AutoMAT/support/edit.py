@@ -331,10 +331,11 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 			raise AssertionError('automat error')
 		if newdef.upperMultiplicity.val()==1:
 			# add or use first with correct definition
-			newcont=next((e for e in ret if e.definition!=None and e.definition.ref()==newdef),None)
+			newcont=next((e for e in ret.model() if e.definition!=None and e.definition.ref()==newdef),None)
 			if newcont is None:
-				newcont=ret.append()
-			ret=newcont
+				ret=ret.append()
+			else:
+				ret=newcont.editor(file=selectedFile)
 		else:
 			# add one container
 			ret=ret.append()
@@ -393,7 +394,9 @@ def _createchild_EcucList(self,selectedFile,val=None):
 		assert len(self)<default(math.inf)._def.upperMultiplicity.val(),'upperMultiplicity already reached'
 		return self._instance._createchild(_def.shortName.val(),selectedFile,val)
 	else:
-		todo
+		_def=self._definition
+		assert len(self)<default(math.inf)._def.upperMultiplicity.val(),'upperMultiplicity already reached'
+		return self._instance._createchild(_def.shortName.val(),selectedFile,val)
 EcucList._createchild=_createchild_EcucList
 
 class Editor(object):
@@ -621,6 +624,7 @@ class Editor(object):
 	def readonly(self):
 		filenames=set((xml.base for cont in self._instance for xml in cont._xml))
 		for filename in filenames:
+			filename=filename.removeprefix('file:/')
 			if fileH.get(filename).readonly():
 				return True
 		return False

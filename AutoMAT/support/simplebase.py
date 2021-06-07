@@ -16,6 +16,7 @@
 
 import enum
 import re
+import math
 
 class SimpleStringSelectionElement(str):
 	__slots__=()
@@ -55,6 +56,10 @@ class SimpleUnlimitedFloatElement(float):
 	@classmethod
 	def _validate(cls,val):
 		float(val)
+	def __repr__(self):
+		if math.isnan(self):
+			return 'NaN'
+		return float.__repr__(self).upper()
 	
 class SimpleStringElement(str):
 	__slots__=()
@@ -98,6 +103,10 @@ class SimpleFloatElement(float):
 	def __init__(self,val):
 		if isinstance(val, str):
 			assert re.fullmatch(self._regex,val), f'"{val}" does not fulfill regular expression ("{self._regex}")'
+	def __repr__(self):
+		if math.isnan(self):
+			return 'NaN'
+		return float.__repr__(self).upper()
 	@classmethod
 	def valuetype(cls):
 		return float
@@ -108,14 +117,19 @@ class SimpleFloatElement(float):
 class SimpleNumericalElement(float):
 	__slots__=('_valtype',)
 	def __repr__(self):
-		return repr(self._valtype(self))
+		if self._valtype is float:
+			if math.isnan(self):
+				return 'NaN'
+			return float.__repr__(self).upper()
+		return int(self).__repr__()
 	@property
 	def __class__(self):
-		if self._valtype==int:
+		if self._valtype is int:
 			return SimpleIntegerElement
 		return SimpleFloatElement
 	def __new__(cls, val):
 		if isinstance(val, str):
+			assert re.fullmatch(cls._regex,val), f'"{val}" does not fulfill regular expression ("{cls._regex}")'		
 			val=eval(val,{'true':True,'TRUE':True,'false':False,'FALSE':False},{})
 		if isinstance(val,int):
 			valtype=int
@@ -126,9 +140,6 @@ class SimpleNumericalElement(float):
 		self=float.__new__(cls,val)
 		self._valtype=valtype
 		return self
-	def __init__(self,val):
-		if isinstance(val, str):
-			assert re.fullmatch(self._regex,val), f'"{val}" does not fulfill regular expression ("{self._regex}")'		
 	@classmethod
 	def valuetype(cls):
 		return self._valtype

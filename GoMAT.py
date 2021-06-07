@@ -39,7 +39,7 @@ WarnIcon=QIcon(os.path.join(gomatpath,'warning.svg'))
 
 class TreeDataModel(QAbstractItemModel):
 	enableNonExisting=False
-	def existing_changed(self,show):
+	def existing_changed(self,show,modelView):
 		self.beginResetModel()
 		self.TreeNode.showNonExisting=show
 		for e in self._root:
@@ -47,7 +47,10 @@ class TreeDataModel(QAbstractItemModel):
 				del e._subnodes
 		#self.setRoot(autosar)
 		self.endResetModel()
-	def bswMode_changed(self,bswMode):
+		for i in range(0,self.rowCount(QModelIndex())):
+			modelView.setExpanded(self.index(i, 0, QModelIndex()),True)
+
+	def bswMode_changed(self,bswMode,modelView):
 		self.beginResetModel()
 		self.TreeNode.bswMode=bswMode
 		for e in self._root:
@@ -55,7 +58,9 @@ class TreeDataModel(QAbstractItemModel):
 				del e._subnodes
 		#self.setRoot(autosar)
 		self.endResetModel()
-	def showAttributes_changed(self,show):
+		for i in range(0,self.rowCount(QModelIndex())):
+			modelView.setExpanded(self.index(i, 0, QModelIndex()),True)
+	def showAttributes_changed(self,show,modelView):
 		self.beginResetModel()
 		self.TreeNode.showAttributes=show
 		for e in self._root:
@@ -63,6 +68,8 @@ class TreeDataModel(QAbstractItemModel):
 				del e._subnodes
 		#self.setRoot(autosar)
 		self.endResetModel()
+		for i in range(0,self.rowCount(QModelIndex())):
+			modelView.setExpanded(self.index(i, 0, QModelIndex()),True)
 	class TreeNode:
 		modelValues=False
 		modelContainers=True
@@ -147,10 +154,8 @@ class TreeDataModel(QAbstractItemModel):
 			ret=[]
 			if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
 				aggregations=self.model.ecucAggregations()
-				if isinstance(self.model.definition.ref(),(autosar_r4p0.Group.EcucChoiceContainerDef,autosar_r4p0.Group.EcucChoiceReferenceDef)):
-					res=next(iter(aggregation for aggregation in aggregations if next(iter(aggregation),None) is not None),None)
-					if res is not None:
-						aggregations=res
+				if isinstance(self.model.definition.ref(),autosar_r4p0.Group.EcucChoiceContainerDef) and len(self.model.subContainer)>0:
+					return ()
 			else:
 				aggregations=self.model.aggregations()
 			for aggregation in aggregations:
@@ -259,6 +264,13 @@ class TreeDataModel(QAbstractItemModel):
 		if node is None:
 			return len(self._root)
 		return len(node.subnodes)
+	def hasChildren(self, parent):
+		node=parent.internalPointer()
+		if node is None:
+			return len(self._root)
+		if len(node.subnodes)>0 or node.type==3:
+			return True
+		return False
 	def columnCount(self,parent):
 		return 4
 	def headerData(self,section, orientation,role):
@@ -277,7 +289,7 @@ class TreeDataModel(QAbstractItemModel):
 	def flags(self,index):
 		node=index.internalPointer()
 		ret=Qt.ItemIsSelectable
-		if not (node.type==1 and not self.enableNonExisting or node.type==3 and len(node.subnodes)==0):
+		if not (node.type==1 and not self.enableNonExisting):# or node.type==3 and len(node.subnodes)==0):
 			ret |= Qt.ItemIsEnabled
 		if index.column()==1:
 			if node.type!=0 and node.isProperty and not (node.model.editor().readonly() if not isinstance(node.model,support.complexbase.DefaultValueType) else node.model.parent().editor().readonly()):
@@ -298,8 +310,8 @@ class TreeDataModel(QAbstractItemModel):
 			if index.column()==1 and isinstance(node.model,support.complexbase.DefaultValueType):
 				font=QFont()
 				font.setItalic(True)
+				font.setWeight(QFont.Weight.Thin)
 				return font
-				
 		if role in (Qt.WhatsThisRole,Qt.ToolTipRole) and node.type!=0:
 			ret=None
 			if isinstance(node.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.TreeNode.bswMode:
@@ -360,7 +372,10 @@ class TreeDataModel(QAbstractItemModel):
 		if index.column() == 1:
 			if node.isProperty:
 				if node.type==2:
-					return str(node.model.val())
+					obj=node.model
+					if isinstance(obj,support.complexbase.DefaultValueType):
+						return '<DEFAULT> '+str(obj.val())
+					return str(obj.val())
 				elif node.type==1:
 					return '-'
 			return None
@@ -388,6 +403,8 @@ class Delegate(QStyledItemDelegate):
 		#self.parent().setCurrentIndex(index)
 		self.commitData.emit(editor)
 		self.closeEditor.emit(editor)
+	def destroyEditor(self,editor, index):
+		node=index.internalPointer()
 	def createEditor(self, parent, option, index):
 		node=index.internalPointer()
 		if hasattr(node.element,'values'):
@@ -433,6 +450,8 @@ class Delegate(QStyledItemDelegate):
 			val=editor.currentText()
 		else:
 			val=editor.text()
+			if hasattr(node.element,'valuetype'):
+				val=node.element.valuetype()(val)
 		if node.type==1:
 			if node.element.upperMultiplicity()==1:
 				setattr(node.model.editor(),node.element.name(),val)
@@ -457,6 +476,15 @@ class Delegate(QStyledItemDelegate):
 	
 class ModelTree(QTreeView):
 	_refModel=None
+
+	def onExpanded(self,index):
+		node=index.internalPointer()
+		if node.type!=3:
+			for i in range(0,self.datamodel.rowCount(index)):
+				idx=self.datamodel.index(i, 0, index)
+				if idx.internalPointer().type==3:
+					self.setExpanded(idx,True)
+		pass	
 	def __init__(self,dataModel):
 		super().__init__()
 		self.datamodel=dataModel
@@ -465,7 +493,8 @@ class ModelTree(QTreeView):
 		self.setItemDelegate(self.delegate)
 		self.setEditTriggers(QTreeView.EditTrigger.DoubleClicked | QTreeView.EditTrigger.SelectedClicked | QTreeView.EditTrigger.AnyKeyPressed)
 		self.doubleClicked.connect(self.isDoubleClicked)
-		
+		self.expanded.connect(self.onExpanded)
+
 	def isDoubleClicked(self,idx):
 		node=idx.internalPointer()
 		if idx.column()!=0 or node.type!=1 or node.isProperty:
@@ -637,16 +666,16 @@ class MainWindow(QMainWindow):
 		self.restoreState(settings.value("windowState",self.saveState()))
 		
 		settings.endGroup()
-		action_showNonExisting.triggered.connect(lambda:self.mergedModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked()))
-		self.mergedModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked())
-		action_showNonExisting.triggered.connect(lambda:self.bswModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked()))
-		self.bswModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked())
-		action_bswMode.triggered.connect(lambda:self.mergedModelView.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked()))
-		self.mergedModelView.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked())
-		action_showAttributes.triggered.connect(lambda:self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked()))
-		self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked())
-		action_showAttributes.triggered.connect(lambda:self.bswModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked()))
-		self.bswModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked())
+		action_showNonExisting.triggered.connect(lambda:self.mergedModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked(),self.mergedModelView.widget))
+		self.mergedModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked(),self.mergedModelView.widget)
+		action_showNonExisting.triggered.connect(lambda:self.bswModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked(),self.bswModelView.widget))
+		self.bswModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked(),self.bswModelView.widget)
+		action_bswMode.triggered.connect(lambda:self.mergedModelView.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked(),self.mergedModelView.widget))
+		self.mergedModelView.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked(),self.mergedModelView.widget)
+		action_showAttributes.triggered.connect(lambda:self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.mergedModelView.widget))
+		self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.mergedModelView.widget)
+		action_showAttributes.triggered.connect(lambda:self.bswModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.bswModelView.widget))
+		self.bswModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.bswModelView.widget)
 		#self.existing_changed()
 				
 	def closeEvent(self, *args, **kwargs):

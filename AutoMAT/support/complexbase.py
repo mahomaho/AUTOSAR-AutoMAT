@@ -152,13 +152,13 @@ This primitive is used by the meta-model tools to create the references."""
 	def _setup(self):
 		self._instances.append(self)
 		try:
-			self._dests[self.DEST]._references[self._valuepath()].append(self)
+			self._dests[self.DEST.value]._references[self._valuepath()].append(self)
 		except:
 			pass
 	def _unsetup(self):
 		self._instances.remove(self)
 		try:
-			self._dests[self.DEST]._references[self._valuepath()].remove(self)
+			self._dests[self.DEST.value]._references[self._valuepath()].remove(self)
 		except:
 			pass
 	def _valuepath(self):
@@ -169,7 +169,10 @@ This primitive is used by the meta-model tools to create the references."""
 		return 'autosar'+cont.replace('/','.')
 	def ref(self):
 		from .. import autosar
-		return functools.reduce(getattr,self.val().split('/')[1:],autosar)
+		try:
+			return functools.reduce(getattr,self.val().split('/')[1:],autosar)
+		except:
+			return ModelNone
 
 class EnumTypeBase(ValueTypeBase):
 	_basetype=str
@@ -533,12 +536,16 @@ class EcucAggregation(Aggregation):
 					path.append(module.shortName.val())
 					module=module.parent()
 				refined=module.references().parent().select.findall(lambda e: type(e) is autosar_r4p0.EcucModuleDef)
-				pathreversed=path.__reversed__()
+				pathreversed=tuple(path.__reversed__())
 				refined=refined.select.foreach(lambda e:functools.reduce(getattr,pathreversed,e))
+				dests.extend(refined)
 			
 			for d in dests:
-				a=d.references().parent().select.findall(lambda e: isinstance(e,autosar_r4p0.Group.EcucContainerValue))
-				ret.extend(a.select.foreach(lambda e:repr(e)[7:].replace('.','/')))
+				try:
+					a=d.references().parent().select.findall(lambda e: isinstance(e,autosar_r4p0.Group.EcucIndexableValue))
+					ret.extend(a)
+				except:
+					pass
 		except:pass
 		return ret
 	def _values_EcucSymbolicNameReferenceDef(self):
@@ -642,7 +649,7 @@ class EcucAggregation(Aggregation):
 	def __getattr__(self,val):
 		ModelList.__getattr__(self, val)	
 	def validate(self):
-		assert self._definition!=None,'missing definition'
+		assert self._definition!=None,'missing or not loaded module definition'
 		mult=len(self)
 		assert self.lowerMultiplicity()<=mult, 'multiplicity low'
 		assert mult<=self.upperMultiplicity(), 'multiplicity to high'

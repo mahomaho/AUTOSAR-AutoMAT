@@ -19,11 +19,14 @@ from .support import *
 import re
 
 def __repr__EcucParameterValue_EcucAbstractReferenceValue(self):
-	binding=self.ecucBinding()
-	ret=self.parent().__repr__()+'.'+binding.name()
-	if self.ecucBinding().upperMultiplicity()>1:
-		return ret+f'[{binding.index(self)}]'
-	return ret
+	try:
+		binding=self.ecucBinding()
+		ret=self.parent().__repr__()+'.'+binding.name()
+		if self.ecucBinding().upperMultiplicity()>1:
+			return ret+f'[{binding.index(self)}]'
+		return ret
+	except:
+		return self.parent().__repr__()+'.'+self.definition.val().rsplit('/',1)[-1]
 autosar_r4p0.Group.EcucAbstractReferenceValue.__repr__=__repr__EcucParameterValue_EcucAbstractReferenceValue
 autosar_r4p0.Group.EcucParameterValue.__repr__=__repr__EcucParameterValue_EcucAbstractReferenceValue
 
@@ -115,7 +118,6 @@ def ecucAggregations_EcucContainerValue(self):
 		ret.extend([support.complexbase.EcucAggregation(self,d) for d in definition.reference])
 	ret.sort(key=lambda e:e.name())
 	return ret
-	
 autosar_r4p0.Group.EcucContainerValue.ecucAggregations=ecucAggregations_EcucContainerValue
 
 def ecucAggregations_EcucModuleConfigurationValues(self):
@@ -128,6 +130,14 @@ autosar_r4p0.Group.EcucModuleConfigurationValues.ecucAggregations=ecucAggregatio
 def ecucBinding_EcucIndexableValue(self):
 	return support.complexbase.EcucAggregation(self.parent(),self.definition.ref())
 autosar_r4p0.Group.EcucIndexableValue.ecucBinding=ecucBinding_EcucIndexableValue
+
+def module_EcucIndexableValue_EcucContainerValue(self):
+	parent=self.parent()
+	while not isinstance(parent,autosar_r4p0.EcucModuleConfigurationValues):
+		parent=parent.parent()
+	return parent
+autosar_r4p0.Group.EcucIndexableValue.module=module_EcucIndexableValue_EcucContainerValue
+autosar_r4p0.Group.EcucContainerValue.module=module_EcucIndexableValue_EcucContainerValue
 
 def val_LimitValueVariationPoint(self):
 	val=super(autosar_r4p0.Group.LimitValueVariationPoint,self).val()
@@ -207,8 +217,13 @@ def _validate_EcucStringParamDef_EcucMultilineStringParamDef(self,instance):
 autosar_r4p0.Group.EcucStringParamDef._validate=_validate_EcucStringParamDef_EcucMultilineStringParamDef
 autosar_r4p0.Group.EcucMultilineStringParamDef._validate=_validate_EcucStringParamDef_EcucMultilineStringParamDef
 def _validate_EcucAbstractReferenceDef(self,instance):
-	val=default(None).instance.ref()
+	val=instance.ref()
 	assert val!=None,f'referred object {instance.val()} not in loaded model'
 	values=support.complexbase.EcucAggregation(instance.parent(),self).values()
 	assert val in values, f'referred object not in valid list {[str(e) for e in values]}'
 autosar_r4p0.Group.EcucAbstractReferenceDef._validate=_validate_EcucAbstractReferenceDef
+def _validate_EcucChoiceContainerDef(self,instance):
+	numchilds=len(instance.subContainer)
+	assert numchilds>0,'Missing subcontainer for choice element'
+	assert numchilds<=1,'Only one subcontainer allowed for choice container'
+autosar_r4p0.Group.EcucChoiceContainerDef._validate=_validate_EcucChoiceContainerDef

@@ -235,10 +235,20 @@ class ModelList:
 	def __len__(self):
 		return sum(1 for _ in self.__iter__())
 	def __contains__(self,val):
-		vals=tuple(self.__iter__())
-		return val in vals
+		try:
+			next((e for e in self if e==val))
+			return True
+		except:
+			return False
 	def __bool__(self):
 		return next(self.__iter__(),None) is not None
+	def __add__(self,other):
+		def generator():
+			for a in self._g():
+				yield a
+			for a in other:
+				yield a
+		return ModelList(generator)
 	def __getattr__(self,val):
 		first=next(self.__iter__(),None)
 		if first is None:
