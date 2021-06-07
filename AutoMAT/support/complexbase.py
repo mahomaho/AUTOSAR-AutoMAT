@@ -646,7 +646,31 @@ class EcucAggregation(Aggregation):
 		mult=len(self)
 		assert self.lowerMultiplicity()<=mult, 'multiplicity low'
 		assert mult<=self.upperMultiplicity(), 'multiplicity to high'
-	
+
+class DefaultValueType():
+	def __init__(self,parent,definition):
+		self._parent=parent
+		self._def=definition
+	def val(self):
+		return self._def.defaultValue.val()
+	def parent(self):
+		return self._parent
+	@property
+	def definition(self):
+		return self._def
+	def validate(self):
+		pass
+	def editor(self,*args,**kwargs):
+		name=self._def.shortName.val()
+		setattr(self._parent.editor(*args,**kwargs),name,self.val())
+		return getattr(self._parent,name).editor(*args,**kwargs)
+	def model(self):
+		return self
+	def __repr__(self):
+		return repr(self._parent)+'.'+self._def.shortName.val()
+	def __str__(self):
+		return repr(self._parent)+'/'+self._def.shortName.val()
+
 class ElementList(ModelList):
 	_selected=None
 	def __dir__(self):

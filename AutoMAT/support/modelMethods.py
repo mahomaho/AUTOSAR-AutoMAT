@@ -75,6 +75,8 @@ def __getattr__EcucModuleConfigurationValues_EcucContainerValue(self,name):
 				try:
 					return next((child for child in self._children if isinstance(child,autosar_r4p0.Group.EcucIndexableValue) and child.definition.ref() is pdef))
 				except:
+					if pdef.lowerMultiplicity.val()==1 and hasattr(pdef,'defaultValue') and pdef.defaultValue!=None:
+						return support.complexbase.DefaultValueType(self,pdef)
 					return ModelNone
 			else:
 				def generator():

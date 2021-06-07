@@ -109,7 +109,8 @@ class TreeDataModel(QAbstractItemModel):
 					if child.isProperty() and not self.modelValues or not child.isProperty() and not self.modelContainers:
 						continue
 					if child.upperMultiplicity() == 1:
-						if next(child.__iter__(),None) is None: # check if empty list
+						obj=getattr(self.model,child.name())
+						if obj==None: # check if empty list
 							if not self.showNonExisting:
 								continue
 							# this is a single container non existing
@@ -118,7 +119,7 @@ class TreeDataModel(QAbstractItemModel):
 							t._subnodes=[]
 						else:
 							# this is a single container existing
-							t=self.__class__(self,len(self._subnodes),next(child.__iter__()))
+							t=self.__class__(self,len(self._subnodes),obj)
 							t.type=2
 					else:
 						if next(child.__iter__(),None) is None and not self.showNonExisting: # check if empty list
@@ -279,7 +280,7 @@ class TreeDataModel(QAbstractItemModel):
 		if not (node.type==1 and not self.enableNonExisting or node.type==3 and len(node.subnodes)==0):
 			ret |= Qt.ItemIsEnabled
 		if index.column()==1:
-			if node.type!=0 and node.isProperty and not node.model.editor().readonly():
+			if node.type!=0 and node.isProperty and not (node.model.editor().readonly() if not isinstance(node.model,support.complexbase.DefaultValueType) else node.model.parent().editor().readonly()):
 				return ret | Qt.ItemIsEditable
 		return ret
 	def data(self,index, role):
@@ -294,6 +295,11 @@ class TreeDataModel(QAbstractItemModel):
 					pass
 					#font.setBold(True)
 				return font
+			if index.column()==1 and isinstance(node.model,support.complexbase.DefaultValueType):
+				font=QFont()
+				font.setItalic(True)
+				return font
+				
 		if role in (Qt.WhatsThisRole,Qt.ToolTipRole) and node.type!=0:
 			ret=None
 			if isinstance(node.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.TreeNode.bswMode:
@@ -334,7 +340,7 @@ class TreeDataModel(QAbstractItemModel):
 						node.model.validate()
 				except AssertionError as e:
 					return ErrorIcon					
-				if node.model.editor().readonly():
+				if (node.model.editor().readonly() if not isinstance(node.model,support.complexbase.DefaultValueType) else node.model.parent().editor().readonly()):
 					return PadLockIcon
 			return None
 		if role!=Qt.DisplayRole:
@@ -435,7 +441,9 @@ class Delegate(QStyledItemDelegate):
 				node.model=node.model.editor().append(val).model()
 			node.type=2
 		else:
-			node.model.editor().set(val)
+			editor=node.model.editor()
+			editor.set(val)
+			node.model=editor.model()
 		#from enum import Enum
 		#if issubclass(node.model.valuetype(),Enum):
 		#	val=getattr(node.model.valuetype(),editor.currentText())

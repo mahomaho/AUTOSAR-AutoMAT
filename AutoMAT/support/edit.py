@@ -329,9 +329,12 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 			ret=ret.parameterValue.EcucNumericalParamValue
 		else:
 			raise AssertionError('automat error')
-		if newdef.upperMultiplicity==1:
+		if newdef.upperMultiplicity.val()==1:
 			# add or use first with correct definition
-			ret=next((e for e in ret if e.definition!=None and e.definition.ref()==newdef),ret.append())
+			newcont=next((e for e in ret if e.definition!=None and e.definition.ref()==newdef),None)
+			if newcont is None:
+				newcont=ret.append()
+			ret=newcont
 		else:
 			# add one container
 			ret=ret.append()
@@ -506,7 +509,7 @@ class Editor(object):
 				fileH.modified(xml.base)
 			return
 		res=getattr(self._instance,name)
-		if res==None:
+		if res==None or isinstance(res,DefaultValueType):
 			self._instance._createchild(name,self._file, value)
 		else:
 			Editor(res,self._file,self._undo).set(value)
