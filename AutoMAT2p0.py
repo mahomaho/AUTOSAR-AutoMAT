@@ -22,6 +22,8 @@ import keyword
 import math
 import io
 
+schemafile='AutoMAT/AUTOSAR_00049/AUTOSAR_00049.xsd'
+schemafile='AutoMAT/AUTOSAR_00046/AUTOSAR_00046.xsd'
 schemafile='AutoMAT/AUTOSAR_4-2-2/AUTOSAR_4-2-2.xsd'
 
 tree = ET.parse(schemafile)
