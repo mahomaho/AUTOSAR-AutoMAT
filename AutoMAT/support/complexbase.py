@@ -609,6 +609,10 @@ class EcucAggregation(Aggregation):
 				def valuetype():
 					return str
 			else:
+				#if definition.defaultValue != None:
+				def defaultValue(self):
+					return self._definition.defaultValue.val()
+				self.defaultValue=types.MethodType(defaultValue, self)
 				if deftype is autosar_r4p0.EcucBooleanParamDef:
 					def valuetype():
 						return bool
@@ -714,6 +718,9 @@ class ElementList(ModelList):
 		return self.binding().validate()
 
 class EcucList(ElementList):
+	def __dir__(self):
+		ret=ModelList.__dir__(self)
+		return ret
 	def __init__(self,generator,instance,definition):
 		ModelList.__init__(self,generator)
 		self._instance=instance

@@ -99,6 +99,13 @@ class TreeDataModel(QAbstractItemModel):
 					t.element=self.element
 					t.isProperty=self.isProperty
 					self._subnodes.append(t)
+				if self.isProperty and self.showNonExisting:
+					t=self.__class__(self,len(self._subnodes),self.model)
+					t.type=1
+					t.element=self.element
+					t.isProperty=self.isProperty
+					self._subnodes.append(t)					
+				
 			elif not isinstance(self.model,(support.complexbase.ContainerBase,support.complexbase.ValueTypeBase)):
 				self._subnodes=[]
 			else:
@@ -368,7 +375,7 @@ class TreeDataModel(QAbstractItemModel):
 				return node.element.name()
 			elif node.type==3:
 				name=node.element.name()
-				return name+('s[' if name[-1]!='s' else 'es[')+str(len(node.subnodes))+']'
+				return name+('s[' if name[-1]!='s' else 'es[')+str(sum(1 for e in node.subnodes if e.type!=1))+']'
 		if index.column() == 1:
 			if node.isProperty:
 				if node.type==2:
@@ -434,14 +441,18 @@ class Delegate(QStyledItemDelegate):
 		return ret
 	def setEditorData(self, editor, index):
 		node=index.internalPointer()
+		val=None
 		if node.type==1:
 			# non existent
-			pass
+			if hasattr(node.element,'defaultValue'):
+				val=node.element.defaultValue()
 		else:
+			val=node.model.val()
+		if val != None:
 			if hasattr(editor,'setCurrentText'):
-				editor.setCurrentText(str(node.model.val()))
+				editor.setCurrentText(str(val))
 			else:
-				editor.setText(str(node.model.val()))
+				editor.setText(str(val))
 		if isinstance(editor,QComboBox):
 			editor.showPopup()
 	def setModelData(self, editor, model, index):
@@ -457,7 +468,15 @@ class Delegate(QStyledItemDelegate):
 				setattr(node.model.editor(),node.element.name(),val)
 				node.model=getattr(node.model,node.element.name())
 			else:
-				node.model=node.model.editor().append(val).model()
+				row=len(node.parent._subnodes)
+				t=node.__class__(node.parent,row,node.model)
+				t.type=node.type
+				t.element=node.element
+				t.isProperty=node.isProperty
+				node.model=getattr(node.model.editor(),node.element.name()).append(val).model()
+				model.beginInsertRows(index.parent(),row,row)
+				node.parent._subnodes.append(t)
+				model.endInsertRows()
 			node.type=2
 		else:
 			editor=node.model.editor()
@@ -561,6 +580,8 @@ class ModelTree(QTreeView):
 				self._refModel.setRoot([])
 				self._refModel._widget.setWindowTitle(f'properties')
 			self._refModel.endResetModel()
+			for i in range(0,self._refModel.rowCount(QModelIndex())):
+				self._refModel._widget.widget.setExpanded(self._refModel.index(i, 0, QModelIndex()),True)
 		e=current.internalPointer()
 		#self._parent._propertywindow._itemmodel.beginResetModel()
 		#self._parent._propertywindow._itemmodel._base=e
