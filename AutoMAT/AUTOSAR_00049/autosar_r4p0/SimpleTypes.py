@@ -7503,7 +7503,7 @@ ControlDTCSetting of the related event is disabled. The qualification of the eve
 
 class DiagnosticDenominatorConditionEnum(simplebase.Enum):
 	"""This enumeration contains valid denominator types."""
-	500miles = '-500-MILES', """Condition based on definition of 500miles conditions as defined for OBD2."""
+	_500miles = '-500-MILES', """Condition based on definition of 500miles conditions as defined for OBD2."""
 	coldstart = 'COLDSTART', """Condition based on definition of \"cold start\" as defined for EU5+"""
 	evap = 'EVAP', """Condition based on definition of \"EVAP\" conditions as defined for OBD2."""
 	individual = 'INDIVIDUAL', """condition based on definition of individual requirements."""
@@ -7857,14 +7857,14 @@ class EthernetMacLayerTypeEnum(simplebase.Enum):
 
 class EthernetPhysicalLayerTypeEnum(simplebase.Enum):
 	"""Specifies physical layer types of Ethernet transceiver links."""
-	1000BASE-T = '1000BASE-T', """Ethernet Standard (IEEE 802.3ab) to support 1Gbit/s over 4 twisted pairs."""
-	1000BASE-T1 = '1000BASE-T1', """Ethernet Standard (IEEE 802.3bp) to support 1Gbit/s over a single twisted pair cable."""
-	100BASE-T1 = '100BASE-T1', """Ethernet Standard (IEEE 802.3bw) to support 100Mbit/s over a single twisted pair cable.  100BASE-T1 is the IEEE Standardized version of BroadRReach."""
-	100BASE-TX = '100BASE-TX', """Ethernet Standard (IEEE 802.3u) to support 100Mbit/s over two twisted pairs."""
-	10BASE-T1S = '10BASE-T1S', """Physical layer interface 10BASE-T1S (10Mbit/s, 2 pairs). Used for automotive."""
+	_1000BASE_T = '1000BASE-T', """Ethernet Standard (IEEE 802.3ab) to support 1Gbit/s over 4 twisted pairs."""
+	_1000BASE_T1 = '1000BASE-T1', """Ethernet Standard (IEEE 802.3bp) to support 1Gbit/s over a single twisted pair cable."""
+	_100BASE_T1 = '100BASE-T1', """Ethernet Standard (IEEE 802.3bw) to support 100Mbit/s over a single twisted pair cable.  100BASE-T1 is the IEEE Standardized version of BroadRReach."""
+	_100BASE_TX = '100BASE-TX', """Ethernet Standard (IEEE 802.3u) to support 100Mbit/s over two twisted pairs."""
+	_10BASE_T1S = '10BASE-T1S', """Physical layer interface 10BASE-T1S (10Mbit/s, 2 pairs). Used for automotive."""
 	baseT = 'BASE-T', """BaseT physical layer (10BaseT, 100BaseT, 1000BaseT)"""
 	broadRReach = 'BROAD-R-REACH', """BroadR-Reach physical layer"""
-	iEEE802-11P = 'IEEE802-11P', """Ethernet Standard (IEEE 802.11p) to support wireless communication in vehicular environments."""
+	iEEE802_11P = 'IEEE802-11P', """Ethernet Standard (IEEE 802.11p) to support wireless communication in vehicular environments."""
 	rtpge = 'RTPGE', """Reduced Twisted Pair Gigabit Ethernet (RTPGE) physical layer"""
 	xMII = 'X-MII', """Media Independent Interface (MII) physical layer"""
 	xMMI = 'X-MMI', """This enumeration literal is set to obsolete and will be removed in future. Please use xMII instead. 

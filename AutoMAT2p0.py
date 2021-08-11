@@ -73,7 +73,7 @@ class Annotation:
 		self.maxOccurs=1
 		self.minOccurs=0
 		self.sequenceOffset=0
-		self.Splitkey=()
+		self.Splitkey=[]
 		#self.doc
 		for appinfo in annotation.iterfind('{http://www.w3.org/2001/XMLSchema}appinfo'):
 			if appinfo.attrib['source']=="tags":
@@ -96,7 +96,7 @@ class Annotation:
 							elementname+='_'
 						self.elementname=elementname
 					elif param=='atp.Splitkey':
-						self.Splitkey=tuple((val.split(', ')))
+						self.Splitkey=val.split(', ')
 					elif param=='pureMM.maxOccurs':
 						try:
 							self.maxOccurs=int(val.strip('" '))
@@ -116,6 +116,11 @@ class Annotation:
 							self.sequenceOffset=1000000
 			elif appinfo.attrib['source']=="stereotypes":
 				self.stereotypes=appinfo.text.split(',')
+		for idx,key in enumerate(self.Splitkey):
+			if '.' in key:
+				if key.startswith(self.elementname+'.'):
+					self.Splitkey[idx]=key[len(self.elementname)+1:]
+		self.Splitkey=tuple(self.Splitkey)
 
 unnamedcounter=0
 
@@ -364,6 +369,9 @@ class {self.annotation.name}(simplebase.Enum):
 			for val,an in self.enumeration:
 				ename=an.name.split('.')[1]
 				ename=ename.replace('/','_')
+				ename=ename.replace('-','_')
+				if '0' <= ename[0] <= '9':
+					ename='_'+ename
 				if ename in keyword.kwlist:
 					ename+='_'
 				simpleprinter << f'''

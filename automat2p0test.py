@@ -4,7 +4,6 @@ m=regex.match(r'\s*-?(\s*((sin|cos|log|asin|)\((?0)\)|(\d+(\.\d+)?|0[xX][0-9a-fA
 
 import re
 import time
-from PySide6.QtGui import QRegularExpressionValidator
 starttime=time.perf_counter()
 
 with open('test_artext/artexttest.swcd') as o:
@@ -100,4 +99,8 @@ autosar_.__dir__()
 
 a=autosar.BSW_pkg.Rte.instances()
 b=autosar_r4p0.Group.EcucAbstractReferenceDef.instances()
+x=autosar.AATD_pkg.AATD_dt.COMPU_SPARte_e_Validity.compuInternalToPhys.compuScale[0]
+x.compuConst.vt.val()
+y=autosar.CACE_pkg.CACE_swc.CACE.CACEva_b_BswMComModeReq.providedComSpec[0].initValue[0].element[0].swValueCont
+y.swValuesPhys.v
 pass

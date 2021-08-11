@@ -18,7 +18,6 @@ from collections import defaultdict, OrderedDict
 import sys
 import signal
 import os
-from AutoMAT import *
 
 	
 if __name__ == '__main__':
@@ -40,13 +39,16 @@ if __name__ == '__main__':
 	parser.add_argument('-l', '--dirs', nargs='*', help='dirs to search for arxmls', default=[])
 	parser.add_argument('-L', '--basedirs', nargs='*', help='dirs to search for arxmls recursively', default=[])
 
-	parser.add_argument('-R', '--autosar_release', choices=['AUTOSAR_4-2-2.xsd', 'AUTOSAR_00046.xsd'],default='AUTOSAR_4-2-2.xsd',help='AUTOSAR release schema version')
+	parser.add_argument('-R', '--autosar_release', choices=['AUTOSAR_4-2-2.xsd', 'AUTOSAR_00046.xsd', 'AUTOSAR_00048.xsd', 'AUTOSAR_00049.xsd'],default='AUTOSAR_4-2-2.xsd',help='AUTOSAR release schema version')
 
 	args = parser.parse_args()
 	global vprint
 	def dummyprint(*args,**kwargs):
 		pass
 	vprint=print if args.verbose else dummyprint
+	
+	os.environ['AUTOSAR_RELEASE']=args.autosar_release[:-4]
+	from AutoMAT import *
 
 	if args.debug:
 		import faulthandler

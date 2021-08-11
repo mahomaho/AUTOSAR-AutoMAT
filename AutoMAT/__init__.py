@@ -18,7 +18,11 @@ from .support.support import *
 import lxml.etree as _ET
 import os as _os
 # set import path to import correct version schema version
-__path__.append(_os.path.join(_os.path.dirname(__file__), './AUTOSAR_4-2-2'))
+if not 'AUTOSAR_RELEASE' in _os.environ:
+	_autosar_release='AUTOSAR_4-2-2'
+else:
+	_autosar_release=_os.environ['AUTOSAR_RELEASE']
+__path__.append(_os.path.join(_os.path.dirname(__file__), './'+_autosar_release))
 #import relevant objects
 from . import autosar_r4p0,files
 # clear path to inhibit import of more files
