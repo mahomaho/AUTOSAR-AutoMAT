@@ -22,6 +22,9 @@ from ..autosar_r4p0 import Group
 from .. import *
 from .. import files as fileH
 import math
+import string
+import functools
+
 
 def _dirmembers(cont):
 	ret=set()
@@ -119,10 +122,17 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 			val=binding._desttype._valueType(val)
 			shortName=ET.SubElement(newxml,AR_NS+'SHORT-NAME')
 			shortName.text=str(val)
-		elif issubclass(newtype,ModelReference) and isinstance(val,Group.Referrable):
+		elif issubclass(newtype,ModelReference):
 			if type(val) is Editor:
 				val=val._instance
-			value='/'+'/'.join(val.__repr__().split('.')[1:])
+			if isinstance(val,Group.Referrable):
+				value='/'+'/'.join(val.__repr__().split('.')[1:])
+			else:
+				value=val
+				try:
+					val=functools.reduce(getattr,value.split('/')[1:],autosar)
+				except:
+					raise AssertionError('Referrences must either be set with a valid referece or a string with the referece to a loaded object')
 			newxml.text=value
 			xmlname=None
 			for subtype in val.__class__.__mro__[1:]:
