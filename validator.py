@@ -42,6 +42,6 @@ def main(argv):
 	_parser.add_argument('-r', '--validationroot', nargs='?', help='directory for saved files. Ignored if ouputFile set', default='')
 	_args = _parser.parse_args(argv)
 	root=_args.validationroot.strip('/').split('/')
-	root=eval('autosar'+'.'.join(root))
+	root=eval('autosar.'+'.'.join(root))
 	validate(root)
 	
