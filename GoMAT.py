@@ -560,6 +560,11 @@ class ModelTree(QTreeView):
 			menu.addAction('delete').triggered.connect(deleteAll)
 		if node.type in (2,4):
 			def delete():
+				if self._refModel:
+					self._refModel.beginResetModel()
+					self._refModel.setRoot([])
+					self._refModel._widget.setWindowTitle(f'properties')
+					self._refModel.endResetModel()
 				parentidx=idx.model().parent(idx)
 				node.model.editor().delete()
 				node.parent._subnodes.pop(node.row)
@@ -582,7 +587,7 @@ class ModelTree(QTreeView):
 			self._refModel.endResetModel()
 			for i in range(0,self._refModel.rowCount(QModelIndex())):
 				self._refModel._widget.widget.setExpanded(self._refModel.index(i, 0, QModelIndex()),True)
-		e=current.internalPointer()
+		#e=current.internalPointer()
 		#self._parent._propertywindow._itemmodel.beginResetModel()
 		#self._parent._propertywindow._itemmodel._base=e
 		#self._parent._propertywindow._itemmodel.endResetModel()

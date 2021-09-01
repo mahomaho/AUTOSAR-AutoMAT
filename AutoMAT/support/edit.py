@@ -574,12 +574,17 @@ class Editor(object):
 			raise AttributeError('Cannot index arrays with names when setting properties')
 	def delete(self):
 		parent=self._instance._parent
+		xmls=self._instance._xml[:]
 		self._delete(self._instance)
 		if parent is None:
 			if self._file:
 				self._file.delete()
 			else:
 				fileH.deleteallfiles()
+		else:
+			for xml in xmls:
+				if not xml in self._instance._xml:
+					xml.getparent().remove(xml)
 	def _delete(self,cont):
 		if self._file:
 			fileH.modified(self._file)
