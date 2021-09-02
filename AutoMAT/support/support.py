@@ -309,7 +309,11 @@ class ModelNoneType:
 	def __dir__(self):
 		return []
 	def val(self):
-		return self
+		# this function returns none to ensure that it is possible to run functions on non existing model elemenents, and get a return value back
+		return None
+	def ref(self):
+		# this function returns none to ensure that it is possible to run functions on non existing model elemenents, and get a return value back
+		return None
 	def __init__(self):
 		assert 'ModelNone' not in globals()
 	@classmethod
@@ -329,7 +333,9 @@ class ModelNoneType:
 	def __setattr__(self,name,val):
 		raise AttributeError(f'Cannot set attributes on ModelNone')
 	def __getattr__(self,val):
-		raise AttributeError(f'Cannot get attribute {val} from ModelNone')
+		#raise AttributeError(f'Cannot get attribute {val} from ModelNone')
+		# this function returns ModelNone since it ensures that it still is possible to fetch members from missing model items. This handling may change in the future
+		return self
 	def __repr__(self):
 		return 'ModelNone'
 	@classmethod

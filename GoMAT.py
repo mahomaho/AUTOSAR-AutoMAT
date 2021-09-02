@@ -421,7 +421,7 @@ class Delegate(QStyledItemDelegate):
 			vals=node.element.values()
 			if len(vals)==0:
 				return None
-			ret.addItems((str(val) for val in vals))
+			ret.addItems(sorted((str(val) for val in vals)))
 			ret.activated.connect(lambda i: self.activatedCalled(i,ret))
 		else:
 			ret=QLineEdit(parent)
