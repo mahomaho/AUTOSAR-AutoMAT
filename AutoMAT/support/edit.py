@@ -132,17 +132,20 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 				try:
 					val=functools.reduce(getattr,value.split('/')[1:],autosar)
 				except:
-					raise AssertionError('Referrences must either be set with a valid referece or a string with the referece to a loaded object')
+					#raise AssertionError('Referrences must either be set with a valid referece or a string with the referece to a loaded object')
+					val=None
+					# cannot set DEST if referenced model not loaded
 			newxml.text=value
-			xmlname=None
-			for subtype in val.__class__.__mro__[1:]:
-				try:
-					xmlname=next((xmlname for xmlname,group in newtype._dests.items() if group is subtype))
-					break
-				except:
-					pass
-			assert xmlname is not None, f'{val} is not a valid destination for property'
-			newxml.attrib['DEST']=xmlname			
+			if val!=None:
+				xmlname=None
+				for subtype in val.__class__.__mro__[1:]:
+					try:
+						xmlname=next((xmlname for xmlname,group in newtype._dests.items() if group is subtype))
+						break
+					except:
+						pass
+				assert xmlname is not None, f'{val} is not a valid destination for property'
+				newxml.attrib['DEST']=xmlname
 		else:
 			val=newtype._valueType(val)
 			val=val.__str__() if not isinstance(val,support.simplebase.Enum) else val.value

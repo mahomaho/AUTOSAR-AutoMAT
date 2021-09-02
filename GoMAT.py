@@ -160,6 +160,8 @@ class TreeDataModel(QAbstractItemModel):
 			assert self.type!=1
 			ret=[]
 			if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
+				if self.isProperty:
+					return []
 				aggregations=self.model.ecucAggregations()
 				if isinstance(self.model.definition.ref(),autosar_r4p0.Group.EcucChoiceContainerDef) and len(self.model.subContainer)>0:
 					return ()

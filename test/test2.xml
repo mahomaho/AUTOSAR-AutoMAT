@@ -34,16 +34,7 @@
         <APPLICATION-SW-COMPONENT-TYPE>
           <SHORT-NAME>app_comp</SHORT-NAME>
           <INTERNAL-BEHAVIORS>
-            <SWC-INTERNAL-BEHAVIOR>
-              <SHORT-NAME>mybeh</SHORT-NAME>
-              <RUNNABLES>
-                <RUNNABLE-ENTITY>
-                  <SHORT-NAME>Runnable</SHORT-NAME>
-                  <CATEGORY>BOOLEAN</CATEGORY>
-                </RUNNABLE-ENTITY>
-              </RUNNABLES>
-            </SWC-INTERNAL-BEHAVIOR>
-          </INTERNAL-BEHAVIORS>
+            </INTERNAL-BEHAVIORS>
         </APPLICATION-SW-COMPONENT-TYPE>
       </ELEMENTS>
     </AR-PACKAGE>
