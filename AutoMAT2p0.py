@@ -131,6 +131,18 @@ class Element:
 		try:
 			self.annotation=Annotation(element)
 		except:
+			name=element.attrib['name'].lower().split('-')
+			name[1:]=(n[0].upper()+n[1:] for n in name[1:])
+			name=''.join(name)
+			class dummyannotation:
+				maxOccurs=1
+				minOccurs=0
+				stereotypes=[]
+				Splitkey=()
+				doc='"""Undocumented element"""'
+				sequenceOffset=0
+			self.annotation=dummyannotation()
+			self.annotation.name=name
 			self.xml=element
 		Element.elements.append(self)				
 			#element.
@@ -141,7 +153,7 @@ class Element:
 			complexType=element.find('{http://www.w3.org/2001/XMLSchema}complexType')
 			if complexType is not None:
 				self.type=ComplexType(complexType)
-				if not hasattr(self,'annotation') and len(self.type.elements)==1 and hasattr(self.type.elements[0],'annotation'):
+				if self.annotation.__class__.__name__=='dummyannotation' and len(self.type.elements)==1 and hasattr(self.type.elements[0],'annotation'):
 					self.annotation=self.type.elements[0].annotation
 			else:
 				sdjfhksjdh
@@ -539,6 +551,8 @@ class ComplexType:
 				baseclasses.extend(('complexbase.NumericalTypeBase','complexbase.MixedStringBase'))
 			else:
 				baseclasses.extend(('complexbase.StringTypeBase','complexbase.MixedStringBase'))
+		elif 'atpMixed' in self.annotation.stereotypes:
+				baseclasses.append('complexbase.MixedBase')			
 		elif self.annotation.name in ('EcucTextualParamValue',):
 			baseclasses.extend(('complexbase.EcucValueTypeBase','complexbase.StringTypeBase'))
 		elif self.annotation.name in ('EcucNumericalParamValue',):
@@ -594,7 +608,7 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 	_valueType=SimpleTypes.Float'''				
 			elif self.annotation.name in ('NumericalValueVariationPoint',):
 				printer << f'''
-	_valueType=SimpleTypes.Numerical'''				
+	_valueType=SimpleTypes.AnyNumerical'''				
 			elif self.annotation.name in ('IndexEntry','IntegerValueVariationPoint','PositiveIntegerValueVariationPoint','UnlimitedIntegerValueVariationPoint',):
 				printer << f'''
 	_valueType=SimpleTypes.Integer'''				
@@ -623,12 +637,20 @@ class Group:
 		self.baseclasses=[]
 		self.attrib=[]
 		self.initstr=iostream(io.StringIO())
-		for child in group.iterfind('{http://www.w3.org/2001/XMLSchema}sequence/{http://www.w3.org/2001/XMLSchema}element'):
-			self.elements.append(Element(child,self))
-		for element in itertools.chain(group.iterfind('{http://www.w3.org/2001/XMLSchema}sequence/{http://www.w3.org/2001/XMLSchema}group'),group.iterfind('{http://www.w3.org/2001/XMLSchema}sequence/{http://www.w3.org/2001/XMLSchema}choice/{http://www.w3.org/2001/XMLSchema}group')):
-			self.baseclasses.append(element.attrib['ref'])
-		for child in group.iterfind('{http://www.w3.org/2001/XMLSchema}choice/{http://www.w3.org/2001/XMLSchema}choice/{http://www.w3.org/2001/XMLSchema}element'):
-			self.elements.append(Element(child,self))
+		def addelement(self,xml,unbounded=False):
+			for child in xml:
+				if child.tag=='{http://www.w3.org/2001/XMLSchema}group':
+					self.baseclasses.append(child.attrib['ref'])
+				elif child.tag in ('{http://www.w3.org/2001/XMLSchema}choice','{http://www.w3.org/2001/XMLSchema}sequence'):
+					if 'maxOccurs' in child.attrib and child.attrib['maxOccurs']=='unbounded':
+						unbounded=True
+					addelement(self,child,unbounded)
+				elif child.tag=='{http://www.w3.org/2001/XMLSchema}element':
+					self.elements.append(Element(child,self))
+					if unbounded:
+						self.elements[-1].annotation.maxOccurs=0xffffffff
+			
+		addelement(self,group)
 	def getbaseclasses(self):
 		ret=[]
 		for base in self.baseclasses:
@@ -656,7 +678,7 @@ class {self.annotation.name}(complexbase.GroupBase):
 		if self.xmlname in (v[0] for v in SimpleType.types['AR:REFERRABLE--SUBTYPES-ENUM'].enumeration):
 			groupprinter << f'''
 	_references=defaultdict(list)'''
-		if self.initstr._file.getvalue()!='':
+		if self.initstr._file.getvalue()!='':# and 'atpMixed' not in self.annotation.stereotypes:
 			groupprinter << '''
 	def __init__(self):
 		super().__init__()'''
@@ -688,6 +710,13 @@ for element in tree.getroot():#.iter('{*}group'):
 #			del Group.types[xmlname]
 simpleprinter << '''
 from  ..support import simplebase
+
+class AnyNumerical(simplebase.SimpleNumericalElement):
+	"""This primitive specifies a numerical value. It can be denoted in different formats such as Binary, Decimal, Octal, Hexadecimal, Float.
+
+The value can be expressed in octal, hexadecimal, binary representation. Negative numbers can only be expressed in decimal or float notation."""
+	_regex=r"(true|TRUE|false|FALSE|0x[0-9a-f]+)|(0[0-7]+)|(0b[0-1]+)|(([+\-]?[1-9][0-9]+(\.[0-9]+)?|[+\-]?[0-9](\.[0-9]+)?)([eE]([+\-]?)[0-9]+)?)|\.0|INF|-INF|NaN"
+
 '''
 
 groupprinter << '''

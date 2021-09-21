@@ -18,6 +18,13 @@
 
 from  ..support import simplebase
 
+class AnyNumerical(simplebase.SimpleNumericalElement):
+	"""This primitive specifies a numerical value. It can be denoted in different formats such as Binary, Decimal, Octal, Hexadecimal, Float.
+
+The value can be expressed in octal, hexadecimal, binary representation. Negative numbers can only be expressed in decimal or float notation."""
+	_regex=r"(true|TRUE|false|FALSE|0x[0-9a-f]+)|(0[0-7]+)|(0b[0-1]+)|(([+\-]?[1-9][0-9]+(\.[0-9]+)?|[+\-]?[0-9](\.[0-9]+)?)([eE]([+\-]?)[0-9]+)?)|\.0|INF|-INF|NaN"
+
+
 
 class AR_PACKAGE__SUBTYPES_ENUM(simplebase.Enum):
 	""

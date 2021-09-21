@@ -708,9 +708,9 @@ class BlueprintFormula(complexbase.GroupBase):
 	"""This class express the extension of the Formula Language to provide formalized blueprint-Value resp. blueprintCondition."""
 	def __init__(self):
 		super().__init__()
-		self._ecucQuery_child=ModelNone
-		self._ecuc_child=ModelNone
-		self._verbatim_child=ModelNone
+		self._ecucQuery_children=[]
+		self._ecuc_children=[]
+		self._verbatim_children=[]
 
 class BlueprintMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to map two an object and its blueprint."""
@@ -1617,7 +1617,7 @@ class ChapterContent(complexbase.GroupBase):
 	"""This class represents the content which is directly in a chapter. It is basically the same as the one in a Topic but might have additional complex structures (e.g. Synopsis)"""
 	def __init__(self):
 		super().__init__()
-		self._prms_child=ModelNone
+		self._prms_children=[]
 
 class ChapterModel(complexbase.GroupBase):
 	"""This is the basic content model of a chapter except the Chapter title. This can be utilized in general chapters as well as in predefined chapters.
@@ -1635,7 +1635,7 @@ class ChapterOrMsrQuery(complexbase.GroupBase):
 	def __init__(self):
 		super().__init__()
 		self._chapter_children=[]
-		self._msrQueryChapter_child=ModelNone
+		self._msrQueryChapter_children=[]
 
 class ClientComSpec(complexbase.GroupBase):
 	"""Client-specific communication attributes (RPortPrototype typed by ClientServerInterface)."""
@@ -3735,7 +3735,7 @@ class DocumentationBlock(complexbase.GroupBase):
 	"""This class represents a documentation block. It is made of basic text structure elements which can be displayed in a table cell."""
 	def __init__(self):
 		super().__init__()
-		self._msrQueryP2_child=ModelNone
+		self._msrQueryP2_children=[]
 		self._p_children=[]
 		self._verbatim_children=[]
 		self._list_children=[]
@@ -3976,8 +3976,8 @@ class EcucConditionFormula(complexbase.GroupBase):
 	"""This formula must yield a boolean expression depending on ecuc queries. Note that the EcucConditionFormula is a mixed string. Therefore, the properties have the upper multiplicity 1."""
 	def __init__(self):
 		super().__init__()
-		self._ecucQuery_child=ModelNone
-		self._ecucQueryString_child=ModelNone
+		self._ecucQuery_children=[]
+		self._ecucQueryString_children=[]
 
 class EcucConditionSpecification(complexbase.GroupBase):
 	"""Allows to define existence dependencies based on the value of  parameter values."""
@@ -4260,8 +4260,8 @@ class EcucParameterDerivationFormula(complexbase.GroupBase):
 	"""This formula is intended to specify how an ecu parameter can be derived from other information in the Autosar Templates."""
 	def __init__(self):
 		super().__init__()
-		self._ecucQuery_child=ModelNone
-		self._ecucQueryString_child=ModelNone
+		self._ecucQuery_children=[]
+		self._ecucQueryString_children=[]
 
 class EcucParameterValue(complexbase.GroupBase):
 	"""Common class to all types of configuration values."""
@@ -4283,8 +4283,8 @@ class EcucQueryExpression(complexbase.GroupBase):
 	"""Defines a query expression to the ECUC Description and output the result as an numerical value. Due to the \"mixedString\" nature of the formula there can be several EcuQueryExpressions used."""
 	def __init__(self):
 		super().__init__()
-		self._configElementDefGlobal_child=ModelNone
-		self._configElementDefLocal_child=ModelNone
+		self._configElementDefGlobal_children=[]
+		self._configElementDefLocal_children=[]
 
 class EcucReferenceDef(complexbase.GroupBase):
 	"""Specify references within the ECU Configuration Description between parameter containers."""
@@ -4361,9 +4361,9 @@ class EmphasisText(complexbase.GroupBase):
 	type=complexbase.Attribute("type",SimpleTypes.EEnum,'TYPE',False,"""Indicates how the text may be emphasized. Note that this is only a proposal which can be overridden or ignored by particular formatting engines. Default is BOLD.""")
 	def __init__(self):
 		super().__init__()
-		self._sub_child=ModelNone
-		self._sup_child=ModelNone
-		self._tt_child=ModelNone
+		self._sub_children=[]
+		self._sup_children=[]
+		self._tt_children=[]
 
 class EmptySignalMapping(complexbase.GroupBase):
 	"""If no actual data is configured for a client server communication the element EmptySignalMapping shall be used. 
@@ -4879,14 +4879,14 @@ class FMFormulaByFeaturesAndAttributes(complexbase.GroupBase):
 	"""An expression that has the syntax of the AUTOSAR formula language but uses only references to features or feature attributes (not system constants) as operands."""
 	def __init__(self):
 		super().__init__()
-		self._attribute_child=ModelNone
-		self._feature_child=ModelNone
+		self._attribute_children=[]
+		self._feature_children=[]
 
 class FMFormulaByFeaturesAndSwSystemconsts(complexbase.GroupBase):
 	"""An expression that has the syntax of the AUTOSAR formula language and may use references to features or system constants as operands."""
 	def __init__(self):
 		super().__init__()
-		self._feature_child=ModelNone
+		self._feature_children=[]
 
 class FibexElement(complexbase.GroupBase):
 	"""ASAM FIBEX elements specifying Communication and Topology."""
@@ -5989,8 +5989,8 @@ class IndexEntry(complexbase.GroupBase):
 	"""This class represents an index entry."""
 	def __init__(self):
 		super().__init__()
-		self._sup_child=ModelNone
-		self._sub_child=ModelNone
+		self._sup_children=[]
+		self._sub_children=[]
 
 class IndexedArrayElement(complexbase.GroupBase):
 	"""This element represents exactly one indexed element in the array.  Either the applicationArrayElement or implementationArrayElement reference shall be used."""
@@ -6943,44 +6943,44 @@ class MixedContentForLongName(complexbase.GroupBase):
 The abstract class can be used for single language as well as for multi language elements."""
 	def __init__(self):
 		super().__init__()
-		self._tt_child=ModelNone
-		self._e_child=ModelNone
-		self._sup_child=ModelNone
-		self._sub_child=ModelNone
-		self._ie_child=ModelNone
+		self._tt_children=[]
+		self._e_children=[]
+		self._sup_children=[]
+		self._sub_children=[]
+		self._ie_children=[]
 
 class MixedContentForOverviewParagraph(complexbase.GroupBase):
 	"""This is the text model of a restricted paragraph item within a documentation. Such restricted paragraphs are used mainly for overview items, e.g. desc."""
 	def __init__(self):
 		super().__init__()
-		self._br_child=ModelNone
-		self._ft_child=ModelNone
-		self._trace_child=ModelNone
-		self._tt_child=ModelNone
-		self._xref_child=ModelNone
-		self._xrefTarget_child=ModelNone
-		self._e_child=ModelNone
-		self._sup_child=ModelNone
-		self._sub_child=ModelNone
-		self._ie_child=ModelNone
+		self._br_children=[]
+		self._ft_children=[]
+		self._trace_children=[]
+		self._tt_children=[]
+		self._xref_children=[]
+		self._xrefTarget_children=[]
+		self._e_children=[]
+		self._sup_children=[]
+		self._sub_children=[]
+		self._ie_children=[]
 
 class MixedContentForParagraph(complexbase.GroupBase):
 	"""This mainly represents the text model of a full blown paragraph within a documentation."""
 	def __init__(self):
 		super().__init__()
-		self._ft_child=ModelNone
-		self._trace_child=ModelNone
-		self._tt_child=ModelNone
-		self._br_child=ModelNone
-		self._xref_child=ModelNone
-		self._xrefTarget_child=ModelNone
-		self._e_child=ModelNone
-		self._sup_child=ModelNone
-		self._sub_child=ModelNone
-		self._ie_child=ModelNone
-		self._std_child=ModelNone
-		self._xdoc_child=ModelNone
-		self._xfile_child=ModelNone
+		self._ft_children=[]
+		self._trace_children=[]
+		self._tt_children=[]
+		self._br_children=[]
+		self._xref_children=[]
+		self._xrefTarget_children=[]
+		self._e_children=[]
+		self._sup_children=[]
+		self._sub_children=[]
+		self._ie_children=[]
+		self._std_children=[]
+		self._xdoc_children=[]
+		self._xfile_children=[]
 
 class MixedContentForPlainText(complexbase.GroupBase):
 	"""This represents a plain text which conceptually is handled as mixed contents. It is modeled as such for symmetry reasons."""
@@ -6989,8 +6989,8 @@ class MixedContentForUnitNames(complexbase.GroupBase):
 	"""This is the text model for items with subscript and superscripts such as measurement unit designations. It is intended, that such models can easily be transcribed to a plain text model either by using appropriate characters or by transcribing like m^2."""
 	def __init__(self):
 		super().__init__()
-		self._sup_child=ModelNone
-		self._sub_child=ModelNone
+		self._sup_children=[]
+		self._sub_children=[]
 
 class MixedContentForVerbatim(complexbase.GroupBase):
 	"""This is the text model for preformatted (verbatim) text. It mainly consists of attributes which do not change the length on rendering.
@@ -7000,10 +7000,10 @@ This class represents multilingual verbatim. Verbatim, sometimes called preforma
 Even if there are inline elements, the length of the data must not be influenced by formatting."""
 	def __init__(self):
 		super().__init__()
-		self._tt_child=ModelNone
-		self._e_child=ModelNone
-		self._xref_child=ModelNone
-		self._br_child=ModelNone
+		self._tt_children=[]
+		self._e_children=[]
+		self._xref_children=[]
+		self._br_children=[]
 
 class MlFigure(complexbase.GroupBase):
 	"""This metaclass represents the ability to embed a figure."""
@@ -7020,18 +7020,20 @@ class MlFigure(complexbase.GroupBase):
 	def __init__(self):
 		super().__init__()
 		self._figureCaption_child=ModelNone
-		self._verbatim_child=ModelNone
-		self._variationPoint_child=ModelNone
+		self._lGraphic_children=[]
+		self._verbatim_children=[]
+		self._variationPoint_children=[]
 
 class MlFormula(complexbase.GroupBase):
 	"""This meta-class represents the ability to express a formula in a documentation. The formula can be expressed by various means. If more than one representation is available, they need to be consistent. The rendering system can use the representation which is most appropriate."""
 	def __init__(self):
 		super().__init__()
 		self._formulaCaption_child=ModelNone
-		self._verbatim_child=ModelNone
-		self._texMath_child=ModelNone
-		self._genericMath_child=ModelNone
-		self._variationPoint_child=ModelNone
+		self._lGraphic_children=[]
+		self._verbatim_children=[]
+		self._texMath_children=[]
+		self._genericMath_children=[]
+		self._variationPoint_children=[]
 
 class ModeAccessPoint(complexbase.GroupBase):
 	"""A ModeAccessPoint is required by a RunnableEntity owned by a Mode Manager or Mode User.
@@ -8525,11 +8527,11 @@ class RuleArguments(complexbase.GroupBase):
 	"""This represents the arguments for a rule-based value specification."""
 	def __init__(self):
 		super().__init__()
-		self._v_child=ModelNone
-		self._vf_child=ModelNone
-		self._vt_child=ModelNone
+		self._v_children=[]
+		self._vf_children=[]
+		self._vt_children=[]
 		self._vtf_children=[]
-		self._variationPoint_child=ModelNone
+		self._variationPoint_children=[]
 
 class RuleBasedAxisCont(complexbase.GroupBase):
 	"""This represents the values for the axis of a compound primitive (curve, map).
@@ -8728,11 +8730,11 @@ class SdgContents(complexbase.GroupBase):
 	"""This meta-class represents the possible contents of a special data group. It can be an arbitrary mix of references, of primitive special data and nested special data groups."""
 	def __init__(self):
 		super().__init__()
-		self._sdx_child=ModelNone
+		self._sdx_children=[]
 		self._sdxf_children=[]
-		self._sd_child=ModelNone
+		self._sd_children=[]
 		self._sdg_children=[]
-		self._sdf_child=ModelNone
+		self._sdf_children=[]
 
 class SectionNamePrefix(complexbase.GroupBase):
 	"""A prefix to be used for generated code artifacts defining a memory section name in the source code of the using module."""
@@ -9259,6 +9261,8 @@ class SwCalprmAxis(complexbase.GroupBase):
 		super().__init__()
 		self._swAxisIndex_child=ModelNone
 		self._category_child=ModelNone
+		self._swAxisGrouped_child=ModelNone
+		self._swAxisIndividual_child=ModelNone
 		self._swCalibrationAccess_child=ModelNone
 		self._displayFormat_child=ModelNone
 		self._baseType_child=ModelNone
@@ -9450,9 +9454,9 @@ class SwRecordLayoutGroupContent(complexbase.GroupBase):
 	"""This is the contents of a RecordLayout which is inserted for every iteration. Note that since this is atpMixed, multiple properties can be inserted for each iteration."""
 	def __init__(self):
 		super().__init__()
-		self._swRecordLayout_child=ModelNone
-		self._swRecordLayoutV_child=ModelNone
-		self._swRecordLayoutGroup_child=ModelNone
+		self._swRecordLayout_children=[]
+		self._swRecordLayoutV_children=[]
+		self._swRecordLayoutGroup_children=[]
 
 class SwRecordLayoutV(complexbase.GroupBase):
 	"""This element specifies which values are stored for the current SwRecordLayoutGroup. If no baseType is present, the SwBaseType referenced initially in the parent SwRecordLayoutGroup is valid. The specification of swRecordLayoutVAxis gives the axis of the values which shall be stored in accordance with the current record layout SwRecordLayoutGroup. In swRecordLayoutVProp one can specify the information which shall be stored."""
@@ -9494,8 +9498,8 @@ class SwSystemconstDependentFormula(complexbase.GroupBase):
 	"""This class represents an expression depending on system constants."""
 	def __init__(self):
 		super().__init__()
-		self._syscString_child=ModelNone
-		self._sysc_child=ModelNone
+		self._syscString_children=[]
+		self._sysc_children=[]
 
 class SwSystemconstValue(complexbase.GroupBase):
 	"""This meta-class assigns a particular value to a system constant."""
@@ -9539,10 +9543,10 @@ Note that numerical values and textual values should not be mixed."""
 	def __init__(self):
 		super().__init__()
 		self._vtf_children=[]
-		self._vf_child=ModelNone
-		self._vt_child=ModelNone
-		self._v_child=ModelNone
-		self._vg_child=ModelNone
+		self._vf_children=[]
+		self._vt_children=[]
+		self._v_children=[]
+		self._vg_children=[]
 
 class SwVariableRefProxy(complexbase.GroupBase):
 	"""Proxy class for several kinds of references to a variable."""
@@ -9924,9 +9928,9 @@ A TDEventOccurrenceExpressionFormula provides the means to express the temporal 
 The formal definition of the extended functions (ExtUnaryFunctions) is described in detail in the AUTOSAR Timing Extensions."""
 	def __init__(self):
 		super().__init__()
-		self._argument_child=ModelNone
-		self._event_child=ModelNone
-		self._variable_child=ModelNone
+		self._argument_children=[]
+		self._event_children=[]
+		self._variable_children=[]
 
 class TDEventOperation(complexbase.GroupBase):
 	"""This is used to describe timing events related to client-server communication at VFB level."""
@@ -10203,14 +10207,14 @@ class TopicContentOrMsrQuery(complexbase.GroupBase):
 	"""This meta-class represents a topic or a topic content which is generated using queries."""
 	def __init__(self):
 		super().__init__()
-		self._msrQueryP1_child=ModelNone
+		self._msrQueryP1_children=[]
 
 class TopicOrMsrQuery(complexbase.GroupBase):
 	"""This class provides the alternative of a Topic with an MsrQuery which delivers a topic."""
 	def __init__(self):
 		super().__init__()
 		self._topic1_children=[]
-		self._msrQueryTopic1_child=ModelNone
+		self._msrQueryTopic1_children=[]
 
 class TpAddress(complexbase.GroupBase):
 	"""An ECUs TP address on the referenced channel. This represents the diagnostic Address."""
@@ -10678,7 +10682,7 @@ class ValueList(complexbase.GroupBase):
 	def __init__(self):
 		super().__init__()
 		self._vf_children=[]
-		self._v_child=ModelNone
+		self._v_children=[]
 
 class ValueSpecification(complexbase.GroupBase):
 	"""Base class for expressions leading to a value which can be used to initialize a data object."""

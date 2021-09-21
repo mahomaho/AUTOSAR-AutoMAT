@@ -146,8 +146,8 @@ class ModelReference(ValueTypeBase):
 * a sequence of slashes and Identifiers [optional]
 
 This primitive is used by the meta-model tools to create the references."""
-	from ..autosar_r4p0 import SimpleTypes
-	_valueType=SimpleTypes.Ref
+	from ..autosar_r4p0 import SimpleTypes as _SimpleTypes
+	_valueType=_SimpleTypes.Ref
 	_basetype=str
 	def _setup(self):
 		self._instances.append(self)
@@ -167,12 +167,32 @@ This primitive is used by the meta-model tools to create the references."""
 		if cont[0]!='/':
 			return cont.rsplit('.',1)[-1]
 		return 'autosar'+cont.replace('/','.')
+#	class _apa:
+#		def __get__(self, instance, owner):
+#			from .. import autosar
+#			try:
+#				ret= functools.reduce(getattr,instance.val().split('/')[1:],autosar)
+#			except:
+#				ret= ModelNone
+#			instance.__dict__['_ref']=ret
+#			return ret
+
+#	_ref=_apa()
 	def ref(self):
+#		return self._ref
 		from .. import autosar
 		try:
 			return functools.reduce(getattr,self.val().split('/')[1:],autosar)
 		except:
 			return ModelNone
+	def __dir__(self):
+		ret=[]
+		for d in object.__dir__(self):
+			if d[0]!='_':
+				a=getattr(self,d)
+				if a!=None:
+					ret.append(d)
+		return ret
 
 class EnumTypeBase(ValueTypeBase):
 	_basetype=str
@@ -264,12 +284,15 @@ class ComplexTypeBase(ContainerBase):
 			self._sortxml(xml)
 		for child in xml:
 			tag=child.tag.removeprefix('{http://autosar.org/schema/r4.0}')
-			if tag in self._xmlchildren:
+			try:
 				element=self._xmlchildren[tag]
-				me=self
-				while not isinstance(me,element._parenttype):
-					me=me._parent
-				element._setxml(me,child,sort)
+			except KeyError:
+				# ignore unexpected children
+				continue
+			me=self
+			while not isinstance(me,element._parenttype):
+				me=me._parent
+			element._setxml(me,child,sort)
 		if parent:
 			# replace with special solution for root element
 			parent._children.append(self)
@@ -333,6 +356,33 @@ class MixedStringBase(ComplexTypeBase):
 				tail=child._xml[0].tail
 				yield tail.strip() if tail else ''
 		return ModelList(generator)
+
+class MixedBase(ComplexTypeBase):
+	def __dir__(self):
+		ret=super().__dir__()
+		#todo: add all subtypes
+		return ret
+	def __getattr__(self,name):
+		# todo: return filtered list of all containers
+		raise AttributeError()
+	def _setxml(self,xml,binding,parent,sort=False):
+		self._xml=(xml,)
+		self._binding=binding
+		self._parent=parent
+		for child in xml:
+			tag=child.tag.removeprefix('{http://autosar.org/schema/r4.0}')
+			try:
+				element=self._xmlchildren[tag]
+			except KeyError:
+				# ignore unexpected children
+				continue
+			me=self
+			while not isinstance(me,element._parenttype):
+				me=me._parent
+			element._setxml(me,child,sort)
+		if parent:
+			# replace with special solution for root element
+			parent._children.append(self)
 
 class InstanceRefBase(ComplexTypeBase):
 	def iref(self):
@@ -686,10 +736,10 @@ class ElementList(ModelList):
 	_selected=None
 	def __dir__(self):
 		ret=ModelList.__dir__(self)
-		if self._selected is None:
+		if self._selected is None and type(self._element._desttype) is dict and len(self._element._desttype) > 1:
 			ret.extend((e.__name__ for e in self._element._desttype.values()))
-		if self._element._numInstancesMax==1 and (self._selected is None or len(self)==1 and type(self[0]) is self._selected):
-			ret.extend(dir(self[0]))
+		#if self._element._numInstancesMax==1 and (self._selected is None or len(self)==1 and type(self[0]) is self._selected):
+		#	ret.extend(dir(self[0]))
 		return ret
 	@property
 	def __doc__(self):
@@ -700,7 +750,7 @@ class ElementList(ModelList):
 		self._element=element
 	def __getattr__(self,val):
 		if self._selected is None and type(self._element._desttype) is dict:
-			subtype=next(iter(e[1] for e in self._element._desttype.items() if e[1].__name__==val),None)
+			subtype=next(iter(e for e in self._element._desttype.values() if e.__name__==val),None)
 			if subtype is not None:
 				def generator():
 					for e in self._g():
@@ -709,9 +759,9 @@ class ElementList(ModelList):
 				ret=ElementList(generator,self._instance,self._element)
 				ret._selected=subtype
 				return ret
-		if self._element._numInstancesMax==1 and (self._selected is None or len(self)==1 and type(self[0]) is self._selected):
-				return getattr(self[0],val)
-		return super().__getattr__(val)
+		#if self._element._numInstancesMax==1 and (self._selected is None or len(self)==1 and type(self[0]) is self._selected):
+		#		return getattr(self[0],val)
+		return ModelList.__getattr__(self,val)
 	def binding(self):
 		return Aggregation(self._instance, self._element)
 	def validate(self):
@@ -902,8 +952,8 @@ class Elements(object):
 		assert len(children) <= self._numInstancesMax, f'To many child instances ({len(children)} > {self._numInstancesMax}) of {self._name} in {to.__repr__()} after merge'
 		to.__dict__[self._childname]=children
 	def _setxml(self,instance,xml,sort):
+		children=instance.__dict__[self._childname]
 		if isinstance(self._desttype,dict):
-			children=instance.__dict__[self._childname]
 			for child in xml:
 				tag=no_ns(child.tag)
 				if tag in self._desttype:
@@ -920,7 +970,6 @@ class Elements(object):
 			if sort:
 				self._sortxml(instance)
 		else:
-			children=instance.__dict__[self._childname]
 			assert len(children) < self._numInstancesMax, f'To many child instances in {no_ns(xml.tag)}, file {child.base}, line {child.sourceline}'
 			childobj=self._desttype()
 			try:

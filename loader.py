@@ -94,8 +94,12 @@ if __name__ == '__main__':
 			del sys.modules['script']
 	except SystemExit as e:
 		raise
-	except:
-		print(traceback.format_exc())
+	except Exception as e:
+		print(f'Script {scriptname} exited with error:')
+		if args.verbose:
+			print(traceback.format_exc())
+		else:
+			print(str(e))
 		numerrs+=1
 		if args.stop_on_error:
 			sys.exit(1)
