@@ -18,10 +18,23 @@ int type7 extends type3
 
 int type8 extends uint8
 
+boolean T_BOOLEAN extends uint8
+
 /*boolean T_BOOLEAN extends uint8 {
 	TRUE=1,
 	FALSE=0
 }*/
+
+boolean app AppBoolean
+
+boolean impl ImplBoolean extends uint16
+
+array app AppBoolean[3] AppBoolean_3
+
+//array ImplBoolean[7] AppImplBoolean_7
+
+array T_BOOLEAN[5] T_BOOLEAN_5
+
 
 //physcialDimension kgptm2 massExp 1.0 lengthExp -2.0 timeExp -1.0
 unitDeclaration myUnit /*kgptm2*/ factorSiToUnit 1000.0 offsetSiToUnit 1.0

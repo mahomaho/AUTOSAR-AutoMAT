@@ -30,6 +30,8 @@ class WordIterator():
 			self.file=keyiter.file
 			self.line=keyiter._lineidx
 			self.curpos=keyiter._curpos
+		def errorInfo(self):
+			return f'File {self.file} line {self.line} col {self.curpos}::{fileline}'
 		def get_ref(self,bases):
 			try:
 				return bases.get(self.name)
@@ -1049,11 +1051,11 @@ class ArrayType():
 			name=shortName(next(keyiter))
 			self.path=package.element.ApplicationArrayDataType[name]
 			self.path.swDataDefProps.swCalibrationAccess='READ-ONLY'
-			self.element=self.path.ELEMENT
-			self.element.shortName=name
 			self.path.category='ARRAY'
+			self.element=self.path.element
+			self.element.shortName=name
 			self.element.arraySizeSemantics='FIXED-SIZE'
-			self.element.MAX_NUMBER_OF_ELEMENTS=len
+			self.element.maxNumberOfElements=len
 		else:
 			if nextkey=='default':
 				nextkey=next(keyiter)
@@ -1062,14 +1064,14 @@ class ArrayType():
 			name=shortName(next(keyiter))
 			self.path=package.element.ApplicationArrayDataType[name]
 			self.path.swDataDefProps.swCalibrationAccess='READ-ONLY'
+			self.path.category='ARRAY'
 			self.element=self.path.element
 			self.element.shortName=name
-			self.path.category='ARRAY'
 			self.element.arraySizeSemantics='FIXED-SIZE'
 			self.element.maxNumberOfElements=len
 			self.implpath=package.arPackage['ImplementationDataTypes'].element.ImplementationDataType[name]
-			self.implelement=self.implpath.subElement[name]
 			self.implpath.category='ARRAY'
+			self.implelement=self.implpath.subElement[name]
 			self.implelement.arraySize=len
 			self.implelement.arraySizeSemantics='FIXED-SIZE'
 			map=package.element.DataTypeMappingSet['dataTypeMappingSet'].dataTypeMap.append()
@@ -1097,11 +1099,19 @@ class ArrayType():
 			else:
 				raise AssertionError(f'Error: Implementation datatype array {self.path.shortName.val()} must have elements of BaseType or Implementationtype, not {reftype.__class__}')
 		elif self.typeoftype == 'app':
-			self.element.category='VALUE'
-			self.elementtype.set_ref(self.element,'type',referencebases)
+			reftype=self.elementtype.get_ref(referencebases)
+			if isinstance(reftype, autosar_r4p0.Group.ApplicationDataType):
+				self.element.category=reftype.category.val()
+				self.element.type=reftype
+			else:
+				raise AssertionError('Currently no support for array elements of non application data types\n' + self.elementtype.errorInfo())
 		else:
-			self.element.category='VALUE'
-			self.elementtype.set_ref(self.element,'type',referencebases)
+			reftype=self.elementtype.get_ref(referencebases)
+			if isinstance(reftype, autosar_r4p0.Group.ApplicationDataType):
+				self.element.category=reftype.category.val()
+				self.element.type=reftype
+			else:
+				raise AssertionError('Currently no support for array elements of non application data types\n' + self.elementtype.errorInfo())
 			reftype=referencebases.get('ImplementationDataTypes.'+self.elementtype.name)
 			self.implelement.category='TYPE_REFERENCE'
 			self.implelement.swDataDefProps.implementationDataType=reftype
@@ -1127,7 +1137,7 @@ class Type():
 		if typeclass=='boolean':
 			self.min=0
 			self.max=1
-			typeclass='int'
+			#typeclass='int'
 		elif typeclass in ('real','fixed'):
 			str2val=floatval
 		else:
@@ -1143,12 +1153,13 @@ class Type():
 				print(f'Warning:Only allowed to have a compu method with a physical representation on application datatypes {package.__repr__()}:{name}')
 			self.path=package.element.ImplementationDataType[name]
 			self.implpath=self.path			
+			self.implpath.category='VALUE'
 		elif nextkey=='app':
 			self.typeoftype=nextkey
 			nextkey=next(keyiter)
 			name=shortName(nextkey)
 			self.path=package.element.ApplicationPrimitiveDataType[name]
-			self.path.category='VALUE'
+			self.path.category='BOOLEAN' if typeclass=='boolean' else 'VALUE' 
 			self.path.swDataDefProps.swCalibrationAccess='READ-ONLY'
 			self.implpath=None
 		else:
@@ -1157,7 +1168,7 @@ class Type():
 			name=shortName(nextkey)
 			self.path=package.element.ApplicationPrimitiveDataType[name]
 			self.path.swDataDefProps.swCalibrationAccess='READ-ONLY'
-			self.path.category='VALUE'
+			self.path.category='BOOLEAN' if typeclass=='boolean' else 'VALUE'
 			self.implpath=package.arPackage['ImplementationDataTypes'].element.ImplementationDataType[name]
 			self.implpath.category='VALUE'
 			map=package.element.DataTypeMappingSet['dataTypeMappingSet'].dataTypeMap.append()
@@ -1293,7 +1304,6 @@ class Type():
 				self.implpath.category='TYPE_REFERENCE'
 				self.extend.set_ref(self.implpath.swDataDefProps,'implementationDataType',referencebases)
 			else:
-				self.implpath.category='VALUE'
 				self.extend.set_ref(self.implpath.swDataDefProps,'baseType',referencebases)
 		if self.constraint is not None:
 			self.constraint.set_ref(self.path.swDataDefProps,'dataConstr',referencebases)
