@@ -124,6 +124,14 @@ class ContainerBase(object):
 		return Aggregation(self.parent(),self._binding)
 	def validate(self):
 		pass
+	def __dir__(self):
+		ret=[]
+		for d in object.__dir__(self):
+			if d[0]!='_':
+				a=getattr(self,d)
+				if a!=None:
+					ret.append(d)
+		return ret
 
 class ValueTypeBase():
 	def _xmlstr(self):
@@ -185,14 +193,6 @@ This primitive is used by the meta-model tools to create the references."""
 			return functools.reduce(getattr,self.val().split('/')[1:],autosar)
 		except:
 			return ModelNone
-	def __dir__(self):
-		ret=[]
-		for d in object.__dir__(self):
-			if d[0]!='_':
-				a=getattr(self,d)
-				if a!=None:
-					ret.append(d)
-		return ret
 
 class EnumTypeBase(ValueTypeBase):
 	_basetype=str
@@ -335,14 +335,6 @@ class ComplexTypeBase(ContainerBase):
 		except StopIteration as e:
 			raise AssertionError('Trying to index array with more arguments than splitkeys available')
 		
-	def __dir__(self):
-		ret=[]
-		for d in object.__dir__(self):
-			if d[0]!='_':
-				a=getattr(self,d)
-				if a!=ModelNone:
-					ret.append(d)
-		return ret
 	def aggregations(self):
 		return tuple((Aggregation(self,e) for e in self._aggregations))
 
@@ -356,33 +348,19 @@ class MixedStringBase(ComplexTypeBase):
 				tail=child._xml[0].tail
 				yield tail.strip() if tail else ''
 		return ModelList(generator)
+	def _sortxml(self, xml):
+		return
 
 class MixedBase(ComplexTypeBase):
-	def __dir__(self):
-		ret=super().__dir__()
+	#def __dir__(self):
+	#	ret=super().__dir__()
 		#todo: add all subtypes
-		return ret
-	def __getattr__(self,name):
+	#	return ret
+	#def __getattr__(self,name):
 		# todo: return filtered list of all containers
-		raise AttributeError()
-	def _setxml(self,xml,binding,parent,sort=False):
-		self._xml=(xml,)
-		self._binding=binding
-		self._parent=parent
-		for child in xml:
-			tag=child.tag.removeprefix('{http://autosar.org/schema/r4.0}')
-			try:
-				element=self._xmlchildren[tag]
-			except KeyError:
-				# ignore unexpected children
-				continue
-			me=self
-			while not isinstance(me,element._parenttype):
-				me=me._parent
-			element._setxml(me,child,sort)
-		if parent:
-			# replace with special solution for root element
-			parent._children.append(self)
+	#	raise AttributeError()
+	def _sortxml(self, xml):
+		return
 
 class InstanceRefBase(ComplexTypeBase):
 	def iref(self):
