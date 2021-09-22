@@ -157,42 +157,38 @@ This primitive is used by the meta-model tools to create the references."""
 	from ..autosar_r4p0 import SimpleTypes as _SimpleTypes
 	_valueType=_SimpleTypes.Ref
 	_basetype=str
+	_ref=ModelNone
+	_missingReferences=defaultdict(list)
 	def _setup(self):
-		self._instances.append(self)
+		super()._setup()
+		from .. import autosar
+		ref=self.val()
 		try:
-			self._dests[self.DEST.value]._references[self._valuepath()].append(self)
+			self._ref=functools.reduce(getattr,self.val().split('/')[1:],autosar)
+			self._ref._references.append(self)
 		except:
-			pass
+			self._missingReferences[ref if ref[0]=='/' else ref.rsplit('/',1)[-1]].append(self)
 	def _unsetup(self):
-		self._instances.remove(self)
-		try:
-			self._dests[self.DEST.value]._references[self._valuepath()].remove(self)
-		except:
-			pass
+		super()._unsetup()
+		if self._ref:
+			self._ref._references.remove(self)
+			self._ref=ModelNone
+		else:
+			ref=self.val()
+			key=ref if ref[0]=='/' else ref.rsplit('/',1)[-1]
+			refs=self._missingReferences[key]
+			if refs.__len__() == 1:
+				del self._missingReferences[key]
+			else:
+				refs.remove(self)
 	def _valuepath(self):
 		"get absolute path to reference if possible, else throw exeption"
 		cont=self._xmlstr()
 		if cont[0]!='/':
 			return cont.rsplit('.',1)[-1]
 		return 'autosar'+cont.replace('/','.')
-#	class _apa:
-#		def __get__(self, instance, owner):
-#			from .. import autosar
-#			try:
-#				ret= functools.reduce(getattr,instance.val().split('/')[1:],autosar)
-#			except:
-#				ret= ModelNone
-#			instance.__dict__['_ref']=ret
-#			return ret
-
-#	_ref=_apa()
 	def ref(self):
-#		return self._ref
-		from .. import autosar
-		try:
-			return functools.reduce(getattr,self.val().split('/')[1:],autosar)
-		except:
-			return ModelNone
+		return self._ref
 
 class EnumTypeBase(ValueTypeBase):
 	_basetype=str

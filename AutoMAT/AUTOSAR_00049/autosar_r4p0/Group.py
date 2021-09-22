@@ -31,14 +31,12 @@ class AbsoluteTolerance(complexbase.GroupBase):
 
 class AbstractAccessPoint(complexbase.GroupBase):
 	"""Abstract class indicating an access point from an ExecutableEntity."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._returnValueProvision_child=ModelNone
 
 class AbstractCanCluster(complexbase.GroupBase):
 	"""Abstract class that is used to collect the common TtCAN, J1939 and CAN Cluster attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._busOffRecovery_child=ModelNone
@@ -49,11 +47,9 @@ class AbstractCanClusterContent(complexbase.GroupBase):
 
 class AbstractCanCommunicationConnector(complexbase.GroupBase):
 	"""Abstract class that is used to collect the common TtCAN and CAN CommunicationConnector attributes."""
-	_references=defaultdict(list)
 
 class AbstractCanCommunicationController(complexbase.GroupBase):
 	"""Abstract class that is used to collect the common TtCAN and CAN Controller attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._canControllerAttributes_child=[]
@@ -72,18 +68,15 @@ class AbstractCanCommunicationControllerContent(complexbase.GroupBase):
 
 class AbstractCanPhysicalChannel(complexbase.GroupBase):
 	"""Abstract class that is used to collect the common TtCAN and CAN PhysicalChannel attributes."""
-	_references=defaultdict(list)
 
 class AbstractClassTailoring(complexbase.GroupBase):
 	"""Tailoring of abststract classes in the AUTOSAR meta-model"""
-	_references=defaultdict(list)
 
 class AbstractCondition(complexbase.GroupBase):
 	"""A premise upon which the fulfillment of an agreement depends"""
 
 class AbstractDoIpLogicAddressProps(complexbase.GroupBase):
 	"""Abstract meta-class that collects common properties for all specialized DoIpLogicAddressProps."""
-	_references=defaultdict(list)
 
 class AbstractEnumerationValueVariationPoint(complexbase.GroupBase):
 	"""This is an abstract EnumerationValueVariationPoint. It is introduced to support the case that additional attributes are required for particular purposes."""
@@ -92,18 +85,15 @@ class AbstractEnumerationValueVariationPoint(complexbase.GroupBase):
 
 class AbstractEthernetFrame(complexbase.GroupBase):
 	"""Ethernet specific attributes to the Frame."""
-	_references=defaultdict(list)
 
 class AbstractEvent(complexbase.GroupBase):
 	"""This meta-class represents the abstract ability to model an event that can be taken to implement application software or basic software in AUTOSAR."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._activationReasonRepresentation_child=ModelNone
 
 class AbstractExecutionContext(complexbase.GroupBase):
 	"""This meta-class acts as a base class for entities that execute code on different levels, e.g. container, process, thread, fiber."""
-	_references=defaultdict(list)
 
 class AbstractGlobalTimeDomainProps(complexbase.GroupBase):
 	"""This abstract class enables a GlobalTimeDomain to specify additional properties."""
@@ -113,15 +103,12 @@ class AbstractGlobalTimeDomainProps(complexbase.GroupBase):
 
 class AbstractIamRemoteSubject(complexbase.GroupBase):
 	"""This abstract meta-class defines the proxy information about the remote node."""
-	_references=defaultdict(list)
 
 class AbstractImplementationDataType(complexbase.GroupBase):
 	"""This meta-class represents an abstract base class for different flavors of ImplementationDataType."""
-	_references=defaultdict(list)
 
 class AbstractImplementationDataTypeElement(complexbase.GroupBase):
 	"""This meta-class represents the ability to act as an abstract base class for specific derived meta-classes that support the modeling of ImplementationDataTypes for a particular language binding."""
-	_references=defaultdict(list)
 
 class AbstractMethodInExecutableInstanceRef(complexbase.GroupBase):
 	""
@@ -145,18 +132,15 @@ class AbstractPortPrototypeInSoftwareClusterDesignInstanceRef(complexbase.GroupB
 
 class AbstractProvidedPortPrototype(complexbase.GroupBase):
 	"""This abstract class provides the ability to become a provided PortPrototype."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._providedComSpec_children=[]
 
 class AbstractRawDataStreamInterface(complexbase.GroupBase):
 	"""This meta-class serves as an abstract base class for PortInterfaces related to raw data streams."""
-	_references=defaultdict(list)
 
 class AbstractRequiredPortPrototype(complexbase.GroupBase):
 	"""This abstract class provides the ability to become a required PortPrototype."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requiredComSpec_children=[]
@@ -166,15 +150,12 @@ class AbstractRuleBasedValueSpecification(complexbase.GroupBase):
 
 class AbstractSecurityEventFilter(complexbase.GroupBase):
 	"""This meta-class acts as a base class for security event filters."""
-	_references=defaultdict(list)
 
 class AbstractSecurityIdsmInstanceFilter(complexbase.GroupBase):
 	"""This meta-class acts as an abstract base class for security event filters that apply for an entire IdsM."""
-	_references=defaultdict(list)
 
 class AbstractServiceInstance(complexbase.GroupBase):
 	"""Provided and Consumed Ethernet Service Instances that are available at the ApplicationEndpoint."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._capabilityRecord_children=[]
@@ -185,11 +166,9 @@ class AbstractServiceInstance(complexbase.GroupBase):
 
 class AbstractSignalBasedToISignalTriggeringMapping(complexbase.GroupBase):
 	"""This meta-class is the common class for all SIgnalBased to ISignalTRiggering mappings."""
-	_references=defaultdict(list)
 
 class AbstractSynchronizedTimeBaseInterface(complexbase.GroupBase):
 	"""This meta-class provides the abstract ability to define a PortInterface for the interaction with Time Synchronization."""
-	_references=defaultdict(list)
 
 class AbstractValueRestriction(complexbase.GroupBase):
 	"""Restricts primitive values. A value is valid if all rules that are defined by this restriction evaluate to true."""
@@ -232,7 +211,6 @@ class AclObjectSet(complexbase.GroupBase):
 * the artifact in which the objects are serialized
 * the definition of the object (in a definition - value pattern)
 * individual reference objects"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._aclObjectClass_children=[]
@@ -246,14 +224,12 @@ class AclObjectSet(complexbase.GroupBase):
 
 class AclOperation(complexbase.GroupBase):
 	"""This meta class represents the ability to denote a particular operation which may be performed on objects in an AUTOSAR model."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._impliedOperation_children=[]
 
 class AclPermission(complexbase.GroupBase):
 	"""This meta class represents the ability to represent permissions granted on objects in an AUTOSAR model."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._aclContext_children=[]
@@ -264,25 +240,21 @@ class AclPermission(complexbase.GroupBase):
 
 class AclRole(complexbase.GroupBase):
 	"""This meta class represents the ability to specify a particular role which is used to grant access rights to AUTOSAR model. The purpose of this meta-class is to support the mutual agreements between the involved parties."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ldapUrl_child=ModelNone
 
 class AdaptiveApplicationSwComponentType(complexbase.GroupBase):
 	"""This meta-class represents the ability to support the formal modeling of application software on the AUTOSAR adaptive platform. Consequently, it shall only be used on the AUTOSAR adaptive platform."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._internalBehavior_children=[]
 
 class AdaptiveModuleInstantiation(complexbase.GroupBase):
 	"""This meta-class defines the abstract attributes for the configuration of an adaptive autosar module instance on a specific machine."""
-	_references=defaultdict(list)
 
 class AdaptivePlatformServiceInstance(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe the existence and configuration of a service instance in an abstract way."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._e2eEventProtectionProps_children=[]
@@ -294,7 +266,6 @@ class AdaptiveSwcInternalBehavior(complexbase.GroupBase):
 	"""This meta-class represents the ability to define an internal behavior of an AtomicSwComponentType used on the AUTOSAR adaptive platform. 
 
 Please note that the model of internal behavior in this case, in stark contrast to the situation of the AUTOSAR classic platform, is very minimal."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._serviceDependency_children=[]
@@ -319,7 +290,6 @@ class AgeConstraint(complexbase.GroupBase):
 	"""The AgeConstraint is used to impose a constraint on an Timing Description Event referenced by the scope.
 
 A minimum and a maximum age can be specified."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._maximum_child=ModelNone
@@ -334,7 +304,6 @@ class AggregationCondition(complexbase.GroupBase):
 
 class AggregationTailoring(complexbase.GroupBase):
 	"""Tailoring of aggregations in the AUTOSAR meta-model"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._typeTailoring_children=[]
@@ -355,14 +324,12 @@ Note that flatInstance and identifiable are mutually exclusive."""
 
 class AliasNameSet(complexbase.GroupBase):
 	"""This meta-class represents a set of AliasNames. The AliasNameSet can for example be an input to the A2L-Generator."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._aliasName_children=[]
 
 class AliveSupervision(complexbase.GroupBase):
 	"""Defines an AliveSupervision for one checkpoint."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._aliveReferenceCycle_child=ModelNone
@@ -373,7 +340,6 @@ class AliveSupervision(complexbase.GroupBase):
 
 class Allocator(complexbase.GroupBase):
 	"""This meta-class represents the ability to take influence on the way objects are allocated in memory, for example it can be controlled whether an objects is allocated on the heap or on the stack."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._headerFile_child=ModelNone
@@ -381,7 +347,6 @@ class Allocator(complexbase.GroupBase):
 
 class AnalyzedExecutionTime(complexbase.GroupBase):
 	"""AnalyzedExecutionTime provides an analytic method for specifying the best and worst case execution time."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bestCaseExecutionTime_child=ModelNone
@@ -400,7 +365,6 @@ class AnyInstanceRef(complexbase.GroupBase):
 
 class ApApplicationError(complexbase.GroupBase):
 	"""This meta-class represents the ability to formally specify the semantics of an application error on the AUTOSAR adaptive platform"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._errorCode_child=ModelNone
@@ -408,7 +372,6 @@ class ApApplicationError(complexbase.GroupBase):
 
 class ApApplicationErrorDomain(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a global error domain for an ApApplicationError."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._namespace_children=[]
@@ -416,14 +379,12 @@ class ApApplicationErrorDomain(complexbase.GroupBase):
 
 class ApApplicationErrorSet(complexbase.GroupBase):
 	"""This meta-class acts as a reference target that represents an entire collection of APApplicationErrors. This takes the burden from ClientServerOperations that reference a larger number of ApApplicationErrors."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._apApplicationError_children=[]
 
 class ApSomeipTransformationProps(complexbase.GroupBase):
 	"""SOME/IP serialization properties."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._alignment_child=ModelNone
@@ -440,7 +401,6 @@ class ApSomeipTransformationProps(complexbase.GroupBase):
 
 class ApplicationArrayDataType(complexbase.GroupBase):
 	"""An application data type which is an array, each element is of the same application data type."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dynamicArraySizeProfile_child=ModelNone
@@ -448,7 +408,6 @@ class ApplicationArrayDataType(complexbase.GroupBase):
 
 class ApplicationArrayElement(complexbase.GroupBase):
 	"""Describes the properties of the elements of an application array data type."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._arraySizeHandling_child=ModelNone
@@ -458,7 +417,6 @@ class ApplicationArrayElement(complexbase.GroupBase):
 
 class ApplicationAssocMapDataType(complexbase.GroupBase):
 	"""An application data type which is a map and consists of a key and a value"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._key_child=ModelNone
@@ -466,7 +424,6 @@ class ApplicationAssocMapDataType(complexbase.GroupBase):
 
 class ApplicationAssocMapElement(complexbase.GroupBase):
 	"""Describes the properties of the elements of an application map data type."""
-	_references=defaultdict(list)
 
 class ApplicationAssocMapElementValueSpecification(complexbase.GroupBase):
 	"""This meta-class represents the ability to define the initialization of the elements of an ApplicationAssocMapDataType."""
@@ -483,7 +440,6 @@ class ApplicationAssocMapValueSpecification(complexbase.GroupBase):
 
 class ApplicationCompositeDataType(complexbase.GroupBase):
 	"""Abstract base class for all application data types composed of other data types."""
-	_references=defaultdict(list)
 
 class ApplicationCompositeDataTypeSubElementRef(complexbase.GroupBase):
 	"""This meta-class represents the specialization of SubElementMapping with respect to ApplicationCompositeDataTypes."""
@@ -493,7 +449,6 @@ class ApplicationCompositeDataTypeSubElementRef(complexbase.GroupBase):
 
 class ApplicationCompositeElementDataPrototype(complexbase.GroupBase):
 	"""This class represents a data prototype which is aggregated within a composite application data type (record or array). It is introduced to provide a better distinction between target and context in instanceRefs."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._type_child=ModelNone
@@ -523,15 +478,12 @@ class ApplicationDataType(complexbase.GroupBase):
 An ApplicationDataType represents a set of values as seen in the application model, such as measurement units. It does not consider implementation details such as bit-size, endianess, etc.
 
 It should be possible to model the application level aspects of a VFB system by using ApplicationDataTypes only."""
-	_references=defaultdict(list)
 
 class ApplicationDeferredDataType(complexbase.GroupBase):
 	"""An abstract placeholder data type in which the precise application data type is deferred to a later stage."""
-	_references=defaultdict(list)
 
 class ApplicationEndpoint(complexbase.GroupBase):
 	"""An application endpoint is the endpoint on an Ecu in terms of application addressing (e.g. socket). The application endpoint represents e.g. the listen socket in client-server-based communication."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._consumedServiceInstance_children=[]
@@ -560,7 +512,6 @@ class ApplicationEntry(complexbase.GroupBase):
 
 class ApplicationError(complexbase.GroupBase):
 	"""This is a user-defined error that is associated with an element of an AUTOSAR interface. It is specific for the particular functionality or service provided by the AUTOSAR software component."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._errorCode_child=ModelNone
@@ -575,11 +526,9 @@ The ApplicationError is mapped to the responseGroup."""
 
 class ApplicationPartition(complexbase.GroupBase):
 	"""ApplicationPartition to which SwComponentPrototypes are mapped at a point in time when the corresponding EcuInstance is not yet known or defined. In a later methodology step the ApplicationPartition can be assigned to an EcuPartition."""
-	_references=defaultdict(list)
 
 class ApplicationPartitionToEcuPartitionMapping(complexbase.GroupBase):
 	"""Maps ApplicationPartitions to EcuPartitions. With this mapping an OEM has the option to predefine an allocation of Software Components to EcuPartitions in the System Design phase. The final and complete assignment is described in the OS Configuration."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._applicationPartition_children=[]
@@ -588,18 +537,15 @@ class ApplicationPartitionToEcuPartitionMapping(complexbase.GroupBase):
 
 class ApplicationPrimitiveDataType(complexbase.GroupBase):
 	"""A primitive data type defines a set of allowed values."""
-	_references=defaultdict(list)
 
 class ApplicationRecordDataType(complexbase.GroupBase):
 	"""An application data type which can be decomposed into prototypes of other application data types."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._element_children=[]
 
 class ApplicationRecordElement(complexbase.GroupBase):
 	"""Describes the properties of one particular element of an application record data type."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._isOptional_child=ModelNone
@@ -615,7 +561,6 @@ class ApplicationRuleBasedValueSpecification(complexbase.GroupBase):
 
 class ApplicationSwComponentType(complexbase.GroupBase):
 	"""The ApplicationSwComponentType is used to represent the application software."""
-	_references=defaultdict(list)
 
 class ApplicationValueSpecification(complexbase.GroupBase):
 	"""This meta-class represents values for DataPrototypes typed by ApplicationDataTypes (this includes in particular compound primitives). 
@@ -629,7 +574,6 @@ For further details refer to ASAM CDF 2.0. This meta-class corresponds to some e
 
 class ARElement(complexbase.GroupBase):
 	"""An element that can be defined stand-alone, i.e. without being part of another element (except for packages of course)."""
-	_references=defaultdict(list)
 
 class ARObject(complexbase.GroupBase):
 	"""Implicit base class of all classes in meta-model."""
@@ -642,7 +586,6 @@ class ARPackage(complexbase.GroupBase):
 ARPackages are open sets. This means that in a file based description system multiple files can be used to partially describe the contents of a package.
 
 This is an extended version of MSR's SW-SYSTEM."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._referenceBase_children=[]
@@ -680,7 +623,6 @@ class ArbitraryEventTriggering(complexbase.GroupBase):
 	"""The ArbitraryEventTriggering describes that an event occurs occasionally, singly, irregularly or randomly.
 
 The primary purpose of this event triggering is to abstract event occurrences captured by data acquisition tools (background debugger, trace analyzer, etc.) during system runtime."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._minimumDistance_children=[]
@@ -751,7 +693,6 @@ The value shall lie between 0 and 32767. The Tabbing Order defines the sequence 
 
 class ArgumentDataPrototype(complexbase.GroupBase):
 	"""An argument of an operation, much like a data element, but also carries direction information and is owned by a particular ClientServerOperation."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._direction_child=ModelNone
@@ -768,7 +709,6 @@ class ArrayValueSpecification(complexbase.GroupBase):
 
 class AssemblySwConnector(complexbase.GroupBase):
 	"""AssemblySwConnectors are exclusively used to connect SwComponentPrototypes in the context of a CompositionSwComponentType."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._provider_child=ModelNone
@@ -798,12 +738,10 @@ class AsynchronousServerCallPoint(complexbase.GroupBase):
 	"""An AsynchronousServerCallPoint is used for asynchronous invocation of a ClientServerOperation.
 
 IMPORTANT: a ServerCallPoint cannot be used concurrently. Once the client RunnableEntity has made the invocation, the ServerCallPoint cannot be used until the call returns (or an error occurs!) at which point the ServerCallPoint becomes available again."""
-	_references=defaultdict(list)
 
 class AsynchronousServerCallResultPoint(complexbase.GroupBase):
 	"""If a RunnableEntity owns a AsynchronousServerCallResultPoint it is entitled to get the result of the referenced AsynchronousServerCallPoint.
 If it is associated with AsynchronousServerCallReturnsEvent, this RTEEvent notifies the completion of the required ClientServerOperation or a timeout. The occurrence of this event can either unblock a WaitPoint or can lead to the invocation of a RunnableEntity."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._asynchronousServerCallPoint_child=ModelNone
@@ -811,14 +749,12 @@ If it is associated with AsynchronousServerCallReturnsEvent, this RTEEvent notif
 
 class AsynchronousServerCallReturnsEvent(complexbase.GroupBase):
 	"""This event is raised when an asynchronous server call is finished."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventSource_child=ModelNone
 
 class AtomicSwComponentType(complexbase.GroupBase):
 	"""An atomic software component is atomic in the sense that it cannot be further decomposed and distributed across multiple ECUs."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._internalBehavior_children=[]
@@ -826,7 +762,6 @@ class AtomicSwComponentType(complexbase.GroupBase):
 
 class AtpBlueprint(complexbase.GroupBase):
 	"""This meta-class represents the ability to act as a Blueprint. As this class is an abstract one, particular blueprint meta-classes inherit from this one."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._blueprintPolicy_children=[]
@@ -839,19 +774,15 @@ Particular mappings are defined by specializations of this meta-class."""
 
 class AtpBlueprintable(complexbase.GroupBase):
 	"""This meta-class represents the ability to be derived from a Blueprint. As this class is an abstract one, particular blueprintable meta-classes inherit from this one."""
-	_references=defaultdict(list)
 
 class AtpClassifier(complexbase.GroupBase):
 	"""A classifier classifies M0 instances according to their features. Or: a classifier is something that has instances - an M1 classifier has M0 instances."""
-	_references=defaultdict(list)
 
 class AtpDefinition(complexbase.GroupBase):
 	"""This abstract meta class represents \"definition\"-elements which identify the respective values. For example the value of a particular system constant is identified by the definition of this system constant."""
-	_references=defaultdict(list)
 
 class AtpFeature(complexbase.GroupBase):
 	"""Features are properties via which a classifier classifies instances. Or: a classifier has features and every M0 instance of it will have those features."""
-	_references=defaultdict(list)
 
 class AtpInstanceRef(complexbase.GroupBase):
 	"""An M0 instance of a classifier may be represented as a tree rooted at that instance, where under each node come the sub-trees representing the instances which act as features under that node. 
@@ -862,22 +793,18 @@ class AtpPrototype(complexbase.GroupBase):
 	"""A prototype is a typed feature. A prototype in a classifier indicates that instances of that classifier will have a feature, and the structure of that feature is given by the its type. An instance of that type will play the role indicated by the feature in the owning classifier.
 
 A feature is not an instance but an indication of an instance-to-be."""
-	_references=defaultdict(list)
 
 class AtpStructureElement(complexbase.GroupBase):
 	"""A structure element is both a classifier and a feature. As a feature, its structure is given by the feature it owns as a classifier."""
-	_references=defaultdict(list)
 
 class AtpType(complexbase.GroupBase):
 	"""A type is a classifier that may serve to type prototypes. It is a reusable classifier."""
-	_references=defaultdict(list)
 
 class AttributeCondition(complexbase.GroupBase):
 	"""The AttributeCondition evaluates to true, if the referenced attribute is accepted by all rules of this condition."""
 
 class AttributeTailoring(complexbase.GroupBase):
 	"""Tailoring of Attributes"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._multiplicityRestriction_child=ModelNone
@@ -903,7 +830,6 @@ class AUTOSAR(complexbase.GroupBase):
 
 class AutosarDataPrototype(complexbase.GroupBase):
 	"""Base class for prototypical roles of an AutosarDataType."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._type_child=ModelNone
@@ -913,7 +839,6 @@ class AutosarDataPrototypeInExecutableInstanceRef(complexbase.GroupBase):
 
 class AutosarDataType(complexbase.GroupBase):
 	"""Abstract base class for user defined AUTOSAR data types for software."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._swDataDefProps_child=ModelNone
@@ -934,7 +859,6 @@ class AutosarOperationArgumentInstance(complexbase.GroupBase):
 * a whole argument used in an operation of a PortPrototype with ClientServerInterface
 
 * an element inside of a composite argument used in an operation of a PortPrototype with ClientServerInterface"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._operationArgumentInstance_child=ModelNone
@@ -971,7 +895,6 @@ class AutosarVariableInstance(complexbase.GroupBase):
 * a variable provided via a PortPrototype as whole
 
 * an element inside of a composite variable provided via a PortPrototype"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._variableInstance_child=ModelNone
@@ -1005,11 +928,9 @@ autosarVariableInImplDatatype:
 
 class BackgroundEvent(complexbase.GroupBase):
 	"""This event is used to trigger RunnableEntities that are supposed to be executed in the background."""
-	_references=defaultdict(list)
 
 class BaseType(complexbase.GroupBase):
 	"""This abstract meta-class represents the ability to specify a platform dependant base type."""
-	_references=defaultdict(list)
 
 class BaseTypeDefinition(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a basetype."""
@@ -1036,7 +957,6 @@ All references to specification elements in this Data Exchange Point refer to sp
 
 class BinaryManifestAddressableObject(complexbase.GroupBase):
 	"""This meta-class acts as an abstract base class for addressable objects in the context of the binary manifest of a CP software cluster."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._address_child=ModelNone
@@ -1044,7 +964,6 @@ class BinaryManifestAddressableObject(complexbase.GroupBase):
 
 class BinaryManifestItem(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe a specific handle or auxiliary field in the context of  binary manifest resource."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._value_child=[]
@@ -1053,7 +972,6 @@ class BinaryManifestItem(complexbase.GroupBase):
 
 class BinaryManifestItemDefinition(complexbase.GroupBase):
 	"""This meta-class provides the ability to define the handle definition or an auxiliary field of a binary manifest resource."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._auxiliaryFieldDefinition_children=[]
@@ -1077,7 +995,6 @@ class BinaryManifestItemValue(complexbase.GroupBase):
 
 class BinaryManifestMetaDataField(complexbase.GroupBase):
 	"""This meta-class provides the ability to define a meta-data field for the binary manifest descriptor."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._size_child=ModelNone
@@ -1085,7 +1002,6 @@ class BinaryManifestMetaDataField(complexbase.GroupBase):
 
 class BinaryManifestProvideResource(complexbase.GroupBase):
 	"""This meta-class represents a provided resource in the binary manifest."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._numberOfNotifierSets_child=ModelNone
@@ -1093,14 +1009,12 @@ class BinaryManifestProvideResource(complexbase.GroupBase):
 
 class BinaryManifestRequireResource(complexbase.GroupBase):
 	"""This meta-class represents a required resource in the binary manifest."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._connectionIsMandatory_child=ModelNone
 
 class BinaryManifestResource(complexbase.GroupBase):
 	"""This meta-class acts as an abstract base class for specializations."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._globalResourceId_child=ModelNone
@@ -1111,7 +1025,6 @@ class BinaryManifestResource(complexbase.GroupBase):
 
 class BinaryManifestResourceDefinition(complexbase.GroupBase):
 	"""This meta-class represents the ability to specify a resource definition that provides information that can be shared by al resources that refer to the respective resource definition."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._itemDefinition_children=[]
@@ -1119,7 +1032,6 @@ class BinaryManifestResourceDefinition(complexbase.GroupBase):
 class BlockState(complexbase.GroupBase):
 	"""This meta-class defines a block state that is part of the collection of block states belonging to a specific IdsmInstance.
 The IdsM shall discard any reported security event that is mapped to a filter chain containing a SecurityEventStateFilter that references the block state which is currently active in the IdsM."""
-	_references=defaultdict(list)
 
 class BlueprintFormula(complexbase.GroupBase):
 	"""This class express the extension of the Formula Language to provide formalized blueprint-Value resp. blueprintCondition."""
@@ -1145,7 +1057,6 @@ class BlueprintMapping(complexbase.GroupBase):
 
 class BlueprintMappingSet(complexbase.GroupBase):
 	"""This represents a container of mappings between \"actual\" model elements and the \"blueprint\" that has been taken for their creation."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._blueprintMap_children=[]
@@ -1191,14 +1102,12 @@ class BswApiOptions(complexbase.GroupBase):
 
 class BswAsynchronousServerCallPoint(complexbase.GroupBase):
 	"""Represents an asynchronous procedure call point via the BSW Scheduler."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._calledEntry_child=ModelNone
 
 class BswAsynchronousServerCallResultPoint(complexbase.GroupBase):
 	"""The callback point for an BswAsynchronousServerCallPoint i.e. the point at which the result can be retrieved from the BSW Scheduler."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._asynchronousServerCallPoint_child=ModelNone
@@ -1207,18 +1116,15 @@ class BswAsynchronousServerCallReturnsEvent(complexbase.GroupBase):
 	"""This is the \"callback\" event for asynchronous Client-Server-Communication via the BSW Scheduler which is thrown after completion of the asynchronous Client-Server call.
 
 Its eventSource specifies the call point to be used for retrieving the result."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventSource_child=ModelNone
 
 class BswBackgroundEvent(complexbase.GroupBase):
 	"""A recurring BswEvent which is used to perform background activities. It is similar to a BswTimingEvent but has no fixed time period and is activated only with low priority."""
-	_references=defaultdict(list)
 
 class BswCalledEntity(complexbase.GroupBase):
 	"""BSW module entity which is designed to be called from another BSW module or cluster."""
-	_references=defaultdict(list)
 
 class BswClientPolicy(complexbase.GroupBase):
 	"""The requiredClientServerEntry for which the BSW Scheduler using this policy."""
@@ -1231,14 +1137,12 @@ class BswCompositionTiming(complexbase.GroupBase):
 	"""A model element used to define timing descriptions and constraints for a set of BswImplementations representing a BSW composition. A constraint defined at this level holds true for all referenced BswImplementations. Note, that multiple implementations of the same basic software module could be involved.
 
 TimingDescriptions aggregated by BswCompositionTiming are restricted to event chains referring to events which are derived from the class TDEventBswInternalBehavior and TDEventBsw."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._implementation_children=[]
 
 class BswDataReceivedEvent(complexbase.GroupBase):
 	"""This event is thrown on reception of the referenced data via Sender-Receiver-Communication over the BSW Scheduler."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._data_child=ModelNone
@@ -1260,7 +1164,6 @@ class BswDataSendPolicy(complexbase.GroupBase):
 
 class BswDebugInfo(complexbase.GroupBase):
 	"""Collects the information on the data provided to the AUTOSAR debug module."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._localDebugData_children=[]
@@ -1272,7 +1175,6 @@ class BswDirectCallPoint(complexbase.GroupBase):
 	"""Represents a concrete point in the code from where a BswModuleEntry is called directly, i.e. not via the BSW Scheduler. 
 
 This information can be used to analyze call tree and resource locking scenarios. It is not needed to configure the BSW Scheduler."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._calledEntry_child=ModelNone
@@ -1282,7 +1184,6 @@ class BswDistinguishedPartition(complexbase.GroupBase):
 	"""Each instance of this meta-class represents an abstract partition in which context the code of the enclosing  BswModuleBehavior can be executed.
 
 The intended use case is to distinguish between several partitions in order to implement different behavior per partition, for example to behave either as a master or satellite in a multicore ECU with shared BSW code."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
@@ -1297,14 +1198,12 @@ class BswEntryRelationship(complexbase.GroupBase):
 
 class BswEntryRelationshipSet(complexbase.GroupBase):
 	"""Describes a set of relationships between two BswModuleEntrys."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bswEntryRelationship_children=[]
 
 class BswEvent(complexbase.GroupBase):
 	"""Base class of various kinds of events which are used to trigger a BswModuleEntity of this BSW module or cluster. The event is local to the BSW module or cluster. The short name of the meta-class instance is intended as an input to configure the required API of the BSW Scheduler."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._contextLimitation_children=[]
@@ -1322,7 +1221,6 @@ class BswExclusiveAreaPolicy(complexbase.GroupBase):
 
 class BswExternalTriggerOccurredEvent(complexbase.GroupBase):
 	"""A BswEvent resulting from a trigger released by another module or cluster."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._trigger_child=ModelNone
@@ -1330,7 +1228,6 @@ class BswExternalTriggerOccurredEvent(complexbase.GroupBase):
 class BswImplementation(complexbase.GroupBase):
 	"""Contains the implementation specific information in addition to the generic specification (BswModuleDescription and BswBehavior).
 It is possible to have several different BswImplementations referring to the same BswBehavior."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._arReleaseVersion_child=ModelNone
@@ -1344,7 +1241,6 @@ It is possible to have several different BswImplementations referring to the sam
 class BswInternalBehavior(complexbase.GroupBase):
 	"""Specifies the behavior of a BSW module or a BSW cluster w.r.t. the code entities visible by the BSW Scheduler.
 It is possible to have several different BswInternalBehaviors referring to the same BswModuleDescription."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._arTypedPerInstanceMemory_children=[]
@@ -1371,14 +1267,12 @@ It is possible to have several different BswInternalBehaviors referring to the s
 
 class BswInternalTriggerOccurredEvent(complexbase.GroupBase):
 	"""A BswEvent, which can happen sporadically. The event is activated by explicit calls from the module to the BSW Scheduler. The main purpose for such an event is to cause a context switch, e.g. from an ISR context into a task context. Activation and switching are handled within the same module or cluster only."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventSource_child=ModelNone
 
 class BswInternalTriggeringPoint(complexbase.GroupBase):
 	"""Represents the activation point for one or more BswInternalTriggerOccurredEvents."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._swImplPolicy_child=ModelNone
@@ -1400,7 +1294,6 @@ class BswInternalTriggeringPointRefConditional(complexbase.GroupBase):
 
 class BswInterruptEntity(complexbase.GroupBase):
 	"""BSW module entity, which is designed to be triggered by an interrupt."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._interruptCategory_child=ModelNone
@@ -1408,11 +1301,9 @@ class BswInterruptEntity(complexbase.GroupBase):
 
 class BswMgrNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs on the configuration of the Basic Software Manager for one \"user\"."""
-	_references=defaultdict(list)
 
 class BswModeManagerErrorEvent(complexbase.GroupBase):
 	"""This represents the ability to react on errors occurring during mode handling."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._modeGroup_child=ModelNone
@@ -1444,7 +1335,6 @@ class BswModeSwitchAckRequest(complexbase.GroupBase):
 
 class BswModeSwitchEvent(complexbase.GroupBase):
 	"""A BswEvent resulting from a mode switch."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._activation_child=ModelNone
@@ -1452,14 +1342,12 @@ class BswModeSwitchEvent(complexbase.GroupBase):
 
 class BswModeSwitchedAckEvent(complexbase.GroupBase):
 	"""The event is raised after a switch of the referenced mode group has been acknowledged or an error occurs. The referenced mode group shall be provided by this module."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._modeGroup_child=ModelNone
 
 class BswModuleCallPoint(complexbase.GroupBase):
 	"""Represents a point at which a BswModuleEntity handles a procedure call into a BswModuleEntry, either directly or via the BSW Scheduler."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._contextLimitation_children=[]
@@ -1469,7 +1357,6 @@ class BswModuleClientServerEntry(complexbase.GroupBase):
 	"""This meta-class represents a single API entry into the BSW module or cluster that has the ability to be called in client-server fashion via the BSW Scheduler.
 
 In this regard it is more special than BswModuleEntry and can be seen as a wrapper around the BswModuleEntry to which it refers (property encapsulatedEntry)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._encapsulatedEntry_child=ModelNone
@@ -1479,7 +1366,6 @@ In this regard it is more special than BswModuleEntry and can be seen as a wrapp
 
 class BswModuleDependency(complexbase.GroupBase):
 	"""This class collects the dependencies of a BSW module or cluster on a certain other BSW module."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._targetModuleId_child=ModelNone
@@ -1492,7 +1378,6 @@ class BswModuleDependency(complexbase.GroupBase):
 class BswModuleDescription(complexbase.GroupBase):
 	"""Root element for the description of a single BSW module or BSW cluster.
 In case it describes a BSW module, the short name of this element equals the name of the BSW module."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._expectedEntry_children=[]
@@ -1521,7 +1406,6 @@ class BswModuleDescriptionRefConditional(complexbase.GroupBase):
 
 class BswModuleEntity(complexbase.GroupBase):
 	"""Specifies the smallest code fragment which can be described for a BSW module or cluster within AUTOSAR."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._accessedModeGroup_children=[]
@@ -1540,7 +1424,6 @@ class BswModuleEntry(complexbase.GroupBase):
 	"""This class represents a single API entry (C-function prototype) into the BSW module or cluster.
 
 The name of the C-function is equal to the short name of this element with one exception: In case of multiple instances of a module on the same CPU, special rules for \"infixes\" apply, see description of class BswImplementation."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._functionPrototypeEmitter_child=ModelNone
@@ -1568,7 +1451,6 @@ class BswModuleTiming(complexbase.GroupBase):
 A constraint defined at this level holds true for all Implementations of that BswInternalBehavior.
 
 TimingDescriptions aggregated by BswModuleTiming are restricted to event chains referring to events which are derived from the class TDEventBswInternalBehavior."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._behavior_child=ModelNone
@@ -1577,7 +1459,6 @@ class BswOperationInvokedEvent(complexbase.GroupBase):
 	"""This event is thrown on operation invocation in Client-Server-Communication via the BSW Scheduler. Its \"entry\" reference provides the BswClientServerEntry that is called subsequently.
 
 Note this event is not needed in case of direct function calls."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._entry_child=ModelNone
@@ -1585,7 +1466,6 @@ Note this event is not needed in case of direct function calls."""
 class BswOsTaskExecutionEvent(complexbase.GroupBase):
 	"""This BswEvent is supposed to execute BswSchedulableEntitys which have to react on the execution of specific OsTasks. Therefore, this event is unconditionally raised whenever the OsTask on which it is mapped is executed.
 The main use case for this event is scheduling of Runnables of Complex Drivers which have to react on task executions."""
-	_references=defaultdict(list)
 
 class BswParameterPolicy(complexbase.GroupBase):
 	"""The perInstanceParameter for which the BSW Scheduler using this policy."""
@@ -1616,15 +1496,12 @@ class BswReleasedTriggerPolicy(complexbase.GroupBase):
 
 class BswSchedulableEntity(complexbase.GroupBase):
 	"""BSW module entity, which is designed for control by the BSW Scheduler. It may for example implement a so-called \"main\" function."""
-	_references=defaultdict(list)
 
 class BswScheduleEvent(complexbase.GroupBase):
 	"""BswEvent that is able to start a BswSchedulabeEntity."""
-	_references=defaultdict(list)
 
 class BswSchedulerNamePrefix(complexbase.GroupBase):
 	"""A prefix to be used in names of generated code artifacts which make up the interface of a BSW module to the BswScheduler."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
@@ -1641,11 +1518,9 @@ class BswServiceDependency(complexbase.GroupBase):
 
 class BswServiceDependencyIdent(complexbase.GroupBase):
 	"""This meta-class is created to add the ability to become the target of a reference to the non-Referrable BswServiceDependency."""
-	_references=defaultdict(list)
 
 class BswSynchronousServerCallPoint(complexbase.GroupBase):
 	"""Represents a synchronous procedure call point via the BSW Scheduler."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._calledEntry_child=ModelNone
@@ -1653,7 +1528,6 @@ class BswSynchronousServerCallPoint(complexbase.GroupBase):
 
 class BswTimingEvent(complexbase.GroupBase):
 	"""A recurring BswEvent driven by a time period."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._period_child=ModelNone
@@ -1671,7 +1545,6 @@ class BswVariableAccess(complexbase.GroupBase):
 	"""The presence of a BswVariableAccess implies that a BswModuleEntity needs access to a VariableDataPrototype via the BSW Scheduler.
 
 The kind of access is specified by the role in which the class is used."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._accessedVariable_child=ModelNone
@@ -1688,7 +1561,6 @@ class BufferProperties(complexbase.GroupBase):
 
 class BuildAction(complexbase.GroupBase):
 	"""This meta-class represents the ability to specify a build action."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._predecessorAction_children=[]
@@ -1701,7 +1573,6 @@ class BuildAction(complexbase.GroupBase):
 
 class BuildActionEntity(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe a build action entity which might be specialized to environments as well as to individual build actions."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._deliveryArtifact_children=[]
@@ -1709,7 +1580,6 @@ class BuildActionEntity(complexbase.GroupBase):
 
 class BuildActionEnvironment(complexbase.GroupBase):
 	"""This meta-class represents the ability to specify a build action environment."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._sdg_children=[]
@@ -1736,7 +1606,6 @@ class BuildActionIoElement(complexbase.GroupBase):
 
 class BuildActionManifest(complexbase.GroupBase):
 	"""This meta-class represents the ability to specify a manifest for processing artifacts. An example use case is the processing of ECUC parameter values."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._startAction_children=[]
@@ -1765,7 +1634,6 @@ class BuildEngineeringObject(complexbase.GroupBase):
 
 class BulkNvDataDescriptor(complexbase.GroupBase):
 	"""This meta-class represents one bulk NV Data Block that is read-only for the application software. The purpose of a bulk NV Data Block is to provide access to information uploaded to the vehicle at e.g. the end of the production line."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bulkNvBlock_child=ModelNone
@@ -1775,7 +1643,6 @@ class BulkNvDataDescriptor(complexbase.GroupBase):
 class BurstPatternEventTriggering(complexbase.GroupBase):
 	"""A BurstPatternEventTriggering describes the maximum number of occurrences of the same event in a given time interval.
 This is typically used to model a worst case activation scenario."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._maxNumberOfOccurrences_child=ModelNone
@@ -1809,7 +1676,6 @@ class BusMirrorChannel(complexbase.GroupBase):
 
 class BusMirrorChannelMapping(complexbase.GroupBase):
 	"""This element defines a bus mirroring in which the traffic from one communication bus (sourceChannel) is forwarded to another one (targetChannel)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._sourceChannel_child=ModelNone
@@ -1818,7 +1684,6 @@ class BusMirrorChannelMapping(complexbase.GroupBase):
 
 class BusMirrorChannelMappingCan(complexbase.GroupBase):
 	"""This element defines the bus mirroring between a CAN or LIN sourceChannel and a CAN targetChannel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._canIdRangeMapping_children=[]
@@ -1829,21 +1694,18 @@ class BusMirrorChannelMappingCan(complexbase.GroupBase):
 
 class BusMirrorChannelMappingFlexray(complexbase.GroupBase):
 	"""This element defines the bus mirroring between a CAN, LIN or FlexRay sourceChannel and a FlexRay targetChannel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._transmissionDeadline_child=ModelNone
 
 class BusMirrorChannelMappingIp(complexbase.GroupBase):
 	"""This element defines the bus mirroring between a CAN, LIN or FlexRay sourceChannel and an Ethernet IP targetChannel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._transmissionDeadline_child=ModelNone
 
 class BusMirrorChannelMappingUserDefined(complexbase.GroupBase):
 	"""This element defines the bus mirroring between a CAN, LIN or FlexRay sourceChannel and a UserDefined targetChannel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._transmissionDeadline_child=ModelNone
@@ -1877,14 +1739,12 @@ Note further that in this case an explicit mapping of ValueSpecification is not 
 
 class CalibrationParameterValueSet(complexbase.GroupBase):
 	"""Specification of a constant that can be part of a package, i.e. it can be defined stand-alone."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._calibrationParameterValue_children=[]
 
 class CanCluster(complexbase.GroupBase):
 	"""CAN bus specific cluster attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._canClusterVariant_children=[]
@@ -1910,7 +1770,6 @@ class CanClusterContent(complexbase.GroupBase):
 
 class CanCommunicationConnector(complexbase.GroupBase):
 	"""CAN bus specific communication connector attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._pncWakeupCanId_child=ModelNone
@@ -1921,7 +1780,6 @@ class CanCommunicationConnector(complexbase.GroupBase):
 
 class CanCommunicationController(complexbase.GroupBase):
 	"""CAN bus specific communication port attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._canCommunicationControllerVariant_children=[]
@@ -1985,11 +1843,9 @@ class CanControllerFdConfigurationRequirements(complexbase.GroupBase):
 
 class CanFrame(complexbase.GroupBase):
 	"""CAN specific Frame element. This element shall also be used for TTCan."""
-	_references=defaultdict(list)
 
 class CanFrameTriggering(complexbase.GroupBase):
 	"""CAN specific attributes to the FrameTriggering"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._absolutelyScheduledTiming_children=[]
@@ -2014,7 +1870,6 @@ class CanGlobalTimeDomainProps(complexbase.GroupBase):
 
 class CanNmCluster(complexbase.GroupBase):
 	"""Can specific NmCluster attributes"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._nmBusloadReductionActive_child=ModelNone
@@ -2051,7 +1906,6 @@ class CanNmEcu(complexbase.GroupBase):
 
 class CanNmNode(complexbase.GroupBase):
 	"""CAN specific NM Node attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._allNmMessagesKeepAwake_child=ModelNone
@@ -2071,11 +1925,9 @@ In future this element will be removed from the model."""
 
 class CanPhysicalChannel(complexbase.GroupBase):
 	"""CAN bus specific physical channel attributes."""
-	_references=defaultdict(list)
 
 class CanTpAddress(complexbase.GroupBase):
 	"""An ECUs TP address on the referenced channel. This represents the diagnostic Address."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tpAddress_child=ModelNone
@@ -2084,7 +1936,6 @@ class CanTpAddress(complexbase.GroupBase):
 
 class CanTpChannel(complexbase.GroupBase):
 	"""Configuration parameters of the CanTp channel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._channelId_child=ModelNone
@@ -2095,7 +1946,6 @@ class CanTpConfig(complexbase.GroupBase):
 	"""This element defines exactly one CAN TP Configuration. 
 
 One CanTpConfig element shall be created for each CAN Network in the System."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tpAddress_children=[]
@@ -2139,7 +1989,6 @@ class CanTpEcu(complexbase.GroupBase):
 
 class CanTpNode(complexbase.GroupBase):
 	"""TP Node (Sender or Receiver) provides the TP Address and the connection to the Topology description."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._connector_child=ModelNone
@@ -2152,7 +2001,6 @@ class CanTpNode(complexbase.GroupBase):
 
 class Caption(complexbase.GroupBase):
 	"""This meta-class represents the ability to express a caption which is a title, and a shortName."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._desc_child=ModelNone
@@ -2162,7 +2010,6 @@ class Chapter(complexbase.GroupBase):
 	helpEntry=complexbase.Attribute("helpEntry",SimpleTypes.String,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax shall be defined by the applied help system respectively help system generator.
 
 Maybe it is a concatenated Identifier, but as of now we leave it as an arbitrary string.""")
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
@@ -2193,7 +2040,6 @@ class ChapterOrMsrQuery(complexbase.GroupBase):
 
 class CheckpointTransition(complexbase.GroupBase):
 	"""Defines one transition between two checkpoints."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._source_child=ModelNone
@@ -2201,7 +2047,6 @@ class CheckpointTransition(complexbase.GroupBase):
 
 class ClassContentConditional(complexbase.GroupBase):
 	"""Specifies the valid content of the class. The content can optionally depend on a condition. (E.g. value of attribute 'category')"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._condition_child=[]
@@ -2237,7 +2082,6 @@ Client-specific communication attributes (RPortPrototype typed by ServiceInterfa
 class ClientIdDefinition(complexbase.GroupBase):
 	"""Several clients in one client-ECU can communicate via inter-ECU client-server communication with a server on a different ECU, if a client identifier is used to distinguish the different clients.
 The Client Identifier of the transaction handle that is used by the RTE can be defined by this element."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._clientId_child=ModelNone
@@ -2246,7 +2090,6 @@ The Client Identifier of the transaction handle that is used by the RTE can be d
 
 class ClientIdDefinitionSet(complexbase.GroupBase):
 	"""Set of Client Identifiers that are used for inter-ECU client-server communication in the System."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._clientIdDefinition_children=[]
@@ -2310,7 +2153,6 @@ If an element of a composite data type is again a composite one, the \"Composite
 
 class ClientServerInterface(complexbase.GroupBase):
 	"""A client/server interface declares a number of operations that can be invoked on a server by a client."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._operation_children=[]
@@ -2318,7 +2160,6 @@ class ClientServerInterface(complexbase.GroupBase):
 
 class ClientServerInterfaceMapping(complexbase.GroupBase):
 	"""Defines the mapping of ClientServerOperations in context of two different ClientServerInterfaces."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._errorMapping_children=[]
@@ -2327,7 +2168,6 @@ class ClientServerInterfaceMapping(complexbase.GroupBase):
 class ClientServerInterfaceToBswModuleEntryBlueprintMapping(complexbase.GroupBase):
 	"""This represents a mapping between one ClientServerInterface blueprint and BswModuleEntry blueprint in order to express the intended implementation of ClientServerOperations by specific BswModuleEntries under consideration of PortDefinedArguments.
 Such a mapping enables the formal check whether the number of arguments and the data types of arguments of the operation + additional PortDefinedArguments matches the signature of the BswModuleEntry."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._clientServerInterface_child=ModelNone
@@ -2340,7 +2180,6 @@ An operation declared within the scope of a client/server interface.
 @RESTRICT_TO_STANDARD:FO!
 A remote procedure call declared within the scope of the current interface.
 @END_RESTRICT_TO_STANDARD!"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._argument_children=[]
@@ -2426,7 +2265,6 @@ class ClientServerToSignalMapping(complexbase.GroupBase):
 
 class Code(complexbase.GroupBase):
 	"""A generic code descriptor. The type of the code (source or object) is defined via the category attribute of the associated engineering object."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._artifactDescriptor_children=[]
@@ -2436,7 +2274,6 @@ class CollectableElement(complexbase.GroupBase):
 	"""This meta-class specifies the ability to be part of a specific  AUTOSAR collection of ARPackages or ARElements.
 
 The scope of collection has been extended beyond CollectableElement with Revision 4.0.3. For compatibility reasons the name of this meta Class was not changed."""
-	_references=defaultdict(list)
 
 class Collection(complexbase.GroupBase):
 	"""This meta-class specifies a collection of elements. A collection can be utilized to express additional aspects for a set of elements. 
@@ -2446,7 +2283,6 @@ Note that Collection is an ARElement. Therefore it is applicable e.g. for Evalua
 Usually the category of a Collection is \"SET\". On the other hand, a Collection can also express an arbitrary relationship between elements. This is denoted by the category \"RELATION\" (see also [TPS_GST_00347]). 
 
 In this case the collection represents an association from \"sourceElement\" to \"targetElement\" in the role \"role\"."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._autoCollect_child=ModelNone
@@ -2471,7 +2307,6 @@ The unit can be added to the number in the string. Possible units are: cm, mm, p
 
 class ComCertificateToCryptoCertificateMapping(complexbase.GroupBase):
 	"""This meta-class maps the CryptoServiceCertificate defined in the COM deployment to the CryptoCertificate defined in the Crypto Stack."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cryptoCertificate_child=ModelNone
@@ -2479,7 +2314,6 @@ class ComCertificateToCryptoCertificateMapping(complexbase.GroupBase):
 
 class ComEventGrant(complexbase.GroupBase):
 	"""This meta-class represents the ability to grant access to a ServiceInterface.event."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._design_child=ModelNone
@@ -2487,14 +2321,12 @@ class ComEventGrant(complexbase.GroupBase):
 
 class ComEventGrantDesign(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a Grant for a ServiceInterface.event."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._event_child=ModelNone
 
 class ComFieldGrant(complexbase.GroupBase):
 	"""This meta-class represents the ability to grant access to a ServiceInterface.field."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._design_child=ModelNone
@@ -2503,7 +2335,6 @@ class ComFieldGrant(complexbase.GroupBase):
 
 class ComFieldGrantDesign(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a Grant for a ServiceInterface.field."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._field_child=ModelNone
@@ -2511,7 +2342,6 @@ class ComFieldGrantDesign(complexbase.GroupBase):
 
 class ComFindServiceGrant(complexbase.GroupBase):
 	"""This meta-class represents the ability to grant the finding a service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._design_child=ModelNone
@@ -2519,14 +2349,12 @@ class ComFindServiceGrant(complexbase.GroupBase):
 
 class ComFindServiceGrantDesign(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a Grant for finding a service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requiredServicePort_child=ModelNone
 
 class ComGrant(complexbase.GroupBase):
 	"""This meta-class serves as the abstract base class for defining specific ComGrants"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._remoteSubject_children=[]
@@ -2534,14 +2362,12 @@ class ComGrant(complexbase.GroupBase):
 
 class ComGrantDesign(complexbase.GroupBase):
 	"""This meta-class serves as an abstract base class for the description of com grants on design level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._remoteSubject_child=ModelNone
 
 class ComKeyToCryptoKeySlotMapping(complexbase.GroupBase):
 	"""This meta-class maps the CryptoServiceKey defined in the COM deployment to the CryptoKeySlot defined in the Crypto Stack."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cryptoServiceKey_child=ModelNone
@@ -2549,7 +2375,6 @@ class ComKeyToCryptoKeySlotMapping(complexbase.GroupBase):
 
 class ComManagementMapping(complexbase.GroupBase):
 	"""Describes a mapping between one or several Mode Management PortGroups and communication channels."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._comManagementGroup_children=[]
@@ -2559,7 +2384,6 @@ class ComManagementMapping(complexbase.GroupBase):
 
 class ComMethodGrant(complexbase.GroupBase):
 	"""This meta-class represents the ability to grant access to a ServiceInterface.method."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._design_child=ModelNone
@@ -2567,21 +2391,18 @@ class ComMethodGrant(complexbase.GroupBase):
 
 class ComMethodGrantDesign(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a Grant for a ServiceInterface.method."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._method_child=ModelNone
 
 class ComMgrUserNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs on the configuration of the Communication Manager for one \"user\"."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._maxCommMode_child=ModelNone
 
 class ComOfferServiceGrant(complexbase.GroupBase):
 	"""This meta-class represents the ability to grant the offering of a service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._design_child=ModelNone
@@ -2589,14 +2410,12 @@ class ComOfferServiceGrant(complexbase.GroupBase):
 
 class ComOfferServiceGrantDesign(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a Grant for offering a service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._providedServicePort_child=ModelNone
 
 class ComSecOcToCryptoKeySlotMapping(complexbase.GroupBase):
 	"""This meta-class maps the ServiceElementSecureComConfig defined in the COM deployment to the CryptoKeySlot defined in the Crypto Stack."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cryptoKeySlot_child=ModelNone
@@ -2607,7 +2426,6 @@ class CommConnectorPort(complexbase.GroupBase):
 
 For each signal, Pdu or Frame that is transmitted or received and used by the Ecu an association between an ISignalPort, IPduPort or FramePort with the corresponding Triggering shall be created. 
 An ISignalPort shall be created only if the corresponding signal is handled by COM (RTE or Signal Gateway). If a Pdu Gateway ECU only routes the Pdu without being interested in the content only a FramePort and an IPduPort needs to be created."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._communicationDirection_child=ModelNone
@@ -2632,7 +2450,6 @@ class CommunicationCluster(complexbase.GroupBase):
 A cluster describes the ensemble of ECUs, which are linked by a communication medium of arbitrary topology (bus, star, ring, ...). The nodes within the cluster share the same communication protocol, which may be event-triggered, time-triggered or a combination of both.
 
 A CommunicationCluster aggregates one or more physical channels."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._baudrate_child=ModelNone
@@ -2651,7 +2468,6 @@ Connectors are used to describe the bus interfaces of the ECUs and to specify th
 Each CommunicationConnector has a reference to exactly one communicationController. 
 
 Note: Several CommunicationConnectors can be assigned to one PhysicalChannel in the scope of one ECU Instance."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._commController_child=ModelNone
@@ -2670,7 +2486,6 @@ class CommunicationConnectorRefConditional(complexbase.GroupBase):
 
 class CommunicationController(complexbase.GroupBase):
 	"""The communication controller is a dedicated hardware device by means of which hosts are sending frames to and receiving frames from the communication medium."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
@@ -2692,7 +2507,6 @@ class CommunicationCycle(complexbase.GroupBase):
 
 class Compiler(complexbase.GroupBase):
 	"""Specifies the compiler attributes. In case of source code this specifies requirements how the compiler shall be invoked. In case of object code this documents the used compiler settings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._name_child=ModelNone
@@ -2702,7 +2516,6 @@ class Compiler(complexbase.GroupBase):
 
 class ComplexDeviceDriverSwComponentType(complexbase.GroupBase):
 	"""The ComplexDeviceDriverSwComponentType is a special AtomicSwComponentType that has direct access to hardware on an ECU and which is therefore linked to a specific ECU or specific hardware. The ComplexDeviceDriverSwComponentType introduces the possibility to link from the software representation to its hardware description provided by the ECU Resource Template."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._hardwareElement_children=[]
@@ -2740,7 +2553,6 @@ If a SW component (e.g. A) is a composition, none of the atomic SW components ma
 
 class CompositeInterface(complexbase.GroupBase):
 	"""This represents the ability to define a PortInterface that consists of a composition of commands and indications."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._command_children=[]
@@ -2766,7 +2578,6 @@ class CompositeValueSpecification(complexbase.GroupBase):
 
 class CompositionPPortToExecutablePPortMapping(complexbase.GroupBase):
 	"""This meta-class has the ability to associate a PPortPrototype defined in the context of a SwClusterDesign to a PPortPrototype in the context of an Executable."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._executableProvidedPort_child=ModelNone
@@ -2774,14 +2585,12 @@ class CompositionPPortToExecutablePPortMapping(complexbase.GroupBase):
 
 class CompositionPortToExecutablePortMapping(complexbase.GroupBase):
 	"""This abstract meta-class acts as a base class for the specification of a mapping between a PortPrototype owned by a RootSwClusterDesignComponentPrototype to a PortPrototype owned by a ComponentPrototype inside an Executable.rootSwComponentType."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._processDesign_child=ModelNone
 
 class CompositionRPortToExecutableRPortMapping(complexbase.GroupBase):
 	"""This meta-class has the ability to associate an RPortPrototype defined in the context of a SwClusterDesign to an RPortPrototype in the context of an Executable."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._executableRequiredPort_child=ModelNone
@@ -2789,7 +2598,6 @@ class CompositionRPortToExecutableRPortMapping(complexbase.GroupBase):
 
 class CompositionSwComponentType(complexbase.GroupBase):
 	"""A CompositionSwComponentType aggregates SwComponentPrototypes (that in turn are typed by SwComponentTypes) as well as SwConnectors for primarily connecting SwComponentPrototypes among each others and towards the surface of the CompositionSwComponentType. By this means hierarchical structures of software-components can be created."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._component_children=[]
@@ -2847,7 +2655,6 @@ class CompuMethod(complexbase.GroupBase):
 	"""This meta-class represents the ability to express the relationship between a physical value and the mathematical representation. 
 
 Note that this is still independent of the technical implementation in data types. It only specifies the formula how the internal value corresponds to its physical pendant."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._displayFormat_child=ModelNone
@@ -2904,14 +2711,12 @@ class CompuScales(complexbase.GroupBase):
 
 class ConcreteClassTailoring(complexbase.GroupBase):
 	"""Tailoring of concrete meta classes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._validationRoot_child=ModelNone
 
 class ConcretePatternEventTriggering(complexbase.GroupBase):
 	"""The ConcretePatternEventTriggering describes the behavior of an event, which occurs following a precisely known pattern."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._patternJitter_child=ModelNone
@@ -2949,7 +2754,6 @@ class ConfidenceInterval(complexbase.GroupBase):
 
 class ConsistencyNeeds(complexbase.GroupBase):
 	"""This meta-class represents the ability to define requirements on the implicit communication behavior."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dpgDoesNotRequireCoherency_children=[]
@@ -2960,7 +2764,6 @@ class ConsistencyNeeds(complexbase.GroupBase):
 
 class ConsistencyNeedsBlueprintSet(complexbase.GroupBase):
 	"""This meta class represents the ability to specify a set of blueprint for ConsistencyNeeds."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._consistencyNeeds_children=[]
@@ -2973,7 +2776,6 @@ class ConstantReference(complexbase.GroupBase):
 
 class ConstantSpecification(complexbase.GroupBase):
 	"""Specification of a constant that can be part of a package, i.e. it can be defined stand-alone."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._valueSpec_child=[]
@@ -2991,21 +2793,18 @@ This information is crucial for the RTE generator."""
 
 class ConstantSpecificationMappingSet(complexbase.GroupBase):
 	"""This meta-class represents the ability to map two ConstantSpecifications to each others. One ConstantSpecification is supposed to be described in the application domain and the other should be described in the implementation domain."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._mapping_children=[]
 
 class ConstraintTailoring(complexbase.GroupBase):
 	"""Tailoring of constraints. If a constraint is in scope, then the severity defines its Error Severity Level. If it is not in scope, then the constraint is disabled."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._constraint_child=ModelNone
 
 class ConsumedEventGroup(complexbase.GroupBase):
 	"""This element represents an event-group to which the service consumer wants to subscribe."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._applicationEndpoint_child=ModelNone
@@ -3022,7 +2821,6 @@ class ConsumedEventGroup(complexbase.GroupBase):
 
 class ConsumedProvidedServiceInstanceGroup(complexbase.GroupBase):
 	"""The AUTOSAR ServiceDiscovery is able to start and to stop ClientServices and ServerServices,respectively, at runtime. A SdServiceGroup contains several ClientServices and ServerServices, respectively."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._consumedServiceInstance_children=[]
@@ -3037,7 +2835,6 @@ class ConsumedProvidedServiceInstanceGroupRefConditional(complexbase.GroupBase):
 
 class ConsumedServiceInstance(complexbase.GroupBase):
 	"""Service instances that are consumed by the ECU that is connected via the ApplicationEndpoint to a CommunicationConnector."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._autoRequire_child=ModelNone
@@ -3075,7 +2872,6 @@ class ContainedIPduProps(complexbase.GroupBase):
 
 class ContainerIPdu(complexbase.GroupBase):
 	"""Allows to collect several IPdus in one ContainerIPdu based on the headerType."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._containedPduTriggering_children=[]
@@ -3090,7 +2886,6 @@ class ContainerIPdu(complexbase.GroupBase):
 
 class CouplingElement(complexbase.GroupBase):
 	"""A CouplingElement is used to connect EcuInstances to the VLAN of an EthernetCluster. CouplingElements can reach from a simple hub to a complex managed switch or even devices with functionalities in higher layers. A CouplingElement that is not related to an EcuInstance occurs as a dedicated single device."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._communicationCluster_child=ModelNone
@@ -3100,7 +2895,6 @@ class CouplingElement(complexbase.GroupBase):
 
 class CouplingPort(complexbase.GroupBase):
 	"""A CouplingPort is used to connect a CouplingElement with an EcuInstance or two CouplingElements with each other via a CouplingPortConnection. Optionally, the CouplingPort may also have a reference to a macMulticastGroup and a defaultVLAN."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._connectionNegotiationBehavior_child=ModelNone
@@ -3145,7 +2939,6 @@ May be used to configure the structures of a switch."""
 
 class CouplingPortFifo(complexbase.GroupBase):
 	"""Defines a Fifo for the CouplingPort egress structure."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._assignedTrafficClass_children=[]
@@ -3170,7 +2963,6 @@ class CouplingPortRefConditional(complexbase.GroupBase):
 
 class CouplingPortScheduler(complexbase.GroupBase):
 	"""Defines a scheduler for the CouplingPort egress structure."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._portScheduler_child=ModelNone
@@ -3178,7 +2970,6 @@ class CouplingPortScheduler(complexbase.GroupBase):
 
 class CouplingPortShaper(complexbase.GroupBase):
 	"""Defines a shaper for the CouplingPort egress structure."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._idleSlope_child=ModelNone
@@ -3186,11 +2977,9 @@ class CouplingPortShaper(complexbase.GroupBase):
 
 class CouplingPortStructuralElement(complexbase.GroupBase):
 	"""General class to define structural elements a CouplingPort may consist of."""
-	_references=defaultdict(list)
 
 class CouplingPortTrafficClassAssignment(complexbase.GroupBase):
 	"""Defines the assignment of Traffic Class to a frame."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._priority_children=[]
@@ -3200,7 +2989,6 @@ class CpSoftwareCluster(complexbase.GroupBase):
 	"""This meta class provides the ability to define a CP Software Cluster.
 Each CP Software Cluster can be integrated and build individually.
 It defines the sub-set of hierarchical tree(s) of Software Components belonging to this CP Software Cluster. Resources required or provided by this CP Software Cluster are given in the according mappings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._swComponentAssignment_children=[]
@@ -3208,7 +2996,6 @@ It defines the sub-set of hierarchical tree(s) of Software Components belonging 
 
 class CpSoftwareClusterBinaryManifestDescriptor(complexbase.GroupBase):
 	"""This meta-class has the ability to act as a hub for all information related to the binary manifest of a given CP software cluster. The manifest is subject to integrator work and therefore not a part of the definition of the CP software cluster itself."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cpSoftwareCluster_child=ModelNone
@@ -3220,7 +3007,6 @@ class CpSoftwareClusterBinaryManifestDescriptor(complexbase.GroupBase):
 
 class CpSoftwareClusterCommunicationResource(complexbase.GroupBase):
 	"""Represents a single resource required or provided by a CP Software Cluster which relates to the port based communication on VFB level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._comProps_child=ModelNone
@@ -3230,7 +3016,6 @@ class CpSoftwareClusterCommunicationResourceProps(complexbase.GroupBase):
 
 class CpSoftwareClusterMappingSet(complexbase.GroupBase):
 	"""This meta-class represents the ability to aggregate a collection of CP Software Cluster relevant mappings. This is applicable if a CP Software Cluster is described besides a concrete System, e.g. a reusable CP Software Cluster."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._portElementToComResourceMapping_children=[]
@@ -3247,7 +3032,6 @@ class CpSoftwareClusterRefConditional(complexbase.GroupBase):
 
 class CpSoftwareClusterResource(complexbase.GroupBase):
 	"""Represents a single resource required or provided by a CP Software Cluster."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dependentResource_children=[]
@@ -3256,7 +3040,6 @@ class CpSoftwareClusterResource(complexbase.GroupBase):
 
 class CpSoftwareClusterResourcePool(complexbase.GroupBase):
 	"""Represents the pool of resources which can be provided or required by CP Software Clusters."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ecuScope_children=[]
@@ -3264,7 +3047,6 @@ class CpSoftwareClusterResourcePool(complexbase.GroupBase):
 
 class CpSoftwareClusterResourceToApplicationPartitionMapping(complexbase.GroupBase):
 	"""This meta class maps a Software Cluster resource to an Application Partition to restrict the usage."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._applicationPartition_child=ModelNone
@@ -3273,14 +3055,12 @@ class CpSoftwareClusterResourceToApplicationPartitionMapping(complexbase.GroupBa
 
 class CpSoftwareClusterServiceResource(complexbase.GroupBase):
 	"""Represents a single resource required or provided by a CP Software Cluster which relates to the BSW."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._resourceNeeds_children=[]
 
 class CpSoftwareClusterToEcuInstanceMapping(complexbase.GroupBase):
 	"""This meta class maps a CpSoftwareCluster to a EcuInstance."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ecuInstance_child=ModelNone
@@ -3289,7 +3069,6 @@ class CpSoftwareClusterToEcuInstanceMapping(complexbase.GroupBase):
 
 class CpSoftwareClusterToResourceMapping(complexbase.GroupBase):
 	"""This meta class maps a service resource to CP Software Clusters. By this mapping it's specified whether the Software Cluster has to provide or to require the resource."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._provider_child=ModelNone
@@ -3299,7 +3078,6 @@ class CpSoftwareClusterToResourceMapping(complexbase.GroupBase):
 
 class CppImplementationDataType(complexbase.GroupBase):
 	"""This meta-class represents the way to specify a reusable data type definition taken as a the basis for a C++ language binding"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._arraySize_child=ModelNone
@@ -3312,12 +3090,10 @@ class CppImplementationDataType(complexbase.GroupBase):
 
 class CppImplementationDataTypeContextTarget(complexbase.GroupBase):
 	"""This meta-class has the ability to serve as the context in instanceRef-like modeling for CppImplementationDataType and CppImplementationDataTypeElement"""
-	_references=defaultdict(list)
 
 class CppImplementationDataTypeElement(complexbase.GroupBase):
 	"""Declares a data object which is locally aggregated. Such an element can only be used within the scope where it is aggregated. 
 A CppImplementationDataTypeElement is used to represent an element of a structure, defining its type."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._isOptional_child=ModelNone
@@ -3341,14 +3117,12 @@ class CppTemplateArgument(complexbase.GroupBase):
 
 class CryptoCertificate(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a cryptographic certificate."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._isPrivate_child=ModelNone
 
 class CryptoCertificateInterface(complexbase.GroupBase):
 	"""This meta-class provides the ability to define a PortInterface for a CryptoCertificate."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._isPrivate_child=ModelNone
@@ -3356,7 +3130,6 @@ class CryptoCertificateInterface(complexbase.GroupBase):
 
 class CryptoCertificateKeySlotNeeds(complexbase.GroupBase):
 	"""This meta-class shall be taken to indicate that the SwcServiceDependecy modeled with this kind of ServiceNeeds defines a relationship between a CryptoKeySlot and a CryptoCertificate."""
-	_references=defaultdict(list)
 
 class CryptoCertificateToCryptoKeySlotMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a mapping between a CryptoKeySlot and a CryptoCertificate."""
@@ -3367,7 +3140,6 @@ class CryptoCertificateToCryptoKeySlotMapping(complexbase.GroupBase):
 
 class CryptoCertificateToPortPrototypeMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a mapping between a CryptoCertificate on deployment level to a given PortPrototype that is typed by a CryptoCertificateInterface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cryptoCertificate_child=ModelNone
@@ -3377,15 +3149,12 @@ class CryptoCertificateToPortPrototypeMapping(complexbase.GroupBase):
 
 class CryptoInterface(complexbase.GroupBase):
 	"""This meta-class provides the abstract ability to define a PortInterface for the support of crypto use cases."""
-	_references=defaultdict(list)
 
 class CryptoKeyManagementNeeds(complexbase.GroupBase):
 	"""This meta-class can be used to indicate a service use case for key management."""
-	_references=defaultdict(list)
 
 class CryptoKeySlot(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a concrete key to be used for a crypto operation."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._allocateShadowCopy_child=ModelNone
@@ -3413,7 +3182,6 @@ class CryptoKeySlotContentAllowedUsage(complexbase.GroupBase):
 
 class CryptoKeySlotInterface(complexbase.GroupBase):
 	"""This meta-class provides the ability to define a PortInterface for Crypto Key Slots."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._allocateShadowCopy_child=ModelNone
@@ -3426,7 +3194,6 @@ class CryptoKeySlotInterface(complexbase.GroupBase):
 
 class CryptoKeySlotToPortPrototypeMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a mapping between a CryptoKeySlot on deployment level to a given PortPrototype that is typed by a CryptoKeySlotInterface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._keySlot_child=ModelNone
@@ -3435,7 +3202,6 @@ class CryptoKeySlotToPortPrototypeMapping(complexbase.GroupBase):
 
 class CryptoModuleInstantiation(complexbase.GroupBase):
 	"""This meta-class defines the configuration  for the Crypto stack on a specific machine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._certificateToKeySlotMapping_children=[]
@@ -3444,18 +3210,15 @@ class CryptoModuleInstantiation(complexbase.GroupBase):
 
 class CryptoNeedToPortPrototypeMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to map a crypto need onto a PortPrototype."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._portPrototype_child=ModelNone
 
 class CryptoNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs on the configuration of Crypto."""
-	_references=defaultdict(list)
 
 class CryptoProvider(complexbase.GroupBase):
 	"""CryptoProvider implements cryptographic primitives (algorithms) supported by the stack. Implementation of this component may be software or hardware based (HSM/TPM)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cryptoProviderDocumentation_child=ModelNone
@@ -3463,11 +3226,9 @@ class CryptoProvider(complexbase.GroupBase):
 
 class CryptoProviderInterface(complexbase.GroupBase):
 	"""This meta-class provides the ability to define a PortInterface for a CryptoProvider."""
-	_references=defaultdict(list)
 
 class CryptoProviderToPortPrototypeMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a mapping between a CryptoProvider on deployment level to a given PortPrototype that is typed by a CryptoProviderInterface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cryptoProvider_child=ModelNone
@@ -3479,7 +3240,6 @@ class CryptoRPortComSpec(complexbase.GroupBase):
 
 class CryptoServiceCertificate(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a cryptographic certificate."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._algorithmFamily_child=ModelNone
@@ -3489,11 +3249,9 @@ class CryptoServiceCertificate(complexbase.GroupBase):
 
 class CryptoServiceJobNeeds(complexbase.GroupBase):
 	"""This meta-class shall be taken to indicate that the service use case modeled with this kind of ServiceNeeds assumes the usage of the crypto job API."""
-	_references=defaultdict(list)
 
 class CryptoServiceKey(complexbase.GroupBase):
 	"""This meta-class has the ability to represent a crypto key"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._algorithmFamily_child=ModelNone
@@ -3504,14 +3262,12 @@ class CryptoServiceKey(complexbase.GroupBase):
 
 class CryptoServiceMapping(complexbase.GroupBase):
 	"""This meta-class represents an abstract base class for specializations of crypto service mappings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
 
 class CryptoServiceNeeds(complexbase.GroupBase):
 	"""Specifies the needs on the configuration of the CryptoServiceManager for one ConfigID (see Specification AUTOSAR_SWS_CSM.doc). An instance of this class is used to find out which ports of a software-component belong to this ConfigID."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._algorithmFamily_child=ModelNone
@@ -3521,7 +3277,6 @@ class CryptoServiceNeeds(complexbase.GroupBase):
 
 class CryptoServicePrimitive(complexbase.GroupBase):
 	"""This meta-class has the ability to represent a crypto primitive."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._algorithmFamily_child=ModelNone
@@ -3530,18 +3285,15 @@ class CryptoServicePrimitive(complexbase.GroupBase):
 
 class CryptoServiceQueue(complexbase.GroupBase):
 	"""This meta-class has the ability to represent a crypto queue."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._queueSize_child=ModelNone
 
 class CryptoTrustMasterInterface(complexbase.GroupBase):
 	"""This meta-class provides the ability to define a PortInterface for TrustMaster."""
-	_references=defaultdict(list)
 
 class CustomCppImplementationDataType(complexbase.GroupBase):
 	"""This meta-class represents the way to specify a data type definition that is taken as the basis for a C++ language binding to a custom implementation that is declared in the configured header file. The ShortName of this CustomCppImplementationDataType defines the Class-Name of the custom implementation."""
-	_references=defaultdict(list)
 
 class CycleCounter(complexbase.GroupBase):
 	"""The communication cycle where the frame is send is described by the attribute \"cycleCounter\"."""
@@ -3572,7 +3324,6 @@ class DataComProps(complexbase.GroupBase):
 
 class DataConstr(complexbase.GroupBase):
 	"""This meta-class represents the ability to specify constraints on data."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataConstrRule_children=[]
@@ -3599,7 +3350,6 @@ E.g.
 * producible data of tool A, version x
 * consumable data of tool B, version y
 * agreed profile between partner A and partner B in project xyz"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._kind_child=ModelNone
@@ -3621,11 +3371,9 @@ class DataFilter(complexbase.GroupBase):
 
 class DataFormatElementReference(complexbase.GroupBase):
 	"""Superclass of all references to specification elements that have direct impact on the data exchange format (Meta-Classes, Meta-Attributes, constraints, SdgDefs)"""
-	_references=defaultdict(list)
 
 class DataFormatElementScope(complexbase.GroupBase):
 	"""This class specifies if a Meta Class, Meta Attribute, Constraint or SdgDef is relevant for the Data Exchange Point."""
-	_references=defaultdict(list)
 
 class DataFormatTailoring(complexbase.GroupBase):
 	"""This class collects all rules that tailor the AUTOSAR templates for a specific data exchange point."""
@@ -3636,7 +3384,6 @@ class DataFormatTailoring(complexbase.GroupBase):
 
 class DataInterface(complexbase.GroupBase):
 	"""The purpose of this meta-class is to act as an abstract base class for subclasses that share the semantics of being concerned about data (as opposed to e.g. operations)."""
-	_references=defaultdict(list)
 
 class DataMapping(complexbase.GroupBase):
 	"""Mapping of port elements (data elements and parameters) to frames and signals."""
@@ -3651,14 +3398,12 @@ class DataMapping(complexbase.GroupBase):
 
 class DataPrototype(complexbase.GroupBase):
 	"""Base class for prototypical roles of any data type."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._swDataDefProps_child=ModelNone
 
 class DataPrototypeGroup(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a collection of DataPrototypes that are subject to the formal definition of implicit communication behavior. The definition of the collection can be nested."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataPrototypeGroup_children=[]
@@ -3773,28 +3518,24 @@ class DataPrototypeWithApplicationDataTypeInSystemRef(complexbase.GroupBase):
 
 class DataReceiveErrorEvent(complexbase.GroupBase):
 	"""This event is raised by the RTE when the Com layer detects and notifies an error concerning the reception of the referenced data element."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._data_child=ModelNone
 
 class DataReceivedEvent(complexbase.GroupBase):
 	"""The event is raised when the referenced data elements are received."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._data_child=ModelNone
 
 class DataSendCompletedEvent(complexbase.GroupBase):
 	"""The event is raised when the referenced data elements have been sent or an error occurs."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventSource_child=ModelNone
 
 class DataTransformation(complexbase.GroupBase):
 	"""A DataTransformation represents a transformer chain. It is an ordered list of transformers."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataTransformationKind_child=ModelNone
@@ -3811,7 +3552,6 @@ class DataTransformationRefConditional(complexbase.GroupBase):
 
 class DataTransformationSet(complexbase.GroupBase):
 	"""This element is the system wide container of DataTransformations which represent transformer chains."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataTransformation_children=[]
@@ -3826,7 +3566,6 @@ class DataTypeMap(complexbase.GroupBase):
 
 class DataTypeMappingSet(complexbase.GroupBase):
 	"""This class represents a list of mappings between ApplicationDataTypes and ImplementationDataTypes. In addition, it can contain mappings between ImplementationDataTypes and ModeDeclarationGroups."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataTypeMap_children=[]
@@ -3834,21 +3573,18 @@ class DataTypeMappingSet(complexbase.GroupBase):
 
 class DataWriteCompletedEvent(complexbase.GroupBase):
 	"""This event is raised if an implicit write access was successful or an error occurred."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventSource_child=ModelNone
 
 class DcmIPdu(complexbase.GroupBase):
 	"""Represents the IPdus handled by Dcm."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagPduType_child=ModelNone
 
 class DdsEventDeployment(complexbase.GroupBase):
 	"""DDS configuration settings for an Event."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._topicName_child=ModelNone
@@ -3862,7 +3598,6 @@ class DdsEventQosProps(complexbase.GroupBase):
 
 class DdsFieldDeployment(complexbase.GroupBase):
 	"""DDS configuration settings for a Field."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._notifier_child=ModelNone
@@ -3875,7 +3610,6 @@ class DdsFieldQosProps(complexbase.GroupBase):
 
 class DdsProvidedServiceInstance(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe the existence and configuration of a provided service instance in a concrete implementation on top of DDS."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventQosProps_children=[]
@@ -3890,7 +3624,6 @@ class DdsQosProps(complexbase.GroupBase):
 
 class DdsRequiredServiceInstance(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe the existence and configuration of a required service instance in a concrete implementation on top of DDS."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._blacklistedVersion_children=[]
@@ -3906,11 +3639,9 @@ class DdsServiceInstanceProps(complexbase.GroupBase):
 
 class DdsServiceInstanceToMachineMapping(complexbase.GroupBase):
 	"""This meta-class allows to map DdsServiceInstances to a CommunicationConnector of a Machine."""
-	_references=defaultdict(list)
 
 class DdsServiceInterfaceDeployment(complexbase.GroupBase):
 	"""DDS configuration settings for a ServiceInterface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._fieldReplyTopicName_child=ModelNone
@@ -3929,7 +3660,6 @@ class DdsServiceVersion(complexbase.GroupBase):
 
 class DeadlineSupervision(complexbase.GroupBase):
 	"""Defines an DeadlineSupervision for one transition."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._checkpointTransition_child=ModelNone
@@ -3939,7 +3669,6 @@ class DeadlineSupervision(complexbase.GroupBase):
 class DefItem(complexbase.GroupBase):
 	"""This represents an entry in a definition list. The defined item is specified using shortName and longName."""
 	helpEntry=complexbase.Attribute("helpEntry",SimpleTypes.String,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax shall be defined by the applied help system respectively help system generator.""")
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._def__child=ModelNone
@@ -3967,7 +3696,6 @@ class DelegatedPortAnnotation(complexbase.GroupBase):
 
 class DelegationSwConnector(complexbase.GroupBase):
 	"""A delegation connector delegates one inner PortPrototype  (a port of a component that is used inside the composition) to a outer PortPrototype of compatible type that belongs directly to the composition (a port that is owned by the composition)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._innerPort_child=[]
@@ -3975,7 +3703,6 @@ class DelegationSwConnector(complexbase.GroupBase):
 
 class DependencyOnArtifact(complexbase.GroupBase):
 	"""Dependency on the existence of another artifact, e.g. a library."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._artifactDescriptor_child=ModelNone
@@ -3993,7 +3720,6 @@ class Describable(complexbase.GroupBase):
 
 class DeterministicClient(complexbase.GroupBase):
 	"""The meta-class DeterministicClient provides the ability to support the deterministic execution of one or more processes with specific configuration parameters for DeterministicClient library functions."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cycleTimeValue_child=ModelNone
@@ -4010,7 +3736,6 @@ class DeterministicClientResource(complexbase.GroupBase):
 
 class DeterministicClientResourceNeeds(complexbase.GroupBase):
 	"""This meta-class specifies process and cycle specific computing resource needs of DeterministicClient library functions."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._hardwarePlatform_child=ModelNone
@@ -4019,7 +3744,6 @@ class DeterministicClientResourceNeeds(complexbase.GroupBase):
 
 class DevelopmentError(complexbase.GroupBase):
 	"""The reported failure is classified as development error."""
-	_references=defaultdict(list)
 
 class DhcpServerConfiguration(complexbase.GroupBase):
 	"""Defines the configuration of DHCP servers that are running on the network endpoint. It is possible that an Ipv4DhcpServer and an Ipv6DhcpServer run on the same Ecu."""
@@ -4043,13 +3767,11 @@ class DiagEventDebounceAlgorithm(complexbase.GroupBase):
 	"""This class represents the ability to specify the pre-debounce algorithm which is selected and/or required by the particular monitor.
 
 This class inherits from Identifiable in order to allow further documentation of the expected or implemented debouncing and to use the category for the identification of the expected / implemented debouncing."""
-	_references=defaultdict(list)
 
 class DiagEventDebounceCounterBased(complexbase.GroupBase):
 	"""This meta-class represents the ability to indicate that the counter-based debounce algorithm shall be used by the DEM for this diagnostic monitor.
 
 This is related to set the ECUC choice container DemDebounceAlgorithmClass to DemDebounceCounterBased."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._counterBasedFdcThresholdStorageValue_child=ModelNone
@@ -4064,13 +3786,11 @@ This is related to set the ECUC choice container DemDebounceAlgorithmClass to De
 
 class DiagEventDebounceMonitorInternal(complexbase.GroupBase):
 	"""\"This meta-class represents the ability to indicate that no Dem pre-debounce algorithm shall be used for this diagnostic monitor. The SWC might implement an internal debouncing algorithm and report qualified (debounced) results to the Dem/DM."""
-	_references=defaultdict(list)
 
 class DiagEventDebounceTimeBased(complexbase.GroupBase):
 	"""This meta-class represents the ability to indicate that the time-based pre-debounce algorithm shall be used by the Dem for this diagnostic monitor.
 
 This is related to set the EcuC choice container DemDebounceAlgorithmClass to DemDebounceTimeBase."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._timeBasedFdcThresholdStorageValue_child=ModelNone
@@ -4079,28 +3799,23 @@ This is related to set the EcuC choice container DemDebounceAlgorithmClass to De
 
 class DiagnosticAbstractAliasEvent(complexbase.GroupBase):
 	"""This meta-class represents an abstract base class for all diagnostic alias events."""
-	_references=defaultdict(list)
 
 class DiagnosticAbstractDataIdentifier(complexbase.GroupBase):
 	"""This meta-class represents an abstract base class for the modeling of a diagnostic data identifier (DID)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._id_child=ModelNone
 
 class DiagnosticAbstractDataIdentifierInterface(complexbase.GroupBase):
 	"""This meta-class serves as the abstract base class of PortInterfaces dedicated to the access of diagnostic data identifiers on the AUTOSAR adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticAbstractRoutineInterface(complexbase.GroupBase):
 	"""This meta-class serves as the abstract base class of PortInterfaces dedicated to routine execution on the AUTOSAR adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticAccessPermission(complexbase.GroupBase):
 	"""This represents the specification of whether a given service can be accessed according to the existence of meta-classes referenced by a particular DiagnosticAccessPermission.
 
 In other words, this meta-class acts as a mapping element between several (otherwise unrelated) pieces of information that are put into context for the purpose of checking for access rights."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticSession_children=[]
@@ -4109,7 +3824,6 @@ In other words, this meta-class acts as a mapping element between several (other
 
 class DiagnosticAging(complexbase.GroupBase):
 	"""Defines the aging algorithm."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._agingCycle_children=[]
@@ -4117,7 +3831,6 @@ class DiagnosticAging(complexbase.GroupBase):
 
 class DiagnosticCapabilityElement(complexbase.GroupBase):
 	"""This class identifies the capability to provide generic information about diagnostic capabilities"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._audience_children=[]
@@ -4126,22 +3839,18 @@ class DiagnosticCapabilityElement(complexbase.GroupBase):
 
 class DiagnosticClearCondition(complexbase.GroupBase):
 	"""This meta-class describes a clear condition for diagnostic purposes."""
-	_references=defaultdict(list)
 
 class DiagnosticClearConditionGroup(complexbase.GroupBase):
 	"""Clear condition group which includes one or several clear conditions."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._clearCondition_children=[]
 
 class DiagnosticClearConditionNeeds(complexbase.GroupBase):
 	"""This meta-class represents the needs of a software-component to provide the capability to set a clear condition."""
-	_references=defaultdict(list)
 
 class DiagnosticClearConditionPortMapping(complexbase.GroupBase):
 	"""Defines to which SWC service ports with DiagnosticsClearConditionNeeds the DiagnosticClearCondition is mapped."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._clearCondition_child=ModelNone
@@ -4150,29 +3859,24 @@ class DiagnosticClearConditionPortMapping(complexbase.GroupBase):
 
 class DiagnosticClearDiagnosticInformation(complexbase.GroupBase):
 	"""This represents an instance of the \"Clear Diagnostic Information\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._clearDiagnosticInformationClass_child=ModelNone
 
 class DiagnosticClearDiagnosticInformationClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Clear Diagnostic Information\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticClearResetEmissionRelatedInfo(complexbase.GroupBase):
 	"""This meta-class represents the ability to model an instance of the OBD mode 0x04 service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._clearResetEmissionRelatedDiagnosticInfoClass_child=ModelNone
 
 class DiagnosticClearResetEmissionRelatedInfoClass(complexbase.GroupBase):
 	"""This meta-class represents the ability to define common properties for all instances of the \"Clear Reset Emission Related Data\" OBD diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticComControl(complexbase.GroupBase):
 	"""This represents an instance of the \"Communication Control\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._comControlClass_child=ModelNone
@@ -4180,7 +3884,6 @@ class DiagnosticComControl(complexbase.GroupBase):
 
 class DiagnosticComControlClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Communication Control\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._allChannels_children=[]
@@ -4203,7 +3906,6 @@ class DiagnosticComControlSubNodeChannel(complexbase.GroupBase):
 
 class DiagnosticCommonElement(complexbase.GroupBase):
 	"""This meta-class represents a common base class for all diagnostic elements. It does not contribute any specific functionality other than the ability to become the target of a reference."""
-	_references=defaultdict(list)
 
 class DiagnosticCommonElementRefConditional(complexbase.GroupBase):
 	"""This element was generated/modified due to an atpVariation stereotype."""
@@ -4248,33 +3950,27 @@ class DiagnosticCommonPropsContent(complexbase.GroupBase):
 
 class DiagnosticCommunicationManagerNeeds(complexbase.GroupBase):
 	"""Specifies the general needs on the configuration of the  Diagnostic Communication Manager (Dcm) which are not related to a particular item (e.g. a PID or DiagnosticRoutineNeeds). The main use case is the mapping of service ports to the Dcm which are not related to a particular item."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._serviceRequestCallbackType_child=ModelNone
 
 class DiagnosticComponentNeeds(complexbase.GroupBase):
 	"""This meta-class represents the ability to specify the service needs for the configuration of component events."""
-	_references=defaultdict(list)
 
 class DiagnosticCondition(complexbase.GroupBase):
 	"""Abstract element for StorageConditions and EnableConditions."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._initValue_child=ModelNone
 
 class DiagnosticConditionGroup(complexbase.GroupBase):
 	"""Abstract element for StorageConditionGroups and EnableConditionGroups."""
-	_references=defaultdict(list)
 
 class DiagnosticConditionInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a PortInterface to process requests for diagnostic conditions on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticConnectedIndicator(complexbase.GroupBase):
 	"""Description of indicators that are defined per DiagnosticEvent."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._behavior_child=ModelNone
@@ -4285,7 +3981,6 @@ class DiagnosticConnectedIndicator(complexbase.GroupBase):
 
 class DiagnosticConnection(complexbase.GroupBase):
 	"""DiagnosticConncection that is used to describe the relationship between several TP connections."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._functionalRequest_children=[]
@@ -4303,7 +3998,6 @@ class DiagnosticConnectionRefConditional(complexbase.GroupBase):
 
 class DiagnosticContributionSet(complexbase.GroupBase):
 	"""This meta-class represents a root node of a diagnostic extract. It bundles a given set of diagnostic model elements. The granularity of the DiagonsticContributionSet is arbitrary in order to support the aspect of decentralized configuration, i.e. different contributors can come up with an own DiagnosticContributionSet."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._commonProperties_child=ModelNone
@@ -4313,7 +4007,6 @@ class DiagnosticContributionSet(complexbase.GroupBase):
 
 class DiagnosticControlDTCSetting(complexbase.GroupBase):
 	"""This represents an instance of the \"Control DTC Setting\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dtcSettingClass_child=ModelNone
@@ -4321,7 +4014,6 @@ class DiagnosticControlDTCSetting(complexbase.GroupBase):
 
 class DiagnosticControlDTCSettingClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Control DTC Setting\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._controlOptionRecordPresent_child=ModelNone
@@ -4335,25 +4027,21 @@ class DiagnosticControlEnableMaskBit(complexbase.GroupBase):
 
 class DiagnosticControlNeeds(complexbase.GroupBase):
 	"""This meta-class indicates a service use-case for reporting the controlled status by diagnostic services."""
-	_references=defaultdict(list)
 
 class DiagnosticCustomServiceClass(complexbase.GroupBase):
 	"""This represents the ability to define a custom diagnostic service class and assign an ID to it. Further configuration is not foreseen from the point of view of the diagnostic extract and consequently needs to be done on the level of ECUC."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._customServiceId_child=ModelNone
 
 class DiagnosticCustomServiceInstance(complexbase.GroupBase):
 	"""This meta-class has the ability to define an instance of a custom diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._customServiceClass_child=ModelNone
 
 class DiagnosticDataByIdentifier(complexbase.GroupBase):
 	"""This represents an abstract base class for all diagnostic services that access data by identifier."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataIdentifier_child=ModelNone
@@ -4366,7 +4054,6 @@ class DiagnosticDataChangeTrigger(complexbase.GroupBase):
 
 class DiagnosticDataElement(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe a concrete piece of data to be taken into account for diagnostic purposes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._arraySizeSemantics_child=ModelNone
@@ -4377,7 +4064,6 @@ class DiagnosticDataElement(complexbase.GroupBase):
 
 class DiagnosticDataElementInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a element-of-DID-focused PortInterface for diagnostics on the adaptive platform."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._read_child=ModelNone
@@ -4385,7 +4071,6 @@ class DiagnosticDataElementInterface(complexbase.GroupBase):
 
 class DiagnosticDataIdentifier(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a diagnostic data identifier (DID) that is fully specified regarding the payload at configuration-time."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataElement_children=[]
@@ -4395,11 +4080,9 @@ class DiagnosticDataIdentifier(complexbase.GroupBase):
 
 class DiagnosticDataIdentifierGenericInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a generic DID-focused PortInterface for diagnostics on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticDataIdentifierInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a DID-focused PortInterface for diagnostics on the adaptive platform."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._read_child=ModelNone
@@ -4407,7 +4090,6 @@ class DiagnosticDataIdentifierInterface(complexbase.GroupBase):
 
 class DiagnosticDataIdentifierSet(complexbase.GroupBase):
 	"""This represents the ability to define a list of DiagnosticDataIdentifiers that can be reused in different contexts."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataIdentifier_children=[]
@@ -4421,18 +4103,15 @@ class DiagnosticDataIdentifierSetRefConditional(complexbase.GroupBase):
 
 class DiagnosticDataTransfer(complexbase.GroupBase):
 	"""This represents an instance of the \"Data Transfer\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataTransferClass_child=ModelNone
 
 class DiagnosticDataTransferClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Data Transfer\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticDebounceAlgorithmProps(complexbase.GroupBase):
 	"""Defines properties for the debounce algorithm class."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._debounceAlgorithm_child=[]
@@ -4444,7 +4123,6 @@ class DiagnosticDebounceBehaviorEnumValueVariationPoint(complexbase.GroupBase):
 
 class DiagnosticDemProvidedDataMapping(complexbase.GroupBase):
 	"""This represents the ability to define the nature of a data access for a DiagnosticDataElement in the Dem."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataElement_child=ModelNone
@@ -4452,23 +4130,18 @@ class DiagnosticDemProvidedDataMapping(complexbase.GroupBase):
 
 class DiagnosticDoIPActivationLineInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a PortInterface to implement the DoIPActivationLine on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticDoIPGroupIdentificationInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a PortInterface to implement the DoIP Group Identification on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticDoIPPowerModeInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a PortInterface to implement the DoIP Power Mode on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticDoIPTriggerVehicleAnnouncementInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a PortInterface to implement the DoIPTriggerVehicleAnnouncement on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticDownloadInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a PortInterface to process requests for downloading data using diagnostic channels on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticDtcChangeTrigger(complexbase.GroupBase):
 	"""This represents the ability to define a trigger that executes on the change of any DiagnosticTroubleCode."""
@@ -4478,15 +4151,12 @@ class DiagnosticDtcChangeTrigger(complexbase.GroupBase):
 
 class DiagnosticDTCInformationInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a PortInterface to access the properties of DTCs  on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticDynamicDataIdentifier(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a diagnostic data identifier (DID) at run-time."""
-	_references=defaultdict(list)
 
 class DiagnosticDynamicallyDefineDataIdentifier(complexbase.GroupBase):
 	"""This represents an instance of the \"Dynamically Define Data Identifier\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataIdentifier_child=ModelNone
@@ -4495,7 +4165,6 @@ class DiagnosticDynamicallyDefineDataIdentifier(complexbase.GroupBase):
 
 class DiagnosticDynamicallyDefineDataIdentifierClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Dynamically Define Data Identifier\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._checkPerSourceId_child=ModelNone
@@ -4506,7 +4175,6 @@ class DiagnosticEcuInstanceProps(complexbase.GroupBase):
 	"""This meta-class represents the ability to model properties that are specific for a given EcuInstance but on the other hand represent purely diagnostic-related information. 
 
 In the spirit of decentralized configuration it is therefore possible to specify the diagnostic-related information related to a given EcuInstance even if the EcuInstance does not yet exist."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dtcStatusAvailabilityMask_child=ModelNone
@@ -4523,7 +4191,6 @@ class DiagnosticEcuProps(complexbase.GroupBase):
 
 class DiagnosticEcuReset(complexbase.GroupBase):
 	"""This represents an instance of the \"ECU Reset\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._customSubFunctionNumber_child=ModelNone
@@ -4532,36 +4199,30 @@ class DiagnosticEcuReset(complexbase.GroupBase):
 
 class DiagnosticEcuResetClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Ecu Reset\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._respondToReset_child=ModelNone
 
 class DiagnosticEcuResetInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a focused PortInterface for handling the diagnostic service EcuReset on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticEnableCondition(complexbase.GroupBase):
 	"""Specification of an enable condition."""
-	_references=defaultdict(list)
 
 class DiagnosticEnableConditionGroup(complexbase.GroupBase):
 	"""Enable condition group which includes one or several enable conditions."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._enableCondition_children=[]
 
 class DiagnosticEnableConditionNeeds(complexbase.GroupBase):
 	"""This meta-class represents the needs of a software-component to provide the capability to set an enable condition."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._initialStatus_child=ModelNone
 
 class DiagnosticEnableConditionPortMapping(complexbase.GroupBase):
 	"""Defines to which SWC service ports with DiagnosticEnableConditionNeeds the DiagnosticEnableCondition is mapped."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._enableCondition_child=ModelNone
@@ -4580,7 +4241,6 @@ class DiagnosticEnableConditionRefConditional(complexbase.GroupBase):
 
 class DiagnosticEnvBswModeElement(complexbase.GroupBase):
 	"""This meta-class represents the ability to refer to a specific ModeDeclaration in the scope of a BswModuleDescription."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._mode_child=ModelNone
@@ -4627,18 +4287,15 @@ class DiagnosticEnvModeElement(complexbase.GroupBase):
 This concept keeps the ARXML clean: It avoids that the DiagnosticEnvConditionFormula is cluttered by lengthy InstanceRef definitions. 
 
 Furthermore, it allows that an InstanceRef only needs to be defined once and can be used multiple times in the different DiagnosticEnvModeConditions."""
-	_references=defaultdict(list)
 
 class DiagnosticEnvSwcModeElement(complexbase.GroupBase):
 	"""This meta-class represents the ability to refer to a ModeDeclaration in a concrete System context."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._mode_child=ModelNone
 
 class DiagnosticEnvironmentalCondition(complexbase.GroupBase):
 	"""The meta-class DiagnosticEnvironmentalCondition formalizes the idea of a condition which is evaluated during runtime of the ECU by looking at \"environmental\" states (e.g. one such condition is that the vehicle is not driving, i.e. vehicle speed == 0)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._formula_child=ModelNone
@@ -4646,7 +4303,6 @@ class DiagnosticEnvironmentalCondition(complexbase.GroupBase):
 
 class DiagnosticEvent(complexbase.GroupBase):
 	"""This element is used to configure DiagnosticEvents."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._agingAllowed_child=ModelNone
@@ -4664,7 +4320,6 @@ class DiagnosticEvent(complexbase.GroupBase):
 
 class DiagnosticEventInfoNeeds(complexbase.GroupBase):
 	"""This meta-class represents the needs of a software-component interested to get information regarding specific DTCs."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dtcKind_child=ModelNone
@@ -4674,17 +4329,14 @@ class DiagnosticEventInfoNeeds(complexbase.GroupBase):
 
 class DiagnosticEventInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a PortInterface to access the properties of diagnostic events  on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticEventManagerNeeds(complexbase.GroupBase):
 	"""Specifies the general needs on the configuration of the  Diagnostic Event Manager (Dem) which are not related to a particular item."""
-	_references=defaultdict(list)
 
 class DiagnosticEventNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs on the configuration of the Diagnostic Event Manager for one diagnostic event. Its shortName can be regarded as a symbol identifying the diagnostic event from the viewpoint of the component or module which owns this element.
 
 In case the diagnostic event specifies a production error, the shortName shall be the name of the production error."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._considerPtoStatus_child=ModelNone
@@ -4702,7 +4354,6 @@ In case the diagnostic event specifies a production error, the shortName shall b
 
 class DiagnosticEventPortMapping(complexbase.GroupBase):
 	"""Defines to which SWC service ports with DiagnosticEventNeeds the DiagnosticEvent is mapped."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bswServiceDependency_child=ModelNone
@@ -4722,7 +4373,6 @@ class DiagnosticEventRefConditional(complexbase.GroupBase):
 
 class DiagnosticEventToDebounceAlgorithmMapping(complexbase.GroupBase):
 	"""Defines which Debounce Algorithm is applicable for a DiagnosticEvent."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._debounceAlgorithm_child=ModelNone
@@ -4730,7 +4380,6 @@ class DiagnosticEventToDebounceAlgorithmMapping(complexbase.GroupBase):
 
 class DiagnosticEventToEnableConditionGroupMapping(complexbase.GroupBase):
 	"""Defines which EnableConditionGroup is applicable for a DiagnosticEvent."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticEvent_child=ModelNone
@@ -4738,7 +4387,6 @@ class DiagnosticEventToEnableConditionGroupMapping(complexbase.GroupBase):
 
 class DiagnosticEventToOperationCycleMapping(complexbase.GroupBase):
 	"""Defines which OperationCycle is applicable for a DiagnosticEvent."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticEvent_child=ModelNone
@@ -4746,7 +4394,6 @@ class DiagnosticEventToOperationCycleMapping(complexbase.GroupBase):
 
 class DiagnosticEventToSecurityEventMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to map a security event that is defined in the context of the Security Extract to a diagnostic event defined on the context of the DiagnosticExtract."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticEvent_child=ModelNone
@@ -4754,7 +4401,6 @@ class DiagnosticEventToSecurityEventMapping(complexbase.GroupBase):
 
 class DiagnosticEventToStorageConditionGroupMapping(complexbase.GroupBase):
 	"""Defines which StorageConditionGroup is applicable for a DiagnosticEvent."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticEvent_child=ModelNone
@@ -4762,7 +4408,6 @@ class DiagnosticEventToStorageConditionGroupMapping(complexbase.GroupBase):
 
 class DiagnosticEventToTroubleCodeJ1939Mapping(complexbase.GroupBase):
 	"""By means of this meta-class it is possible to associate a DiagnosticEvent to a DiagnosticTroubleCodeJ1939."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticEvent_child=ModelNone
@@ -4770,7 +4415,6 @@ class DiagnosticEventToTroubleCodeJ1939Mapping(complexbase.GroupBase):
 
 class DiagnosticEventToTroubleCodeUdsMapping(complexbase.GroupBase):
 	"""Defines which UDS Diagnostic Trouble Code is applicable for a DiagnosticEvent."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticEvent_child=ModelNone
@@ -4785,7 +4429,6 @@ class DiagnosticEventWindow(complexbase.GroupBase):
 
 class DiagnosticExtendedDataRecord(complexbase.GroupBase):
 	"""Description of an extended data record."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._customTrigger_child=ModelNone
@@ -4807,18 +4450,15 @@ However, the name of the actual events used in a specific project is sometimes n
 defined yet, not known or not in the responsibility of the author. Therefore, the
 DiagnosticFimAliasEvent has a reference to the actual DiagnosticEvent and by this the
 final connection is created."""
-	_references=defaultdict(list)
 
 class DiagnosticFimAliasEventGroup(complexbase.GroupBase):
 	"""This meta-class represents the ability to define an alias for a Fim summarized event. This alias can be used in early phases of the configuration process until a further refinement is possible."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._groupedAliasEvent_children=[]
 
 class DiagnosticFimAliasEventGroupMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to map a DiagnosticFimEventGroup to a DiagnosticFimAliasEventGroup. By this means the \"preliminary\" modeling by way of a DiagnosticFimAliasEventGroup is further substantiated."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._actualEvent_child=ModelNone
@@ -4826,7 +4466,6 @@ class DiagnosticFimAliasEventGroupMapping(complexbase.GroupBase):
 
 class DiagnosticFimAliasEventMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to model the mapping of a DiagnosticEvent to a DiagnosticAliasEvent. By this means the \"preliminary\" modeling by way of a DiagnosticAliasEvent is further substantiated."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._actualEvent_child=ModelNone
@@ -4834,14 +4473,12 @@ class DiagnosticFimAliasEventMapping(complexbase.GroupBase):
 
 class DiagnosticFimEventGroup(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a Fim event group, also known as a summary event in Fim terminology. This represents a group of single diagnostic events."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._event_children=[]
 
 class DiagnosticFimFunctionMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a mapping between a function identifier (FID) and the corresponding SwcServiceDependency in the application software resp.  basic software."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._mappedBswServiceDependency_child=ModelNone
@@ -4851,7 +4488,6 @@ class DiagnosticFimFunctionMapping(complexbase.GroupBase):
 
 class DiagnosticFreezeFrame(complexbase.GroupBase):
 	"""This element describes combinations of DIDs for a non OBD relevant freeze frame."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._customTrigger_child=ModelNone
@@ -4868,11 +4504,9 @@ class DiagnosticFreezeFrameRefConditional(complexbase.GroupBase):
 
 class DiagnosticFunctionIdentifier(complexbase.GroupBase):
 	"""This meta-class represents a diagnostic function identifier (a.k.a. FID)."""
-	_references=defaultdict(list)
 
 class DiagnosticFunctionIdentifierInhibit(complexbase.GroupBase):
 	"""This meta-class represents the ability to define the inhibition of a specific function identifier within the Fim configuration."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._functionIdentifier_child=ModelNone
@@ -4881,7 +4515,6 @@ class DiagnosticFunctionIdentifierInhibit(complexbase.GroupBase):
 
 class DiagnosticFunctionInhibitSource(complexbase.GroupBase):
 	"""This meta-class represents the ability to define an inhibition source in the context of the Fim configuration."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventGroup_child=ModelNone
@@ -4889,15 +4522,12 @@ class DiagnosticFunctionInhibitSource(complexbase.GroupBase):
 
 class DiagnosticGenericUdsInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a generic UDS PortInterface for diagnostics on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticGenericUdsNeeds(complexbase.GroupBase):
 	"""This meta-class represents the needs of a software-component to provide the capability to process a generic UDS service."""
-	_references=defaultdict(list)
 
 class DiagnosticIndicator(complexbase.GroupBase):
 	"""Definition of an indicator."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._healingCycleCounterThreshold_child=ModelNone
@@ -4905,15 +4535,12 @@ class DiagnosticIndicator(complexbase.GroupBase):
 
 class DiagnosticIndicatorInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a PortInterface to implement indicator functionality on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticIndicatorNeeds(complexbase.GroupBase):
 	"""This meta-class represents the needs of a software-component to provide the capability to implement an indicator."""
-	_references=defaultdict(list)
 
 class DiagnosticIndicatorPortMapping(complexbase.GroupBase):
 	"""Defines to which SWC service ports with DiagnosticsIndicatorNeeds the DiagnosticIndicator is mapped."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._indicator_child=ModelNone
@@ -4925,7 +4552,6 @@ class DiagnosticIndicatorTypeEnumValueVariationPoint(complexbase.GroupBase):
 
 class DiagnosticInfoType(complexbase.GroupBase):
 	"""This meta-class represents the ability to model an OBD info type."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataElement_children=[]
@@ -4933,7 +4559,6 @@ class DiagnosticInfoType(complexbase.GroupBase):
 
 class DiagnosticInhibitSourceEventMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to map a DiagnosticFunctionInhibitSource directly to alternatively one DiagnosticEvent or one DiagnosticFimSummaryEvent. This model element shall be used if the approach via the alias events is not applicable, i.e. when diagnostic events defined by the Dem are already available at the time the Fim configuration within the diagnostic extract is created."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticEvent_child=ModelNone
@@ -4942,7 +4567,6 @@ class DiagnosticInhibitSourceEventMapping(complexbase.GroupBase):
 
 class DiagnosticIOControl(complexbase.GroupBase):
 	"""This represents an instance of the \"I/O Control\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._controlEnableMaskBit_children=[]
@@ -4954,11 +4578,9 @@ class DiagnosticIOControl(complexbase.GroupBase):
 
 class DiagnosticIoControlClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"IO Control\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticIoControlNeeds(complexbase.GroupBase):
 	"""Specifies the general needs on the configuration of the  Diagnostic Communication Manager (DCM) which are not related to a particular item (e.g. a PID). The main use case is the mapping of service ports to the Dcm which are not related to a particular item."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._currentValue_child=ModelNone
@@ -4969,21 +4591,18 @@ class DiagnosticIoControlNeeds(complexbase.GroupBase):
 
 class DiagnosticIumpr(complexbase.GroupBase):
 	"""This meta-class represents he ability to model the in-us monitor performance ratio. The latter computes to the number of times a fault could have been found divided by the number of times the vehicle conditions have been properly fulfilled."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._event_child=ModelNone
 
 class DiagnosticIumprDenominatorGroup(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a IUMPR denominator groups."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._iumpr_children=[]
 
 class DiagnosticIumprGroup(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a IUMPR groups."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._groupIdentifier_child=ModelNone
@@ -4999,7 +4618,6 @@ class DiagnosticIumprGroupIdentifier(complexbase.GroupBase):
 
 class DiagnosticJ1939ExpandedFreezeFrame(complexbase.GroupBase):
 	"""This meta-class represents the ability to model an expanded J1939 Freeze Frame."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._node_child=ModelNone
@@ -5007,7 +4625,6 @@ class DiagnosticJ1939ExpandedFreezeFrame(complexbase.GroupBase):
 
 class DiagnosticJ1939FreezeFrame(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a J1939 Freeze Frame."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._node_child=ModelNone
@@ -5015,21 +4632,18 @@ class DiagnosticJ1939FreezeFrame(complexbase.GroupBase):
 
 class DiagnosticJ1939Node(complexbase.GroupBase):
 	"""This meta-class represents the diagnostic configuration of a J1939 Nm node, which in turn represents a \"virtual Ecu\" on the J1939 communication bus."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._nmNode_child=ModelNone
 
 class DiagnosticJ1939Spn(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a J1939 Suspect Parameter Number (SPN)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._spn_child=ModelNone
 
 class DiagnosticJ1939SpnMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a mapping between an SPN and a SystemSignal. The existence of a mapping means that neither the SPN nor the SystemSignal need to be updated if the relation between the two changes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._sendingNode_children=[]
@@ -5038,7 +4652,6 @@ class DiagnosticJ1939SpnMapping(complexbase.GroupBase):
 
 class DiagnosticJ1939SwMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to map a piece of application software to a J1939DiagnosticNode. By this means the diagnostic configuration can be associated with the application software."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._node_child=ModelNone
@@ -5046,11 +4659,9 @@ class DiagnosticJ1939SwMapping(complexbase.GroupBase):
 
 class DiagnosticMapping(complexbase.GroupBase):
 	"""Abstract element for different kinds of diagnostic mappings."""
-	_references=defaultdict(list)
 
 class DiagnosticMasterToSlaveEventMapping(complexbase.GroupBase):
 	"""This meta-class provides the ability to map a master diagnostic event with a slave diagnostic event such that reporting of the master event with a given value also reports the slave event with the same value"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._masterEvent_child=ModelNone
@@ -5058,32 +4669,27 @@ class DiagnosticMasterToSlaveEventMapping(complexbase.GroupBase):
 
 class DiagnosticMasterToSlaveEventMappingSet(complexbase.GroupBase):
 	"""This meta-class provides the ability to gather a collection of DiagnosticMasterToSlaveEventMappings"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._masterToSlaveEventMapping_children=[]
 
 class DiagnosticMeasurementIdentifier(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe a measurement identifier."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._obdMid_child=ModelNone
 
 class DiagnosticMemoryAddressableRangeAccess(complexbase.GroupBase):
 	"""This abstract base class"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._memoryRange_children=[]
 
 class DiagnosticMemoryByAddress(complexbase.GroupBase):
 	"""This represents an abstract base class for diagnostic services that deal with accessing memory by address."""
-	_references=defaultdict(list)
 
 class DiagnosticMemoryDestination(complexbase.GroupBase):
 	"""This abstract meta-class represents a possible memory destination for a diagnostic event."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dtcStatusAvailabilityMask_child=ModelNone
@@ -5094,11 +4700,9 @@ class DiagnosticMemoryDestination(complexbase.GroupBase):
 
 class DiagnosticMemoryDestinationMirror(complexbase.GroupBase):
 	"""This represents a mirror memory for a diagnostic event."""
-	_references=defaultdict(list)
 
 class DiagnosticMemoryDestinationPortMapping(complexbase.GroupBase):
 	"""Defines to which SWC service ports with DiagnosticsEventInfoNeeds the DiagnosticMemoryDestination is mapped."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._memoryDestination_child=ModelNone
@@ -5107,21 +4711,18 @@ class DiagnosticMemoryDestinationPortMapping(complexbase.GroupBase):
 
 class DiagnosticMemoryDestinationPrimary(complexbase.GroupBase):
 	"""This represents a primary memory for a diagnostic event."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._typeOfDtcSupported_child=ModelNone
 
 class DiagnosticMemoryDestinationUserDefined(complexbase.GroupBase):
 	"""This represents a user-defined memory for a diagnostic event."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._memoryId_child=ModelNone
 
 class DiagnosticMemoryIdentifier(complexbase.GroupBase):
 	"""This meta-class represents the ability to define memory properties from the diagnostics point of view."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._accessPermission_child=ModelNone
@@ -5133,11 +4734,9 @@ class DiagnosticMemoryIdentifier(complexbase.GroupBase):
 
 class DiagnosticMonitorInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a monitor-focused PortInterface for diagnostics on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticOperationCycle(complexbase.GroupBase):
 	"""Definition of an operation cycle that is the base of the event qualifying and for Dem scheduling."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._automaticEnd_child=ModelNone
@@ -5147,11 +4746,9 @@ class DiagnosticOperationCycle(complexbase.GroupBase):
 
 class DiagnosticOperationCycleInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a PortInterface to process requests for operation cycles on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticOperationCycleNeeds(complexbase.GroupBase):
 	"""This meta-class represents the needs of a software-component to provide information regarding the operation cycle management to the Dem module."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._operationCycle_child=ModelNone
@@ -5160,7 +4757,6 @@ class DiagnosticOperationCycleNeeds(complexbase.GroupBase):
 
 class DiagnosticOperationCyclePortMapping(complexbase.GroupBase):
 	"""Defines to which SWC service ports with DiagnosticOperationCycleNeeds the DiagnosticOperationCycle is mapped."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._operationCycle_child=ModelNone
@@ -5188,7 +4784,6 @@ class DiagnosticParameter(complexbase.GroupBase):
 
 class DiagnosticParameterIdentifier(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a diagnostic parameter identifier (PID) for the purpose of executing on-board diagnostics (OBD)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataElement_children=[]
@@ -5211,18 +4806,15 @@ class DiagnosticPeriodicRate(complexbase.GroupBase):
 
 class DiagnosticPortInterface(complexbase.GroupBase):
 	"""This meta-class serves as an abstract base-class for all diagnostics-related PortInterfaces."""
-	_references=defaultdict(list)
 
 class DiagnosticPowertrainFreezeFrame(complexbase.GroupBase):
 	"""This meta-class represents a powertrain-related freeze-frame. In theory, this meta-class would need an additional id attribute. However, legal regulations requires only a single value for this attribute anyway."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._pid_children=[]
 
 class DiagnosticProtocol(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a diagnostic protocol."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticConnection_children=[]
@@ -5233,7 +4825,6 @@ class DiagnosticProtocol(complexbase.GroupBase):
 
 class DiagnosticProvidedDataMapping(complexbase.GroupBase):
 	"""This represents the ability to define the nature of a data access for a DiagnosticDataElement based on a data provider that cannot be modeled explicitly."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataElement_child=ModelNone
@@ -5241,21 +4832,18 @@ class DiagnosticProvidedDataMapping(complexbase.GroupBase):
 
 class DiagnosticReadDataByIdentifier(complexbase.GroupBase):
 	"""This represents an instance of the \"Read Data by Identifier\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._readClass_child=ModelNone
 
 class DiagnosticReadDataByIdentifierClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Read Data by Identifier\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._maxDidToRead_child=ModelNone
 
 class DiagnosticReadDataByPeriodicID(complexbase.GroupBase):
 	"""This represents an instance of the \"Read Data by periodic Identifier\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataIdentifier_child=ModelNone
@@ -5263,7 +4851,6 @@ class DiagnosticReadDataByPeriodicID(complexbase.GroupBase):
 
 class DiagnosticReadDataByPeriodicIDClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Read Data by periodic Identifier\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._maxPeriodicDidToRead_child=ModelNone
@@ -5272,40 +4859,33 @@ class DiagnosticReadDataByPeriodicIDClass(complexbase.GroupBase):
 
 class DiagnosticReadDTCInformation(complexbase.GroupBase):
 	"""This represents an instance of the \"Read DTC Information\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._readDTCInformationClass_child=ModelNone
 
 class DiagnosticReadDTCInformationClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"ReadDTCInformation\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticReadMemoryByAddress(complexbase.GroupBase):
 	"""This represents an instance of the \"Read Memory by Address\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._readClass_child=ModelNone
 
 class DiagnosticReadMemoryByAddressClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Read Memory by Address\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticReadScalingDataByIdentifier(complexbase.GroupBase):
 	"""This represents an instance of the \"Read Scaling Data by Identifier\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._readScalingDataClass_child=ModelNone
 
 class DiagnosticReadScalingDataByIdentifierClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Read Scaling Data by Identifier\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticRequestControlOfOnBoardDevice(complexbase.GroupBase):
 	"""This meta-class represents the ability to model an instance of the OBD mode 0x08 service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requestControlOfOnBoardDeviceClass_child=ModelNone
@@ -5313,11 +4893,9 @@ class DiagnosticRequestControlOfOnBoardDevice(complexbase.GroupBase):
 
 class DiagnosticRequestControlOfOnBoardDeviceClass(complexbase.GroupBase):
 	"""This meta-class represents the ability to define common properties for all instances of the \"Request Control Of On-Board Device\" OBD diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticRequestCurrentPowertrainData(complexbase.GroupBase):
 	"""This meta-class represents the ability to model an instance of the OBD mode 0x01 service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._pid_child=ModelNone
@@ -5325,59 +4903,48 @@ class DiagnosticRequestCurrentPowertrainData(complexbase.GroupBase):
 
 class DiagnosticRequestCurrentPowertrainDataClass(complexbase.GroupBase):
 	"""This meta-class represents the ability to define common properties for all instances of the \"Request current Powertrain Data\" OBD diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticRequestDownload(complexbase.GroupBase):
 	"""This represents an instance of the \"Request Download\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requestDownloadClass_child=ModelNone
 
 class DiagnosticRequestDownloadClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Request Download\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticRequestEmissionRelatedDTC(complexbase.GroupBase):
 	"""This meta-class represents the ability to model an instance of the OBD mode 0x03/0x07 service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requestEmissionRelatedDtcClass_child=ModelNone
 
 class DiagnosticRequestEmissionRelatedDTCClass(complexbase.GroupBase):
 	"""This meta-class represents the ability to define common properties for all instances of the \"Request Emission Related DTC\" OBD diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticRequestEmissionRelatedDTCPermanentStatus(complexbase.GroupBase):
 	"""This meta-class represents the ability to model an instance of the OBD mode 0x0A service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requestEmissionRelatedDtcClassPermanentStatus_child=ModelNone
 
 class DiagnosticRequestEmissionRelatedDTCPermanentStatusClass(complexbase.GroupBase):
 	"""This meta-class represents the ability to define common properties for all instances of the \"Request Emission Related DTC Permanent Status\" OBD diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticRequestFileTransfer(complexbase.GroupBase):
 	"""This diagnostic service instance implements the UDS service 0x38."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requestFileTransferClass_child=ModelNone
 
 class DiagnosticRequestFileTransferClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Request File transfer\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticRequestFileTransferNeeds(complexbase.GroupBase):
 	"""This meta-class indicates the existence of a service use case that involves UDS service 0x38, Request File Transfer."""
-	_references=defaultdict(list)
 
 class DiagnosticRequestOnBoardMonitoringTestResults(complexbase.GroupBase):
 	"""This meta-class represents the ability to model an instance of the OBD mode 0x06 service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticTestResult_children=[]
@@ -5386,11 +4953,9 @@ class DiagnosticRequestOnBoardMonitoringTestResults(complexbase.GroupBase):
 
 class DiagnosticRequestOnBoardMonitoringTestResultsClass(complexbase.GroupBase):
 	"""This meta-class represents the ability to define common properties for all instances of the \"Request On-Board Monitoring Test Results\" OBD diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticRequestPowertrainFreezeFrameData(complexbase.GroupBase):
 	"""This meta-class represents the ability to model an instance of the OBD mode 0x02 service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._freezeFrame_child=ModelNone
@@ -5398,11 +4963,9 @@ class DiagnosticRequestPowertrainFreezeFrameData(complexbase.GroupBase):
 
 class DiagnosticRequestPowertrainFreezeFrameDataClass(complexbase.GroupBase):
 	"""This meta-class represents the ability to define common properties for all instances of the \"Request Powertrain Freeze Frame Data\" OBD diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticRequestRoutineResults(complexbase.GroupBase):
 	"""This meta-class represents the ability to define the result of a diagnostic routine execution."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._request_children=[]
@@ -5410,18 +4973,15 @@ class DiagnosticRequestRoutineResults(complexbase.GroupBase):
 
 class DiagnosticRequestUpload(complexbase.GroupBase):
 	"""This represents an instance of the \"Request Upload\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requestUploadClass_child=ModelNone
 
 class DiagnosticRequestUploadClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Request Upload\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticRequestVehicleInfo(complexbase.GroupBase):
 	"""This meta-class represents the ability to model an instance of the OBD mode 0x09 service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._infoType_child=ModelNone
@@ -5429,11 +4989,9 @@ class DiagnosticRequestVehicleInfo(complexbase.GroupBase):
 
 class DiagnosticRequestVehicleInfoClass(complexbase.GroupBase):
 	"""This meta-class represents the ability to define common properties for all instances of the \"Request Vehicle Info\" OBD diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticResponseOnEvent(complexbase.GroupBase):
 	"""This represents an instance of the \"Response on Event\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._event_children=[]
@@ -5444,14 +5002,12 @@ class DiagnosticResponseOnEvent(complexbase.GroupBase):
 
 class DiagnosticResponseOnEventClass(complexbase.GroupBase):
 	"""This represents the ability to define common properties for alle instances of the \"Response on Event\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._interMessageTime_child=ModelNone
 
 class DiagnosticResponseOnEventNeeds(complexbase.GroupBase):
 	"""This meta-class indicates a service use-case for the diagnostic service ResponseOnEvent."""
-	_references=defaultdict(list)
 
 class DiagnosticResponseOnEventTrigger(complexbase.GroupBase):
 	"""This represents the ability to further specify the events that are associated with the execution of the diagnostic service."""
@@ -5461,7 +5017,6 @@ class DiagnosticResponseOnEventTrigger(complexbase.GroupBase):
 
 class DiagnosticRoutine(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a diagnostic routine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._id_child=ModelNone
@@ -5472,7 +5027,6 @@ class DiagnosticRoutine(complexbase.GroupBase):
 
 class DiagnosticRoutineControl(complexbase.GroupBase):
 	"""This represents an instance of the \"Routine Control\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._routineControlClass_child=ModelNone
@@ -5480,15 +5034,12 @@ class DiagnosticRoutineControl(complexbase.GroupBase):
 
 class DiagnosticRoutineControlClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Routine Control\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticRoutineGenericInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a generic Routine-focused PortInterface for diagnostics on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticRoutineInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a routine-focused PortInterface for diagnostics on the adaptive platform."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requestResult_child=ModelNone
@@ -5497,7 +5048,6 @@ class DiagnosticRoutineInterface(complexbase.GroupBase):
 
 class DiagnosticRoutineNeeds(complexbase.GroupBase):
 	"""Specifies the general needs on the configuration of the  Diagnostic Communication Manager (Dcm) which are not related to a particular item (e.g. a PID). The main use case is the mapping of service ports to the Dcm which are not related to a particular item."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagRoutineType_child=ModelNone
@@ -5505,14 +5055,12 @@ class DiagnosticRoutineNeeds(complexbase.GroupBase):
 
 class DiagnosticRoutineSubfunction(complexbase.GroupBase):
 	"""This meta-class acts as an abstract base class to routine subfunctions."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._accessPermission_child=ModelNone
 
 class DiagnosticSecurityAccess(complexbase.GroupBase):
 	"""This represents an instance of the \"Security Access\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requestSeedId_child=ModelNone
@@ -5521,14 +5069,12 @@ class DiagnosticSecurityAccess(complexbase.GroupBase):
 
 class DiagnosticSecurityAccessClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Security Access\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._sharedTimer_child=ModelNone
 
 class DiagnosticSecurityEventReportingModeMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to associate a location in a DID with a security event. The purpose of this mapping is that the location in the DID contains the setting of the reporting mode for the specific security event. This means that the reporting mode of the security event can be set via the diagnostic service WriteDataByIdentifier."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataElement_child=ModelNone
@@ -5536,7 +5082,6 @@ class DiagnosticSecurityEventReportingModeMapping(complexbase.GroupBase):
 
 class DiagnosticSecurityLevel(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a security level considered for diagnostic purposes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._accessDataRecordSize_child=ModelNone
@@ -5547,11 +5092,9 @@ class DiagnosticSecurityLevel(complexbase.GroupBase):
 
 class DiagnosticSecurityLevelInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a security-level-focused PortInterface for diagnostics on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticSecurityLevelPortMapping(complexbase.GroupBase):
 	"""Defines to which SWC service ports with DiagnosticsCommunicationSecurityNeeds the DiagnosticSecurityLevel is mapped."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._process_child=ModelNone
@@ -5560,7 +5103,6 @@ class DiagnosticSecurityLevelPortMapping(complexbase.GroupBase):
 
 class DiagnosticServiceClass(complexbase.GroupBase):
 	"""This meta-class provides the ability to define common properties that are shared among all instances of sub-classes of DiagnosticServiceInstance."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._accessPermission_child=ModelNone
@@ -5568,7 +5110,6 @@ class DiagnosticServiceClass(complexbase.GroupBase):
 
 class DiagnosticServiceDataIdentifierPortMapping(complexbase.GroupBase):
 	"""This meta-class provides the ability to define a diagnostic access to an entire DID."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticDataElement_child=ModelNone
@@ -5580,7 +5121,6 @@ class DiagnosticServiceDataMapping(complexbase.GroupBase):
 	"""This represents the ability to define a mapping of a diagnostic service to a software-component. 
 
 This kind of service mapping is applicable for the usage of SenderReceiverInterfaces or event/notifier semantics in ServiceInterfaces on the adaptive platform."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticDataElement_child=ModelNone
@@ -5590,7 +5130,6 @@ This kind of service mapping is applicable for the usage of SenderReceiverInterf
 
 class DiagnosticServiceGenericMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a generic generic mapping for select diagnostics services on the adaptive platform."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticServiceInstance_child=ModelNone
@@ -5599,14 +5138,12 @@ class DiagnosticServiceGenericMapping(complexbase.GroupBase):
 
 class DiagnosticServiceInstance(complexbase.GroupBase):
 	"""This represents a concrete instance of a diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._accessPermission_child=ModelNone
 
 class DiagnosticServiceSwMapping(complexbase.GroupBase):
 	"""This represents the ability to define a mapping of a diagnostic service to a software-component or a basic-software module. If the former is used then this kind of service mapping is applicable for the usage of ClientServerInterfaces."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticDataElement_child=ModelNone
@@ -5620,7 +5157,6 @@ class DiagnosticServiceSwMapping(complexbase.GroupBase):
 
 class DiagnosticServiceTable(complexbase.GroupBase):
 	"""This meta-class represents a model of a diagnostic service table, i.e. the UDS services applicable for a given ECU."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticConnection_children=[]
@@ -5637,11 +5173,9 @@ class DiagnosticServiceTableRefConditional(complexbase.GroupBase):
 
 class DiagnosticServiceValidationInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a PortInterface to process requests for service validation on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticSession(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a diagnostic session."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._id_child=ModelNone
@@ -5651,7 +5185,6 @@ class DiagnosticSession(complexbase.GroupBase):
 
 class DiagnosticSessionControl(complexbase.GroupBase):
 	"""This represents an instance of the \"Session Control\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticSession_child=ModelNone
@@ -5659,18 +5192,15 @@ class DiagnosticSessionControl(complexbase.GroupBase):
 
 class DiagnosticSessionControlClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Session Control\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticSoftwareClusterProps(complexbase.GroupBase):
 	"""This meta-class represents the ability to specify properties for the relation between a DiagnosticContributionSet and a SoftwareCluster."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dtcStatusAvailabilityMask_child=ModelNone
 
 class DiagnosticStartRoutine(complexbase.GroupBase):
 	"""This represents the ability to start a diagnostic routine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._request_children=[]
@@ -5678,7 +5208,6 @@ class DiagnosticStartRoutine(complexbase.GroupBase):
 
 class DiagnosticStopRoutine(complexbase.GroupBase):
 	"""This represents the ability to stop a diagnostic routine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._request_children=[]
@@ -5686,25 +5215,21 @@ class DiagnosticStopRoutine(complexbase.GroupBase):
 
 class DiagnosticStorageCondition(complexbase.GroupBase):
 	"""Specification of a storage condition."""
-	_references=defaultdict(list)
 
 class DiagnosticStorageConditionGroup(complexbase.GroupBase):
 	"""Storage condition group which includes one or several storage conditions."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._storageCondition_children=[]
 
 class DiagnosticStorageConditionNeeds(complexbase.GroupBase):
 	"""This meta-class represents the needs of a software-component to provide the capability to set a storage condition."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._initialStatus_child=ModelNone
 
 class DiagnosticStorageConditionPortMapping(complexbase.GroupBase):
 	"""Defines to which SWC service ports with DiagnosticStorageConditionNeeds the DiagnosticStorageCondition is mapped."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticStorageCondition_child=ModelNone
@@ -5728,7 +5253,6 @@ class DiagnosticSupportInfoByte(complexbase.GroupBase):
 
 class DiagnosticSwMapping(complexbase.GroupBase):
 	"""This represents the ability to define a mapping between a diagnostic information (at this point there is no way to become more specific about the semantics) to a software-component."""
-	_references=defaultdict(list)
 
 class DiagnosticTestIdentifier(complexbase.GroupBase):
 	"""This meta-class represents the ability to create a diagnostic test identifier."""
@@ -5739,7 +5263,6 @@ class DiagnosticTestIdentifier(complexbase.GroupBase):
 
 class DiagnosticTestResult(complexbase.GroupBase):
 	"""This meta-class represents the ability to define diagnostic test results."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticEvent_children=[]
@@ -5753,7 +5276,6 @@ class DiagnosticTestResultUpdateEnumValueVariationPoint(complexbase.GroupBase):
 
 class DiagnosticTestRoutineIdentifier(complexbase.GroupBase):
 	"""This represents the test id of the DiagnosticTestIdentifier."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._id_child=ModelNone
@@ -5762,22 +5284,18 @@ class DiagnosticTestRoutineIdentifier(complexbase.GroupBase):
 
 class DiagnosticTransferExit(complexbase.GroupBase):
 	"""This represents an instance of the \"Transfer Exit\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._transferExitClass_child=ModelNone
 
 class DiagnosticTransferExitClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Transfer Exit\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticTroubleCode(complexbase.GroupBase):
 	"""A diagnostic trouble code defines a unique identifier that is shown to the diagnostic tester."""
-	_references=defaultdict(list)
 
 class DiagnosticTroubleCodeGroup(complexbase.GroupBase):
 	"""The diagnostic trouble code group defines the DTCs belonging together and thereby forming a group."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dtc_children=[]
@@ -5785,7 +5303,6 @@ class DiagnosticTroubleCodeGroup(complexbase.GroupBase):
 
 class DiagnosticTroubleCodeJ1939(complexbase.GroupBase):
 	"""This meta-class represents the ability to model specific trouble-code related properties for J1939."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dtcProps_child=ModelNone
@@ -5797,7 +5314,6 @@ class DiagnosticTroubleCodeJ1939(complexbase.GroupBase):
 
 class DiagnosticTroubleCodeObd(complexbase.GroupBase):
 	"""This element is used to define OBD-relevant DTCs."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._considerPtoStatus_child=ModelNone
@@ -5808,7 +5324,6 @@ class DiagnosticTroubleCodeObd(complexbase.GroupBase):
 
 class DiagnosticTroubleCodeProps(complexbase.GroupBase):
 	"""This element defines common Dtc properties that can be reused by different non OBD-relevant DTCs."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._agingAllowed_child=ModelNone
@@ -5836,7 +5351,6 @@ class DiagnosticTroubleCodeRefConditional(complexbase.GroupBase):
 
 class DiagnosticTroubleCodeUds(complexbase.GroupBase):
 	"""This element is used to describe non OBD-relevant DTCs."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._considerPtoStatus_child=ModelNone
@@ -5849,7 +5363,6 @@ class DiagnosticTroubleCodeUds(complexbase.GroupBase):
 
 class DiagnosticTroubleCodeUdsToClearConditionGroupMapping(complexbase.GroupBase):
 	"""This meta-class provides the ability to map a DiagnosticClearConditionGroup to a collection of DiagnosticTroubleCodeUds."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._clearConditionGroup_child=ModelNone
@@ -5857,7 +5370,6 @@ class DiagnosticTroubleCodeUdsToClearConditionGroupMapping(complexbase.GroupBase
 
 class DiagnosticTroubleCodeUdsToTroubleCodeObdMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to associate a UDS trouble code to an OBD trouble code."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._troubleCodeObd_child=ModelNone
@@ -5865,11 +5377,9 @@ class DiagnosticTroubleCodeUdsToTroubleCodeObdMapping(complexbase.GroupBase):
 
 class DiagnosticUploadDownloadNeeds(complexbase.GroupBase):
 	"""This meta-class represents the ability to specify needs regarding upload and download by means of diagnostic services."""
-	_references=defaultdict(list)
 
 class DiagnosticUploadInterface(complexbase.GroupBase):
 	"""This meta-class represents the ability to implement a PortInterface to process requests for uploading data using diagnostic channels on the adaptive platform."""
-	_references=defaultdict(list)
 
 class DiagnosticValueNeeds(complexbase.GroupBase):
 	"""Specifies the general needs on the configuration of the  Diagnostic Communication Manager (DCM) which are not related to a particular item (e.g. a PID). The main use case is the mapping of service ports to the DCM which are not related to a particular item.
@@ -5877,7 +5387,6 @@ class DiagnosticValueNeeds(complexbase.GroupBase):
 In the case of using a sender receiver communicated value, the related value shall be taken via assignedData in the role \"signalBasedDiagnostics\".
 
 In case of using a client/server communicated value, the related value shall be communicated via the port referenced by asssignedPort. The details of this communication (e.g. appropriate naming conventions) are specified in the related software specifications (SWS)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataLength_child=ModelNone
@@ -5888,32 +5397,27 @@ In case of using a client/server communicated value, the related value shall be 
 
 class DiagnosticWriteDataByIdentifier(complexbase.GroupBase):
 	"""This represents an instance of the \"Write Data by Identifier\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._writeClass_child=ModelNone
 
 class DiagnosticWriteDataByIdentifierClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Write Data by Identifier\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticWriteMemoryByAddress(complexbase.GroupBase):
 	"""This represents an instance of the \"Write Memory by Address\" diagnostic service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._writeClass_child=ModelNone
 
 class DiagnosticWriteMemoryByAddressClass(complexbase.GroupBase):
 	"""This meta-class contains attributes shared by all instances of the \"Write Memory by Address\" diagnostic service."""
-	_references=defaultdict(list)
 
 class DiagnosticWwhObdDtcClassEnumValueVariationPoint(complexbase.GroupBase):
 	"""This element was generated/modified due to an atpVariation stereotype."""
 
 class DiagnosticsCommunicationSecurityNeeds(complexbase.GroupBase):
 	"""This meta-class represents the needs of a software-component to verify the access to security level via diagnostic services."""
-	_references=defaultdict(list)
 
 class DiscoveryTechnology(complexbase.GroupBase):
 	"""This element is deprecated and will be removed in future. This information is replaced by the runtimePortConfiguration and runtimeIpAddressConfiguration attributes in the SocketConnection.
@@ -5927,7 +5431,6 @@ Discovery technology information."""
 
 class DltArgument(complexbase.GroupBase):
 	"""This element defines an Argument in a DltMessage."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._networkRepresentation_child=ModelNone
@@ -5943,7 +5446,6 @@ class DltConfig(complexbase.GroupBase):
 
 class DltLogChannel(complexbase.GroupBase):
 	"""This element contains the settings for the log/trace message output for a tuple of ApplicationId and ContextId (verbose mode) or a SessionId (non-verbose mode)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._applicationDescription_child=ModelNone
@@ -5964,7 +5466,6 @@ class DltLogChannel(complexbase.GroupBase):
 
 class DltLogChannelDesign(complexbase.GroupBase):
 	"""This meta-class has the ability to stand in for a DltLogChannel at the time when the DltLogChannel does not yet exist. But its future existence already needs to be considered during design phase and for that a dedicated model element is required."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dltMessage_children=[]
@@ -5972,7 +5473,6 @@ class DltLogChannelDesign(complexbase.GroupBase):
 
 class DltLogChannelDesignToProcessDesignMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to assign a Log&Trace Channel in the Design to a ProcessDesign."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dltLogChannelDesign_child=ModelNone
@@ -5980,7 +5480,6 @@ class DltLogChannelDesignToProcessDesignMapping(complexbase.GroupBase):
 
 class DltLogChannelToProcessMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to assign a Log&Trace Channel to a Process."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dltLogChannel_child=ModelNone
@@ -5988,7 +5487,6 @@ class DltLogChannelToProcessMapping(complexbase.GroupBase):
 
 class DltMessage(complexbase.GroupBase):
 	"""This element defines a DltMessage."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dltArgument_children=[]
@@ -5999,7 +5497,6 @@ class DltMessage(complexbase.GroupBase):
 
 class DltMessageCollectionSet(complexbase.GroupBase):
 	"""Collection of DltMessages"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dltMessage_children=[]
@@ -6012,11 +5509,9 @@ This class currently contains no attributes.
 An instance of this class is used to find out which PortPrototypes of an AtomicSwComponentType belong to this SessionId in order to group the request and response PortPrototypes of the same SessionId. 
 
 The actual SessionId value is stored in the PortDefinedArgumentValue of the respective PortPrototype specification."""
-	_references=defaultdict(list)
 
 class DoIpActivationLineNeeds(complexbase.GroupBase):
 	"""A DoIP entity needs to be informed when an external tester is attached or activated. The DoIpActivationServiceNeeds specifies the trigger for such an event. Examples would be a Pdu via a regular communication bus, a PWM signal, or an I/O. For details please refer to the ISO 13400."""
-	_references=defaultdict(list)
 
 class DoIpConfig(complexbase.GroupBase):
 	"""This element defines the DoIp configuration for a specific Ecu."""
@@ -6033,15 +5528,12 @@ class DoIpEntity(complexbase.GroupBase):
 
 class DoIpGidNeeds(complexbase.GroupBase):
 	"""The DoIpGidNeeds indicates that the software-component owning this ServiceNeeds is providing the GID number either after a GID Synchronisation or by other means like e.g. flashed EEPROM parameter. This need can be used independent from DoIpGidSynchronizationNeeds and is necessary if the GID can not be provided out of the DoIP configuration options."""
-	_references=defaultdict(list)
 
 class DoIpGidSynchronizationNeeds(complexbase.GroupBase):
 	"""The DoIpGidSynchronizationNeeds indicates that the software-component owning this ServiceNeeds is triggered by the DoIP entity to start a synchronization of the GID (Group Identification) on the DoIP service 0x0001, 0x0002, 0x0003 or before announcement via service 0x0004 according to ISO 13400-2:2012 if necessary. Note that this need is only relevant for DoIP synchronization masters."""
-	_references=defaultdict(list)
 
 class DoIpInstantiation(complexbase.GroupBase):
 	"""This meta-class defines the attributes for the DoIP configuration on a specific machine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eid_child=ModelNone
@@ -6056,7 +5548,6 @@ class DoIpInstantiation(complexbase.GroupBase):
 
 class DoIpInterface(complexbase.GroupBase):
 	"""A logical interface over which the DoIP Node is able to communicate via DoIP independently from other existing DoIpInterfaces."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._aliveCheckResponseTimeout_child=ModelNone
@@ -6076,7 +5567,6 @@ class DoIpInterface(complexbase.GroupBase):
 
 class DoIpLogicAddress(complexbase.GroupBase):
 	"""The logical DoIP address."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._address_child=ModelNone
@@ -6084,11 +5574,9 @@ class DoIpLogicAddress(complexbase.GroupBase):
 
 class DoIpLogicTargetAddressProps(complexbase.GroupBase):
 	"""This meta-class acts as a target for references to the DoIpLogicTargetAddress and collects DoIpLogicTargetAddress specific settings."""
-	_references=defaultdict(list)
 
 class DoIpLogicTesterAddressProps(complexbase.GroupBase):
 	"""This meta-class acts as a target for references to the DoIpLogicTesterAddress and collects DoIpLogicTesterAddress specific settings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._doIpTesterRoutingActivation_children=[]
@@ -6112,7 +5600,6 @@ class DoIpNetworkConfiguration(complexbase.GroupBase):
 
 class DoIpPowerModeStatusNeeds(complexbase.GroupBase):
 	"""The DoIpPowerModeStatusNeeds indicates that the software-component owning this ServiceNeeds is providing the PowerModeStatus for the DoIP service 0x4003 according to ISO 13400-2:2012."""
-	_references=defaultdict(list)
 
 class DoIpRequestConfiguration(complexbase.GroupBase):
 	"""This meta-class specifies a range of target addresses and its interpretation as either physical or functional request."""
@@ -6124,14 +5611,12 @@ class DoIpRequestConfiguration(complexbase.GroupBase):
 
 class DoIpRoutingActivation(complexbase.GroupBase):
 	"""This meta-class defines a DoIP routing activation possibility that activates the routing to the referenced doIPTargetAddress. This means that the diagnostic request messages related to the specified doIPTargetAddress received by socketConnections that are referenced by the same DoIpInterface that aggregates this DoIpRoutingActivation are activated."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._doIpTargetAddress_children=[]
 
 class DoIpRoutingActivationAuthenticationNeeds(complexbase.GroupBase):
 	"""DoIPRoutingActivationAuthenticationNeeds indicates that the software-component owning this ServiceNeeds will have an authentication required for a DoIP routing activation service (0x0005) according to ISO 13400-2:2012."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataLengthRequest_child=ModelNone
@@ -6140,7 +5625,6 @@ class DoIpRoutingActivationAuthenticationNeeds(complexbase.GroupBase):
 
 class DoIpRoutingActivationConfirmationNeeds(complexbase.GroupBase):
 	"""DoIpRoutingActivationConfirmationNeeds indicates that the software-component that owns this ServiceNeeds will have a confirmation required for a DoIP routing activation service (0x0005) according to ISO 13400-2:2012."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataLengthRequest_child=ModelNone
@@ -6149,11 +5633,9 @@ class DoIpRoutingActivationConfirmationNeeds(complexbase.GroupBase):
 
 class DoIpServiceNeeds(complexbase.GroupBase):
 	"""This represents an abstract base class for ServiceNeeds related to DoIP."""
-	_references=defaultdict(list)
 
 class DoIpTpConfig(complexbase.GroupBase):
 	"""This element defines exactly one DoIpTp Configuration that is used to configure all DoIPChannels available in a DoIpInterface. Each DoIPChannel describes a connection between a doIpSourceAddress and a doIpTargetAddress and the exchange of DcmIPdus between the PduR and DoIP."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._doIpLogicAddress_children=[]
@@ -6183,7 +5665,6 @@ class DocumentElementScope(complexbase.GroupBase):
 	"""Specifies if a specification element such as a requirement, specification, deliverable, artifact, task definition or activity is in scope of this data exchange point. The DocumentElementScope may reference all specification elements that have a name or ID. The only exception are Meta Classes, Meta Attribute and constraints which are handled in the Data Format Tailoring section of the Profile of Data Exchange Point.
 
 Elements of Autosar specification documents are referenced via their ID (requirement, specification items) or name (deliverable, artifact, task definition or activity)"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._customDocumentElement_child=ModelNone
@@ -6196,7 +5677,6 @@ class DocumentViewSelectable(complexbase.GroupBase):
 
 class Documentation(complexbase.GroupBase):
 	"""This meta-class represents the ability to handle a so called standalone documentation. Standalone means, that such a documentation is not embedded in another ARElement or identifiable object.  The standalone documentation is an entity of its own which denotes its context by reference to other objects and instances."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._context_children=[]
@@ -6220,7 +5700,6 @@ class DocumentationBlock(complexbase.GroupBase):
 
 class DocumentationContext(complexbase.GroupBase):
 	"""This class represents the ability to denote a context of a so called standalone  documentation. Note that this is an <<atpMixed>>. The contents needs to be considered as ordered."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._feature_child=ModelNone
@@ -6228,7 +5707,6 @@ class DocumentationContext(complexbase.GroupBase):
 
 class DtcStatusChangeNotificationNeeds(complexbase.GroupBase):
 	"""This meta-class represents the needs of a software-component interested to get information regarding any DTC status change."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dtcFormatType_child=ModelNone
@@ -6253,14 +5731,12 @@ certain transmission of a multiplexed PDU."""
 
 class E2EProfileCompatibilityProps(complexbase.GroupBase):
 	"""This meta-class collects settings for configuration of the E2E state machine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._transitToInvalidExtended_child=ModelNone
 
 class E2EProfileConfiguration(complexbase.GroupBase):
 	"""This element holds E2E profile specific configuration settings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._clearFromValidToInvalid_child=ModelNone
@@ -6280,21 +5756,18 @@ class E2EProfileConfiguration(complexbase.GroupBase):
 
 class E2EProfileConfigurationSet(complexbase.GroupBase):
 	"""This meta-class represents the ability to aggregate a collection of E2EProfileConfigurations."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._e2eProfileConfiguration_children=[]
 
 class EcuAbstractionSwComponentType(complexbase.GroupBase):
 	"""The ECUAbstraction is a special AtomicSwComponentType that resides between a software-component that wants to access ECU periphery and the Microcontroller Abstraction. The EcuAbstractionSwComponentType introduces the possibility to link from the software representation to its hardware description provided by the ECU Resource Template."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._hardwareElement_children=[]
 
 class EcuInstance(complexbase.GroupBase):
 	"""ECUInstances are used to define the ECUs used in the topology. The type of the ECU is defined by a reference to an ECU specified with the ECU resource description."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._associatedComIPduGroup_children=[]
@@ -6341,7 +5814,6 @@ class EcuInstanceRefConditional(complexbase.GroupBase):
 
 class ECUMapping(complexbase.GroupBase):
 	"""ECUMapping allows to assign an ECU hardware type (defined in the ECU Resource Template) to an ECUInstance used in a physical topology."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._commControllerMapping_children=[]
@@ -6352,7 +5824,6 @@ class ECUMapping(complexbase.GroupBase):
 
 class EcuPartition(complexbase.GroupBase):
 	"""Partitions are used as error containment regions. They permit the grouping of SWCs and resources and allow to describe recovery policies individually for each partition. Partitions can be terminated or restarted during run-time as a result of a detected error."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._execInUserMode_child=ModelNone
@@ -6370,13 +5841,11 @@ class EcuResourceEstimation(complexbase.GroupBase):
 
 class EcuStateMgrUserNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs on the configuration of the ECU State  Manager for one \"user\". This class currently contains no attributes. Its name can be regarded as a symbol identifying the user  from the viewpoint of the component or module which owns this class."""
-	_references=defaultdict(list)
 
 class EcuTiming(complexbase.GroupBase):
 	"""A model element used to define timing descriptions and constraints within the scope of one ECU configuration.
 
 TimingDescriptions aggregated by EcuTiming are allowed to use all events derived from the class TimingDescriptionEvent."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ecuConfiguration_child=ModelNone
@@ -6390,18 +5859,15 @@ class EcucAbstractConfigurationClass(complexbase.GroupBase):
 
 class EcucAbstractExternalReferenceDef(complexbase.GroupBase):
 	"""Common abstract class to gather attributes for external references (where the destination is not located in the ECU Configuration Description but in an another AUTOSAR Template)."""
-	_references=defaultdict(list)
 
 class EcucAbstractInternalReferenceDef(complexbase.GroupBase):
 	"""Common abstract class to gather attributes for internal references (where the destination is located in the Ecu Configuration Description)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requiresSymbolicNameValue_child=ModelNone
 
 class EcucAbstractReferenceDef(complexbase.GroupBase):
 	"""Common class to gather the attributes for the definition of references."""
-	_references=defaultdict(list)
 
 class EcucAbstractReferenceValue(complexbase.GroupBase):
 	"""Abstract class to be used as common parent for all reference values in the ECU Configuration Description."""
@@ -6415,7 +5881,6 @@ class EcucAbstractStringParamDef(complexbase.GroupBase):
 	"""Abstract class that is used to collect the common properties for StringParamDefs, LinkerSymbolDef, FunctionNameDef and MultilineStringParamDefs. 
 
 atpVariation: [RS_ECUC_00083]"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._defaultValue_child=ModelNone
@@ -6428,7 +5893,6 @@ class EcucAbstractStringParamDefContent(complexbase.GroupBase):
 
 class EcucAddInfoParamDef(complexbase.GroupBase):
 	"""Configuration Parameter Definition for the specification of formatted text in the ECU Configuration Parameter Description."""
-	_references=defaultdict(list)
 
 class EcucAddInfoParamValue(complexbase.GroupBase):
 	"""This parameter corresponds to EcucAddInfoParamDef."""
@@ -6438,28 +5902,24 @@ class EcucAddInfoParamValue(complexbase.GroupBase):
 
 class EcucBooleanParamDef(complexbase.GroupBase):
 	"""Configuration parameter type for Boolean. Allowed values are true and false."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._defaultValue_child=ModelNone
 
 class EcucChoiceContainerDef(complexbase.GroupBase):
 	"""Used to define configuration containers that provide a choice between several EcucParamConfContainerDef. But in the actual ECU Configuration Values only one instance from the choice list will be present."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._choice_children=[]
 
 class EcucChoiceReferenceDef(complexbase.GroupBase):
 	"""Specify alternative references where in the ECU Configuration description only one of the specified references will actually be used."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._destination_children=[]
 
 class EcucCommonAttributes(complexbase.GroupBase):
 	"""Attributes used by Configuration Parameters as well as References."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._configurationClassAffection_child=ModelNone
@@ -6497,7 +5957,6 @@ This element is removed from the specifications and shall not be used."""
 
 class EcucContainerDef(complexbase.GroupBase):
 	"""Base class used to gather common attributes of configuration container definitions."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._destinationUri_children=[]
@@ -6508,7 +5967,6 @@ class EcucContainerDef(complexbase.GroupBase):
 
 class EcucContainerValue(complexbase.GroupBase):
 	"""Represents a Container definition in the ECU Configuration Description."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._definition_child=ModelNone
@@ -6519,7 +5977,6 @@ class EcucContainerValue(complexbase.GroupBase):
 
 class EcucDefinitionCollection(complexbase.GroupBase):
 	"""This represents the anchor point of an ECU Configuration Parameter Definition within the AUTOSAR templates structure."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._module_children=[]
@@ -6527,7 +5984,6 @@ class EcucDefinitionCollection(complexbase.GroupBase):
 class EcucDefinitionElement(complexbase.GroupBase):
 	"""Common class used to express the commonalities of configuration parameters, references and containers.
 If not stated otherwise the default multiplicity is exactly one mandatory occurrence of the specified element."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._relatedTraceItem_child=ModelNone
@@ -6551,14 +6007,12 @@ class EcucDerivationSpecification(complexbase.GroupBase):
 
 class EcucDestinationUriDef(complexbase.GroupBase):
 	"""Description of an EcucDestinationUriDef that is used as target of EcucUriReferenceDefs."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._destinationUriPolicy_child=ModelNone
 
 class EcucDestinationUriDefSet(complexbase.GroupBase):
 	"""This class represents a list of EcucDestinationUriDefs."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._destinationUriDef_children=[]
@@ -6574,7 +6028,6 @@ class EcucDestinationUriPolicy(complexbase.GroupBase):
 
 class EcucEnumerationLiteralDef(complexbase.GroupBase):
 	"""Configuration parameter type for enumeration literals definition."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ecucCond_child=ModelNone
@@ -6582,7 +6035,6 @@ class EcucEnumerationLiteralDef(complexbase.GroupBase):
 
 class EcucEnumerationParamDef(complexbase.GroupBase):
 	"""Configuration parameter type for Enumeration."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._defaultValue_child=ModelNone
@@ -6590,7 +6042,6 @@ class EcucEnumerationParamDef(complexbase.GroupBase):
 
 class EcucFloatParamDef(complexbase.GroupBase):
 	"""Configuration parameter type for Float."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._defaultValue_child=ModelNone
@@ -6599,14 +6050,12 @@ class EcucFloatParamDef(complexbase.GroupBase):
 
 class EcucForeignReferenceDef(complexbase.GroupBase):
 	"""Specify a reference to an XML description of an entity described in another AUTOSAR template."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._destinationType_child=ModelNone
 
 class EcucFunctionNameDef(complexbase.GroupBase):
 	"""Configuration parameter type for Function Names like those used to specify callback functions."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ecucFunctionNameDefVariant_children=[]
@@ -6637,7 +6086,6 @@ class EcucIndexableValue(complexbase.GroupBase):
 
 class EcucInstanceReferenceDef(complexbase.GroupBase):
 	"""Specify a reference to an XML description of an entity described in another AUTOSAR template using the INSTANCE REFERENCE semantics."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._destinationContext_child=ModelNone
@@ -6651,7 +6099,6 @@ class EcucInstanceReferenceValue(complexbase.GroupBase):
 
 class EcucIntegerParamDef(complexbase.GroupBase):
 	"""Configuration parameter type for Integer."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._defaultValue_child=ModelNone
@@ -6660,7 +6107,6 @@ class EcucIntegerParamDef(complexbase.GroupBase):
 
 class EcucLinkerSymbolDef(complexbase.GroupBase):
 	"""Configuration parameter type for Linker Symbol Names like those used to specify memory locations of variables and constants."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ecucLinkerSymbolDefVariant_children=[]
@@ -6684,7 +6130,6 @@ The recommendedConfiguration contains parameter values recommended by the BSW mo
 The preconfiguredConfiguration contains values for those parameters which are fixed by the implementation and cannot be changed.
 
 These two EcucModuleConfigurationValues are used when the base EcucModuleConfigurationValues (as part of the base ECU configuration) is created to fill parameters with initial values."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._definition_child=ModelNone
@@ -6703,7 +6148,6 @@ class EcucModuleConfigurationValuesRefConditional(complexbase.GroupBase):
 
 class EcucModuleDef(complexbase.GroupBase):
 	"""Used as the top-level element for configuration definition for Software Modules, including BSW and RTE as well as ECU Infrastructure."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._apiServicePrefix_child=ModelNone
@@ -6714,7 +6158,6 @@ class EcucModuleDef(complexbase.GroupBase):
 
 class EcucMultilineStringParamDef(complexbase.GroupBase):
 	"""Configuration parameter type for multiline Strings (including \"carriage return\")."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ecucMultilineStringParamDefVariant_children=[]
@@ -6739,7 +6182,6 @@ class EcucNumericalParamValue(complexbase.GroupBase):
 
 class EcucParamConfContainerDef(complexbase.GroupBase):
 	"""Used to define configuration containers that can hierarchically contain other containers and/or parameter definitions."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._multipleConfigurationContainer_child=ModelNone
@@ -6749,7 +6191,6 @@ class EcucParamConfContainerDef(complexbase.GroupBase):
 
 class EcucParameterDef(complexbase.GroupBase):
 	"""Abstract class used to define the similarities of all ECU Configuration Parameter types defined as subclasses."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._derivation_child=ModelNone
@@ -6774,7 +6215,6 @@ class EcucParameterValue(complexbase.GroupBase):
 
 class EcucQuery(complexbase.GroupBase):
 	"""Defines a query to the ECUC Description."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ecucQueryExpression_child=ModelNone
@@ -6788,7 +6228,6 @@ class EcucQueryExpression(complexbase.GroupBase):
 
 class EcucReferenceDef(complexbase.GroupBase):
 	"""Specify references within the ECU Configuration Description between parameter containers."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._destination_child=ModelNone
@@ -6801,7 +6240,6 @@ class EcucReferenceValue(complexbase.GroupBase):
 
 class EcucStringParamDef(complexbase.GroupBase):
 	"""Configuration parameter type for String."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ecucStringParamDefVariant_children=[]
@@ -6817,7 +6255,6 @@ class EcucStringParamDefContent(complexbase.GroupBase):
 
 class EcucSymbolicNameReferenceDef(complexbase.GroupBase):
 	"""This meta-class specifies that the implementation of the reference is done using a symbolic name defined by the referenced Container's shortName."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._destination_child=ModelNone
@@ -6830,14 +6267,12 @@ class EcucTextualParamValue(complexbase.GroupBase):
 
 class EcucUriReferenceDef(complexbase.GroupBase):
 	"""Definition of reference with a destination that is specified via a destinationUri. With such a reference it is possible to define a reference to a EcucContainerDef in a different module independent from the concrete definition of the target container."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._destinationUri_child=ModelNone
 
 class EcucValidationCondition(complexbase.GroupBase):
 	"""Validation condition to perform a formula calculation based on EcucQueries."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ecucQuery_children=[]
@@ -6845,7 +6280,6 @@ class EcucValidationCondition(complexbase.GroupBase):
 
 class EcucValueCollection(complexbase.GroupBase):
 	"""This represents the anchor point of the ECU configuration description."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ecuExtract_child=ModelNone
@@ -6874,7 +6308,6 @@ An EmptySignalMapping shall only reference a SystemSignal that is referenced by 
 
 class End2EndEventProtectionProps(complexbase.GroupBase):
 	"""This element allows to protect an event or a field notifier with an E2E profile."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataId_children=[]
@@ -6915,7 +6348,6 @@ class EndToEndDescription(complexbase.GroupBase):
 
 class EndToEndProtection(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe a particular end to end protection."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._endToEndProfile_child=ModelNone
@@ -6936,7 +6368,6 @@ The EndToEndProtectionISignalIPdu element refers to the ISignalGroup that is to 
 
 class EndToEndProtectionSet(complexbase.GroupBase):
 	"""This represents a container for collection EndToEndProtectionInformation."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._endToEndProtection_children=[]
@@ -7071,14 +6502,12 @@ class EnumerationMappingTable(complexbase.GroupBase):
 	"""This class represents an attribute value variation point for Enumeration attributes.
 
 Note that this class might be used in the extended meta-model only."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._entry_children=[]
 
 class EOCEventRef(complexbase.GroupBase):
 	"""This is used to define a reference to an RTE or BSW Event."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bswModuleInstance_child=ModelNone
@@ -7090,7 +6519,6 @@ class EOCExecutableEntityRef(complexbase.GroupBase):
 	"""This is used to define a reference to an ExecutableEntity
 
 If the ExecutionOrderConstraint is defined on VFB, System or ECU level, a reference to the SwComponentPrototype, via the ComponentInCompositionInstanceRef, the referenced ExecutableEntity belongs to, shall be provided as context information."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bswModuleInstance_child=ModelNone
@@ -7100,14 +6528,12 @@ If the ExecutionOrderConstraint is defined on VFB, System or ECU level, a refere
 
 class EOCExecutableEntityRefAbstract(complexbase.GroupBase):
 	"""This is the abstractions for Execution Order Constraint Executable Entity References (leaves) and Execution Order Constraint Executable Entity Reference Groups (composites)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._directSuccessor_children=[]
 
 class EOCExecutableEntityRefGroup(complexbase.GroupBase):
 	"""This is used to specify a group (composite) consisting of Execution Order Constraint Executable Entity References (leaves) and/or further Execution Order Constraint Executable Entity Reference Groups (composite)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._letInterval_children=[]
@@ -7119,7 +6545,6 @@ class EOCExecutableEntityRefGroup(complexbase.GroupBase):
 
 class ErrorTracerNeeds(complexbase.GroupBase):
 	"""Specifies the need to report failures to the error tracer."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tracedFailure_children=[]
@@ -7153,7 +6578,6 @@ This meta-class is used to configure the EcuInstance specific IP attributes.
 @RESTRICT_TO_STANDARD:AP!
 This meta-class is used to configure the Machine specific IP attributes.
 @END_RESTRICT_TO_STANDARD!"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ipv4Props_child=ModelNone
@@ -7187,7 +6611,6 @@ This meta-class is used to configure the EcuInstance specific ICMP (Internet Con
 @RESTRICT_TO_STANDARD:AP!
 This meta-class is used to configure the Machine specific ICMP (Internet Control Message Protocol) attributes
 @END_RESTRICT_TO_STANDARD!"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._icmpV4Props_child=ModelNone
@@ -7201,7 +6624,6 @@ This meta-class is used to configure the EcuInstance specific TcpIp Stack attrib
 @RESTRICT_TO_STANDARD:AP!
 This meta-class is used to configure the Machine specific TcpIp Stack attributes.
 @END_RESTRICT_TO_STANDARD!"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tcpProps_child=ModelNone
@@ -7209,7 +6631,6 @@ This meta-class is used to configure the Machine specific TcpIp Stack attributes
 
 class EthTpConfig(complexbase.GroupBase):
 	"""This element defines which PduTriggerings shall be handled using \"TP\" semantics."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tpConnection_children=[]
@@ -7222,7 +6643,6 @@ class EthTpConnection(complexbase.GroupBase):
 
 class EthernetCluster(complexbase.GroupBase):
 	"""Ethernet-specific cluster attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ethernetClusterVariant_children=[]
@@ -7242,7 +6662,6 @@ class EthernetClusterContent(complexbase.GroupBase):
 
 class EthernetCommunicationConnector(complexbase.GroupBase):
 	"""Ethernet specific attributes to the CommunicationConnector."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ethIpProps_child=ModelNone
@@ -7258,7 +6677,6 @@ class EthernetCommunicationConnector(complexbase.GroupBase):
 
 class EthernetCommunicationController(complexbase.GroupBase):
 	"""Ethernet specific communication port attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ethernetCommunicationControllerVariant_children=[]
@@ -7284,16 +6702,13 @@ class EthernetFrame(complexbase.GroupBase):
 	"""Ethernet specific attributes to the Frame.
 
 This element is removed and shall no longer be used. It is replaced by AbstractEthernetFrame."""
-	_references=defaultdict(list)
 
 class EthernetFrameTriggering(complexbase.GroupBase):
 	"""Ethernet specific Frame element."""
-	_references=defaultdict(list)
 
 class EthernetPhysicalChannel(complexbase.GroupBase):
 	"""The EthernetPhysicalChannel represents a VLAN or an untagged channel. 
 An untagged channel is modeled as an EthernetPhysicalChannel without an aggregated VLAN."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._networkEndpoint_children=[]
@@ -7306,7 +6721,6 @@ class EthernetPriorityRegeneration(complexbase.GroupBase):
 The ethernetPriorityRegeneration is optional in case no priority regeneration shall be performed.
 
 In case a ethernetPriorityRegeneration is defined it shall have 8 mappings, one for each priority."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ingressPriority_child=ModelNone
@@ -7314,14 +6728,12 @@ In case a ethernetPriorityRegeneration is defined it shall have 8 mappings, one 
 
 class EthernetRawDataStreamGrant(complexbase.GroupBase):
 	"""This meta-class represents the ability to define the IAM configuration for a EthernetRawDataStream on deployment level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ethernetRawDataStreamMapping_child=ModelNone
 
 class EthernetRawDataStreamMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to map a PortPrototype to a Ethernet-based communication channel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._communicationConnector_child=ModelNone
@@ -7335,7 +6747,6 @@ class EthernetWakeupSleepOnDatalineConfig(complexbase.GroupBase):
 	"""EthernetWakeupSleepOnDatalineConfigSet is the main element that aggregates different config set regarding the wakeup and sleep on data line.
 
 An EthernetWakeupSleepOnDatalineConfigSet could aggregate multiple different configurations regarding the wakeup and sleep on dataline (EthernetWakeupSleepOnDatalineConfig)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._sleepModeExecutionDelay_child=ModelNone
@@ -7352,7 +6763,6 @@ An EthernetWakeupSleepOnDatalineConfigSet could aggregate multiple different con
 
 class EthernetWakeupSleepOnDatalineConfigSet(complexbase.GroupBase):
 	"""This meta-class is the main element that aggregates different config set regarding the ethernet wakeup and sleep on data line."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ethernetWakeupSleepOnDatalineConfig_children=[]
@@ -7367,7 +6777,6 @@ In a graphical representation each swSystemconstantValueSet / postBuildVariantCr
 If the approvalStatus is \"APPROVED\" it expresses that the collection of CollectableElements is known be valid for the given evaluatedVariants.
 
 Note that the EvaluatedVariantSet is a CollectableElement. This allows to establish a hierarchy of EvaluatedVariantSets."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._approvalStatus_child=ModelNone
@@ -7385,7 +6794,6 @@ class EventControlledTiming(complexbase.GroupBase):
 
 class EventHandler(complexbase.GroupBase):
 	"""This element represents an event group as part of the Provided Service Instance."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._applicationEndpoint_child=ModelNone
@@ -7410,7 +6818,6 @@ class EventInExecutableInstanceRef(complexbase.GroupBase):
 
 class EventMapping(complexbase.GroupBase):
 	"""Mapping of a VariableDataPrototype that is located in a SenderReceiverInterface to an Event that is located in a ServiceInterface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataElement_child=ModelNone
@@ -7427,21 +6834,18 @@ class EventTriggeringConstraint(complexbase.GroupBase):
 	"""Describes the occurrence behavior of the referenced timing event.
 
 The occurrence behavior can only be determined when a mapping from the timing events to the implementation can be obtained. However, such an occurrence behavior can also be described by the modeler as an assumption or as a requirement about the occurrence of the event."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._event_child=ModelNone
 
 class ExclusiveArea(complexbase.GroupBase):
 	"""Prevents an executable entity running in the area from being preempted."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
 
 class ExclusiveAreaNestingOrder(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a nesting order of ExclusiveAreas. A nesting order (that may occur in the executable code) is formally defined to be able to analyze the resource locking behavior."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._exclusiveArea_children=[]
@@ -7449,7 +6853,6 @@ class ExclusiveAreaNestingOrder(complexbase.GroupBase):
 
 class Executable(complexbase.GroupBase):
 	"""This meta-class represents an executable program."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._buildType_child=ModelNone
@@ -7461,7 +6864,6 @@ class Executable(complexbase.GroupBase):
 
 class ExecutableEntity(complexbase.GroupBase):
 	"""Abstraction of executable code."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._activationReason_children=[]
@@ -7474,14 +6876,12 @@ class ExecutableEntity(complexbase.GroupBase):
 
 class ExecutableEntityActivationReason(complexbase.GroupBase):
 	"""This meta-class represents the ability to define the reason for the activation of the enclosing ExecutableEntity."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bitPosition_child=ModelNone
 
 class ExecutableTiming(complexbase.GroupBase):
 	"""This meta-class represents the timing view for one or more executables."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._executable_children=[]
@@ -7506,7 +6906,6 @@ On System level an ExecutionOrderConstraint can be specified for RunnableEntitie
 On BSW Module level, an ExectionOrderConstraint can be specified for BswModuleEntities part of an BswInternalBehavior referenced by the BswModuleTiming. The ExecutionOrderConstraint is aggregated by the BswModuleTiming.
 
 On ECU level an ExecutionOrderConstraint can be specified for all ExecutableEntities and Events available via the EcucValueCollection, covering ECU Extract and BSW Module Configuration, referenced by the EcuTiming. The ExecutionOrderConstraint is aggregated by the EcuTiming."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._baseComposition_child=ModelNone
@@ -7518,7 +6917,6 @@ On ECU level an ExecutionOrderConstraint can be specified for all ExecutableEnti
 
 class ExecutionTime(complexbase.GroupBase):
 	"""Base class for several means how to describe the ExecutionTime of software. The required context information is provided through this class."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._exclusiveArea_child=ModelNone
@@ -7538,7 +6936,6 @@ Two types of execution time semantics can be used. The desired semantics can be 
 * The \"gross\" execution time is the time used to execute the ExecutableEntity without interruption including external calls to other entities.
 
 The time to execute the ExecutableEntity including interruptions by other entities and including external calls is commonly called \"response time\". The TimingExtensions provide the concept of event chains and latency constraints for that purpose. An event chain from the start of the entity to the termination of the entity with according latency constraint represents a response time constraint for that executable entity."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._component_child=ModelNone
@@ -7549,7 +6946,6 @@ The time to execute the ExecutableEntity including interruptions by other entiti
 
 class ExternalTriggerOccurredEvent(complexbase.GroupBase):
 	"""The event is raised when the referenced trigger have been occurred."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._trigger_child=ModelNone
@@ -7564,11 +6960,9 @@ class ExternalTriggeringPoint(complexbase.GroupBase):
 
 class ExternalTriggeringPointIdent(complexbase.GroupBase):
 	"""This meta-class has been created to introduce the ability to become referenced into the meta-class ExternalTriggeringPoint without breaking backwards compatibility."""
-	_references=defaultdict(list)
 
 class FibexElement(complexbase.GroupBase):
 	"""ASAM FIBEX elements specifying Communication and Topology."""
-	_references=defaultdict(list)
 
 class FibexElementRefConditional(complexbase.GroupBase):
 	"""This element was generated/modified due to an atpVariation stereotype."""
@@ -7579,7 +6973,6 @@ class FibexElementRefConditional(complexbase.GroupBase):
 
 class Field(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a piece of data that can be accessed with read and/or write semantics. It is also possible to generate a notification if the value of the data changes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._hasGetter_child=ModelNone
@@ -7598,7 +6991,6 @@ class FieldInExecutableInstanceRef(complexbase.GroupBase):
 
 class FieldMapping(complexbase.GroupBase):
 	"""Mapping of a Field that is located in a ServiceInterface to ClientServerOperations that represent the getter and setter methods and to a VariableDataPrototype that represents the notifier in the Field."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._field_child=ModelNone
@@ -7620,7 +7012,6 @@ class FileInfoComment(complexbase.GroupBase):
 
 class FireAndForgetMapping(complexbase.GroupBase):
 	"""Mapping of a Fire&Forget Method that is located in a ServiceInterface to a VariableDataPrototype in a SenderReceiverInterface or to a Trigger in a TriggerInterface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataElement_child=ModelNone
@@ -7636,7 +7027,6 @@ Use cases:
 * Specify a unique name for an instance of a component prototype in the ECU extract of the system description
 
 Note that in addition it is possible to assign alias names via AliasNameAssignment."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._role_child=ModelNone
@@ -7650,7 +7040,6 @@ class FlatMap(complexbase.GroupBase):
 	"""Contains a flat list of references to software objects. This list is used to identify instances and to resolve name conflicts. The scope is given by the RootSwCompositionPrototype for which it is used, i.e. it can be applied to a system, system extract or ECU-extract.
 
 An instance of FlatMap may also be used in a preliminary context, e.g. in the scope of a software component before integration into a system. In this case it is not referred by a RootSwCompositionPrototype."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._instance_children=[]
@@ -7703,7 +7092,6 @@ class FlexrayArTpConfig(complexbase.GroupBase):
 	"""This element defines exactly one FlexRay Autosar TP Configuration. 
 
 One FlexrayArTpConfig element shall be created for each FlexRay Network in the System that uses FlexRay Autosar TP."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tpAddress_children=[]
@@ -7727,7 +7115,6 @@ The FlexRay Autosar Tp module routes a Pdu through this connection."""
 
 class FlexrayArTpNode(complexbase.GroupBase):
 	"""TP Node (Sender or Receiver) provides the TP Address and the connection to the Topology description."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._connector_children=[]
@@ -7736,7 +7123,6 @@ class FlexrayArTpNode(complexbase.GroupBase):
 
 class FlexrayCluster(complexbase.GroupBase):
 	"""FlexRay specific attributes to the physicalCluster"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._flexrayClusterVariant_children=[]
@@ -7787,7 +7173,6 @@ class FlexrayClusterContent(complexbase.GroupBase):
 
 class FlexrayCommunicationConnector(complexbase.GroupBase):
 	"""FlexRay specific attributes to the CommunicationConnector"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._nmReadySleepTime_child=ModelNone
@@ -7796,7 +7181,6 @@ class FlexrayCommunicationConnector(complexbase.GroupBase):
 
 class FlexrayCommunicationController(complexbase.GroupBase):
 	"""FlexRay bus specific communication port attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._flexrayCommunicationControllerVariant_children=[]
@@ -7864,11 +7248,9 @@ class FlexrayFifoRange(complexbase.GroupBase):
 
 class FlexrayFrame(complexbase.GroupBase):
 	"""FlexRay specific Frame element."""
-	_references=defaultdict(list)
 
 class FlexrayFrameTriggering(complexbase.GroupBase):
 	"""FlexRay specific attributes to the FrameTriggering"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._absolutelyScheduledTiming_children=[]
@@ -7878,7 +7260,6 @@ class FlexrayFrameTriggering(complexbase.GroupBase):
 
 class FlexrayNmCluster(complexbase.GroupBase):
 	"""FlexRay specific NM cluster attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._nmCarWakeUpBitPosition_child=ModelNone
@@ -7917,14 +7298,12 @@ class FlexrayNmEcu(complexbase.GroupBase):
 
 class FlexrayNmNode(complexbase.GroupBase):
 	"""FlexRay specific NM Node attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._nmInstanceId_child=ModelNone
 
 class FlexrayPhysicalChannel(complexbase.GroupBase):
 	"""FlexRay specific attributes to the physicalChannel"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._channelName_child=ModelNone
@@ -7933,7 +7312,6 @@ class FlexrayTpConfig(complexbase.GroupBase):
 	"""This element defines exactly one FlexRay ISO TP Configuration. 
 
 One FlexRayTpConfig element shall be created for each FlexRay Network in the System that uses FlexRay Iso Tp."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._pduPool_children=[]
@@ -7964,7 +7342,6 @@ On multicast the txPduPool is mandatory on the sender side. The rxPduPool is man
 
 class FlexrayTpConnectionControl(complexbase.GroupBase):
 	"""Configuration parameters to control a FlexRay TP connection."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ackType_child=ModelNone
@@ -8001,7 +7378,6 @@ class FlexrayTpEcu(complexbase.GroupBase):
 
 class FlexrayTpNode(complexbase.GroupBase):
 	"""TP Node (Sender or Receiver) provides the TP Address and the connection to the Topology description."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._connector_children=[]
@@ -8010,7 +7386,6 @@ class FlexrayTpNode(complexbase.GroupBase):
 
 class FlexrayTpPduPool(complexbase.GroupBase):
 	"""FlexrayTpPduPool is a set of N-PDUs which are defined for FrTp sending or receiving purpose."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._nPdu_children=[]
@@ -8023,7 +7398,6 @@ Note that this class might be used in the extended meta-model only"""
 
 class FMAttributeDef(complexbase.GroupBase):
 	"""This metaclass represents the ability to define attributes for a feature."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._defaultValue_child=ModelNone
@@ -8045,7 +7419,6 @@ class FMConditionByFeaturesAndSwSystemconsts(complexbase.GroupBase):
 
 class FMFeature(complexbase.GroupBase):
 	"""A FMFeature describes an essential characteristic of a product. Each FMFeature is contained in exactly one FMFeatureModel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._attributeDef_children=[]
@@ -8072,21 +7445,18 @@ class FMFeatureMap(complexbase.GroupBase):
 AUTOSAR model. To do this, it defines value sets for system
 constants and postbuild variant criterions that shall be chosen 
 whenever a certain combination of features (and system constants) is encountered."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._mapping_children=[]
 
 class FMFeatureMapAssertion(complexbase.GroupBase):
 	"""Defines a boolean expression which shall evaluate to true for this mapping to become active. The expression is a formula that is based on features and system constants, and is defined by fmSyscond."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._fmSyscond_child=ModelNone
 
 class FMFeatureMapCondition(complexbase.GroupBase):
 	"""Defines a condition which needs to be fulfilled for this mapping to become active. The condition is implemented as formula that is based on features and attributes and is defined by fmCond."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._fmCond_child=ModelNone
@@ -8095,7 +7465,6 @@ class FMFeatureMapElement(complexbase.GroupBase):
 	"""Defines value sets for system constants and postbuild variant
 criterions that shall be chosen whenever a certain combination
 of features (and system constants) is encountered."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._assertion_children=[]
@@ -8105,7 +7474,6 @@ of features (and system constants) is encountered."""
 
 class FMFeatureModel(complexbase.GroupBase):
 	"""A Feature model describes the features of a product line and their dependencies. Feature models are an optional part of an AUTOSAR model."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._feature_children=[]
@@ -8116,7 +7484,6 @@ class FMFeatureRelation(complexbase.GroupBase):
 other FMFeatures, or conflicts with other FMFeatures. A FMFeature
 can only be part of a FMFeatureSelectionSet if all its
 relations are fulfilled."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._feature_children=[]
@@ -8125,7 +7492,6 @@ relations are fulfilled."""
 class FMFeatureRestriction(complexbase.GroupBase):
 	"""Defines restrictions for FMFeatures. A FMFeature can only be part
 of a FMFeatureSelectionSet if at least one of its restrictions evaluate to true."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._restriction_child=ModelNone
@@ -8133,7 +7499,6 @@ of a FMFeatureSelectionSet if at least one of its restrictions evaluate to true.
 class FMFeatureSelection(complexbase.GroupBase):
 	"""A FMFeatureSelection represents the state of a particular
 FMFeature within a FMFeatureSelectionSet."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._feature_child=ModelNone
@@ -8144,7 +7509,6 @@ FMFeature within a FMFeatureSelectionSet."""
 
 class FMFeatureSelectionSet(complexbase.GroupBase):
 	"""A FMFeatureSelectionSet is a set of FMFeatures that describes a specific product."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._featureModel_children=[]
@@ -8192,7 +7556,6 @@ class FrGlobalTimeDomainProps(complexbase.GroupBase):
 
 class Frame(complexbase.GroupBase):
 	"""Data frame which is sent over a communication medium. This element describes the pure Layout of a frame sent on a channel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._frameLength_child=ModelNone
@@ -8220,13 +7583,11 @@ class FramePid(complexbase.GroupBase):
 
 class FramePort(complexbase.GroupBase):
 	"""Connectors reception or send port on the referenced channel referenced by a FrameTriggering."""
-	_references=defaultdict(list)
 
 class FrameTriggering(complexbase.GroupBase):
 	"""The FrameTriggering describes the instance of a frame sent on a channel and defines the manner of triggering (timing information) and identification of a frame on the channel, on which it is sent.
 
 For the same frame, if FrameTriggerings exist on more than one channel of the same cluster the fan-out/in is handled by the Bus interface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._framePort_children=[]
@@ -8245,7 +7606,6 @@ class FreeFormatEntry(complexbase.GroupBase):
 
 class FunctionGroupSet(complexbase.GroupBase):
 	"""This meta-class provides the ability to create arbitrary collections of function groups."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._functionGroup_children=[]
@@ -8259,26 +7619,21 @@ class FunctionGroupStateInFunctionGroupSetInstanceRef(complexbase.GroupBase):
 
 class FunctionInhibitionAvailabilityNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs on the configuration of the Function Inhibition Manager to provide the control function for one Function Identifier (FID)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._controlledFid_child=ModelNone
 
 class FunctionInhibitionNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs on the configuration of the Function Inhibition Manager for one Function Identifier (FID). This class currently contains no attributes. Its name can be regarded as a symbol identifying the FID  from the viewpoint of the component or module which owns this class."""
-	_references=defaultdict(list)
 
 class FunctionalClusterInteractsWithFunctionalClusterMapping(complexbase.GroupBase):
 	"""This meta-class identifies a relation between functional clusters on the adaptive platform such one functional cluster can call APIs of the other functional cluster."""
-	_references=defaultdict(list)
 
 class FurtherActionByteNeeds(complexbase.GroupBase):
 	"""The FurtherActionByteNeeds indicates that the software-component is able to provide the \"further action byte\" to the DoIp Service Component."""
-	_references=defaultdict(list)
 
 class Gateway(complexbase.GroupBase):
 	"""A gateway is an ECU that is connected to two or more clusters (channels, but not redundant), and performs a frame, Pdu or signal mapping between them."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ecu_child=ModelNone
@@ -8300,29 +7655,24 @@ This abstract class can be specialized in order to add some further formal prope
 
 class GeneralParameter(complexbase.GroupBase):
 	"""This represents a parameter in general e.g. an entry in a data sheet."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._prmChar_children=[]
 
 class GeneralPurposeConnection(complexbase.GroupBase):
 	"""This meta-class allows to describe the relationship between several PduTriggerings that are defined on the same PhysicalChannel, e.g. to create a link between Rx and Tx Pdu that are used for request/response."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._pduTriggering_children=[]
 
 class GeneralPurposeIPdu(complexbase.GroupBase):
 	"""This element is used for AUTOSAR Pdus without attributes that are routed by the PduR. Please note that the category name of such Pdus is standardized in the AUTOSAR System Template."""
-	_references=defaultdict(list)
 
 class GeneralPurposePdu(complexbase.GroupBase):
 	"""This element is used for AUTOSAR Pdus without additional attributes that are routed by a bus interface. Please note that the category name of such Pdus is standardized in the AUTOSAR System Template."""
-	_references=defaultdict(list)
 
 class GenericEthernetFrame(complexbase.GroupBase):
 	"""This element is used for EthernetFrames without additional attributes that are routed by the EthIf."""
-	_references=defaultdict(list)
 
 class GenericModelReference(complexbase.GroupBase):
 	"""This meta-class represents the ability to express a late binding reference to a model element. The model element can be from every model. Even if it is modeled according to the association representation, it is not limited to refer to AUTOSAR model elements."""
@@ -8335,7 +7685,6 @@ class GenericModelReference(complexbase.GroupBase):
 class GenericModuleInstantiation(complexbase.GroupBase):
 	"""This meta-class defines the attributes for the generic module configuration on a specific machine. Different modules are distinguishable by the category attribute. 
 This element can also be used to describe modules that are not standardized by AUTOSAR."""
-	_references=defaultdict(list)
 
 class GenericTp(complexbase.GroupBase):
 	"""Content Model for a generic transport protocol."""
@@ -8346,7 +7695,6 @@ class GenericTp(complexbase.GroupBase):
 
 class GlobalSupervision(complexbase.GroupBase):
 	"""This element defines a collection of LocalSupervisions in order to provide a aggregated supervision state."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._expiredSupervisionCyclesTolerance_child=ModelNone
@@ -8355,11 +7703,9 @@ class GlobalSupervision(complexbase.GroupBase):
 
 class GlobalSupervisionNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs on the configuration of the Watchdog Manager to get access on the Global Supervision control and status interface."""
-	_references=defaultdict(list)
 
 class GlobalTimeCanMaster(complexbase.GroupBase):
 	"""This represents the specialization of the GlobalTimeMaster for the CAN communication."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._crcSecured_child=ModelNone
@@ -8368,7 +7714,6 @@ class GlobalTimeCanMaster(complexbase.GroupBase):
 
 class GlobalTimeCanSlave(complexbase.GroupBase):
 	"""This represents the specialization of the GlobalTimeSlave for the CAN communication."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._crcValidated_child=ModelNone
@@ -8391,7 +7736,6 @@ class GlobalTimeCouplingPortProps(complexbase.GroupBase):
 
 class GlobalTimeDomain(complexbase.GroupBase):
 	"""This represents the ability to define a global time domain."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._communicationCluster_children=[]
@@ -8424,7 +7768,6 @@ class GlobalTimeDomainRefConditional(complexbase.GroupBase):
 
 class GlobalTimeEthMaster(complexbase.GroupBase):
 	"""This represents the specialization of the GlobalTimeMaster for Ethernet communication."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._crcSecured_child=ModelNone
@@ -8432,7 +7775,6 @@ class GlobalTimeEthMaster(complexbase.GroupBase):
 
 class GlobalTimeEthSlave(complexbase.GroupBase):
 	"""This represents the specialization of the GlobalTimeSlave for Ethernet communication."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._crcValidated_child=ModelNone
@@ -8440,14 +7782,12 @@ class GlobalTimeEthSlave(complexbase.GroupBase):
 
 class GlobalTimeFrMaster(complexbase.GroupBase):
 	"""This represents the specialization of the GlobalTimeMaster for Flexray communication."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._crcSecured_child=ModelNone
 
 class GlobalTimeFrSlave(complexbase.GroupBase):
 	"""This represents the specialization of the GlobalTimeSlave for Flexray communication."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._crcValidated_child=ModelNone
@@ -8455,7 +7795,6 @@ class GlobalTimeFrSlave(complexbase.GroupBase):
 
 class GlobalTimeGateway(complexbase.GroupBase):
 	"""This represents the ability to define a time gateway for establishing a global time domain over several communication clusters."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._host_child=ModelNone
@@ -8465,7 +7804,6 @@ class GlobalTimeGateway(complexbase.GroupBase):
 
 class GlobalTimeMaster(complexbase.GroupBase):
 	"""This represents the generic concept of a global time master."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._communicationConnector_child=ModelNone
@@ -8476,7 +7814,6 @@ class GlobalTimeMaster(complexbase.GroupBase):
 
 class GlobalTimeSlave(complexbase.GroupBase):
 	"""This represents the generic concept of a global time slave."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._communicationConnector_child=ModelNone
@@ -8488,11 +7825,9 @@ class GlobalTimeSlave(complexbase.GroupBase):
 
 class Grant(complexbase.GroupBase):
 	"""This meta-class serves as the abstract base class for defining specific Grants"""
-	_references=defaultdict(list)
 
 class GrantDesign(complexbase.GroupBase):
 	"""This meta-class serves as an abstract base class for the description of grants on design level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._processDesign_child=ModelNone
@@ -8538,11 +7873,9 @@ class HardwareConfiguration(complexbase.GroupBase):
 
 class HardwareTestNeeds(complexbase.GroupBase):
 	"""This meta-class represents the ability to indicate that a software-component is interested in the results of the hardware test and will establish a PortPrototype to query the hardware test manager."""
-	_references=defaultdict(list)
 
 class HealthChannel(complexbase.GroupBase):
 	"""This element defines the source of a health channel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._recoveryNotification_child=ModelNone
@@ -8556,7 +7889,6 @@ class HealthChannelExternalReportedStatus(complexbase.GroupBase):
 
 class HealthChannelExternalStatus(complexbase.GroupBase):
 	"""This element defines a health channel representing the status of an external health channel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._healthChannel_child=ModelNone
@@ -8565,14 +7897,12 @@ class HealthChannelExternalStatus(complexbase.GroupBase):
 
 class HealthChannelSupervision(complexbase.GroupBase):
 	"""This element defines a health channel representing the status of a PhmSupervision."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._supervision_child=ModelNone
 
 class HeapUsage(complexbase.GroupBase):
 	"""Describes the heap memory usage of a SW-Component."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._hardwareConfiguration_child=ModelNone
@@ -8600,7 +7930,6 @@ class HwAttributeDef(complexbase.GroupBase):
 	"""This metaclass represents the ability to define a particular hardware attribute.
 
 The category of this element defines the type of the attributeValue. If the category is Enumeration the hwAttributeEnumerationLiterals specify the available literals."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._hwAttributeLiteral_children=[]
@@ -8609,7 +7938,6 @@ The category of this element defines the type of the attributeValue. If the cate
 
 class HwAttributeLiteralDef(complexbase.GroupBase):
 	"""One available EnumerationLiteral of the Enumeration definition. Only applicable if the category of the HwAttributeDef equals Enumeration."""
-	_references=defaultdict(list)
 
 class HwAttributeValue(complexbase.GroupBase):
 	"""This metaclass represents the ability to assign a hardware attribute value. Note that v and vt are mutually exclusive."""
@@ -8623,14 +7951,12 @@ class HwAttributeValue(complexbase.GroupBase):
 
 class HwCategory(complexbase.GroupBase):
 	"""This metaclass represents the ability to declare hardware categories and its particular attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._hwAttributeDef_children=[]
 
 class HwDescriptionEntity(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe a hardware entity."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._hwType_child=ModelNone
@@ -8639,7 +7965,6 @@ class HwDescriptionEntity(complexbase.GroupBase):
 
 class HwElement(complexbase.GroupBase):
 	"""This represents the ability to describe Hardware Elements on an instance level. The particular types of hardware are distinguished by the category. This category determines the applicable attributes. The possible categories and attributes are defined in HwCategory."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._nestedElement_children=[]
@@ -8665,7 +7990,6 @@ class HwElementRefConditional(complexbase.GroupBase):
 
 class HwPin(complexbase.GroupBase):
 	"""This meta-class represents the possibility to describe a hardware pin."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._pinNumber_child=ModelNone
@@ -8680,7 +8004,6 @@ class HwPinConnector(complexbase.GroupBase):
 
 class HwPinGroup(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe groups of pins which are used to connect hardware elements. This group acts as a bundle of pins. Thereby they allow to describe high level connections. Pin groups can even be nested."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._hwPinGroupContent_child=ModelNone
@@ -8710,11 +8033,9 @@ class HwPortMapping(complexbase.GroupBase):
 
 class HwType(complexbase.GroupBase):
 	"""This represents the ability to describe Hardware types on an abstract level. The particular types of hardware are distinguished by the category. This category determines the applicable attributes. The possible categories and attributes are defined in HwCategory."""
-	_references=defaultdict(list)
 
 class IPdu(complexbase.GroupBase):
 	"""The IPdu (Interaction Layer Protocol Data Unit) element is used to sum up all Pdus that are routed by the PduR."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._containedIPduProps_child=ModelNone
@@ -8732,7 +8053,6 @@ class IPduMapping(complexbase.GroupBase):
 
 class IPduPort(complexbase.GroupBase):
 	"""Connectors reception or send port on the referenced channel referenced by a PduTriggering."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._iPduSignalProcessing_child=ModelNone
@@ -8755,14 +8075,12 @@ The Transmission Mode Selector is defined to be true, if at least one Condition 
 
 class IPv6ExtHeaderFilterList(complexbase.GroupBase):
 	"""White list for the filtering of IPv6 extension headers."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._allowedIPv6ExtHeader_children=[]
 
 class IPv6ExtHeaderFilterSet(complexbase.GroupBase):
 	"""Set of IPv6 Extension Header Filters."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._extHeaderFilterList_children=[]
@@ -8775,7 +8093,6 @@ To support the RTE \"signal fan-out\" each SignalIPdu  contains ISignals. If the
 ISignals describe the Interface between the Precompile configured RTE and the potentially Postbuild configured Com Stack (see ECUC Parameter Mapping). 
 
 In case of the SystemSignalGroup an ISignal shall be created for each SystemSignal contained in the SystemSignalGroup."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataTransformation_children=[]
@@ -8795,7 +8112,6 @@ class ISignalGroup(complexbase.GroupBase):
 An ISignalGroup refers to a set of ISignals that shall always be kept together. A ISignalGroup represents a COM Signal Group.  
 
 Therefore it is recommended to put the ISignalGroup in the same Package as ISignals (see atp.recommendedPackage)"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._comBasedSignalGroupTransformation_children=[]
@@ -8808,7 +8124,6 @@ class ISignalIPdu(complexbase.GroupBase):
 In case no multiplexing is performed this IPdu is routed to/from the Interface Layer.
 
 A maximum of one dynamic length signal per IPdu is allowed."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._iPduTimingSpecification_children=[]
@@ -8819,7 +8134,6 @@ A maximum of one dynamic length signal per IPdu is allowed."""
 
 class ISignalIPduGroup(complexbase.GroupBase):
 	"""The AUTOSAR COM Layer is able to start and to stop sending and receiving  configurable groups of I-Pdus during runtime. An ISignalIPduGroup contains either ISignalIPdus or ISignalIPduGroups."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._communicationDirection_child=ModelNone
@@ -8848,7 +8162,6 @@ Each pair consists in a source and a target referencing to a ISignalTriggering."
 class ISignalPort(complexbase.GroupBase):
 	"""Connectors reception or send port on the referenced channel referenced by an ISignalTriggering. 
 If different timeouts or DataFilters for ISignals need to be specified several ISignalPorts may be created."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataFilter_child=ModelNone
@@ -8864,7 +8177,6 @@ class ISignalProps(complexbase.GroupBase):
 
 class ISignalToIPduMapping(complexbase.GroupBase):
 	"""An ISignalToIPduMapping describes the mapping of ISignals to ISignalIPdus and defines the position of the ISignal within an ISignalIPdu."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._iSignalGroup_child=ModelNone
@@ -8877,7 +8189,6 @@ class ISignalToIPduMapping(complexbase.GroupBase):
 
 class ISignalTriggering(complexbase.GroupBase):
 	"""A ISignalTriggering allows an assignment of ISignals to physical channels."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._iSignalGroup_child=ModelNone
@@ -8894,7 +8205,6 @@ class ISignalTriggeringRefConditional(complexbase.GroupBase):
 
 class IamModuleInstantiation(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a definition of an IAM instantiation."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._grant_children=[]
@@ -8903,7 +8213,6 @@ class IamModuleInstantiation(complexbase.GroupBase):
 
 class IdentCaption(complexbase.GroupBase):
 	"""This meta-class represents the caption. This allows having some meta classes optionally identifiable."""
-	_references=defaultdict(list)
 
 class Identifiable(complexbase.GroupBase):
 	"""Instances of this class can be referred to by their identifier (within the namespace borders). In addition to this, Identifiables are objects  which contribute significantly to the overall structure of an AUTOSAR description. In particular, Identifiables might contain Identifiables."""
@@ -8913,7 +8222,6 @@ The form of the UUID (Universally Unique Identifier) is taken from a standard de
 If the id namespace is omitted, DCE is assumed. 
 An example is \"DCE:2fac1234-31f8-11b4-a222-08002b34c003\".
 The uuid attribute has no semantic meaning for an AUTOSAR model and there is no requirement for AUTOSAR tools to manage the timestamp.""")
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._desc_child=ModelNone
@@ -8924,7 +8232,6 @@ The uuid attribute has no semantic meaning for an AUTOSAR model and there is no 
 
 class IdsCommonElement(complexbase.GroupBase):
 	"""This meta-class represents a common base class for IDS related elements of the Security Extract. It does not contribute any specific functionality other than the ability to become the target of a reference."""
-	_references=defaultdict(list)
 
 class IdsCommonElementRefConditional(complexbase.GroupBase):
 	"""This element was generated/modified due to an atpVariation stereotype."""
@@ -8935,29 +8242,24 @@ class IdsCommonElementRefConditional(complexbase.GroupBase):
 
 class IdsDesign(complexbase.GroupBase):
 	"""This meta-class represents the root element of a SecurityExtract file for IDS development. It defines the scope of an IDS to be designed and implemented by referencing all SecurityExtract meta-classes that need to be included into the IDS development process."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._element_children=[]
 
 class IdsMapping(complexbase.GroupBase):
 	"""This meta-class serves as abstract base class for mappings related to an IDS design."""
-	_references=defaultdict(list)
 
 class IdsMgrCustomTimestampNeeds(complexbase.GroupBase):
 	"""This meta-class is used to indicate that the enclosing SwcServiceDependency represents a service use case for the retrieval of a custom timestamp by the Intrusion Detection System Manager."""
-	_references=defaultdict(list)
 
 class IdsMgrNeeds(complexbase.GroupBase):
 	"""This meta-class is used to indicate that the enclosing SwcServiceDependency represents a service use case for the Intrusion Detection System Manager."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._useSmartSensorApi_child=ModelNone
 
 class IdsPlatformInstantiation(complexbase.GroupBase):
 	"""This meta-class acts as an abstract base class for platform modules that implement the intrusion detection system."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._networkInterface_child=ModelNone
@@ -8965,7 +8267,6 @@ class IdsPlatformInstantiation(complexbase.GroupBase):
 
 class IdsmInstance(complexbase.GroupBase):
 	"""This meta-class provides the ability to create a relation between an EcuInstance and a specific class of filters for security events that apply for all security events reported on the referenced EcuInstance."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._blockState_children=[]
@@ -8987,14 +8288,12 @@ class IdsmInstanceRefConditional(complexbase.GroupBase):
 
 class IdsmModuleInstantiation(complexbase.GroupBase):
 	"""This meta-class defines the attributes for the IdsM configuration on a specific machine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._reportableSecurityEvent_children=[]
 
 class IdsmProperties(complexbase.GroupBase):
 	"""This meta-class provides the ability to aggregate filters for security events."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._rateLimitationFilter_children=[]
@@ -9002,7 +8301,6 @@ class IdsmProperties(complexbase.GroupBase):
 
 class IdsmRateLimitation(complexbase.GroupBase):
 	"""This meta-class represents the configuration of a rate limitation filter for security events. This means that security events are dropped if the number of events (of any type) processed within a configurable time window is greater than a configurable threshold."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._maxEventsInInterval_child=ModelNone
@@ -9031,7 +8329,6 @@ class IdsmSignatureSupportCp(complexbase.GroupBase):
 
 class IdsmTrafficLimitation(complexbase.GroupBase):
 	"""This meta-class represents the configuration of a traffic limitation filter for Security Events. This means that security events are dropped if the size (in terms of bandwidth) of security events (of any type) processed within a configurable time window is greater than a configurable threshold."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._maxBytesInInterval_child=ModelNone
@@ -9055,7 +8352,6 @@ class Ieee1722Tp(complexbase.GroupBase):
 
 class Ieee1722TpEthernetFrame(complexbase.GroupBase):
 	"""Ieee1722Tp Ethernet Frame"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._relativeRepresentationTime_child=ModelNone
@@ -9065,7 +8361,6 @@ class Ieee1722TpEthernetFrame(complexbase.GroupBase):
 
 class Implementation(complexbase.GroupBase):
 	"""Description of an implementation a single software component or module."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._buildActionManifest_children=[]
@@ -9086,7 +8381,6 @@ class Implementation(complexbase.GroupBase):
 
 class ImplementationDataType(complexbase.GroupBase):
 	"""Describes a reusable data type on the implementation level. This will typically correspond to a typedef in C-code."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dynamicArraySizeProfile_child=ModelNone
@@ -9104,7 +8398,6 @@ There are several use cases within the system of ImplementationDataTypes fur suc
 * It can represent the elements of an array, defining the element type and array size
 * It can represent an element of a struct, defining its type
 * It can be the local declaration of a debug element."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._arrayImplPolicy_child=ModelNone
@@ -9160,7 +8453,6 @@ Note that this class follows the pattern of an InstanceRef but is not implemente
 
 class ImplementationProps(complexbase.GroupBase):
 	"""Defines a symbol to be used as (depending on the concrete case) either a complete replacement or a prefix when generating code artifacts."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._symbol_child=ModelNone
@@ -9207,7 +8499,6 @@ class IndexedArrayElement(complexbase.GroupBase):
 
 class IndicatorStatusNeeds(complexbase.GroupBase):
 	"""This meta-class shall be taken to signal a service use case that affects the indicator status."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._type_child=ModelNone
@@ -9222,7 +8513,6 @@ class InfrastructureServices(complexbase.GroupBase):
 
 class InitEvent(complexbase.GroupBase):
 	"""This RTEEvent is supposed to be used for initialization purposes, i.e. for starting and restarting a partition. It is not guaranteed that all RunnableEntities referenced by this InitEvent are executed before the 'regular' RunnableEntities are executed for the first time. The execution order depends on the task mapping."""
-	_references=defaultdict(list)
 
 class InitialSdDelayConfig(complexbase.GroupBase):
 	"""This element is used to configure the offer behavior of the server and the find behavior on the client."""
@@ -9299,7 +8589,6 @@ Note that this class might be used in the extended meta-model only."""
 
 class InterfaceMapping(complexbase.GroupBase):
 	"""This meta-class collects the mappings of elements of a single ServiceInterface to PortInterface elements of the AUTOSAR Classic Platform."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventMapping_children=[]
@@ -9310,14 +8599,12 @@ class InterfaceMapping(complexbase.GroupBase):
 
 class InterfaceMappingSet(complexbase.GroupBase):
 	"""This meta-class represents the ability to aggregate a collection of InterfaceMappings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._interfaceMapping_children=[]
 
 class InternalBehavior(complexbase.GroupBase):
 	"""Common base class (abstract) for the internal behavior of both software components and basic software modules/clusters."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._constantMemory_children=[]
@@ -9340,14 +8627,12 @@ class InternalConstrs(complexbase.GroupBase):
 
 class InternalTriggerOccurredEvent(complexbase.GroupBase):
 	"""The event is raised when the referenced internal trigger have been occurred."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventSource_child=ModelNone
 
 class InternalTriggeringPoint(complexbase.GroupBase):
 	"""If a RunnableEntity owns an InternalTriggeringPoint it is entitled to trigger the execution of RunnableEntities of the corresponding software-component."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._swImplPolicy_child=ModelNone
@@ -9372,7 +8657,6 @@ The use case is such that the curves/Maps define an interpolation method. This m
 
 class InterpolationRoutineMappingSet(complexbase.GroupBase):
 	"""This meta-class specifies a set of interpolation routine mappings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._interpolationRoutineMapping_children=[]
@@ -9421,7 +8705,6 @@ class IpIamAuthenticConnectionProps(complexbase.GroupBase):
 
 class IpIamRemoteSubject(complexbase.GroupBase):
 	"""This meta-class defines the proxy information about the remote node in case of general IP communication."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._authenticConnectionProps_children=[]
@@ -9435,7 +8718,6 @@ class IPSecConfig(complexbase.GroupBase):
 
 class IPSecConfigProps(complexbase.GroupBase):
 	"""This element holds all the attributes for configuration of IPsec that are independent of specific IPsec rules."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ahCipherSuiteName_children=[]
@@ -9453,14 +8735,12 @@ class IPSecConfigProps(complexbase.GroupBase):
 
 class IPSecIamRemoteSubject(complexbase.GroupBase):
 	"""This meta-class defines the proxy information about the remote node in case of IPsec."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._localIpSecRule_children=[]
 
 class IPSecRule(complexbase.GroupBase):
 	"""This element defines an IPsec rule that describes communication traffic that is monitored, protected and filtered."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._direction_child=ModelNone
@@ -9620,7 +8900,6 @@ class Item(complexbase.GroupBase):
 
 class J1939Cluster(complexbase.GroupBase):
 	"""J1939 specific cluster attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._j1939ClusterVariant_children=[]
@@ -9639,7 +8918,6 @@ class J1939ClusterContent(complexbase.GroupBase):
 
 class J1939ControllerApplication(complexbase.GroupBase):
 	"""This element represents a J1939 controller application."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._functionId_child=ModelNone
@@ -9654,18 +8932,15 @@ class J1939ControllerApplicationToJ1939NmNodeMapping(complexbase.GroupBase):
 
 class J1939DcmDm19Support(complexbase.GroupBase):
 	"""The software-component provides information about calibration verification numbers for inclusion in DM19"""
-	_references=defaultdict(list)
 
 class J1939DcmIPdu(complexbase.GroupBase):
 	"""Represents the IPdus handled by J1939Dcm."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._diagnosticMessageType_child=ModelNone
 
 class J1939NmCluster(complexbase.GroupBase):
 	"""J1939 specific NmCluster attributes"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._addressClaimEnabled_child=ModelNone
@@ -9675,7 +8950,6 @@ class J1939NmEcu(complexbase.GroupBase):
 
 class J1939NmNode(complexbase.GroupBase):
 	"""J1939 specific NM Node attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._nodeName_child=ModelNone
@@ -9696,15 +8970,12 @@ class J1939NodeName(complexbase.GroupBase):
 
 class J1939RmIncomingRequestServiceNeeds(complexbase.GroupBase):
 	"""\"This meta-class shall be used to specify needs with respect to the configuration of the J1939Rm, in particular for the case where an ApplicationSwComponentType needs to accept a request from another J1939 node."""
-	_references=defaultdict(list)
 
 class J1939RmOutgoingRequestServiceNeeds(complexbase.GroupBase):
 	"""This meta-class shall be used to specify needs with respect to the configuration of the J1939Rm, in particular for the case where an ApplicationSwComponentType needs to send a request to another J1939 node."""
-	_references=defaultdict(list)
 
 class J1939SharedAddressCluster(complexbase.GroupBase):
 	"""This meta-class represents the ability to identify several J1939Clusters that share a common address space for the routing of messages"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._participatingJ1939Cluster_children=[]
@@ -9714,7 +8985,6 @@ class J1939TpConfig(complexbase.GroupBase):
 	"""This element defines exactly one J1939 TP Configuration. 
 
 One J1939TpConfig element shall be created for each J1939 Network in the System."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tpAddress_children=[]
@@ -9743,7 +9013,6 @@ class J1939TpConnection(complexbase.GroupBase):
 
 class J1939TpNode(complexbase.GroupBase):
 	"""TP Node (Sender or Receiver) provides the TP Address and the connection to the Topology description."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._connector_child=ModelNone
@@ -9764,7 +9033,6 @@ class Keyword(complexbase.GroupBase):
 	"""This meta-class represents the ability to predefine keywords which may subsequently be used to construct names following a given naming convention, e.g. the AUTOSAR naming conventions.
 
 Note that such names is not only shortName. It could be symbol, or even longName. Application of keywords is not limited to particular names."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._abbrName_child=ModelNone
@@ -9772,7 +9040,6 @@ Note that such names is not only shortName. It could be symbol, or even longName
 
 class KeywordSet(complexbase.GroupBase):
 	"""This meta--class represents the ability to collect a set of predefined keywords."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._keyword_children=[]
@@ -9829,7 +9096,6 @@ class LatencyTimingConstraint(complexbase.GroupBase):
 Two latency constraint types are of interest for automotive systems. These are the age of a certain response and the reaction to a certain stimulus.
 
 In contrast to OffsetTimingConstraint, a causal dependency between the stimulus and response event of the associated event chain is required."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._latencyConstraintType_child=ModelNone
@@ -9855,7 +9121,6 @@ class LifeCycleInfoSet(complexbase.GroupBase):
 The information can be defined for a particular period. This supports the definition of transition plans.
 
 If no period is specified, the life cycle state applies forever."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._defaultLcState_child=ModelNone
@@ -9874,11 +9139,9 @@ class LifeCyclePeriod(complexbase.GroupBase):
 
 class LifeCycleState(complexbase.GroupBase):
 	"""This meta class represents one particular state in the LifeCycle."""
-	_references=defaultdict(list)
 
 class LifeCycleStateDefinitionGroup(complexbase.GroupBase):
 	"""This meta class represents the ability to define the states and properties of one particular life cycle."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._lcState_children=[]
@@ -9891,7 +9154,6 @@ Note that the xml.name is \"LIMIT\" for backward compatibility reasons."""
 
 class LinCluster(complexbase.GroupBase):
 	"""LIN specific attributes"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._linClusterVariant_children=[]
@@ -9907,7 +9169,6 @@ class LinClusterContent(complexbase.GroupBase):
 
 class LinCommunicationConnector(complexbase.GroupBase):
 	"""LIN bus specific communication connector attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._initialNad_child=ModelNone
@@ -9917,7 +9178,6 @@ class LinCommunicationConnector(complexbase.GroupBase):
 
 class LinCommunicationController(complexbase.GroupBase):
 	"""LIN bus specific communication controller attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._protocolVersion_child=ModelNone
@@ -9954,7 +9214,6 @@ class LinEventTriggeredFrame(complexbase.GroupBase):
 The header of an event triggered frame is transmitted when a frame slot allocated to the event triggered frame is processed. The publisher of an associated unconditional frame shall only transmit the response if at least one of the signals carried in its unconditional frame is updated. The LIN Master discovers and purges collisions with the collisionResolvingScheduleTable. 
 
 The event controlled frame shall not contain any Pdus."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._collisionResolvingSchedule_child=ModelNone
@@ -9962,11 +9221,9 @@ The event controlled frame shall not contain any Pdus."""
 
 class LinFrame(complexbase.GroupBase):
 	"""Lin specific Frame element."""
-	_references=defaultdict(list)
 
 class LinFrameTriggering(complexbase.GroupBase):
 	"""LIN specific attributes to the FrameTriggering"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._identifier_child=ModelNone
@@ -9974,7 +9231,6 @@ class LinFrameTriggering(complexbase.GroupBase):
 
 class LinMaster(complexbase.GroupBase):
 	"""Describing the properties of the refering ecu as a LIN master."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._linMasterVariant_children=[]
@@ -9993,7 +9249,6 @@ class LinMasterContent(complexbase.GroupBase):
 
 class LinNmCluster(complexbase.GroupBase):
 	"""Lin specific NmCluster attributes."""
-	_references=defaultdict(list)
 
 class LinOrderedConfigurableFrame(complexbase.GroupBase):
 	"""With the assignment of the index to a frame a mapping of Pids to Frames is possible. This element shall be used for the LIN 2.1 Assign-Frame-PID-Range command."""
@@ -10004,7 +9259,6 @@ class LinOrderedConfigurableFrame(complexbase.GroupBase):
 
 class LinPhysicalChannel(complexbase.GroupBase):
 	"""LIN specific attributes to the physicalChannel"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._busIdleTimeoutPeriod_child=ModelNone
@@ -10012,7 +9266,6 @@ class LinPhysicalChannel(complexbase.GroupBase):
 
 class LinScheduleTable(complexbase.GroupBase):
 	"""The master task (in the master node) transmits frame headers based on a schedule table. The schedule table specifies the identifiers for each header and the interval between the start of a frame and the start of the following frame."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._resumePosition_child=ModelNone
@@ -10022,7 +9275,6 @@ class LinScheduleTable(complexbase.GroupBase):
 
 class LinSlave(complexbase.GroupBase):
 	"""Describing the properties of the referring ecu as a LIN slave."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._linSlaveVariant_children=[]
@@ -10066,14 +9318,12 @@ The values of attributes of LinSlaveConfig and the corresponding LinSlave shall 
 
 class LinSlaveConfigIdent(complexbase.GroupBase):
 	"""This meta-class is created to add the ability to become the target of a reference to the non-Referrable LinSlaveConfig."""
-	_references=defaultdict(list)
 
 class LinSlaveContent(complexbase.GroupBase):
 	"""This element was generated/modified due to an atpVariation stereotype."""
 
 class LinSporadicFrame(complexbase.GroupBase):
 	"""A sporadic frame is a group of unconditional frames that share the same frame slot. The sporadic frame shall not contain any Pdus."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._substitutedFrame_children=[]
@@ -10082,7 +9332,6 @@ class LinTpConfig(complexbase.GroupBase):
 	"""This element defines exactly one Lin TP Configuration. 
 
 One LinTpConfig element shall be created for each Lin Network in the System."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tpAddress_children=[]
@@ -10112,7 +9361,6 @@ LinTp supports (per Lin Cluster) the configuration of one Rx Tp-SDU and one Tx T
 
 class LinTpNode(complexbase.GroupBase):
 	"""TP Node (Sender or Receiver) provides the TP Address and the connection to the Topology description."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._connector_child=ModelNone
@@ -10124,11 +9372,9 @@ class LinTpNode(complexbase.GroupBase):
 
 class LinUnconditionalFrame(complexbase.GroupBase):
 	"""Unconditional frames carry signals. The master sends a frame header in a scheduled frame slot and the designated slave node fills the frame with data."""
-	_references=defaultdict(list)
 
 class Linker(complexbase.GroupBase):
 	"""Specifies the linker attributes used to describe how the linker shall be invoked."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._name_child=ModelNone
@@ -10146,7 +9392,6 @@ class List(complexbase.GroupBase):
 
 class LocalSupervision(complexbase.GroupBase):
 	"""This element defines a LocalSupervision in the context of platform health management contribution."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._aliveSupervision_children=[]
@@ -10157,7 +9402,6 @@ class LocalSupervision(complexbase.GroupBase):
 
 class LogAndTraceInstantiation(complexbase.GroupBase):
 	"""This meta-class defines the attributes for the Log&Trace configuration on a specific machine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dltEcuId_child=ModelNone
@@ -10168,7 +9412,6 @@ class LogAndTraceInstantiation(complexbase.GroupBase):
 
 class LogicAddress(complexbase.GroupBase):
 	"""The logical DoIP address. This element shall only be used for DoIP (Diagnosis over IP)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._address_child=ModelNone
@@ -10176,7 +9419,6 @@ class LogicAddress(complexbase.GroupBase):
 
 class LogicalSupervision(complexbase.GroupBase):
 	"""Defines a LogicalSupervision graph consisting of transitions, initial- and final checkpoints."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._initialCheckpoint_children=[]
@@ -10191,14 +9433,12 @@ class MacMulticastConfiguration(complexbase.GroupBase):
 
 class MacMulticastGroup(complexbase.GroupBase):
 	"""Per EthernetCluster globally defined MacMulticastGroup. One sender can handle many receivers simultaneously if the receivers have all the same macMulticastAddress. The addresses need to be unique for the particular EthernetCluster."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._macMulticastAddress_child=ModelNone
 
 class Machine(complexbase.GroupBase):
 	"""Machine that represents an Adaptive Autosar Software Stack."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._defaultApplicationTimeout_child=ModelNone
@@ -10211,7 +9451,6 @@ class Machine(complexbase.GroupBase):
 
 class MachineDesign(complexbase.GroupBase):
 	"""This meta-class represents the ability to define requirements on a Machine in the context of designing a system."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._accessControl_child=ModelNone
@@ -10225,7 +9464,6 @@ class MachineDesign(complexbase.GroupBase):
 
 class MachineTiming(complexbase.GroupBase):
 	"""This meta-class represents the timing view for a machine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._machine_child=ModelNone
@@ -10301,7 +9539,6 @@ The most important attributes are:
 * The symbol is the one used in the programming language. It will be used to find out the actual memory address by the final generation tool with the help of linker generated information.
 
 It is assumed that in the M1 model this part and all the aggregated and referred elements (with the exception of the Flat Map and the references from ImplementationElementInParameterInstanceRef and McAccessDetails) are completely generated from \"upstream\" information. This means, that even if an element like e.g. a CompuMethod is only used via reference here, it will be copied into the M1 artifact which holds the complete McSupportData for a given Implementation."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._arraySize_child=ModelNone
@@ -10323,7 +9560,6 @@ class McFunction(complexbase.GroupBase):
 * assign calibration parameters to a logical function
 * assign measurement variables to a logical function
 * structure functions hierarchically"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._defCalprmSet_child=ModelNone
@@ -10358,7 +9594,6 @@ class McFunctionDataRefSetContent(complexbase.GroupBase):
 
 class McGroup(complexbase.GroupBase):
 	"""Represents a group element to be used as input to support measurement and calibration. It is used to provide selection lists (groups) of calibration parameters, measurement variables, and functions in a hierarchical manner (subGroups)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._subGroup_children=[]
@@ -10428,7 +9663,6 @@ Note: For single/double pointered method the group locations are implicitly acce
 
 class MeasuredExecutionTime(complexbase.GroupBase):
 	"""Specifies the ExecutionTime which has been gathered using measurement means."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._maximumExecutionTime_child=ModelNone
@@ -10437,7 +9671,6 @@ class MeasuredExecutionTime(complexbase.GroupBase):
 
 class MeasuredHeapUsage(complexbase.GroupBase):
 	"""The heap usage has been measured."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._averageMemoryConsumption_child=ModelNone
@@ -10447,7 +9680,6 @@ class MeasuredHeapUsage(complexbase.GroupBase):
 
 class MeasuredStackUsage(complexbase.GroupBase):
 	"""The stack usage has been measured."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._averageMemoryConsumption_child=ModelNone
@@ -10470,7 +9702,6 @@ where
 MemorySection used to Implement the code of RunnableEntitys and BswSchedulableEntitys shall have a symbol (if missing: shortName) identical to the referred SwAddrMethod to conform to the generated RTE header files.   
 
 In addition to the section name described above, a prefix is used in the corresponding macro code in order to define a name space. This prefix is by default given by the shortName of the BswModuleDescription resp. the SwComponentType. It can be superseded by  the prefix attribute."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._alignment_child=ModelNone
@@ -10506,7 +9737,6 @@ class MetaDataItemSet(complexbase.GroupBase):
 
 class MethodMapping(complexbase.GroupBase):
 	"""Mapping of a ClientServerOperation that is located in a ClientServerInterface to a Method that is located in a ServiceInterface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._clientServerOperation_child=ModelNone
@@ -10621,11 +9851,9 @@ Its semantics implies the ability to access the current mode (provided by the RT
 
 class ModeAccessPointIdent(complexbase.GroupBase):
 	"""This meta-class has been created to introduce the ability to become referenced into the meta-class ModeAccessPoint without breaking backwards compatibility."""
-	_references=defaultdict(list)
 
 class ModeDeclaration(complexbase.GroupBase):
 	"""Declaration of one Mode. The name and semantics of a specific mode is not defined in the meta-model."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._value_child=ModelNone
@@ -10633,7 +9861,6 @@ class ModeDeclaration(complexbase.GroupBase):
 
 class ModeDeclarationGroup(complexbase.GroupBase):
 	"""A collection of Mode Declarations. Also, the initial mode is explicitly identified."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._initialMode_child=ModelNone
@@ -10645,7 +9872,6 @@ class ModeDeclarationGroup(complexbase.GroupBase):
 
 class ModeDeclarationGroupPrototype(complexbase.GroupBase):
 	"""The ModeDeclarationGroupPrototype specifies a set of Modes (ModeDeclarationGroup) which is provided or required in the given context."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._swCalibrationAccess_child=ModelNone
@@ -10678,7 +9904,6 @@ class ModeDeclarationGroupPrototypeRefConditional(complexbase.GroupBase):
 
 class ModeDeclarationMapping(complexbase.GroupBase):
 	"""This meta-class implements a concrete mapping of two ModeDeclarations."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._firstMode_children=[]
@@ -10686,7 +9911,6 @@ class ModeDeclarationMapping(complexbase.GroupBase):
 
 class ModeDeclarationMappingSet(complexbase.GroupBase):
 	"""This meta-class implements a container for ModeDeclarationGroupMappings"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._modeDeclarationMapping_children=[]
@@ -10745,7 +9969,6 @@ class ModeInSwcInstanceRef(complexbase.GroupBase):
 
 class ModeInterfaceMapping(complexbase.GroupBase):
 	"""Defines the mapping of ModeDeclarationGroupPrototypes in context of two different ModeInterfaces."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._modeMapping_child=ModelNone
@@ -10773,14 +9996,12 @@ class ModeSwitchEventTriggeredActivity(complexbase.GroupBase):
 
 class ModeSwitchInterface(complexbase.GroupBase):
 	"""A mode switch interface declares a ModeDeclarationGroupPrototype to be sent and received."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._modeGroup_child=ModelNone
 
 class ModeSwitchPoint(complexbase.GroupBase):
 	"""A ModeSwitchPoint is required by a RunnableEntity owned a Mode Manager. Its semantics implies the ability to initiate a mode switch."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._modeGroup_child=ModelNone
@@ -10805,7 +10026,6 @@ class ModeSwitchSenderComSpec(complexbase.GroupBase):
 
 class ModeSwitchedAckEvent(complexbase.GroupBase):
 	"""The event is raised when the referenced modes have been received or an error occurs."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventSource_child=ModelNone
@@ -10818,7 +10038,6 @@ class ModeSwitchedAckRequest(complexbase.GroupBase):
 
 class ModeTransition(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe possible ModeTransitions in the context of a ModeDeclarationGroup."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._enteredMode_child=ModelNone
@@ -10935,7 +10154,6 @@ class MultilanguageLongName(complexbase.GroupBase):
 
 class MultilanguageReferrable(complexbase.GroupBase):
 	"""Instances of this class can be referred to by their identifier (while adhering to namespace borders). They also may have a longName. But they are not considered to contribute substantially to the overall structure of an AUTOSAR description. In particular it does not contain other Referrables."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._longName_child=ModelNone
@@ -10944,7 +10162,6 @@ class MultiplexedIPdu(complexbase.GroupBase):
 	"""A MultiplexedPdu (i.e. NOT a COM I-PDU) contains a DynamicPart, an optional StaticPart and a selectorField. In case of multiplexing this IPdu is routed between the Pdu Multiplexer and the Interface Layer. 
 
 A multiplexer is used to define variable parts within an IPdu that may carry different signals. The receivers of such a IPdu can determine which signalPdus are transmitted by evaluating the selector field, which carries a unique selector code for each sub-part."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dynamicPart_children=[]
@@ -10967,14 +10184,12 @@ class MultiplicityRestrictionWithSeverity(complexbase.GroupBase):
 class NPdu(complexbase.GroupBase):
 	"""This is a Pdu of the Transport Layer.
 The main purpose of the TP Layer is to segment and reassemble IPdus."""
-	_references=defaultdict(list)
 
 class NameTokenValueVariationPoint(complexbase.GroupBase):
 	"""This class represents the ability to express a formula for a name token."""
 
 class NetworkEndpoint(complexbase.GroupBase):
 	"""The network endpoint defines the network addressing (e.g. IP-Address or MAC multicast address)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._fullyQualifiedDomainName_child=ModelNone
@@ -10994,7 +10209,6 @@ class NetworkSegmentIdentification(complexbase.GroupBase):
 
 class NmCluster(complexbase.GroupBase):
 	"""Set of NM nodes coordinated with use of the NM algorithm."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._communicationCluster_child=ModelNone
@@ -11016,7 +10230,6 @@ class NmClusterCoupling(complexbase.GroupBase):
 
 class NmConfig(complexbase.GroupBase):
 	"""Contains the all configuration elements for AUTOSAR Nm."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._nmCluster_children=[]
@@ -11036,7 +10249,6 @@ class NmCoordinator(complexbase.GroupBase):
 
 class NmEcu(complexbase.GroupBase):
 	"""ECU on which NM is running."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._busDependentNmEcu_children=[]
@@ -11059,14 +10271,12 @@ class NmEcu(complexbase.GroupBase):
 
 class NmInstantiation(complexbase.GroupBase):
 	"""This meta-class defines the attributes for the Nm configuration on a specific machine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._networkHandle_children=[]
 
 class NmNetworkHandle(complexbase.GroupBase):
 	"""Group of partialNetworks and/or VLANs that can be controlled collectively."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._partialNetwork_children=[]
@@ -11074,7 +10284,6 @@ class NmNetworkHandle(complexbase.GroupBase):
 
 class NmNode(complexbase.GroupBase):
 	"""The linking of NmEcus to NmClusters is realized via the NmNodes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._controller_child=ModelNone
@@ -11090,7 +10299,6 @@ class NmNode(complexbase.GroupBase):
 
 class NmPdu(complexbase.GroupBase):
 	"""Network Management Pdu"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._iSignalToIPduMapping_children=[]
@@ -11107,7 +10315,6 @@ class NmPduRefConditional(complexbase.GroupBase):
 
 class NonOsModuleInstantiation(complexbase.GroupBase):
 	"""This meta-class defines the abstract attributes for the configuration of an adaptive autosar module other than the OS module."""
-	_references=defaultdict(list)
 
 class NonqueuedReceiverComSpec(complexbase.GroupBase):
 	"""Communication attributes specific to non-queued receiving."""
@@ -11187,7 +10394,6 @@ The data types of the referenced VariableDataPrototypes in the ports and the ref
 
 class NvBlockDescriptor(complexbase.GroupBase):
 	"""Specifies the properties of exactly on NVRAM Block."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._clientServerPort_children=[]
@@ -11206,7 +10412,6 @@ class NvBlockDescriptor(complexbase.GroupBase):
 
 class NvBlockNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs on the configuration of a single NVRAM Block."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._calcRamBlockCrc_child=ModelNone
@@ -11233,7 +10438,6 @@ class NvBlockNeeds(complexbase.GroupBase):
 
 class NvBlockSwComponentType(complexbase.GroupBase):
 	"""The NvBlockSwComponentType defines non volatile data which data can be shared between SwComponentPrototypes. The non volatile data of the NvBlockSwComponentType are accessible via provided and required ports."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bulkNvDataDescriptor_children=[]
@@ -11241,7 +10445,6 @@ class NvBlockSwComponentType(complexbase.GroupBase):
 
 class NvDataInterface(complexbase.GroupBase):
 	"""A non volatile data interface declares a number of VariableDataPrototypes to be exchanged between non volatile block components and atomic software components."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._nvData_children=[]
@@ -11269,14 +10472,12 @@ class NvRequireComSpec(complexbase.GroupBase):
 
 class ObdControlServiceNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs of a component or module on the configuration of OBD Service 08 (request control of on-board system) in relation to a particular test-Identifier (TID) supported by this component or module."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._testId_child=ModelNone
 
 class ObdInfoServiceNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs of a component or module on the configuration of OBD Services in relation to a given InfoType (OBD Service 09) which is supported by this component or module."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataLength_child=ModelNone
@@ -11284,7 +10485,6 @@ class ObdInfoServiceNeeds(complexbase.GroupBase):
 
 class ObdMonitorServiceNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs of a component or module on the configuration of OBD Services in relation to a particular on-board monitoring test supported by this component or module. (OBD Service 06)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._applicationDataType_child=ModelNone
@@ -11298,7 +10498,6 @@ class ObdPidServiceNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs of a component or module on the configuration of OBD Services in relation to a particular PID (parameter identifier) which is supported by this component or module.
 
 In case of using a client/server communicated value, the related value shall be communicated via the port referenced by asssignedPort. The details of this communication (e.g. appropriate naming conventions) are specified in the related software specifications (SWS)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataLength_child=ModelNone
@@ -11307,14 +10506,12 @@ In case of using a client/server communicated value, the related value shall be 
 
 class ObdRatioDenominatorNeeds(complexbase.GroupBase):
 	"""This meta-class shall be used to indicate that a software-component wants to access the in-use-monitoring performance ration denominator."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._denominatorCondition_child=ModelNone
 
 class ObdRatioServiceNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs of a component or module on the configuration of OBD Services in relation to a particular \"ratio monitoring\" which is supported by this component or module."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._connectionType_child=ModelNone
@@ -11330,7 +10527,6 @@ class OffsetTimingConstraint(complexbase.GroupBase):
 If the target event occurs, it is expected to occur earliest with the minimum, and latest with the maximum offset relatively after the occurrence of the source event. Note: not every source event occurrence shall be followed by a target event occurrence.
 
 In contrast to LatencyTimingConstraint, there shall not necessarily be a causal dependency between the source and target event."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._source_child=ModelNone
@@ -11364,7 +10560,6 @@ class OperationInSystemInstanceRef(complexbase.GroupBase):
 
 class OperationInvokedEvent(complexbase.GroupBase):
 	"""The OperationInvokedEvent references the ClientServerOperation invoked by the client."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._operation_child=ModelNone
@@ -11378,7 +10573,6 @@ class OrderedMaster(complexbase.GroupBase):
 
 class OsModuleInstantiation(complexbase.GroupBase):
 	"""This meta-class defines the attributes for the OS configuration on a specific machine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._resourceGroup_children=[]
@@ -11387,7 +10581,6 @@ class OsModuleInstantiation(complexbase.GroupBase):
 class OsTaskExecutionEvent(complexbase.GroupBase):
 	"""This RTEEvent is supposed to execute RunnableEntities which have to react on the execution of specific OsTasks. Therefore, this event is unconditionally raised whenever the OsTask on which it is mapped is executed.
 The main use case for this event is scheduling of Runnables of Complex Drivers which have to react on task executions."""
-	_references=defaultdict(list)
 
 class PModeGroupInAtomicSwcInstanceRef(complexbase.GroupBase):
 	""
@@ -11425,7 +10618,6 @@ class PPortInCompositionInstanceRef(complexbase.GroupBase):
 
 class PPortPrototype(complexbase.GroupBase):
 	"""Component port providing a certain port interface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._providedInterface_child=ModelNone
@@ -11455,7 +10647,6 @@ class PTriggerInAtomicSwcTypeInstanceRef(complexbase.GroupBase):
 
 class PackageableElement(complexbase.GroupBase):
 	"""This meta-class specifies the ability to be a member of an AUTOSAR package."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
@@ -11467,7 +10658,6 @@ class Paginateable(complexbase.GroupBase):
 
 class ParameterAccess(complexbase.GroupBase):
 	"""The presence of a ParameterAccess implies that a RunnableEntity needs access to a ParameterDataPrototype."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._accessedParameter_child=ModelNone
@@ -11476,7 +10666,6 @@ class ParameterAccess(complexbase.GroupBase):
 
 class ParameterDataPrototype(complexbase.GroupBase):
 	"""A parameter element used for parameter interface and internal behavior, supporting signal like parameter and characteristic value communication patterns and parameter and characteristic value definition."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._initValue_child=[]
@@ -11502,7 +10691,6 @@ class ParameterInAtomicSWCTypeInstanceRef(complexbase.GroupBase):
 
 class ParameterInterface(complexbase.GroupBase):
 	"""A parameter interface declares a number of parameter and characteristic values to be exchanged between parameter components and software components."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._parameter_children=[]
@@ -11529,7 +10717,6 @@ class ParameterRequireComSpec(complexbase.GroupBase):
 
 class ParameterSwComponentType(complexbase.GroupBase):
 	"""The ParameterSwComponentType defines parameters and characteristic values accessible via provided Ports. The provided values are the same for all connected SwComponentPrototypes"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._constantMapping_children=[]
@@ -11538,7 +10725,6 @@ class ParameterSwComponentType(complexbase.GroupBase):
 
 class PassThroughSwConnector(complexbase.GroupBase):
 	"""This kind of SwConnector can be used inside a CompositionSwComponentType to connect two delegation PortPrototypes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._providedOuterPort_child=ModelNone
@@ -11546,7 +10732,6 @@ class PassThroughSwConnector(complexbase.GroupBase):
 
 class Pdu(complexbase.GroupBase):
 	"""Collection of all Pdus that can be routed through a bus interface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._hasDynamicLength_child=ModelNone
@@ -11555,7 +10740,6 @@ class Pdu(complexbase.GroupBase):
 
 class PduActivationRoutingGroup(complexbase.GroupBase):
 	"""Group of Pdus that can be activated or deactivated for transmission over a socket connection."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventGroupControlType_child=ModelNone
@@ -11571,7 +10755,6 @@ class PduMappingDefaultValue(complexbase.GroupBase):
 
 class PduToFrameMapping(complexbase.GroupBase):
 	"""A PduToFrameMapping defines the composition of Pdus in each frame."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._packingByteOrder_child=ModelNone
@@ -11587,7 +10770,6 @@ The Pdu routing by the PduR is only allowed for subclasses of IPdu.
 Depending on its relation to entities such channels and clusters it can be unambiguously deduced whether a fan-out is handled by the Pdu router or the Bus Interface. 
 
 If the fan-out is specified between different clusters it shall be handled by the Pdu Router. If the fan-out is specified between different channels of the same cluster it shall be handled by the Bus Interface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._iPduPort_children=[]
@@ -11606,7 +10788,6 @@ class PduTriggeringRefConditional(complexbase.GroupBase):
 
 class PdurIPduGroup(complexbase.GroupBase):
 	"""The AUTOSAR PduR will enable and disable the sending of configurable groups of IPdus during runtime according to the AUTOSAR PduR specification."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._communicationMode_child=ModelNone
@@ -11614,7 +10795,6 @@ class PdurIPduGroup(complexbase.GroupBase):
 
 class PerInstanceMemory(complexbase.GroupBase):
 	"""Defines a 'C' typed memory-block that needs to be available for each instance of the SW-component.  This is typically only useful if supportsMultipleInstantiation is set to \"true\" or if the software-component defines NVRAM access via permanent blocks."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._initValue_child=ModelNone
@@ -11636,7 +10816,6 @@ class PeriodicEventTriggering(complexbase.GroupBase):
 	"""The PeriodicEventTriggering describes the behavior of an event with a strict periodic occurrence pattern, given by the period attribute.
 
 Additionally, it is possible to soften the strictness of the periodic occurrence behavior by specifying a jitter, so that there can be a deviation from the period up to the size of the jitter."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._minimumInterArrivalTime_child=ModelNone
@@ -11661,7 +10840,6 @@ class PersistencyDataElement(complexbase.GroupBase):
 	"""This meta-class represents the ability to formally specify a piece of data that is subject to persistency in the context of the enclosing PersistencyKeyValueStorageInterface.
 
 PersistencyDataElement represents also a key-value pair of the deployed PersistencyKeyValueStorage and provides an initial value."""
-	_references=defaultdict(list)
 
 class PersistencyDataRequiredComSpec(complexbase.GroupBase):
 	"""This meta-class represents the ability to define port-specific attributes for supporting use cases of data persistency on the required side."""
@@ -11672,7 +10850,6 @@ class PersistencyDataRequiredComSpec(complexbase.GroupBase):
 
 class PersistencyDeployment(complexbase.GroupBase):
 	"""This abstract meta-class serves as a base class for concrete classes representing different aspects of persistency."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._maximumAllowedSize_child=ModelNone
@@ -11682,14 +10859,12 @@ class PersistencyDeployment(complexbase.GroupBase):
 
 class PersistencyDeploymentElement(complexbase.GroupBase):
 	"""This abstract meta-class serves as a base class for concrete classes representing different aspects of elements of a PersistencyDeployment."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._updateStrategy_child=ModelNone
 
 class PersistencyDeploymentElementToCryptoKeySlotMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a mapping between the PersistencyDeploymentElement and a CryptoKeySlot."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cryptoKeySlot_child=ModelNone
@@ -11699,7 +10874,6 @@ class PersistencyDeploymentElementToCryptoKeySlotMapping(complexbase.GroupBase):
 
 class PersistencyDeploymentToCryptoKeySlotMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a mapping between the PersistencyDeployment and a CryptoKeySlot."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cryptoKeySlot_child=ModelNone
@@ -11709,7 +10883,6 @@ class PersistencyDeploymentToCryptoKeySlotMapping(complexbase.GroupBase):
 
 class PersistencyDeploymentToDltLogChannelMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a mapping between the PersistencyDeployment and a DltLogChannel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dltLogChannel_child=ModelNone
@@ -11717,7 +10890,6 @@ class PersistencyDeploymentToDltLogChannelMapping(complexbase.GroupBase):
 
 class PersistencyFile(complexbase.GroupBase):
 	"""This meta-class represents the model of a file as part of the persistency on deployment level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._contentUri_child=ModelNone
@@ -11725,7 +10897,6 @@ class PersistencyFile(complexbase.GroupBase):
 
 class PersistencyFileElement(complexbase.GroupBase):
 	"""This meta-class has the ability to represent a file at design time such that it is possible to configure the behavior for accessing the represented file at run-time."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._contentUri_child=ModelNone
@@ -11733,7 +10904,6 @@ class PersistencyFileElement(complexbase.GroupBase):
 
 class PersistencyFileStorage(complexbase.GroupBase):
 	"""This meta-class comes with the ability to define a collection of single files (directory) that creates the deployment-side counterpart to a PortPrototype typed by a PersistencyFileStorageInterface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._file_children=[]
@@ -11741,7 +10911,6 @@ class PersistencyFileStorage(complexbase.GroupBase):
 
 class PersistencyFileStorageInterface(complexbase.GroupBase):
 	"""This meta-class provides the ability to implement a PortInterface for supporting persistency use cases for files."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._fileElement_children=[]
@@ -11749,7 +10918,6 @@ class PersistencyFileStorageInterface(complexbase.GroupBase):
 
 class PersistencyInterface(complexbase.GroupBase):
 	"""This meta-class provides the abstract ability to define a PortInterface for the support of persistency use cases."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._minimumSustainedSize_child=ModelNone
@@ -11759,14 +10927,12 @@ class PersistencyInterface(complexbase.GroupBase):
 
 class PersistencyInterfaceElement(complexbase.GroupBase):
 	"""This meta-class provides the abstract ability to define an element of a PortInterface for the support of persistency use cases."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._updateStrategy_child=ModelNone
 
 class PersistencyKeyValuePair(complexbase.GroupBase):
 	"""This meta-class represents the ability to formally model a key-value pair in the context of the deployment of persistency."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._initValue_child=[]
@@ -11774,7 +10940,6 @@ class PersistencyKeyValuePair(complexbase.GroupBase):
 
 class PersistencyKeyValueStorage(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a key-value storage  on deployment level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._keyValuePair_children=[]
@@ -11782,7 +10947,6 @@ class PersistencyKeyValueStorage(complexbase.GroupBase):
 
 class PersistencyKeyValueStorageInterface(complexbase.GroupBase):
 	"""This meta-class provides the ability to implement a PortInterface for supporting persistency use cases for data."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataElement_children=[]
@@ -11790,7 +10954,6 @@ class PersistencyKeyValueStorageInterface(complexbase.GroupBase):
 
 class PersistencyPortPrototypeToDeploymentMapping(complexbase.GroupBase):
 	"""This abstract bas class implements the shared functionality of all mapping between a PortPrototype, a Process, and a specific subclass of PersistencyDeployment."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._portPrototype_child=ModelNone
@@ -11798,14 +10961,12 @@ class PersistencyPortPrototypeToDeploymentMapping(complexbase.GroupBase):
 
 class PersistencyPortPrototypeToFileStorageMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a mapping between a collection of files on deployment level to a given PortPrototype."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._fileStorage_child=ModelNone
 
 class PersistencyPortPrototypeToKeyValueStorageMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a mapping between a PortPrototype and a key-value storage."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._keyValueStorage_child=ModelNone
@@ -11841,11 +11002,9 @@ class PersistencyRedundancyMOutOfN(complexbase.GroupBase):
 
 class PhmAbstractRecoveryNotificationInterface(complexbase.GroupBase):
 	"""This abstract meta-class provides the abstract ability to define a PortInterface for the Recovery Notification by Platform Health Management."""
-	_references=defaultdict(list)
 
 class PhmCheckpoint(complexbase.GroupBase):
 	"""This meta-class provides the ability to implement a checkpoint for interaction with the Platform Health Management Supervised Entity."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._checkpointId_child=ModelNone
@@ -11861,7 +11020,6 @@ class PhmCheckpointInExecutableInstanceRef(complexbase.GroupBase):
 
 class PhmContributionToMachineMapping(complexbase.GroupBase):
 	"""This element associates one or more PlatformHealthManagementContributions with a Machine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._machine_child=ModelNone
@@ -11878,18 +11036,15 @@ class PhmHealthChannelInExecutableInstanceRef(complexbase.GroupBase):
 
 class PhmHealthChannelInterface(complexbase.GroupBase):
 	"""This meta-class provides the ability to implement a PortInterface for interaction with the Platform Health Management Health Channel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._status_children=[]
 
 class PhmHealthChannelRecoveryNotificationInterface(complexbase.GroupBase):
 	"""This meta-class represents a PortInterface that can be taken for implementing a PHM HealthChannel notification."""
-	_references=defaultdict(list)
 
 class PhmHealthChannelStatus(complexbase.GroupBase):
 	"""The PhmHealthChannelStatus specifies one possible status of the health channel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._statusId_child=ModelNone
@@ -11897,25 +11052,21 @@ class PhmHealthChannelStatus(complexbase.GroupBase):
 
 class PhmRecoveryActionInterface(complexbase.GroupBase):
 	"""This meta-class represents a PortInterface that can be taken for implementing a PHM recovery action on application software level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._recovery_child=ModelNone
 
 class PhmSupervisedEntityInterface(complexbase.GroupBase):
 	"""This meta-class provides the ability to implement a PortInterface for interaction with the Platform Health Management Supervised Entity."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._checkpoint_children=[]
 
 class PhmSupervision(complexbase.GroupBase):
 	"""Defines the base class for various supervisions."""
-	_references=defaultdict(list)
 
 class PhmSupervisionRecoveryNotificationInterface(complexbase.GroupBase):
 	"""This meta-class represents a PortInterface that can be taken for implementing a PHM Supervision notification."""
-	_references=defaultdict(list)
 
 class PhysConstrs(complexbase.GroupBase):
 	"""This meta-class represents the ability to express physical constraints. Therefore it has (in opposite to InternalConstrs) a reference to a Unit."""
@@ -11939,7 +11090,6 @@ An ECU is part of a cluster if it contains at least one controller that is conne
 @RESTRICT_TO_STANDARD:AP!
 This element represents a physical connection (in case of CAN, FlexRay, LIN) or a logical connection (VLAN in case of Ethernet) between communicating devices.
 @END_RESTRICT_TO_STANDARD!"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._commConnector_children=[]
@@ -11963,7 +11113,6 @@ If the physical dimension of two units is identical, then a conversion between t
 Note that the equivalence of the exponents does not per se define the convertibility. For example Energy and Torque share the same exponents (Nm).
 
 Please note further the value of an exponent does not necessarily have to be an integer number. It is also possible that the value yields a rational number, e.g. to compute the square root of a given physical quantity. In this case the exponent value would be a rational number where the numerator value is 1 and the denominator value is 2."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._lengthExp_child=ModelNone
@@ -11983,14 +11132,12 @@ class PhysicalDimensionMapping(complexbase.GroupBase):
 
 class PhysicalDimensionMappingSet(complexbase.GroupBase):
 	"""This class represents a container for a list of mappings between PhysicalDimensions."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._physicalDimensionMapping_children=[]
 
 class PlatformHealthManagementContribution(complexbase.GroupBase):
 	"""This element defines a contribution to the Platform Health Management."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._checkpoint_children=[]
@@ -12000,15 +11147,12 @@ class PlatformHealthManagementContribution(complexbase.GroupBase):
 
 class PlatformHealthManagementInterface(complexbase.GroupBase):
 	"""This meta-class provides the abstract ability to define a PortInterface for the interaction with Platform Health Management."""
-	_references=defaultdict(list)
 
 class PlatformModuleEndpointConfiguration(complexbase.GroupBase):
 	"""This meta-class defines the abstract attributes for the configuration of a network for a specific CommunicationConnector."""
-	_references=defaultdict(list)
 
 class PlatformModuleEthernetEndpointConfiguration(complexbase.GroupBase):
 	"""This meta-class defines the attributes for the configuration of a port, protocol type and IP address of the communication on a VLAN."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._communicationConnector_child=ModelNone
@@ -12052,7 +11196,6 @@ Describes a mapping between one or several Virtual Function Clusters onto Partia
 
 class PncMappingIdent(complexbase.GroupBase):
 	"""This meta-class is created to add the ability to become the target of a reference to the non-Referrable PncMapping."""
-	_references=defaultdict(list)
 
 class PortAPIOption(complexbase.GroupBase):
 	"""Options how to generate the signatures of calls for an AtomicSwComponentType in order to communicate over a PortPrototype (for calls into a RunnableEntity as well as for calls from a RunnableEntity to the PortPrototype)."""
@@ -12084,7 +11227,6 @@ class PortDefinedArgumentValue(complexbase.GroupBase):
 
 class PortElementToCommunicationResourceMapping(complexbase.GroupBase):
 	"""This meta class maps a communication resource to CP Software Clusters. In this case the kind of PortPrototype specified whether the Software Cluster has to provide or to require the resource."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._clientServerOperation_child=ModelNone
@@ -12107,7 +11249,6 @@ class PortGroup(complexbase.GroupBase):
 @END_RESTRICT_TO_STANDARD!
 
 A PortGroup is defined locally in a component (which can be a composition) and refers to the \"outer\" ports belonging to the group as well as to the \"inner\" groups which propagate  this group into the components which are part of a composition. A PortGroup within an atomic SWC cannot be linked to inner groups."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._innerGroup_children=[]
@@ -12127,7 +11268,6 @@ class PortInCompositionTypeInstanceRef(complexbase.GroupBase):
 
 class PortInterface(complexbase.GroupBase):
 	"""Abstract base class for an interface that is either provided or required by a port of a  software component."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._isService_child=ModelNone
@@ -12153,14 +11293,12 @@ In other words, this meta-class shall not be used to model a reference to the ''
 
 class PortInterfaceMapping(complexbase.GroupBase):
 	"""Specifies one PortInterfaceMapping to support the connection of Ports typed by two different PortInterfaces with PortInterface elements having unequal names and/or unequal semantic (resolution or range)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
 
 class PortInterfaceMappingSet(complexbase.GroupBase):
 	"""Specifies a set of (one or more) PortInterfaceMappings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._portInterfaceMapping_children=[]
@@ -12169,7 +11307,6 @@ class PortInterfaceToDataTypeMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to associate a PortInterface with a DataTypeMappingSet. This association is needed for the generation of header files in the scope of a single PortInterface.
 
 The association is intentionally made outside the scope of the PortInterface itself because the designers of a PortInterface most likely will not want to add details about the level of ImplementationDataType."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataTypeMappingSet_children=[]
@@ -12179,7 +11316,6 @@ class PortPrototype(complexbase.GroupBase):
 	"""Base class for the ports of an AUTOSAR software component.
 
 The aggregation of PortPrototypes is subject to variability with the purpose to support the conditional existence of ports."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._clientServerAnnotation_children=[]
@@ -12195,7 +11331,6 @@ The aggregation of PortPrototypes is subject to variability with the purpose to 
 
 class PortPrototypeBlueprint(complexbase.GroupBase):
 	"""This meta-class represents the ability to express a blueprint of a PortPrototype by referring to a particular PortInterface. This blueprint can then be used as a guidance to create particular PortPrototypes which are defined according to this blueprint. By this it is possible to standardize application interfaces without the need to also standardize software-components with PortPrototypes typed by the standardized PortInterfaces."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._initValue_children=[]
@@ -12242,7 +11377,6 @@ Note that this class might be used in the extended meta-model only."""
 
 class PossibleErrorReaction(complexbase.GroupBase):
 	"""Describes a possible error reaction code for the transient fault handler."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._reactionCode_child=ModelNone
@@ -12260,7 +11394,6 @@ In other words binding can be represented by
 
 class PostBuildVariantCriterion(complexbase.GroupBase):
 	"""This class specifies one particular PostBuildVariantSelector."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._compuMethod_child=ModelNone
@@ -12275,14 +11408,12 @@ class PostBuildVariantCriterionValue(complexbase.GroupBase):
 
 class PostBuildVariantCriterionValueSet(complexbase.GroupBase):
 	"""This meta-class represents the ability to denote one set of postBuildVariantCriterionValues."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._postBuildVariantCriterionValue_children=[]
 
 class PRPortPrototype(complexbase.GroupBase):
 	"""This kind of PortPrototype can take the role of both a required and a provided PortPrototype."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._providedRequiredInterface_child=ModelNone
@@ -12292,7 +11423,6 @@ class PredefinedChapter(complexbase.GroupBase):
 
 class PredefinedVariant(complexbase.GroupBase):
 	"""This specifies one predefined variant. It is characterized by the union of all system constant values and post-build variant criterion values aggregated within all referenced system constant value sets and post build variant criterion value sets plus the value sets of the included variants."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._includedVariant_children=[]
@@ -12308,7 +11438,6 @@ class PrimitiveAttributeCondition(complexbase.GroupBase):
 class PrimitiveAttributeTailoring(complexbase.GroupBase):
 	"""Tailoring of primitive attributes.
 Primitive attributes are attributes that have a type which is marked by the stereotype <<primitive>> or <<enumeration>>"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._defaultValueHandling_child=ModelNone
@@ -12364,7 +11493,6 @@ class Prms(complexbase.GroupBase):
 
 class Process(complexbase.GroupBase):
 	"""This meta-class provides information required to execute the referenced executable."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._design_child=ModelNone
@@ -12385,7 +11513,6 @@ class ProcessArgument(complexbase.GroupBase):
 
 class ProcessDesign(complexbase.GroupBase):
 	"""This meta-class has the ability to stand in for a Process at the time when the Process does not yet exist. But its future existence already needs to be considered during design phase and for that a dedicated model element is required.."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._deterministicClientResourceNeeds_children=[]
@@ -12393,7 +11520,6 @@ class ProcessDesign(complexbase.GroupBase):
 
 class ProcessDesignToMachineDesignMapping(complexbase.GroupBase):
 	"""This element is used in the design phase to predefine a mapping of a process to a machine. Such a mapping may be overruled in the deployment phase."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._machineDesign_child=ModelNone
@@ -12401,21 +11527,18 @@ class ProcessDesignToMachineDesignMapping(complexbase.GroupBase):
 
 class ProcessDesignToMachineDesignMappingSet(complexbase.GroupBase):
 	"""This meta-class acts as a bucket for collecting ProcessDesignToMachineDesignMappings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._processDesignToMachineDesignMapping_children=[]
 
 class ProcessExecutionError(complexbase.GroupBase):
 	"""This meta-class has the ability to describe the value of a execution error along with a documentation of its semantics."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._executionError_child=ModelNone
 
 class ProcessToMachineMapping(complexbase.GroupBase):
 	"""This meta-class has the ability to associate a Process with a Machine. This relation involves the definition of further properties, e.g. timeouts."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._design_child=ModelNone
@@ -12427,28 +11550,24 @@ class ProcessToMachineMapping(complexbase.GroupBase):
 
 class ProcessToMachineMappingSet(complexbase.GroupBase):
 	"""This meta-class acts as a bucket for collecting ProcessToMachineMappings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._processToMachineMapping_children=[]
 
 class Processor(complexbase.GroupBase):
 	"""This represents a processor for the execution of an AUTOSAR adaptive platform"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._core_children=[]
 
 class ProcessorCore(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a processor core for the execution of an AUTOSAR adaptive platform."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._coreId_child=ModelNone
 
 class ProvidedApServiceInstance(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe the existence and configuration of a provided service instance in an abstract way."""
-	_references=defaultdict(list)
 
 class ProvidedMethodInExecutableInstanceRef(complexbase.GroupBase):
 	""
@@ -12461,7 +11580,6 @@ class ProvidedMethodInExecutableInstanceRef(complexbase.GroupBase):
 
 class ProvidedServiceInstance(complexbase.GroupBase):
 	"""Service instances that are provided by the ECU that is connected via the ApplicationEndpoint to a CommunicationConnector."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._autoAvailable_child=ModelNone
@@ -12486,7 +11604,6 @@ class ProvidedServiceInstanceRefConditional(complexbase.GroupBase):
 
 class ProvidedServiceInstanceToSwClusterDesignPPortPrototypeMapping(complexbase.GroupBase):
 	"""This concrete meta-class represents the ability to assign a transport-layer-dependent ProvidedServiceInstance to a PPortPrototype in the context of the SoftwareClusterDesign. With this mapping it is possible to define the list of provided and required AdaptivePlatformServiceInstances in the scope of the SoftwareClusterDesign."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._providedPortPrototype_child=ModelNone
@@ -12494,7 +11611,6 @@ class ProvidedServiceInstanceToSwClusterDesignPPortPrototypeMapping(complexbase.
 
 class ProvidedSomeipServiceInstance(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe the existence and configuration of a provided service instance in a concrete implementation on top of SOME/IP."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._capabilityRecord_children=[]
@@ -12508,11 +11624,9 @@ class ProvidedSomeipServiceInstance(complexbase.GroupBase):
 
 class ProvidedUserDefinedServiceInstance(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe the existence and configuration of a provided service instance in a concrete implementation that is not standardized by AUTOSAR."""
-	_references=defaultdict(list)
 
 class PskIdentityToKeySlotMapping(complexbase.GroupBase):
 	"""This meta-class allows to map a PresharedKeyIdentity to a concrete key that will be used for a crypto operation."""
-	_references=defaultdict(list)
 
 class QueuedReceiverComSpec(complexbase.GroupBase):
 	"""Communication attributes specific to queued receiving."""
@@ -12557,7 +11671,6 @@ class RPortInCompositionInstanceRef(complexbase.GroupBase):
 
 class RPortPrototype(complexbase.GroupBase):
 	"""Component port requiring a certain port interface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requiredInterface_child=ModelNone
@@ -12600,7 +11713,6 @@ class RVariableInAtomicSwcInstanceRef(complexbase.GroupBase):
 
 class RapidPrototypingScenario(complexbase.GroupBase):
 	"""This meta class provides the ability to describe a Rapid Prototyping Scenario. Such a Rapid Prototyping Scenario consist out of two main aspects, the description of the byPassPoints and the relation to an rptHook."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._hostSystem_child=ModelNone
@@ -12616,32 +11728,27 @@ Each RawDataStreamClientInterface supports the following capabilities without fu
 * shutdown: close the communication channel
 * write: send data down the communication channel
 * read: access incoming data on the communication channel"""
-	_references=defaultdict(list)
 
 class RawDataStreamDeployment(complexbase.GroupBase):
 	"""This meta-class represents the ability to model deployment-level information for a raw data stream"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._rawDataStreamInterface_child=ModelNone
 
 class RawDataStreamGrant(complexbase.GroupBase):
 	"""This abstract meta-class represents the ability to define the IAM configuration for a RawDataStream on deployment level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._design_child=ModelNone
 
 class RawDataStreamGrantDesign(complexbase.GroupBase):
 	"""This meta-class represents the ability to define the IAM configuration for a RawDataStream on design level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._rawDataStream_child=ModelNone
 
 class RawDataStreamMapping(complexbase.GroupBase):
 	"""This meta-class acts as an abstract base class for mapping raw data streams to the application software."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._deployment_child=ModelNone
@@ -12658,7 +11765,6 @@ Each RawDataStreamServerInterface supports the following capabilities without fu
 * shutdown: close the communication channel
 * write: send data down the communication channel
 * read: access incoming data on the communication channel"""
-	_references=defaultdict(list)
 
 class ReceiverAnnotation(complexbase.GroupBase):
 	"""Annotation of a receiver port, specifying properties of data elements that don't affect communication or generation of the RTE. The given attributes are requirements on the required data."""
@@ -12707,7 +11813,6 @@ class RecordValueSpecification(complexbase.GroupBase):
 
 class RecoveryNotification(complexbase.GroupBase):
 	"""This meta-class represents a PHM action that can trigger a recovery operation inside a piece of StateManagement software."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._recoveryNotificationRetry_child=ModelNone
@@ -12715,7 +11820,6 @@ class RecoveryNotification(complexbase.GroupBase):
 
 class RecoveryNotificationToPPortPrototypeMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to associate a RecoveryNotification to a PPortPrototype while also being able to identify the respective Process in which the actual recovery executes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._process_child=ModelNone
@@ -12742,7 +11846,6 @@ class ReferenceCondition(complexbase.GroupBase):
 
 class ReferenceTailoring(complexbase.GroupBase):
 	"""Tailoring of Non-Containment References."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._typeTailoring_children=[]
@@ -12756,11 +11859,11 @@ class ReferenceValueSpecification(complexbase.GroupBase):
 
 class Referrable(complexbase.GroupBase):
 	"""Instances of this class can be referred to by their identifier (while adhering to namespace borders)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._shortName_child=ModelNone
 		self._shortNameFragment_children=[]
+		self._references=[]
 
 class ReferrableRefConditional(complexbase.GroupBase):
 	"""This element was generated/modified due to an atpVariation stereotype."""
@@ -12793,7 +11896,6 @@ class RequestResponseDelay(complexbase.GroupBase):
 
 class RequiredApServiceInstance(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe the existence and configuration of a required service instance in an abstract way."""
-	_references=defaultdict(list)
 
 class RequiredMethodInExecutableInstanceRef(complexbase.GroupBase):
 	""
@@ -12806,7 +11908,6 @@ class RequiredMethodInExecutableInstanceRef(complexbase.GroupBase):
 
 class RequiredServiceInstanceToSwClusterDesignRPortPrototypeMapping(complexbase.GroupBase):
 	"""This concrete meta-class represents the ability to assign a transport-layer-dependent RequiredServiceInstance to an RPortPrototype in the context of the SoftwareClusterDesign. With this mapping it is possible to define the list of provided and required AdaptivePlatformServiceInstances in the scope of the SoftwareClusterDesign."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requiredPortPrototype_child=ModelNone
@@ -12814,7 +11915,6 @@ class RequiredServiceInstanceToSwClusterDesignRPortPrototypeMapping(complexbase.
 
 class RequiredSomeipServiceInstance(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe the existence and configuration of a required service instance in a concrete implementation on top of SOME/IP."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._blacklistedVersion_children=[]
@@ -12828,11 +11928,9 @@ class RequiredSomeipServiceInstance(complexbase.GroupBase):
 
 class RequiredUserDefinedServiceInstance(complexbase.GroupBase):
 	"""This meta-class represents the ability to describe the existence and configuration of a required service instance in a concrete implementation that is not standardized by AUTOSAR."""
-	_references=defaultdict(list)
 
 class ResourceConsumption(complexbase.GroupBase):
 	"""Description of consumed resources by one implementation of a software."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._accessCountSet_children=[]
@@ -12845,7 +11943,6 @@ class ResourceConsumption(complexbase.GroupBase):
 
 class ResourceGroup(complexbase.GroupBase):
 	"""This meta-class represents a resource group that limits the resource usage of a collection of processes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cpuUsage_child=ModelNone
@@ -12853,14 +11950,12 @@ class ResourceGroup(complexbase.GroupBase):
 
 class RestAbstractEndpoint(complexbase.GroupBase):
 	"""This meta-class acts as a base class for the definition of endpoints within REST services."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._argument_children=[]
 
 class RestAbstractNumericalPropertyDef(complexbase.GroupBase):
 	"""This meta-class acts as an abstract base class that contributes attributes for its subclasses that in turn represent a numerical property."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._lowerLimit_child=ModelNone
@@ -12870,22 +11965,18 @@ class RestAbstractNumericalPropertyDef(complexbase.GroupBase):
 
 class RestAbstractPropertyDef(complexbase.GroupBase):
 	"""This meta-class acts as an abstract subclass for the definition of properties owned by the element level of a REST service definition."""
-	_references=defaultdict(list)
 
 class RestArrayPropertyDef(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a property of an element of a rest service where the property is supposed to represent an array of other primitive properties."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._element_child=[]
 
 class RestBooleanPropertyDef(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a REST property with boolean semantics."""
-	_references=defaultdict(list)
 
 class RestElementDef(complexbase.GroupBase):
 	"""This meta-class represents an element of a resource that in turn is owned by a REST service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._endpoint_children=[]
@@ -12900,19 +11991,15 @@ class RestEndpointArgument(complexbase.GroupBase):
 
 class RestEndpointDelete(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a REST endpoint with DELETE semantics."""
-	_references=defaultdict(list)
 
 class RestEndpointGet(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a REST endpoint with GET semantics."""
-	_references=defaultdict(list)
 
 class RestEndpointPost(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a REST endpoint with POST semantics."""
-	_references=defaultdict(list)
 
 class RestEndpointPut(complexbase.GroupBase):
 	"""This meta-class represents the ability to model a REST endpoint with PUT semantics."""
-	_references=defaultdict(list)
 
 class RestEnumeratorDef(complexbase.GroupBase):
 	"""This meta-class represents the ability to define enumerator values that can be taken as a the value of the enclosing string property."""
@@ -12922,7 +12009,6 @@ class RestEnumeratorDef(complexbase.GroupBase):
 
 class RestHttpPortPrototypeMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to define pieces of a URI for the REST service that cannot be contributed from the design point of view."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._acceptsEncoding_children=[]
@@ -12935,15 +12021,12 @@ class RestHttpPortPrototypeMapping(complexbase.GroupBase):
 
 class RestIntegerPropertyDef(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a REST property with an integer semantics."""
-	_references=defaultdict(list)
 
 class RestNumberPropertyDef(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a REST property with a numerical semantics."""
-	_references=defaultdict(list)
 
 class RestObjectRef(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a REST property that defines reference to another REST element."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._object_children=[]
@@ -12951,11 +12034,9 @@ class RestObjectRef(complexbase.GroupBase):
 
 class RestPrimitivePropertyDef(complexbase.GroupBase):
 	"""This meta-class acts as an abstract base class for the definition of primitive properties of elements of a REST service."""
-	_references=defaultdict(list)
 
 class RestResourceDef(complexbase.GroupBase):
 	"""This meta-class represents a resource inside a REST service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._element_children=[]
@@ -12965,14 +12046,12 @@ class RestResourceDef(complexbase.GroupBase):
 
 class RestServiceInterface(complexbase.GroupBase):
 	"""This meta-class represents a REST service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._resource_children=[]
 
 class RestStringPropertyDef(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a REST property with string semantics."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._enum_children=[]
@@ -13051,7 +12130,6 @@ class RoleBasedResourceDependency(complexbase.GroupBase):
 
 class RootSwClusterDesignComponentPrototype(complexbase.GroupBase):
 	"""This meta-class represents the ability to define the service endpoints in the scope of a SwClusterDesign."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._applicationType_child=ModelNone
@@ -13060,7 +12138,6 @@ class RootSwComponentPrototype(complexbase.GroupBase):
 	"""The RootSwCompositionPrototype represents the top-level-composition of software components within an Executable.
 
 The contained SwComponentPrototypes are fully specified by their SwComponentTypes (including PortPrototypes, PortInterfaces, VariableDataPrototypes, etc.)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._applicationType_child=ModelNone
@@ -13081,7 +12158,6 @@ The contained SwComponentPrototypes are fully specified by their SwComponentType
 @RESTRICT_TO_STANDARD:FO!
 The contained SwComponentPrototypes are fully specified by their SwComponentTypes (including PortPrototypes, PortInterfaces, VariableDataPrototypes, etc.).
 @END_RESTRICT_TO_STANDARD!"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._calibrationParameterValueSet_children=[]
@@ -13091,14 +12167,12 @@ The contained SwComponentPrototypes are fully specified by their SwComponentType
 
 class RoughEstimateHeapUsage(complexbase.GroupBase):
 	"""Rough estimation of the heap usage."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._memoryConsumption_child=ModelNone
 
 class RoughEstimateOfExecutionTime(complexbase.GroupBase):
 	"""Provides a description of a rough estimate on the ExecutionTime."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._additionalInformation_child=ModelNone
@@ -13106,7 +12180,6 @@ class RoughEstimateOfExecutionTime(complexbase.GroupBase):
 
 class RoughEstimateStackUsage(complexbase.GroupBase):
 	"""Rough estimation of the stack usage."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._memoryConsumption_child=ModelNone
@@ -13122,7 +12195,6 @@ class Row(complexbase.GroupBase):
 
 class RptComponent(complexbase.GroupBase):
 	"""Description of component instance for which rapid prototyping support is implemented."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._mcDataAssignment_children=[]
@@ -13136,7 +12208,6 @@ class RptContainer(complexbase.GroupBase):
 Additionally it may contain further rptContainers if the byPassPoint is not atomic. For example a byPassPoint refereing to a RunnableEntity may contain rptContainers referring to the data access points of the RunnableEntity. 
 
 The RptContainer structure on M1 shall follow the M1 structure of the Software Component Descriptions. The category attribute denotes which level of the Software Component Description is annotated."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._byPassPoint_children=[]
@@ -13150,7 +12221,6 @@ The RptContainer structure on M1 shall follow the M1 structure of the Software C
 
 class RptExecutableEntity(complexbase.GroupBase):
 	"""This describes a ExecutableEntity instance which can be bypassed."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._rptExecutableEntityEvent_children=[]
@@ -13161,7 +12231,6 @@ class RptExecutableEntity(complexbase.GroupBase):
 
 class RptExecutableEntityEvent(complexbase.GroupBase):
 	"""This describes an ExecutableEntity event instance which can be bypassed."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._executionContext_children=[]
@@ -13187,7 +12256,6 @@ class RptExecutionContext(complexbase.GroupBase):
 
 * OSTask
 * communication buffer usage"""
-	_references=defaultdict(list)
 
 class RptHook(complexbase.GroupBase):
 	"""This meta class provide the ability to describe a rapid prototyping hook. This can either be described by an other AUTOSAR system with the category RPT_SYSTEM or as a non AUTOSAR software."""
@@ -13208,7 +12276,6 @@ class RptImplPolicy(complexbase.GroupBase):
 
 class RptProfile(complexbase.GroupBase):
 	"""The RptProfile describes the common properties of a Rapid Prototyping method."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._maxServicePointId_child=ModelNone
@@ -13219,7 +12286,6 @@ class RptProfile(complexbase.GroupBase):
 
 class RptServicePoint(complexbase.GroupBase):
 	"""Description of a Service Point implemented for rapid prototyping."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._serviceId_child=ModelNone
@@ -13245,7 +12311,6 @@ class RptSwPrototypingAccess(complexbase.GroupBase):
 
 class RTEEvent(complexbase.GroupBase):
 	"""Abstract base class for all RTE-related events"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._disabledMode_children=[]
@@ -13316,7 +12381,6 @@ class RuleBasedValueSpecification(complexbase.GroupBase):
 
 class RunnableEntity(complexbase.GroupBase):
 	"""A RunnableEntity represents the smallest code-fragment that is provided by an AtomicSwComponentType and are executed under control of the RTE. RunnableEntities are for instance set up to respond to data reception or operation invocation on a server."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._argument_children=[]
@@ -13347,7 +12411,6 @@ class RunnableEntityArgument(complexbase.GroupBase):
 
 class RunnableEntityGroup(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a collection of RunnableEntities. The collection can be nested."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._runnableEntityGroup_children=[]
@@ -13364,7 +12427,6 @@ class RunnableEntityInCompositionInstanceRef(complexbase.GroupBase):
 
 class RuntimeError(complexbase.GroupBase):
 	"""The reported failure is classified as runtime error."""
-	_references=defaultdict(list)
 
 class RxIdentifierRange(complexbase.GroupBase):
 	"""Optional definition of a CanId range to reduce the effort of specifying every possible FrameTriggering within the defined Id range during reception. All frames received within a range are mapped to the same Pdu that is passed to a upper layer module (e.g. Nm, CDD, PduR)."""
@@ -13447,31 +12509,26 @@ Thereby SDG should be considered as a temporary solution when no explicit model 
 
 class SdgAbstractForeignReference(complexbase.GroupBase):
 	"""An abstract reference that can point to any referrable object in an AUTOSAR Model."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._destMetaClass_child=ModelNone
 
 class SdgAbstractPrimitiveAttribute(complexbase.GroupBase):
 	"""Describes primitive attributes of a special data group."""
-	_references=defaultdict(list)
 
 class SdgAggregationWithVariation(complexbase.GroupBase):
 	"""Describes that the Sdg may contain another Sdg. The gid of the nested Sdg is defined by subSdg. 
 
 Represents 'sdg'."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._subSdg_child=ModelNone
 
 class SdgAttribute(complexbase.GroupBase):
 	"""Describes the attributes of an Sdg."""
-	_references=defaultdict(list)
 
 class SdgCaption(complexbase.GroupBase):
 	"""This meta-class represents the caption of a special data group. This allows to have some parts of special data as identifiable."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._desc_child=ModelNone
@@ -13480,7 +12537,6 @@ class SdgClass(complexbase.GroupBase):
 	"""An SdgClass specifies the name and structure of the SDG that may be used to store proprietary data in an AUTOSAR model. 
 
 The SdgClass is similar to an UML stereotype."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._extendsMetaClass_child=ModelNone
@@ -13502,7 +12558,6 @@ class SdgDef(complexbase.GroupBase):
 	"""A SdgDef groups several SdgClasses which belong to the same extension.
 
 The concept of an SdgDef is similiar to an UML Profile."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._sdgClass_children=[]
@@ -13515,41 +12570,34 @@ class SdgElementWithGid(complexbase.GroupBase):
 
 class SdgForeignReference(complexbase.GroupBase):
 	"""A reference without variation support that can point to any referrable object in an AUTOSAR Model. This class accepts the special data \"Sdx\" reference."""
-	_references=defaultdict(list)
 
 class SdgForeignReferenceWithVariation(complexbase.GroupBase):
 	"""A reference with variation support that can point to any referrable object in an AUTOSAR Model. This class accepts the special data \"Sdxf\" reference."""
-	_references=defaultdict(list)
 
 class SdgPrimitiveAttribute(complexbase.GroupBase):
 	"""Describes primitive special data attributes without variation.
 
 This class accepts a special data \"sd\" attribute."""
-	_references=defaultdict(list)
 
 class SdgPrimitiveAttributeWithVariation(complexbase.GroupBase):
 	"""Describes a primitive numerical special data attribute with variation.
 
 This class accepts a special data \"sdf\" element."""
-	_references=defaultdict(list)
 
 class SdgReference(complexbase.GroupBase):
 	"""Describes an attribute of a SdgClass which is used on the definition side to model a reference from one Sdg to another Sdg on the value side."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._destSdg_child=ModelNone
 
 class SdgTailoring(complexbase.GroupBase):
 	"""Describes if the referenced Sdg may be attached to the current class."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._sdgClass_child=ModelNone
 
 class SecOcCryptoServiceMapping(complexbase.GroupBase):
 	"""This meta-class has the ability to represent a crypto service mapping for the Pdu-based communication via SecOC."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._authentication_child=ModelNone
@@ -13558,7 +12606,6 @@ class SecOcCryptoServiceMapping(complexbase.GroupBase):
 
 class SecOcDeployment(complexbase.GroupBase):
 	"""The meta-class represents the ability to define a deployment of the SecOc communication protocol configuration settings to crypto module entities."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._secOcJobMapping_children=[]
@@ -13567,21 +12614,18 @@ class SecOcJobMapping(complexbase.GroupBase):
 	"""This meta-class allows to map a SecOcJobRequirement to a concrete crypto job that will fulfill the JobRequirement.
 
 The crypto job represents a call to a specific routine that implements a crypto function and that uses a specific key and refers to a specific primitive as a formal representation of the crypto algorithm."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._secOcJobRequirement_child=ModelNone
 
 class SecOcJobRequirement(complexbase.GroupBase):
 	"""Requirements for the cryptographic job that need to be executed."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._secOcJobSemantic_child=ModelNone
 
 class SecOcSecureComProps(complexbase.GroupBase):
 	"""Configuration of AUTOSAR SecOC."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._authAlgorithm_child=ModelNone
@@ -13592,7 +12636,6 @@ class SecOcSecureComProps(complexbase.GroupBase):
 
 class SectionNamePrefix(complexbase.GroupBase):
 	"""A prefix to be used for generated code artifacts defining a memory section name in the source code of the using module or SWC."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._implementedIn_child=ModelNone
@@ -13600,18 +12643,15 @@ class SectionNamePrefix(complexbase.GroupBase):
 
 class SecureComProps(complexbase.GroupBase):
 	"""This meta-class defines a communication security protocol and its configuration settings."""
-	_references=defaultdict(list)
 
 class SecureComPropsSet(complexbase.GroupBase):
 	"""This meta-class represents the ability to aggregate a collection of SecureComProps.."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._secureComProps_children=[]
 
 class SecureCommunicationAuthenticationProps(complexbase.GroupBase):
 	"""Authentication properties used to configure SecuredIPdus."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._authAlgorithm_child=ModelNone
@@ -13619,11 +12659,9 @@ class SecureCommunicationAuthenticationProps(complexbase.GroupBase):
 
 class SecureCommunicationDeployment(complexbase.GroupBase):
 	"""The meta-class represents the ability to define a deployment of secure communication protocol configuration settings to crypto module entities."""
-	_references=defaultdict(list)
 
 class SecureCommunicationFreshnessProps(complexbase.GroupBase):
 	"""Freshness properties used to configure SecuredIPdus."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._freshnessCounterSyncAttempts_child=ModelNone
@@ -13657,7 +12695,6 @@ class SecureCommunicationProps(complexbase.GroupBase):
 
 class SecureCommunicationPropsSet(complexbase.GroupBase):
 	"""Collection of properties used to configure SecuredIPdus."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._authenticationProps_children=[]
@@ -13665,13 +12702,11 @@ class SecureCommunicationPropsSet(complexbase.GroupBase):
 
 class SecureOnBoardCommunicationNeeds(complexbase.GroupBase):
 	"""Specifies the need for the existence of the SecOc module on the respective ECU. This class currently contains no attributes. An instance of this class is used to find out which ports of a software-component deal with the administration of secure communication in order to group the request and response ports."""
-	_references=defaultdict(list)
 
 class SecuredIPdu(complexbase.GroupBase):
 	"""If useAsCryptographicPdu is not set or set to false this IPdu contains the payload of an Authentic IPdu supplemented by additional Authentication Information (Freshness Counter and an Authenticator).
 
 If useAsCryptographicPdu is set to true this IPdu contains the Authenticator for a payload that is transported in a separate message. The separate Authentic IPdu is described by the Pdu that is referenced with the payload reference from this SecuredIPdu."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._authenticationProps_child=ModelNone
@@ -13683,7 +12718,6 @@ If useAsCryptographicPdu is set to true this IPdu contains the Authenticator for
 
 class SecurityEventAggregationFilter(complexbase.GroupBase):
 	"""This meta-class represents the aggregation filter that aggregates all security events occurring within a configured time frame into one (i.e. the last reported) security event."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._contextDataSource_child=ModelNone
@@ -13697,7 +12731,6 @@ class SecurityEventContextData(complexbase.GroupBase):
 
 class SecurityEventContextMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to create an association between a collection of security events, an IdsM instance which handles the security events and the filter chains applicable to the security events."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._filterChain_children=[]
@@ -13706,35 +12739,30 @@ class SecurityEventContextMapping(complexbase.GroupBase):
 
 class SecurityEventContextMappingApplication(complexbase.GroupBase):
 	"""This meta-class represents the ability to associate a collection of security events with an IdsM instance and with the executional context of an application (e.g. name of SWC on CP or name of SWCL on AP)  in which this IdsM instance can receive reports for these security events."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._affectedApplication_child=ModelNone
 
 class SecurityEventContextMappingBswModule(complexbase.GroupBase):
 	"""This meta-class represents the ability to associate a collection of security events with an IdsM instance and with the executional context of a BSW module in which this IdsM instance can receive reports for these security events."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._affectedBswModule_child=ModelNone
 
 class SecurityEventContextMappingCommConnector(complexbase.GroupBase):
 	"""This meta-class represents the ability to associate a collection of security events with an IdsM instance and with the executional context related to a CommunicationConnector in which this IdsM instance can receive reports for these security events."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._commConnector_children=[]
 
 class SecurityEventContextMappingFunctionalCluster(complexbase.GroupBase):
 	"""This meta-class represents the ability to associate a collection of security events with an IdsM instance and with the executional context of a functional cluster in which this IdsM instance can receive reports for these security events."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._affectedFunctionalCluster_child=ModelNone
 
 class SecurityEventContextProps(complexbase.GroupBase):
 	"""This meta-class specifies the SecurityEventDefinition to be mapped to an IdsmInstance and adds mapping-dependent properties of this security event valid only for this specific mapping."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._contextData_children=[]
@@ -13747,7 +12775,6 @@ class SecurityEventContextProps(complexbase.GroupBase):
 
 class SecurityEventDefinition(complexbase.GroupBase):
 	"""This meta-class defines a security-related event as part of the intrusion detection system."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventSymbolName_child=ModelNone
@@ -13763,7 +12790,6 @@ class SecurityEventDefinitionRefConditional(complexbase.GroupBase):
 class SecurityEventFilterChain(complexbase.GroupBase):
 	"""This meta-class represents a configurable chain of filters used to qualify security events.
 The different filters of this filter chain are applied in the follow order: SecurityEventStateFilter, SecurityEventOneEveryNFilter, SecurityEventAggregationFilter, SecurityEventThresholdFilter."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._aggregation_child=ModelNone
@@ -13780,7 +12806,6 @@ class SecurityEventFilterChainRefConditional(complexbase.GroupBase):
 
 class SecurityEventMapping(complexbase.GroupBase):
 	"""This meta-class represents a reportable instance of a security event."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._id_child=ModelNone
@@ -13789,18 +12814,15 @@ class SecurityEventMapping(complexbase.GroupBase):
 
 class SecurityEventOneEveryNFilter(complexbase.GroupBase):
 	"""This meta-class represents the configuration of a sampling (i.e. every n-th event is sampled) filter for security events."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._n_child=ModelNone
 
 class SecurityEventReportInterface(complexbase.GroupBase):
 	"""This meta-class provides the ability to define a PortInterface for the reporting of security events in the context of the intrusion detection system."""
-	_references=defaultdict(list)
 
 class SecurityEventReportToSecurityEventDefinitionMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to map a PortPrototype for reporting a security event to the actual security event that shall be reported by this PortPrototype."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._reportedSecurityEvent_child=ModelNone
@@ -13808,7 +12830,6 @@ class SecurityEventReportToSecurityEventDefinitionMapping(complexbase.GroupBase)
 
 class SecurityEventStateFilter(complexbase.GroupBase):
 	"""This meta-class represents the configuration of a state filter for security events. The referenced states represent a block list, i.e. the security events are dropped if the referenced state is the active state in the relevant state machine (which depends on whether the IdsM instance runs on the Classic or the Adaptive Platform)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._blockIfStateActiveAp_children=[]
@@ -13816,7 +12837,6 @@ class SecurityEventStateFilter(complexbase.GroupBase):
 
 class SecurityEventThresholdFilter(complexbase.GroupBase):
 	"""This meta-class represents the threshold filter that drops (repeatedly at each beginning of a configurable time interval) a configurable number of security events . All subsequently arriving security events (within the configured time interval) pass the filter."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._intervalLength_child=ModelNone
@@ -13923,7 +12943,6 @@ class SenderReceiverCompositeElementToSignalMapping(complexbase.GroupBase):
 
 class SenderReceiverInterface(complexbase.GroupBase):
 	"""A sender/receiver interface declares a number of data elements to be sent and received."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataElement_children=[]
@@ -13949,7 +12968,6 @@ class SenderReceiverToSignalMapping(complexbase.GroupBase):
 
 class SensorActuatorSwComponentType(complexbase.GroupBase):
 	"""The SensorActuatorSwComponentType introduces the possibility to link from the software representation of a sensor/actuator to its hardware description provided by the ECU Resource Template."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._sensorActuator_child=ModelNone
@@ -13974,7 +12992,6 @@ class SerializationTechnology(complexbase.GroupBase):
 	"""<font color=\"#0f0f0f\">This element is deprecated and will be removed in future. This information is replaced by the TransformationTechnology element.</font>
 <font color=\"#0f0f0f\">
 </font><font color=\"#0f0f0f\">Old description: Identifies the used serialization technology. The corresponding serialization plugin has to be provided on each affected ECU by the integrator. </font>"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._protocol_child=ModelNone
@@ -13982,7 +12999,6 @@ class SerializationTechnology(complexbase.GroupBase):
 
 class ServerCallPoint(complexbase.GroupBase):
 	"""If a RunnableEntity owns a ServerCallPoint it is entitled to invoke a particular ClientServerOperation of a specific RPortPrototype of the corresponding AtomicSwComponentType"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._operation_child=ModelNone
@@ -14019,28 +13035,24 @@ class ServiceDiscoveryConfiguration(complexbase.GroupBase):
 
 class ServiceEventDeployment(complexbase.GroupBase):
 	"""This abstract meta-class represents the ability to specify a deployment of an Event to a middleware transport layer."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._event_child=ModelNone
 
 class ServiceFieldDeployment(complexbase.GroupBase):
 	"""This abstract meta-class represents the ability to specify a deployment of a Field to a middleware transport layer."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._field_child=ModelNone
 
 class ServiceInstanceCollectionSet(complexbase.GroupBase):
 	"""Collection of ServiceInstances"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._serviceInstance_children=[]
 
 class ServiceInstanceToMachineMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to map one or several AdaptivePlatformServiceInstances to a CommunicationConnector of a Machine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._communicationConnector_child=ModelNone
@@ -14053,7 +13065,6 @@ class ServiceInstanceToPortPrototypeMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to assign a transport layer dependent ServiceInstance to a PortPrototype. 
 
 With this mapping it is possible to define how specific PortPrototypes are represented in the middleware in terms of service configuration."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._enablesLogTrace_child=ModelNone
@@ -14064,7 +13075,6 @@ With this mapping it is possible to define how specific PortPrototypes are repre
 
 class ServiceInstanceToSignalMapping(complexbase.GroupBase):
 	"""This meta-class is defined for a specific ServiceInstance and contains the mappings of elements of a ServiceInterface for which the ServiceInstance is defined  to individual ISignalTriggerings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventElementMapping_children=[]
@@ -14074,18 +13084,15 @@ class ServiceInstanceToSignalMapping(complexbase.GroupBase):
 
 class ServiceInstanceToSignalMappingSet(complexbase.GroupBase):
 	"""This meta-class represents a list of mappings of ServiceInstances to ISignalTriggerings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._serviceInstanceToSignalMapping_children=[]
 
 class ServiceInstanceToSwClusterDesignPortPrototypeMapping(complexbase.GroupBase):
 	"""This abstract meta-class represents the ability to assign a transport-layer-dependent ServiceInstance to a PortPrototype in the context of the SoftwareClusterDesign. With this mapping it is possible to define the list of provided and required AdaptivePlatformServiceInstances in the scope of the SoftwareClusterDesign."""
-	_references=defaultdict(list)
 
 class ServiceInterface(complexbase.GroupBase):
 	"""This represents the ability to define a PortInterface that consists of a heterogeneous collection of methods, events and fields."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._majorVersion_child=ModelNone
@@ -14096,7 +13103,6 @@ class ServiceInterface(complexbase.GroupBase):
 
 class ServiceInterfaceDeployment(complexbase.GroupBase):
 	"""Middleware transport layer specific configuration settings for the ServiceInterface and all contained ServiceInterface elements."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventDeployment_children=[]
@@ -14106,11 +13112,9 @@ class ServiceInterfaceDeployment(complexbase.GroupBase):
 
 class ServiceInterfaceElementMapping(complexbase.GroupBase):
 	"""This abstract meta-class acts as base class for the mapping of specific elements of a ServiceInterface."""
-	_references=defaultdict(list)
 
 class ServiceInterfaceElementSecureComConfig(complexbase.GroupBase):
 	"""This element allows to secure the communication of the referenced ServiceInterface element."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataId_child=ModelNone
@@ -14126,7 +13130,6 @@ class ServiceInterfaceElementSecureComConfig(complexbase.GroupBase):
 
 class ServiceInterfaceEventMapping(complexbase.GroupBase):
 	"""This meta-class allows to define a mapping between events of ServiceInterfaces that are mapped to each other by the ServiceInterfaceMapping."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._sourceEvent_child=ModelNone
@@ -14134,7 +13137,6 @@ class ServiceInterfaceEventMapping(complexbase.GroupBase):
 
 class ServiceInterfaceFieldMapping(complexbase.GroupBase):
 	"""This meta-class allows to define a mapping between fields of ServiceInterfaces that are mapped to each other by the ServiceInterfaceMapping."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._sourceField_child=ModelNone
@@ -14142,7 +13144,6 @@ class ServiceInterfaceFieldMapping(complexbase.GroupBase):
 
 class ServiceInterfaceMapping(complexbase.GroupBase):
 	"""Specifies one ServiceInterfaceMapping that allows to define that a ServiceInterface is composite of several other ServiceInterfaces."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._compositeServiceInterface_child=ModelNone
@@ -14150,7 +13151,6 @@ class ServiceInterfaceMapping(complexbase.GroupBase):
 
 class ServiceInterfaceMappingSet(complexbase.GroupBase):
 	"""This meta-class represents the ability to aggregate a collection of ServiceInterfaceElementMappings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._elementMapping_children=[]
@@ -14158,7 +13158,6 @@ class ServiceInterfaceMappingSet(complexbase.GroupBase):
 
 class ServiceInterfaceMethodMapping(complexbase.GroupBase):
 	"""This meta-class allows to define a mapping between methods of ServiceInterfaces that are mapped to each other by the ServiceInterfaceMapping."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._sourceMethod_child=ModelNone
@@ -14166,21 +13165,18 @@ class ServiceInterfaceMethodMapping(complexbase.GroupBase):
 
 class ServiceInterfacePedigree(complexbase.GroupBase):
 	"""Collection of ServiceInterfaces that belong to the same versioning."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._serviceInterface_children=[]
 
 class ServiceMethodDeployment(complexbase.GroupBase):
 	"""This abstract meta-class represents the ability to specify a deployment of a Method to a middleware transport layer."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._method_child=ModelNone
 
 class ServiceNeeds(complexbase.GroupBase):
 	"""This expresses the abstract needs that a Software Component or Basic Software Module has on the configuration of an AUTOSAR Service to which it will be connected. \"Abstract needs\" means that the model abstracts from the Configuration Parameters of the underlying Basic Software."""
-	_references=defaultdict(list)
 
 class ServiceProxySwComponentType(complexbase.GroupBase):
 	"""This class provides the ability to express a software-component which provides access to an internal service for remote ECUs. It acts as a proxy for the service providing access to the service.
@@ -14192,15 +13188,12 @@ Apart from the semantics, a ServiceProxySwComponentType has these specific prope
 * Exactly one additional instance of it will be created in the ECU-Extract per ECU to which the prototype has been mapped.
 * For remote communication, it can have only R-Ports with sender-receiver interfaces and 1:n semantics.
 * There shall be no connectors between two prototypes of any ServiceProxySwComponentType."""
-	_references=defaultdict(list)
 
 class ServiceSwComponentType(complexbase.GroupBase):
 	"""ServiceSwComponentType is used for configuring services for a given ECU. Instances of this class are only to be created in ECU Configuration phase for the specific purpose of the service configuration."""
-	_references=defaultdict(list)
 
 class ServiceTiming(complexbase.GroupBase):
 	"""This meta-class represents the timing view for one or more service instances."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._serviceInstance_children=[]
@@ -14214,7 +13207,6 @@ class ShortNameFragment(complexbase.GroupBase):
 
 class SignalBasedEventElementToISignalTriggeringMapping(complexbase.GroupBase):
 	"""This meta-class defines the mapping of a ServiceInterface event or an element that is defined inside of the event in case that the datatype is composite to an ISignalTriggering."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataPrototypeInServiceInterfaceRef_child=ModelNone
@@ -14226,7 +13218,6 @@ class SignalBasedFieldToISignalTriggeringMapping(complexbase.GroupBase):
 	"""This meta-class defines the mapping of a ServiceInterface field to ISignalTriggerings that represent the notifier elements, the getter call and response, the setter call and response on a signal-based communication channel. 
 
 ."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataPrototypeInServiceInterfaceRef_child=ModelNone
@@ -14240,7 +13231,6 @@ class SignalBasedFieldToISignalTriggeringMapping(complexbase.GroupBase):
 
 class SignalBasedMethodToISignalTriggeringMapping(complexbase.GroupBase):
 	"""This meta-class defines the mapping of a ServiceInterface method to a ISignalTriggering."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._callSignalTriggering_child=ModelNone
@@ -14273,7 +13263,6 @@ class SignalPathConstraint(complexbase.GroupBase):
 
 class SignalServiceTranslationElementProps(complexbase.GroupBase):
 	"""Defined translation properties for individual mapped elements."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._element_child=[]
@@ -14282,7 +13271,6 @@ class SignalServiceTranslationElementProps(complexbase.GroupBase):
 
 class SignalServiceTranslationEventProps(complexbase.GroupBase):
 	"""This element allows to define the properties which are applicable for the signal-service-translation event."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._elementProps_children=[]
@@ -14293,7 +13281,6 @@ class SignalServiceTranslationEventProps(complexbase.GroupBase):
 
 class SignalServiceTranslationProps(complexbase.GroupBase):
 	"""This element allows to define the properties which are applicable for the signal-service-translation service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._controlConsumedEventGroup_children=[]
@@ -14304,14 +13291,12 @@ class SignalServiceTranslationProps(complexbase.GroupBase):
 
 class SignalServiceTranslationPropsSet(complexbase.GroupBase):
 	"""Collection of SignalServiceTranslationProps."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._signalServiceTranslationProps_children=[]
 
 class SimulatedExecutionTime(complexbase.GroupBase):
 	"""Specifies the ExecutionTime which has been gathered using simulation means."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._maximumExecutionTime_child=ModelNone
@@ -14327,7 +13312,6 @@ class SingleLanguageReferrable(complexbase.GroupBase):
 Specializations of this class only occur as inline elements in one particular language. Therefore they aggregate
 
 But they are not considered to contribute substantially to the overall structure of an AUTOSAR description. In particular it does not contain other Referrables."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._longName1_child=ModelNone
@@ -14356,14 +13340,12 @@ class SoAdConfig(complexbase.GroupBase):
 
 class SoAdRoutingGroup(complexbase.GroupBase):
 	"""Routing of Pdus in the SoAd can be activated or deactivated. The ShortName of this element shall contain the RoutingGroupId."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventGroupControlType_child=ModelNone
 
 class SoConIPduIdentifier(complexbase.GroupBase):
 	"""Identification of Pdu content on a socket connection. This Identifier is required in case that multiple Pdus are transmitted over the same socket connection."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._headerId_child=ModelNone
@@ -14381,7 +13363,6 @@ class SoConIPduIdentifierRefConditional(complexbase.GroupBase):
 
 class SocketAddress(complexbase.GroupBase):
 	"""This meta-class represents a socket address towards the rest of the meta-model. The actual semantics of the represented socket address, however, is contributed by aggregation of an ApplicationEndpoint."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._allowedIPv6ExtHeaders_child=ModelNone
@@ -14434,7 +13415,6 @@ class SocketConnection(complexbase.GroupBase):
 
 class SocketConnectionBundle(complexbase.GroupBase):
 	"""This elements groups SocketConnections, i.e. specifies socket connections belonging to the bundle and describes properties which are common for all socket connections in the bundle."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bundledConnection_children=[]
@@ -14460,14 +13440,12 @@ class SocketConnectionIpduIdentifier(complexbase.GroupBase):
 
 class SocketConnectionIpduIdentifierSet(complexbase.GroupBase):
 	"""Collection of PduIdentifiers used for transmission over a Socket Connection with the header option."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._iPduIdentifier_children=[]
 
 class SoftwareCluster(complexbase.GroupBase):
 	"""This meta-class represents the ability to define an uploadable software-package, i.e. the SoftwareCluster shall contain all software and configuration for a given purpose."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._claimedFunctionGroup_children=[]
@@ -14510,7 +13488,6 @@ class SoftwareClusterDependencyFormulaPart(complexbase.GroupBase):
 
 class SoftwareClusterDesign(complexbase.GroupBase):
 	"""This meta-class represents the ability for the OEM to design the grouping of software uploadable to a specific target Machine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._containedProcess_children=[]
@@ -14545,7 +13522,6 @@ class SoftwareContext(complexbase.GroupBase):
 
 class SoftwarePackage(complexbase.GroupBase):
 	"""This meta-class represents the ability to formalize the content of a software package."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._actionType_child=ModelNone
@@ -14564,7 +13540,6 @@ class SoftwarePackage(complexbase.GroupBase):
 
 class SoftwarePackageStep(complexbase.GroupBase):
 	"""This meta-class represents the configuration of an activation step in the context of software package activation."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._activationSwitch_child=ModelNone
@@ -14589,7 +13564,6 @@ class SomeipCollectionProps(complexbase.GroupBase):
 
 class SomeipDataPrototypeTransformationProps(complexbase.GroupBase):
 	"""This meta-class represents the ability to define data transformation props specifically for a SOME/IP serialization for a given DataPrototype."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataPrototype_children=[]
@@ -14598,7 +13572,6 @@ class SomeipDataPrototypeTransformationProps(complexbase.GroupBase):
 
 class SomeipEventDeployment(complexbase.GroupBase):
 	"""SOME/IP configuration settings for an Event."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventId_child=ModelNone
@@ -14609,7 +13582,6 @@ class SomeipEventDeployment(complexbase.GroupBase):
 
 class SomeipEventGroup(complexbase.GroupBase):
 	"""Grouping of events and notification events inside a ServiceInterface in order to allow subscriptions."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventGroupId_child=ModelNone
@@ -14624,7 +13596,6 @@ class SomeipEventProps(complexbase.GroupBase):
 
 class SomeipFieldDeployment(complexbase.GroupBase):
 	"""SOME/IP configuration settings for a Field."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._get_child=ModelNone
@@ -14633,7 +13604,6 @@ class SomeipFieldDeployment(complexbase.GroupBase):
 
 class SomeipMethodDeployment(complexbase.GroupBase):
 	"""SOME/IP configuration settings for a Method."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._maximumSegmentLengthRequest_child=ModelNone
@@ -14652,7 +13622,6 @@ class SomeipMethodProps(complexbase.GroupBase):
 
 class SomeipProvidedEventGroup(complexbase.GroupBase):
 	"""The meta-class represents the ability to configure ServiceInstance related communication settings on the provided side for each EventGroup separately."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventGroup_child=ModelNone
@@ -14664,7 +13633,6 @@ class SomeipProvidedEventGroup(complexbase.GroupBase):
 
 class SomeipRequiredEventGroup(complexbase.GroupBase):
 	"""The meta-class represents the ability to configure ServiceInstance related communication settings on the required side for each EventGroup separately."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventGroup_child=ModelNone
@@ -14672,7 +13640,6 @@ class SomeipRequiredEventGroup(complexbase.GroupBase):
 
 class SomeipSdClientEventGroupTimingConfig(complexbase.GroupBase):
 	"""This meta-class is used to specify configuration related to service discovery in the context of an event group on SOME/IP."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requestResponseDelay_child=ModelNone
@@ -14689,7 +13656,6 @@ class SomeipSdClientEventGroupTimingConfigRefConditional(complexbase.GroupBase):
 
 class SomeipSdClientServiceInstanceConfig(complexbase.GroupBase):
 	"""Client specific settings that are relevant for the configuration of SOME/IP Service-Discovery."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._initialFindBehavior_child=ModelNone
@@ -14704,7 +13670,6 @@ class SomeipSdClientServiceInstanceConfigRefConditional(complexbase.GroupBase):
 
 class SomeipSdServerEventGroupTimingConfig(complexbase.GroupBase):
 	"""EventGroup specific timing configuration settings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._requestResponseDelay_child=ModelNone
@@ -14718,7 +13683,6 @@ class SomeipSdServerEventGroupTimingConfigRefConditional(complexbase.GroupBase):
 
 class SomeipSdServerServiceInstanceConfig(complexbase.GroupBase):
 	"""Server specific settings that are relevant for the configuration of SOME/IP Service-Discovery."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._initialOfferBehavior_child=ModelNone
@@ -14744,7 +13708,6 @@ class SomeipServiceDiscovery(complexbase.GroupBase):
 
 class SomeipServiceInstanceToMachineMapping(complexbase.GroupBase):
 	"""This meta-class allows to map SomeipServiceInstances to a CommunicationConnector of a Machine. In this step the network configuration (IP Address, Transport Protocol, Port Number) for the ServiceInstance is defined."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tcpPort_child=ModelNone
@@ -14753,7 +13716,6 @@ class SomeipServiceInstanceToMachineMapping(complexbase.GroupBase):
 
 class SomeipServiceInterfaceDeployment(complexbase.GroupBase):
 	"""SOME/IP configuration settings for a ServiceInterface."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventGroup_children=[]
@@ -14769,7 +13731,6 @@ class SomeipServiceVersion(complexbase.GroupBase):
 
 class SomeipTpChannel(complexbase.GroupBase):
 	"""This element is used to assign properties to SomeipTpConnections that are referencing this SomeipTpChannel."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._rxTimeoutTime_child=ModelNone
@@ -14777,7 +13738,6 @@ class SomeipTpChannel(complexbase.GroupBase):
 
 class SomeipTpConfig(complexbase.GroupBase):
 	"""This element defines exactly one SOME/IP TP Configuration."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tpChannel_children=[]
@@ -14830,7 +13790,6 @@ class SOMEIPTransformationISignalPropsContent(complexbase.GroupBase):
 
 class SOMEIPTransformationProps(complexbase.GroupBase):
 	"""The class SOMEIPTransformationProps specifies SOME/IP specific configuration properties."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._alignment_child=ModelNone
@@ -14841,14 +13800,12 @@ class SOMEIPTransformationProps(complexbase.GroupBase):
 
 class SpecElementReference(complexbase.GroupBase):
 	"""This is a reference to a specification element in the Autosar standard."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._alternativeName_child=ModelNone
 
 class SpecElementScope(complexbase.GroupBase):
 	"""This class defines if a specification element is relevant within the context of this data exchange point."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._inScope_child=ModelNone
@@ -14857,7 +13814,6 @@ class SpecificationDocumentScope(complexbase.GroupBase):
 	"""Represents a standardized or custom specification document such as Software Component Template, Main Requirements, Specification of Communication, etc.
 
 Autosar specifications are referenced via their title."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._customDocumentation_child=ModelNone
@@ -14871,7 +13827,6 @@ class SpecificationScope(complexbase.GroupBase):
 
 class SporadicEventTriggering(complexbase.GroupBase):
 	"""The SporadicEventTriggering describes the behavior of an event which occurs occasionally or singly."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._minimumInterArrivalTime_child=ModelNone
@@ -14881,7 +13836,6 @@ class SporadicEventTriggering(complexbase.GroupBase):
 
 class StackUsage(complexbase.GroupBase):
 	"""Describes the stack memory usage of a software."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._executableEntity_child=ModelNone
@@ -14892,7 +13846,6 @@ class StackUsage(complexbase.GroupBase):
 
 class StartupConfig(complexbase.GroupBase):
 	"""This meta-class represents a reusable startup configuration for processes.."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._environmentVariable_children=[]
@@ -14905,7 +13858,6 @@ class StartupConfig(complexbase.GroupBase):
 
 class StartupConfigSet(complexbase.GroupBase):
 	"""Collection of reusable startup configurations for processes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._startupConfig_children=[]
@@ -14929,7 +13881,6 @@ class StaticPart(complexbase.GroupBase):
 
 class StaticSocketConnection(complexbase.GroupBase):
 	"""Definition of static SocketConnection between the Socket that is defined by the aggregating SocketAddress and the remoteAddress."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._iPduIdentifier_children=[]
@@ -14939,7 +13890,6 @@ class StaticSocketConnection(complexbase.GroupBase):
 
 class Std(complexbase.GroupBase):
 	"""This represents a reference to external standards."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._subtitle_child=ModelNone
@@ -14950,13 +13900,11 @@ class Std(complexbase.GroupBase):
 
 class StdCppImplementationDataType(complexbase.GroupBase):
 	"""This meta-class represents the way to specify a data type definition that is taken as the basis for a C++ language binding to a C++ Standard Library feature."""
-	_references=defaultdict(list)
 
 class StructuredReq(complexbase.GroupBase):
 	"""This represents a structured requirement. This is intended for a case where specific requirements for features are collected.
 
 Note that this can be rendered as a labeled list."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._date_child=ModelNone
@@ -14990,7 +13938,6 @@ class SubElementRef(complexbase.GroupBase):
 
 class SupervisedEntityCheckpointNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs on the configuration of the Watchdog Manager to support a Checkpoint for a Supervised Entity."""
-	_references=defaultdict(list)
 
 class SupervisedEntityCheckpointNeedsRefConditional(complexbase.GroupBase):
 	"""This element was generated/modified due to an atpVariation stereotype."""
@@ -15001,7 +13948,6 @@ class SupervisedEntityCheckpointNeedsRefConditional(complexbase.GroupBase):
 
 class SupervisedEntityNeeds(complexbase.GroupBase):
 	"""Specifies the abstract needs on the configuration of the Watchdog Manager for one specific Supervised Entity."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._activateAtStart_child=ModelNone
@@ -15014,7 +13960,6 @@ class SupervisedEntityNeeds(complexbase.GroupBase):
 
 class SupervisionCheckpoint(complexbase.GroupBase):
 	"""This element contains an instance reference to a RPortPrototype representing a checkpoint for Platform Health Management."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._checkpointId_child=ModelNone
@@ -15023,7 +13968,6 @@ class SupervisionCheckpoint(complexbase.GroupBase):
 
 class SwAddrMethod(complexbase.GroupBase):
 	"""Used to assign a common addressing method, e.g. common memory section, to data or code objects. These objects could actually live in different modules or components."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._memoryAllocationKeywordPolicy_child=ModelNone
@@ -15080,7 +14024,6 @@ class SwAxisType(complexbase.GroupBase):
 	"""This meta-class represents a specific axis calculation strategy. No formal specification is given, due to the fact that it is possible to use arbitrary algorithms for calculating axis-points. 
 
 Instead, the algorithm is described verbally but the parameters are specified formally with respect to their names and constraints. As a result, SwAxisType mainly reserves appropriate keywords."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._swGenericAxisDesc_child=ModelNone
@@ -15088,7 +14031,6 @@ Instead, the algorithm is described verbally but the parameters are specified fo
 
 class SwBaseType(complexbase.GroupBase):
 	"""This meta-class represents a base type used within ECU software."""
-	_references=defaultdict(list)
 
 class SwBitRepresentation(complexbase.GroupBase):
 	"""Description of the structure of a bit variable: Comprises of the bitPosition in a memory object (e.g. swHostVariable, which stands parallel to swBitRepresentation) and the numberOfBits . In this way, interrelated memory areas can be described. Non-related memory areas are not supported."""
@@ -15145,7 +14087,6 @@ class SwComponentDocumentation(complexbase.GroupBase):
 
 class SwComponentPrototype(complexbase.GroupBase):
 	"""Role of a software component within a composition."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._type_child=ModelNone
@@ -15160,7 +14101,6 @@ class SwComponentPrototypeAssignment(complexbase.GroupBase):
 
 class SwComponentType(complexbase.GroupBase):
 	"""Base class for AUTOSAR software components."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._swComponentDocumentation_children=[]
@@ -15171,7 +14111,6 @@ class SwComponentType(complexbase.GroupBase):
 
 class SwConnector(complexbase.GroupBase):
 	"""The base class for connectors between ports. Connectors have to be identifiable to allow references from the system constraint template."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._mapping_child=ModelNone
@@ -15270,7 +14209,6 @@ class SwGenericAxisParamType(complexbase.GroupBase):
 * Textual description (desc), as a formal description is not of any use, due to the large variety of possibilities.
 
 * If this parameter contains structures, these can be simulated through the recursive use of SwGenericAxisParamTypes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataConstr_child=ModelNone
@@ -15287,7 +14225,6 @@ The attributes of this element describe the category and the detailed properties
 
 class SwRecordLayout(complexbase.GroupBase):
 	"""Defines how the data objects (variables, calibration parameters etc.) are to be stored in the ECU memory. As an example, this definition specifies the sequence of axis points in the ECU memory. Iterations through axis values are stored within the sub-elements swRecordLayoutGroup."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._swRecordLayoutGroup_child=ModelNone
@@ -15333,7 +14270,6 @@ class SwServiceArg(complexbase.GroupBase):
 	"""Specifies the properties of a data object exchanged during the call of an SwService, e.g. an argument or a return value.
 
 The SwServiceArg can also be used in the argument list of a C-macro. For this purpose the category shall be set to \"MACRO\". A reference to implementationDataType can optional be added if the actual argument has an implementationDataType."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._direction_child=ModelNone
@@ -15346,7 +14282,6 @@ class SwSystemconst(complexbase.GroupBase):
 select a particular variation point. In particular a system constant serves as an operand of the binding function (swSyscond) in a Variation point.
 
 Note that the binding process can only happen  if a value was assigned to to the referenced system constants."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._swDataDefProps_child=ModelNone
@@ -15368,7 +14303,6 @@ class SwSystemconstValue(complexbase.GroupBase):
 
 class SwSystemconstantValueSet(complexbase.GroupBase):
 	"""This meta-class represents the ability to specify a set of system constant values."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._swSystemconstantValue_children=[]
@@ -15414,7 +14348,6 @@ class SwVariableRefProxy(complexbase.GroupBase):
 
 class SwcBswMapping(complexbase.GroupBase):
 	"""Maps an SwcInternalBehavior to an BswInternalBehavior. This is required to coordinate the API generation and the scheduling for AUTOSAR Service Components, ECU Abstraction Components and Complex Driver Components by the RTE and the BSW scheduling mechanisms."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bswBehavior_child=ModelNone
@@ -15457,7 +14390,6 @@ class SwcExclusiveAreaPolicy(complexbase.GroupBase):
 
 class SwcImplementation(complexbase.GroupBase):
 	"""This meta-class represents a specialization of the general Implementation meta-class with respect to the usage in application software."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._behavior_child=ModelNone
@@ -15466,7 +14398,6 @@ class SwcImplementation(complexbase.GroupBase):
 
 class SwcInternalBehavior(complexbase.GroupBase):
 	"""The SwcInternalBehavior of an AtomicSwComponentType describes the relevant aspects of the software-component with respect to the RTE, i.e. the RunnableEntities and the RTEEvents they respond to."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._arTypedPerInstanceMemory_children=[]
@@ -15490,14 +14421,12 @@ class SwcInternalBehavior(complexbase.GroupBase):
 
 class SwcModeManagerErrorEvent(complexbase.GroupBase):
 	"""This represents the ability to react on errors occurring during mode handling."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._modeGroup_child=ModelNone
 
 class SwcModeSwitchEvent(complexbase.GroupBase):
 	"""This event is raised upon a received mode change."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._activation_child=ModelNone
@@ -15505,7 +14434,6 @@ class SwcModeSwitchEvent(complexbase.GroupBase):
 
 class SwcServiceDependency(complexbase.GroupBase):
 	"""Specialization of ServiceDependency in the context of an SwcInternalBehavior. It allows to associate ports, port groups and (in special cases) data defined for an atomic software component  to a given ServiceNeeds element."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._assignedData_children=[]
@@ -15547,7 +14475,6 @@ class SwcTiming(complexbase.GroupBase):
 	"""The SwcTiming is used to describe the timing of an atomic software component.
 
 TimingDescriptions aggregated by SwcTiming are restricted to event chains referring to events which are derived from the classes TDEventVfb and TDEventSwcInternalBehavior."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._behavior_child=ModelNone
@@ -15555,7 +14482,6 @@ TimingDescriptions aggregated by SwcTiming are restricted to event chains referr
 
 class SwcToApplicationPartitionMapping(complexbase.GroupBase):
 	"""Allows to map a given SwComponentPrototype to a formally defined partition at a point in time when the corresponding EcuInstance is not yet known or defined."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._applicationPartition_child=ModelNone
@@ -15564,7 +14490,6 @@ class SwcToApplicationPartitionMapping(complexbase.GroupBase):
 
 class SwcToEcuMapping(complexbase.GroupBase):
 	"""Map software components to a specific ECU Instance and optionally to a processing unit and to an EcuPartition. For each combination of ECUInstance and the optional ProcessingUnit and the optional EcuPartition and the optional SensorActuator only one SwcToEcuMapping shall be used."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._component_children=[]
@@ -15584,7 +14509,6 @@ class SwcToEcuMappingConstraint(complexbase.GroupBase):
 
 class SwcToImplMapping(complexbase.GroupBase):
 	"""Map instances of an AtomicSwComponentType to a specific Implementation."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._componentImplementation_child=ModelNone
@@ -15620,19 +14544,15 @@ This meta-class represents the ability to attach with the symbol attribute a sym
 If applied to Adaptive Platform:
 This meta-class represents the ability to contribute a part of a namespace.
 @END_RESTRICT_TO_STANDARD!"""
-	_references=defaultdict(list)
 
 class SymbolicNameProps(complexbase.GroupBase):
 	"""This meta-class can be taken to contribute to the creation of symbolic name values."""
-	_references=defaultdict(list)
 
 class SyncTimeBaseMgrUserNeeds(complexbase.GroupBase):
 	"""Specifies the needs on the configuration of the Synchronized Time-base Manager for one time-base. This class currently contains no attributes. An instance of this class is used to find out which ports of a software-component belong to this time-base in order to group the request and response ports of the same time-base. The actual time-base value is stored in the PortDefinedArgumentValue of the respective port specification."""
-	_references=defaultdict(list)
 
 class SynchronizationPointConstraint(complexbase.GroupBase):
 	"""This constraint is used to specify a synchronization point either between groups of executable entities or individual executable entities referenced via their corresponding RTE or BSW events."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._sourceEec_children=[]
@@ -15654,7 +14574,6 @@ In case of imposing a synchronization timing constraint on events the following 
 1) [eventOccurrenceKind=singleOccurrence] Any of the events shall occur only once in the given time interval.
 
 2) [eventOccurrenceKind=multipleOccurrences] Any of the events may occur more than once in the given time interval. In other words multiple occurrences of an event within the given time interval are permitted."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._eventOccurrenceKind_child=ModelNone
@@ -15665,18 +14584,15 @@ In case of imposing a synchronization timing constraint on events the following 
 
 class SynchronizedTimeBaseConsumer(complexbase.GroupBase):
 	"""This meta-class represents a Synchronized Time Base Consumer."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._networkTimeConsumer_child=ModelNone
 
 class SynchronizedTimeBaseConsumerInterface(complexbase.GroupBase):
 	"""This meta-class provides the ability to define a PortInterface for the interaction with a Time Synchronization Consumer."""
-	_references=defaultdict(list)
 
 class SynchronizedTimeBaseProvider(complexbase.GroupBase):
 	"""This meta-class represents a Synchronized Time Base Provider."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._networkTimeProvider_child=ModelNone
@@ -15684,14 +14600,12 @@ class SynchronizedTimeBaseProvider(complexbase.GroupBase):
 
 class SynchronizedTimeBaseProviderInterface(complexbase.GroupBase):
 	"""This meta-class provides the ability to define a PortInterface for the interaction with a Time Synchronization Provider."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._timeBaseKind_child=ModelNone
 
 class SynchronousServerCallPoint(complexbase.GroupBase):
 	"""This means that the RunnableEntity is supposed to perform a  blocking wait for a response from the server."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._calledFromWithinExclusiveArea_child=ModelNone
@@ -15711,7 +14625,6 @@ The top level element of the System Description.
 @RESTRICT_TO_STANDARD:FO!
 The top level element of the Abstract Platform System Description.
 @END_RESTRICT_TO_STANDARD!"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._systemDocumentation_children=[]
@@ -15736,7 +14649,6 @@ The system mapping aggregates all mapping aspects (mapping of SW components to E
 @RESTRICT_TO_STANDARD:AP!
 The system mapping aggregates all mapping aspects that are relevant in the System Description.
 @END_RESTRICT_TO_STANDARD!"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._applicationPartitionToEcuPartitionMapping_children=[]
@@ -15760,14 +14672,12 @@ The system mapping aggregates all mapping aspects that are relevant in the Syste
 
 class SystemMemoryUsage(complexbase.GroupBase):
 	"""Describes the system memory (i.e. kernel space) consumption."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._memoryConsumption_child=ModelNone
 
 class SystemSignal(complexbase.GroupBase):
 	"""The system signal represents the communication system's view of data exchanged between SW components which reside on different ECUs. The system signals allow to represent this communication in a flattened structure, with exactly one system signal defined for each data element prototype sent and received by connected SW component instances."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dynamicLength_child=ModelNone
@@ -15777,7 +14687,6 @@ class SystemSignalGroup(complexbase.GroupBase):
 	"""A signal group refers to a set of signals that shall always be kept together. A signal group is used to guarantee the atomic transfer of AUTOSAR composite data types.  
 
 The SystemSignalGroup defines a signal grouping on VFB level. On cluster level the Signal grouping is described by the ISignalGroup element."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._systemSignal_children=[]
@@ -15787,7 +14696,6 @@ class SystemTiming(complexbase.GroupBase):
 	"""A model element used to refine timing descriptions and constraints (from a VfbTiming) at System level, utilizing information about topology, software deployment, and signal mapping described in the System Template.
 
 TimingDescriptions aggregated by SystemTiming are restricted to events which are derived from the class TDEventVfb, TDEventSwcInternalBehavior and TDEventCom."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._system_child=ModelNone
@@ -15853,14 +14761,12 @@ class TcpIpIcmpv6Props(complexbase.GroupBase):
 
 class TcpOptionFilterList(complexbase.GroupBase):
 	"""White list for the filtering of TCP options."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._allowedTcpOption_children=[]
 
 class TcpOptionFilterSet(complexbase.GroupBase):
 	"""Set of TcpOptionFilterLists."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tcpOptionFilterList_children=[]
@@ -15905,7 +14811,6 @@ class TcpUdpConfig(complexbase.GroupBase):
 
 class TDCpSoftwareClusterMapping(complexbase.GroupBase):
 	"""This is used to specify a mapping between a software cluster that provides temporal and dynamic resources and the software clusters that need these resources."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._provider_child=ModelNone
@@ -15915,7 +14820,6 @@ class TDCpSoftwareClusterMapping(complexbase.GroupBase):
 
 class TDCpSoftwareClusterMappingSet(complexbase.GroupBase):
 	"""This is used to gather of classic platform software cluster mappings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tdCpSoftwareClusterResourceToTdMapping_children=[]
@@ -15923,7 +14827,6 @@ class TDCpSoftwareClusterMappingSet(complexbase.GroupBase):
 
 class TDCpSoftwareClusterResourceMapping(complexbase.GroupBase):
 	"""This is used to assign an unequivocal global resource identification to a temporal and dynamic resource."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._resource_child=ModelNone
@@ -15932,14 +14835,12 @@ class TDCpSoftwareClusterResourceMapping(complexbase.GroupBase):
 
 class TDEventBsw(complexbase.GroupBase):
 	"""This is used to describe timing events related to BSW modules."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bswModuleDescription_child=ModelNone
 
 class TDEventBswInternalBehavior(complexbase.GroupBase):
 	"""This is used to describe timing events related to the BswInternalBehavior of a BSW module."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bswModuleEntity_child=ModelNone
@@ -15947,7 +14848,6 @@ class TDEventBswInternalBehavior(complexbase.GroupBase):
 
 class TDEventBswModeDeclaration(complexbase.GroupBase):
 	"""This is used to describe timing events related to the mode communication on BSW level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._entryModeDeclaration_child=ModelNone
@@ -15957,7 +14857,6 @@ class TDEventBswModeDeclaration(complexbase.GroupBase):
 
 class TDEventBswModule(complexbase.GroupBase):
 	"""This is used to describe timing events related to the interaction between BSW modules."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bswModuleEntry_child=ModelNone
@@ -15965,7 +14864,6 @@ class TDEventBswModule(complexbase.GroupBase):
 
 class TDEventCom(complexbase.GroupBase):
 	"""This is the abstract parent class to describe timing events related to communication including the physical layer."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ecuInstance_child=ModelNone
@@ -15974,27 +14872,23 @@ class TDEventComplex(complexbase.GroupBase):
 	"""This is used to describe complex timing events.
 
 The context of a complex timing event either is described informally, e.g. using the documentation block, or is described formally by the associated TDEventOccurrenceExpression."""
-	_references=defaultdict(list)
 
 class TDEventCycleStart(complexbase.GroupBase):
 	"""This is the abstract parent class to describe timing events related to a point in time where a communication cycle starts.
 
 Via the attribute \"cycleRepetition\", a filtered view to the cycle start can be defined."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cycleRepetition_child=ModelNone
 
 class TDEventFrClusterCycleStart(complexbase.GroupBase):
 	"""This is used to describe the timing event related to a point in time where a communication cycle starts on a FlexRay cluster."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._frCluster_child=ModelNone
 
 class TDEventFrame(complexbase.GroupBase):
 	"""This is used to describe timing events related to the exchange of frames between the communication controller and the bus specific (FlexRay / CAN / LIN) Interface BSW module."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._frame_child=ModelNone
@@ -16003,7 +14897,6 @@ class TDEventFrame(complexbase.GroupBase):
 
 class TDEventFrameEthernet(complexbase.GroupBase):
 	"""This is used to describe timing description events related to the exchange of Ethernet frames between an Ethernet communication controller and the BSW Ethernet interface and driver module."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._socketConnectionBundle_child=ModelNone
@@ -16014,7 +14907,6 @@ class TDEventFrameEthernet(complexbase.GroupBase):
 
 class TDEventIPdu(complexbase.GroupBase):
 	"""This is used to describe timing events related to the exchange of I-PDUs between the bus specific (FlexRay / CAN / LIN) Interface BSW module and COM."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._iPdu_child=ModelNone
@@ -16023,7 +14915,6 @@ class TDEventIPdu(complexbase.GroupBase):
 
 class TDEventISignal(complexbase.GroupBase):
 	"""This is used to describe timing events related to the exchange of I-Signals between COM and RTE."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._iSignal_child=ModelNone
@@ -16032,7 +14923,6 @@ class TDEventISignal(complexbase.GroupBase):
 
 class TDEventModeDeclaration(complexbase.GroupBase):
 	"""This is used to describe timing events related to mode switch communication at VFB level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._entryModeDeclaration_child=ModelNone
@@ -16065,7 +14955,6 @@ The formal definition of the extended functions (ExtUnaryFunctions) is described
 
 class TDEventOperation(complexbase.GroupBase):
 	"""This is used to describe timing events related to client-server communication at VFB level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._operation_child=ModelNone
@@ -16073,21 +14962,18 @@ class TDEventOperation(complexbase.GroupBase):
 
 class TDEventServiceInstance(complexbase.GroupBase):
 	"""This is the abstract parent class to describe specific timing description event types for service-oriented communication."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._serviceInstanceToPortPrototypeMapping_child=ModelNone
 
 class TDEventServiceInstanceDiscovery(complexbase.GroupBase):
 	"""This is used to describe timing description events related to different phases of service discovery."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tdEventServiceInstanceDiscoveryType_child=ModelNone
 
 class TDEventServiceInstanceEvent(complexbase.GroupBase):
 	"""This is used to describe timing description events related to events of a service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._event_child=ModelNone
@@ -16095,7 +14981,6 @@ class TDEventServiceInstanceEvent(complexbase.GroupBase):
 
 class TDEventServiceInstanceField(complexbase.GroupBase):
 	"""This is used to describe timing description events related to fields of a service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._field_child=ModelNone
@@ -16103,7 +14988,6 @@ class TDEventServiceInstanceField(complexbase.GroupBase):
 
 class TDEventServiceInstanceMethod(complexbase.GroupBase):
 	"""This is used to describe timing description events related to methods of a service."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._method_child=ModelNone
@@ -16111,14 +14995,12 @@ class TDEventServiceInstanceMethod(complexbase.GroupBase):
 
 class TDEventSwc(complexbase.GroupBase):
 	"""This is the abstract parent class to describe timing events at Software Component (SW-C) level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._component_child=ModelNone
 
 class TDEventSwcInternalBehavior(complexbase.GroupBase):
 	"""This is used to describe timing events related to the SwcInternalBehavior of an AtomicSwComponentType."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._runnable_child=ModelNone
@@ -16127,14 +15009,12 @@ class TDEventSwcInternalBehavior(complexbase.GroupBase):
 
 class TDEventSwcInternalBehaviorReference(complexbase.GroupBase):
 	"""This is used to reference timing description events related to the Software Component (SW-C) view which are specified in other timing views."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._referencedTDEventSwc_child=ModelNone
 
 class TDEventTrigger(complexbase.GroupBase):
 	"""This is used to describe timing events related to triggers at VFB level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tdEventTriggerType_child=ModelNone
@@ -16142,14 +15022,12 @@ class TDEventTrigger(complexbase.GroupBase):
 
 class TDEventTTCanCycleStart(complexbase.GroupBase):
 	"""This is used to describe the timing event related to a point in time where a communication cycle starts on a TTCAN cluster."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ttCanCluster_child=ModelNone
 
 class TDEventVariableDataPrototype(complexbase.GroupBase):
 	"""This is used to describe timing events related to sender-receiver communication at VFB level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataElement_child=ModelNone
@@ -16157,14 +15035,12 @@ class TDEventVariableDataPrototype(complexbase.GroupBase):
 
 class TDEventVfb(complexbase.GroupBase):
 	"""This is the abstract parent class to describe timing events at Virtual Functional Bus (VFB) level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._component_child=ModelNone
 
 class TDEventVfbPort(complexbase.GroupBase):
 	"""This is the abstract parent class to describe specific timing event types at Virtual Functional Bus (VFB) level."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._isExternal_child=ModelNone
@@ -16173,7 +15049,6 @@ class TDEventVfbPort(complexbase.GroupBase):
 
 class TDEventVfbReference(complexbase.GroupBase):
 	"""This is used to reference timing description events related to the Virtual Functional Bus (VFB) view which are specified in other timing views."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._referencedTDEventVfb_child=ModelNone
@@ -16230,7 +15105,6 @@ Default is \"LEFT\"""")
 
 class TimeBaseProviderToPersistencyMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a mapping between a TimeBaseProvider and a PersistencyDeploymentElement for the purpose of storing and retrieving the time value."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._persistencyDeploymentElement_child=ModelNone
@@ -16238,7 +15112,6 @@ class TimeBaseProviderToPersistencyMapping(complexbase.GroupBase):
 
 class TimeBaseResource(complexbase.GroupBase):
 	"""This meta-class represents the attributes of one Time Base Resource for Time Synchronization."""
-	_references=defaultdict(list)
 
 class TimeBaseResourceRefConditional(complexbase.GroupBase):
 	"""This element was generated/modified due to an atpVariation stereotype."""
@@ -16276,14 +15149,12 @@ class TimeSyncCorrection(complexbase.GroupBase):
 
 class TimeSyncModuleInstantiation(complexbase.GroupBase):
 	"""This meta-class defines the attributes for the Time Synchronization configuration on a specific machine."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._timeBase_children=[]
 
 class TimeSyncPortPrototypeToTimeBaseMapping(complexbase.GroupBase):
 	"""This meta-class provides the ability to map a PortPrototype typed by a AbstractSynchronizedTimeBaseInterface to a TimeBaseResource in the context of a Process."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._process_child=ModelNone
@@ -16293,7 +15164,6 @@ class TimeSyncPortPrototypeToTimeBaseMapping(complexbase.GroupBase):
 
 class TimeSyncServerConfiguration(complexbase.GroupBase):
 	"""Defines the configuration of the time synchronisation server."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._priority_child=ModelNone
@@ -16313,7 +15183,6 @@ class TimeValueValueVariationPoint(complexbase.GroupBase):
 
 class TimingCondition(complexbase.GroupBase):
 	"""A TimingCondition describes a dependency on a specific condition. The element owns an expression which describes the timing condition dependency."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._timingConditionFormula_child=ModelNone
@@ -16333,7 +15202,6 @@ class TimingConstraint(complexbase.GroupBase):
 	"""The abstract parent class of different timing constraints supported by the Timing extension.
 
 A concrete timing constraint is used to bound the timing behavior of the model elements in its scope."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._timingCondition_child=ModelNone
@@ -16341,7 +15209,6 @@ A concrete timing constraint is used to bound the timing behavior of the model e
 
 class TimingDescription(complexbase.GroupBase):
 	"""The abstract parent class of the model elements that are used to define the scope of a timing constraint."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
@@ -16350,14 +15217,12 @@ class TimingDescriptionEvent(complexbase.GroupBase):
 	"""A timing event is the abstract representation of a specific system behavior -- that can be observed at runtime -- in the AUTOSAR specification. Timing events are used to define the scope for timing constraints. Depending on the specific scope, the view on the system, and the level of abstraction different types of events are defined.
 
 In order to avoid confusion with existing event descriptions in the AUTOSAR templates the timing specific event types use the prefix TD."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._occurrenceExpression_child=ModelNone
 
 class TimingDescriptionEventChain(complexbase.GroupBase):
 	"""An event chain describes the causal order for a set of functionally dependent timing events. Each event chain has a well defined stimulus and response, which describe its start and end point. Furthermore, it can be hierarchically decomposed into an arbitrary number of sub-chains, so called ''event chain segments''."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._stimulus_child=ModelNone
@@ -16366,7 +15231,6 @@ class TimingDescriptionEventChain(complexbase.GroupBase):
 
 class TimingEvent(complexbase.GroupBase):
 	"""TimingEvent references the RunnableEntity that need to be started in response to the TimingEvent"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._offset_child=ModelNone
@@ -16376,7 +15240,6 @@ class TimingExtension(complexbase.GroupBase):
 	"""The abstract parent class of the different template specific timing extensions.
 
 Depending on the specific timing extension the timing descriptions and timing constraints, that can be used to specify the timing behavior, are restricted."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._timingCondition_children=[]
@@ -16387,7 +15250,6 @@ Depending on the specific timing extension the timing descriptions and timing co
 
 class TimingExtensionResource(complexbase.GroupBase):
 	"""A TimingExtensionResource provides the capability to contain instance references referred from within a timing condition formula."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._timingArgument_children=[]
@@ -16397,7 +15259,6 @@ class TimingExtensionResource(complexbase.GroupBase):
 class TimingModeInstance(complexbase.GroupBase):
 	"""This class specifies the mode declaration to be checked in a specific instance of a mode declaration group.
 This is used in a timing condition formula as an operand of the unary timing function TIMEX_modeActive to check whether the mode declaration is active at the point in time this expression is evaluated."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._modeInstance_child=[]
@@ -16405,7 +15266,6 @@ This is used in a timing condition formula as an operand of the unary timing fun
 
 class TlsCryptoCipherSuite(complexbase.GroupBase):
 	"""This meta-class represents a cipher suite for describing cryptographic operations in the context of establishing a connection of ApplicationEndpoints that is protected by TLS."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._authentication_child=ModelNone
@@ -16419,7 +15279,6 @@ class TlsCryptoCipherSuite(complexbase.GroupBase):
 
 class TlsCryptoServiceMapping(complexbase.GroupBase):
 	"""This meta-class has the ability to represent a crypto service mapping for the socket-based configuration of Transport Layer Security (TLS)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._keyExchange_children=[]
@@ -16427,7 +15286,6 @@ class TlsCryptoServiceMapping(complexbase.GroupBase):
 
 class TlsDeployment(complexbase.GroupBase):
 	"""The meta-class represents the ability to define a deployment of the TLS communication protocol configuration settings to crypto module entities."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._pskIdentityToKeySlotMapping_children=[]
@@ -16435,7 +15293,6 @@ class TlsDeployment(complexbase.GroupBase):
 
 class TlsIamRemoteSubject(complexbase.GroupBase):
 	"""This meta-class defines the proxy information about the remote node in case of TLS."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._acceptedCryptoCipherSuiteWithPsk_children=[]
@@ -16448,7 +15305,6 @@ class TlsJobMapping(complexbase.GroupBase):
 	"""This meta-class allows to map a TlsJobRequirement to a concrete crypto job that will fulfill the JobRequirement.
 
 The crypto job represents a call to a specific routine that implements a crypto function and that uses a specific key and refers to a specific primitive as a formal representation of the crypto algorithm."""
-	_references=defaultdict(list)
 
 class TlsPskIdentity(complexbase.GroupBase):
 	"""This element is used to describe the pre-shared key shared during the handshake among the communication parties, to establish a TLS connection if the handshake is based on the existence of a pre-shared key."""
@@ -16460,7 +15316,6 @@ class TlsPskIdentity(complexbase.GroupBase):
 
 class TlsSecureComProps(complexbase.GroupBase):
 	"""Configuration of the Transport Layer Security protocol (TLS)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._keyExchange_children=[]
@@ -16478,7 +15333,6 @@ class TlvDataIdDefinition(complexbase.GroupBase):
 
 class TlvDataIdDefinitionSet(complexbase.GroupBase):
 	"""This meta-class acts as a container of TlvDataIdDefinitions to be used in a given context"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tlvDataIdDefinition_children=[]
@@ -16488,7 +15342,6 @@ class Topic1(complexbase.GroupBase):
 
 They also do not appear in the table of content. Topics can be used to produce intermediate headlines thus structuring a chapter internally."""
 	helpEntry=complexbase.Attribute("helpEntry",SimpleTypes.String,'HELP-ENTRY',False,"""This specifies an entry point in an online help system to be linked with the parent class. The syntax shall be defined by the applied help system respectively help system generator.""")
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
@@ -16515,7 +15368,6 @@ class TopicOrMsrQuery(complexbase.GroupBase):
 
 class TpAddress(complexbase.GroupBase):
 	"""An ECUs TP address on the referenced channel. This represents the diagnostic Address."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._tpAddress_child=ModelNone
@@ -16523,7 +15375,6 @@ class TpAddress(complexbase.GroupBase):
 
 class TpConfig(complexbase.GroupBase):
 	"""Contains all configuration elements for AUTOSAR TP."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._communicationCluster_child=ModelNone
@@ -16536,7 +15387,6 @@ class TpConnection(complexbase.GroupBase):
 
 class TpConnectionIdent(complexbase.GroupBase):
 	"""This meta-class is created to add the ability to become the target of a reference to the non-Referrable TpConnection."""
-	_references=defaultdict(list)
 
 class TpPort(complexbase.GroupBase):
 	"""Dynamic or direct assignment of a PortNumber."""
@@ -16551,20 +15401,17 @@ class TraceReferrable(complexbase.GroupBase):
 Even if the model seems to be a bit awkward, it ensures backwards compatibility of the schema.
 
 This approach allows to have subclasses of Traceable which are either Identifiable or only Referrable while still maintaining the consistent sequence of shortName, longName, category."""
-	_references=defaultdict(list)
 
 class Traceable(complexbase.GroupBase):
 	"""This meta class represents the ability to be subject to tracing within an AUTOSAR model.
 
 Note that it is expected that its subclasses inherit either from MultilanguageReferrable or from Identifiable. Nevertheless it also inherits from MultilanguageReferrable in order to provide a common reference target for all Traceables."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._trace_children=[]
 
 class TraceableTable(complexbase.GroupBase):
 	"""This meta-class represents the ability to denote a traceable table item such as requirements etc.."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._table_child=ModelNone
@@ -16577,7 +15424,6 @@ The following approach applies:
 * '''shortName''' represents the tag for tracing
 * '''longName''' represents the head line
 * '''category''' represents the kind of the tagged text"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
@@ -16585,7 +15431,6 @@ The following approach applies:
 class TracedFailure(complexbase.GroupBase):
 	"""Specifies the ability to report a specific failure to the error tracer.
 The short name specifies the literal applicable for the Default Error Tracer."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._id_child=ModelNone
@@ -16613,18 +15458,15 @@ class TransformationISignalPropsContent(complexbase.GroupBase):
 
 class TransformationProps(complexbase.GroupBase):
 	"""This meta-class represents a abstract base class for transformation settings."""
-	_references=defaultdict(list)
 
 class TransformationPropsSet(complexbase.GroupBase):
 	"""Collection of TransformationProps."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._transformationProps_children=[]
 
 class TransformationPropsToServiceInterfaceElementMapping(complexbase.GroupBase):
 	"""This meta-class represents the ability to associate a ServiceInterface element with TransformationProps. The referenced elements of the Service Interface will be serialized according to the settings defined in the TransformationProps."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._event_children=[]
@@ -16635,14 +15477,12 @@ class TransformationPropsToServiceInterfaceElementMapping(complexbase.GroupBase)
 
 class TransformationPropsToServiceInterfaceElementMappingSet(complexbase.GroupBase):
 	"""Collection of TransformationPropsToServiceInterfaceElementMappings."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._mapping_children=[]
 
 class TransformationTechnology(complexbase.GroupBase):
 	"""A TransformationTechnology is a transformer inside a transformer chain."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._bufferProperties_child=ModelNone
@@ -16656,7 +15496,6 @@ class TransformationTechnology(complexbase.GroupBase):
 
 class TransformerHardErrorEvent(complexbase.GroupBase):
 	"""The event is raised when data are received which should trigger a Client/Server operation or an external trigger but during transformation of the data a hard transformer error occurred."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._operation_child=ModelNone
@@ -16665,7 +15504,6 @@ class TransformerHardErrorEvent(complexbase.GroupBase):
 
 class TransientFault(complexbase.GroupBase):
 	"""The reported failure is classified as runtime error."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._possibleErrorReaction_children=[]
@@ -16725,7 +15563,6 @@ class TransportProtocolConfiguration(complexbase.GroupBase):
 
 class Trigger(complexbase.GroupBase):
 	"""A trigger which is provided (i.e. released) or required (i.e. used to activate something) in the given context."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._swImplPolicy_child=ModelNone
@@ -16753,14 +15590,12 @@ class TriggerInSystemInstanceRef(complexbase.GroupBase):
 
 class TriggerInterface(complexbase.GroupBase):
 	"""A trigger interface declares a number of triggers that can be sent by an trigger source."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._trigger_children=[]
 
 class TriggerInterfaceMapping(complexbase.GroupBase):
 	"""Defines the mapping of unequal named Triggers in context of two different TriggerInterfaces."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._triggerMapping_children=[]
@@ -16813,7 +15648,6 @@ A frame can be sent multiple times within one communication cycle. For describin
 
 class TtcanCluster(complexbase.GroupBase):
 	"""TTCAN bus specific cluster attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ttcanClusterVariant_children=[]
@@ -16832,11 +15666,9 @@ class TtcanClusterContent(complexbase.GroupBase):
 
 class TtcanCommunicationConnector(complexbase.GroupBase):
 	"""TTCAN bus specific communication connector attributes."""
-	_references=defaultdict(list)
 
 class TtcanCommunicationController(complexbase.GroupBase):
 	"""TTCAN bus specific communication port attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._ttcanCommunicationControllerVariant_children=[]
@@ -16860,11 +15692,9 @@ class TtcanCommunicationControllerContent(complexbase.GroupBase):
 
 class TtcanPhysicalChannel(complexbase.GroupBase):
 	"""TTCAN bus specific physical channel attributes."""
-	_references=defaultdict(list)
 
 class UcmDescription(complexbase.GroupBase):
 	"""This meta-class represents the ability to define an identifier for a given UCM."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._identifier_child=ModelNone
@@ -16872,7 +15702,6 @@ class UcmDescription(complexbase.GroupBase):
 
 class UcmModuleInstantiation(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a definition of a UCM instantiation."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._identifier_child=ModelNone
@@ -16880,7 +15709,6 @@ class UcmModuleInstantiation(complexbase.GroupBase):
 
 class UcmStep(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a rollout-condition for a vehicle update campaign."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._softwarePackageStep_children=[]
@@ -16888,7 +15716,6 @@ class UcmStep(complexbase.GroupBase):
 
 class UdpNmCluster(complexbase.GroupBase):
 	"""Udp specific NmCluster attributes"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._networkConfiguration_child=ModelNone
@@ -16932,7 +15759,6 @@ class UdpNmNetworkConfiguration(complexbase.GroupBase):
 
 class UdpNmNode(complexbase.GroupBase):
 	"""Udp specific NM Node attributes."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._allNmMessagesKeepAwake_child=ModelNone
@@ -16970,7 +15796,6 @@ For the calculation from SI-unit to the defined unit the factor (factorSiToUnit 
 For the calculation from a unit to SI-unit the reciprocal of the factor (factorSiToUnit ) and the negation of the offset (offsetSiToUnit ) are applied. 
  
     y {siUnit} := (x*{unit} - offsetSiToUnit [{unit}]) / (factorSiToUnit [[unit]/{siUnit}]"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._displayName_child=ModelNone
@@ -16986,7 +15811,6 @@ In this way, e.g. country-specific unit systems (CATEGORY=\"COUNTRY\") can be de
 In the same way a group of equivalent units, can be defined which are used in different countries, by setting CATEGORY=\"EQUIV_UNITS\".  KmPerHour and MilesPerHour could such be combined to one group named \"vehicle_speed\". The unit MeterPerSec would not belong to this group because it is normally not used for vehicle speed. But all of the mentioned units could be combined to one group named \"speed\".
 
 Note that the UnitGroup does not ensure the physical compliance of the units. This is maintained by the physical dimension."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._unit_children=[]
@@ -17001,11 +15825,9 @@ class UnresolvedReferenceRestrictionWithSeverity(complexbase.GroupBase):
 
 class UploadableExclusivePackageElement(complexbase.GroupBase):
 	"""This meta-class represents an abstract base class for an uploadable package element that is not supposed to be referenced from a different software cluster."""
-	_references=defaultdict(list)
 
 class UploadablePackageElement(complexbase.GroupBase):
 	"""This meta-class acts as an abstract base class for all meta-classes that need to be added to an uploadable software package in order to complete the manifest content."""
-	_references=defaultdict(list)
 
 class Url(complexbase.GroupBase):
 	"""This meta-class specifies an Uniform Resource Locator (URL)."""
@@ -17016,7 +15838,6 @@ class Url(complexbase.GroupBase):
 
 class UserDefinedCluster(complexbase.GroupBase):
 	"""This element allows the modeling of arbitrary Communication Clusters (e.g. bus systems that are not supported by AUTOSAR)."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._userDefinedClusterVariant_children=[]
@@ -17032,11 +15853,9 @@ class UserDefinedClusterContent(complexbase.GroupBase):
 
 class UserDefinedCommunicationConnector(complexbase.GroupBase):
 	"""This element allows the modeling of arbitrary Communication Connectors."""
-	_references=defaultdict(list)
 
 class UserDefinedCommunicationController(complexbase.GroupBase):
 	"""This element allows the modeling of arbitrary Communication Controllers."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._userDefinedCommunicationControllerVariant_children=[]
@@ -17052,15 +15871,12 @@ class UserDefinedCommunicationControllerContent(complexbase.GroupBase):
 
 class UserDefinedEthernetFrame(complexbase.GroupBase):
 	"""UserDefinedEthernetFrame allows the description of a frame-based communication to Complex Drivers that are located above the EthDrv."""
-	_references=defaultdict(list)
 
 class UserDefinedEventDeployment(complexbase.GroupBase):
 	"""UserDefined configuration settings for an Event."""
-	_references=defaultdict(list)
 
 class UserDefinedFieldDeployment(complexbase.GroupBase):
 	"""UserDefined configuration settings for a Field."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._get_child=ModelNone
@@ -17069,41 +15885,33 @@ class UserDefinedFieldDeployment(complexbase.GroupBase):
 
 class UserDefinedGlobalTimeMaster(complexbase.GroupBase):
 	"""This represents the specialization of the GlobalTimeMaster for user defined communication."""
-	_references=defaultdict(list)
 
 class UserDefinedGlobalTimeSlave(complexbase.GroupBase):
 	"""This represents the specialization of the GlobalTimeSlave for user defined communication."""
-	_references=defaultdict(list)
 
 class UserDefinedIPdu(complexbase.GroupBase):
 	"""UserDefinedIPdu allows to describe PDU-based communication over Complex Drivers. If a new BSW module is added above the PduR (e.g. a Diagnostic Service ) then this IPdu element shall be used to describe the communication."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cddType_child=ModelNone
 
 class UserDefinedMethodDeployment(complexbase.GroupBase):
 	"""UserDefined configuration settings for a Method."""
-	_references=defaultdict(list)
 
 class UserDefinedPdu(complexbase.GroupBase):
 	"""UserDefinedPdu allows to describe PDU-based communication over Complex Drivers. If a new BSW module is added above the BusIf (e.g. a new Nm module) then this Pdu element shall be used to describe the communication."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._cddType_child=ModelNone
 
 class UserDefinedPhysicalChannel(complexbase.GroupBase):
 	"""This element allows the modeling of arbitrary Physical Channels."""
-	_references=defaultdict(list)
 
 class UserDefinedServiceInstanceToMachineMapping(complexbase.GroupBase):
 	"""This meta-class allows to map UserDefinedServiceInstances to a CommunicationConnector of a Machine."""
-	_references=defaultdict(list)
 
 class UserDefinedServiceInterfaceDeployment(complexbase.GroupBase):
 	"""UserDefined configuration settings for a ServiceInterface."""
-	_references=defaultdict(list)
 
 class UserDefinedTransformationComSpecProps(complexbase.GroupBase):
 	"""The UserDefinedTransformationComSpecProps is used to specify port specific configuration properties for custom transformers."""
@@ -17128,15 +15936,12 @@ class UserDefinedTransformationISignalPropsContent(complexbase.GroupBase):
 
 class UserDefinedTransformationProps(complexbase.GroupBase):
 	"""The class UserDefinedTransformationProps specifies  specific configuration properties of a user defined serializer."""
-	_references=defaultdict(list)
 
 class V2xFacUserNeeds(complexbase.GroupBase):
 	"""This meta-class represents the ability to define service needs for V2x facilities."""
-	_references=defaultdict(list)
 
 class V2xMUserNeeds(complexbase.GroupBase):
 	"""This meta-class represents the ability to express service needs for the V2x management."""
-	_references=defaultdict(list)
 
 class ValueGroup(complexbase.GroupBase):
 	"""This element enables valules  to be grouped. It can be used to perform row and column-orientated groupings, so that these can be rendered properly e.g. as a table."""
@@ -17165,7 +15970,6 @@ class VariableAccess(complexbase.GroupBase):
 	"""The presence of a VariableAccess implies that a RunnableEntity needs access to a VariableDataPrototype. 
 
 The kind of access is specified by the role in which the class is used."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._accessedVariable_child=ModelNone
@@ -17182,7 +15986,6 @@ class VariableAccessInEcuInstanceRef(complexbase.GroupBase):
 
 class VariableAndParameterInterfaceMapping(complexbase.GroupBase):
 	"""Defines the mapping of VariableDataPrototypes or ParameterDataPrototypes in context of two different SenderReceiverInterfaces, NvDataInterfaces or ParameterInterfaces."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._dataMapping_children=[]
@@ -17195,7 +15998,6 @@ In particular, the value of a VariableDataPrototype is likely to change as the E
 @RESTRICT_TO_STANDARD:FO!
 A VariableDataPrototype is used to contain arbitrary values in a software component.  In particular, the value of a VariableDataPrototype is likely to change over its lifetime.
 @END_RESTRICT_TO_STANDARD!"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._initValue_child=[]
@@ -17256,7 +16058,6 @@ class VariationPoint(complexbase.GroupBase):
 
 class VariationPointProxy(complexbase.GroupBase):
 	"""The VariationPointProxy represents variation points of the C/C++ implementation. In case of bindingTime = compileTime the RTE provides defines which can be used for Pre Processor directives to implement compileTime variability."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._conditionAccess_child=ModelNone
@@ -17277,7 +16078,6 @@ class VehicleDriverNotification(complexbase.GroupBase):
 
 class VehiclePackage(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a vehicle package for executing an update campaign."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._driverNotification_children=[]
@@ -17290,7 +16090,6 @@ class VehiclePackage(complexbase.GroupBase):
 
 class VehicleRolloutStep(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a rollout-condition for a vehicle update campaign."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._safetyPolicy_child=ModelNone
@@ -17298,13 +16097,11 @@ class VehicleRolloutStep(complexbase.GroupBase):
 
 class VendorSpecificServiceNeeds(complexbase.GroupBase):
 	"""This represents the ability to define vendor-specific service needs."""
-	_references=defaultdict(list)
 
 class VfbTiming(complexbase.GroupBase):
 	"""A model element used to define timing descriptions and constraints at VFB level.
 
 TimingDescriptions aggregated by VfbTiming are restricted to event chains referring to events which are derived from the class TDEventVfb."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._component_child=ModelNone
@@ -17313,7 +16110,6 @@ class ViewMap(complexbase.GroupBase):
 	"""The ViewMap allows to relate any number of elements on the \"first\" side to any number of elements on the \"second\" side. Since the ViewMap does not address a specific mapping use-case the roles \"first\" and \"second\" shall imply this generality.
 
 This mapping allows to trace transformations of artifacts within the AUTOSAR environment. The references to the mapped elements can be plain references and/or InstanceRefs."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._role_child=ModelNone
@@ -17324,14 +16120,12 @@ This mapping allows to trace transformations of artifacts within the AUTOSAR env
 
 class ViewMapSet(complexbase.GroupBase):
 	"""Collection of ViewMaps that are used to establish relationships between different AUTOSAR artifacts."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._viewMap_children=[]
 
 class VlanConfig(complexbase.GroupBase):
 	"""VLAN Configuration attributes"""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._vlanIdentifier_child=ModelNone
@@ -17349,7 +16143,6 @@ The reference to an EthernetPhysicalChannel without a VLAN defined represents th
 
 class WaitPoint(complexbase.GroupBase):
 	"""This defines a wait-point for which the RunnableEntity can wait."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._timeout_child=ModelNone
@@ -17357,7 +16150,6 @@ class WaitPoint(complexbase.GroupBase):
 
 class WarningIndicatorRequestedBitNeeds(complexbase.GroupBase):
 	"""This meta-class represents the ability to explicitly request the existence of the WarningIndicatorRequestedBit."""
-	_references=defaultdict(list)
 
 class WhitespaceControlled(complexbase.GroupBase):
 	"""This meta-class represents the ability to control the white-space handling  e.g. in xml serialization. This is implemented by adding the attribute \"space\"."""
@@ -17365,14 +16157,12 @@ class WhitespaceControlled(complexbase.GroupBase):
 
 class WorstCaseHeapUsage(complexbase.GroupBase):
 	"""Provides a formal worst case heap usage."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._memoryConsumption_child=ModelNone
 
 class WorstCaseStackUsage(complexbase.GroupBase):
 	"""Provides a formal worst case stack usage."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._memoryConsumption_child=ModelNone
@@ -17382,11 +16172,9 @@ class XcpPdu(complexbase.GroupBase):
 
 Old description:
 AUTOSAR XCP Pdu."""
-	_references=defaultdict(list)
 
 class Xdoc(complexbase.GroupBase):
 	"""This meta-class represents the ability to refer to an external document which can be rendered as printed matter."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._number_child=ModelNone
@@ -17398,7 +16186,6 @@ class Xdoc(complexbase.GroupBase):
 
 class Xfile(complexbase.GroupBase):
 	"""This represents to reference an external file within a documentation."""
-	_references=defaultdict(list)
 	def __init__(self):
 		super().__init__()
 		self._url_child=ModelNone
@@ -17430,4 +16217,3 @@ Default is NO-SHOW-ALIAS-NAME.""")
 
 class XrefTarget(complexbase.GroupBase):
 	"""This element specifies a reference target which can be scattered throughout the text."""
-	_references=defaultdict(list)

@@ -241,10 +241,12 @@ def _set_ValueTypeBase(self,selectedFile,value):
 		return
 	if selectedFile is not None:
 		assert len(self._xml)==1 and selectedFile==self._xml[0].base,'Cannot set splitted property when not all variants are updated'
+	self._unsetup()
 	for xml in self._xml:
 		fileH.modified(xml.base)
 		toval=toval.__str__() if not isinstance(toval,support.simplebase.Enum) else toval.value
 		xml.text=toval
+	self._setup()
 	#self._setup()
 ValueTypeBase._set=_set_ValueTypeBase
 
@@ -525,6 +527,7 @@ class Editor(object):
 				fileH.modified(xml.base)
 			return
 		res=getattr(self._instance,name)
+		assert not isinstance(res,ModelList),'Cannot set parameters on arrays'
 		if res==None or isinstance(res,DefaultValueType):
 			self._instance._createchild(name,self._file, value)
 		else:

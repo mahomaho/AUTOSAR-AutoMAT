@@ -664,6 +664,9 @@ class Group:
 		if self.annotation.name=='EcucDefinitionElement':
 			self.initstr << f'''
 		self._validationConds=[]'''
+		elif self.annotation.name=='Referrable':
+			self.initstr << f'''
+		self._references=[]'''
 		groupprinter << f'''
 
 class {self.annotation.name}(complexbase.GroupBase):
@@ -675,9 +678,6 @@ class {self.annotation.name}(complexbase.GroupBase):
 				aname+='_'
 			groupprinter << f'''
 	{aname}=complexbase.Attribute("{aname}",SimpleTypes.{SimpleType.types[attrib.xmltype].annotation.name},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
-		if self.xmlname in (v[0] for v in SimpleType.types['AR:REFERRABLE--SUBTYPES-ENUM'].enumeration):
-			groupprinter << f'''
-	_references=defaultdict(list)'''
 		if self.initstr._file.getvalue()!='':# and 'atpMixed' not in self.annotation.stereotypes:
 			groupprinter << '''
 	def __init__(self):

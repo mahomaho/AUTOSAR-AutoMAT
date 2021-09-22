@@ -30,6 +30,11 @@ def __repr__EcucParameterValue_EcucAbstractReferenceValue(self):
 autosar_r4p0.Group.EcucAbstractReferenceValue.__repr__=__repr__EcucParameterValue_EcucAbstractReferenceValue
 autosar_r4p0.Group.EcucParameterValue.__repr__=__repr__EcucParameterValue_EcucAbstractReferenceValue
 
+def ref_EcucAbstractReferenceValue(self):
+	return self.value._ref
+autosar_r4p0.Group.EcucAbstractReferenceValue.ref=ref_EcucAbstractReferenceValue
+
+
 #autosar_r4p0.Group.EcucIndexableValue #alla
 #AutoMAT.autosar_r4p0.Group.EcucContainerValue #containers
 #autosar_r4p0.Group.EcucAbstractReferenceValue #refar
@@ -38,7 +43,7 @@ autosar_r4p0.Group.EcucParameterValue.__repr__=__repr__EcucParameterValue_EcucAb
 def __dir__Referrable_AUTOSAR(self):
 	ret=[o for o in object.__dir__(self) if o[0]!='_' and getattr(self,o)!=ModelNone]
 	ret.extend(c.shortName.val() for c in self._children if isinstance(c,autosar_r4p0.Group.Referrable))
-	return ret
+	return list(set(ret))
 autosar_r4p0.Group.Referrable.__dir__=__dir__Referrable_AUTOSAR
 autosar_r4p0.Group.AUTOSAR.__dir__=__dir__Referrable_AUTOSAR
 
@@ -65,7 +70,7 @@ def __dir__EcucModuleConfigurationValues_EcucContainerValue(self):
 			ret.extend(c.shortName.val() for c in _def._children if isinstance(c,autosar_r4p0.Group.Referrable) and c.upperMultiplicity.val()!=1)
 		except: pass
 	except:pass
-	return ret
+	return list(set(ret))
 autosar_r4p0.Group.EcucModuleConfigurationValues.__dir__=__dir__EcucModuleConfigurationValues_EcucContainerValue
 autosar_r4p0.Group.EcucContainerValue.__dir__=__dir__EcucModuleConfigurationValues_EcucContainerValue
 
@@ -99,14 +104,40 @@ autosar_r4p0.Group.EcucModuleConfigurationValues.__getattr__=__getattr__EcucModu
 autosar_r4p0.Group.EcucContainerValue.__getattr__=__getattr__EcucModuleConfigurationValues_EcucContainerValue
 
 def references_Referrable(self):
-	def generator():
-		path=self.__repr__()
-		for base in type(self).__mro__[1:-5]: # ignore self class, and obj and complexbase, groupbase and containerbase
-			if hasattr(base,'_references'):
-				for ref in base._references.get(path,()):
-					yield ref
-	return ModelList(generator)
+	return ModelList(self._references.__iter__)
 autosar_r4p0.Group.Referrable.references=references_Referrable
+
+def _setup_Referrable(self):
+	super(autosar_r4p0.Group.Referrable, self)._setup()
+	path=str(self)
+	try:
+		missing=support.complexbase.ModelReference._missingReferences.pop(path)
+		self._references=missing
+	except:
+		pass
+	try:
+		relmissings=support.complexbase.ModelReference._missingReferences.get(path.rsplit('/',1)[-1],())
+		#for relmissing in relmissings[:]:
+			# test if this could be the missing path, then pop from relmissings, append to _references
+	except:
+		pass
+	for m in self._references:
+		m._ref=self
+autosar_r4p0.Group.Referrable._setup=_setup_Referrable
+
+def _unsetup_Referrable(self):
+	super(autosar_r4p0.Group.Referrable, self)._unsetup()
+	for ref in self._references:
+		ref._ref=ModelNone
+		refval=ref.val()
+		if refval[0]=='/':
+			# absolute ref:
+			support.complexbase.ModelReference._missingReferences[refval].append(ref)
+		else:
+			# relative ref
+			support.complexbase.ModelReference._missingReferences[refval.rsplit('/',1)[-1]].append(ref)
+	self._references.clear()
+autosar_r4p0.Group.Referrable._unsetup=_unsetup_Referrable
 
 def ecucAggregations_EcucContainerValue(self):
 	definition=self.definition.ref()

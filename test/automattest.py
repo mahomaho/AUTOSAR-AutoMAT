@@ -61,7 +61,7 @@ datatype.swDataDefProps.invalidValue.value=2.7
 datatype.swDataDefProps.invalidValue.NumericalValueSpecification.value=2.7
 #datatype.swDataDefProps.invalidValue.value.__dir__()
 datatype.swDataDefProps.invalidValue.NumericalValueSpecification.value.__dir__()
-assert 2.7==datatype.swDataDefProps.invalidValue.value.val()
+assert 2.7==datatype.swDataDefProps.invalidValue[0].value.val()
 datatype.swDataDefProps.stepSize=1.1
 datatype.swDataDefProps.stepSize=datatype.swDataDefProps.stepSize.val()+2.6
 #datatype.swDataDefProps.IMPLEMENTATION_DATA_TYPE_REF.type()
@@ -86,8 +86,8 @@ datatype.annotation[1].annotationText.p[0].l1[1]='qwe'
 datatype.annotation[1].annotationText.p[0].l1.append('third')
 datatype.annotation[1].annotationText.p[0].l1[3].l='EN'
 
-datatype.annotation[1].annotationText.p[0].l1[2].ie=3
-datatype.annotation[1].annotationText.p[0].l1[2].ie.sub='aassdd'
+datatype.annotation[1].annotationText.p[0].l1[2].ie[0]=3
+datatype.annotation[1].annotationText.p[0].l1[2].ie[0].sub[0]='aassdd'
 datatype.save()
 assert len(datatype.model().annotation)==3
 
