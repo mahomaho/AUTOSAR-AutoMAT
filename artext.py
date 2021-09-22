@@ -736,9 +736,9 @@ class Value():
 				elif default(ModelNone).swDataDefProps.unit!=ModelNone:
 					val.swValueCont.unit=swDataDefProps.unit.model().ref()
 				if nextkey[0]==':':
-					val.swValueCont.swValuesPhys.vt=nextkey[1:]
+					val.swValueCont.swValuesPhys.vt[0]=nextkey[1:]
 				else:
-					val.swValueCont.swValuesPhys.v=nextkey
+					val.swValueCont.swValuesPhys.v[0]=nextkey
 				val.category=_type.category.val()
 			else:
 				ASSERT_EQ(nextkey, '{')
