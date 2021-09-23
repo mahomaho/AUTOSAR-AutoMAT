@@ -26,12 +26,6 @@ import string
 import functools
 
 
-def _dirmembers(cont):
-	ret=set()
-	for c in cont.__iter__():
-		ret.update((d for d in object.__dir__(c) if d[0]!='_'))
-	return ret
-
 def _createxml(cont,element,file,newtype,setup):
 	fileH.modified(file)
 	parentlist=((type(cont),[]),)
@@ -316,7 +310,10 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 		ret.definition=newdef
 		return ret._instance
 	elif isinstance(newdef,Group.EcucParameterDef):
-		assert val is not None,'Property must have value specified'
+		if val is None:
+			#ended up heare because trying to read a property not set, return ModelNone
+			return ModelNone
+		#assert val is not None,'Property must have value specified'
 		ret=self.editor(file=selectedFile)
 		if isinstance(newdef,Group.EcucIntegerParamDef):
 			ret=ret.parameterValue.EcucNumericalParamValue
@@ -358,7 +355,10 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 		ret.value=val
 		return ret._instance
 	elif isinstance(newdef,Group.EcucAbstractReferenceDef):
-		assert val is not None,'Property must have value specified'
+		if val is None:
+			#ended up heare because trying to read a property not set, return ModelNone
+			return ModelNone
+		#assert val is not None,'Property must have value specified'
 		ret=self.editor(file=selectedFile)
 		if isinstance(newdef,Group.EcucInstanceReferenceDef):
 			ret=ret.referenceValue.EcucInstanceReferenceValue.append()
@@ -415,7 +415,6 @@ def _createchild_EcucList(self,selectedFile,val=None):
 EcucList._createchild=_createchild_EcucList
 
 class Editor(object):
-	__slots__=('_instance','_file','_undo','append')
 	def _createchild(self,binding,val=None,newtype=None):
 		if isinstance(self._instance,ElementList):
 			parent=self._instance._instance
@@ -468,8 +467,12 @@ class Editor(object):
 				_complement(instance._instance,file)
 	def __dir__(self):
 		ret=list((d for d in type.__dir__(Editor) if d[0]!='_'))
+		if hasattr(self,'append'):
+			ret.append('append')
 		ret+=list((d for d in object.__dir__(self._instance) if d[0]!='_'))
 		ret+=self._instance.__dir__()
+		if isinstance(self._instance,(Group.EcucModuleConfigurationValues,Group.EcucContainerValue)) and self._instance.definition.ref()!=None:
+			ret+=self._instance.definition.ref().children().select.findall(lambda e:isinstance(e,Group.EcucDefinitionElement)).shortName.val()
 		return list(set(ret))
 	def set(self,value):
 		vals=tuple(self._instance)
