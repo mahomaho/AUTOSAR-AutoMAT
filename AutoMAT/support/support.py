@@ -18,18 +18,20 @@ class default:
 	__exception=False
 	__stat=None
 	__default=None
-	def __init__(self,default,env=None,*,stat=None):
-		self.__default=default
-		if stat is ModelNone:
-			self.__stat=default
-			self.__exception=True
-		elif stat is not None:
-			self.__stat=stat
-		else:
+	def __init__(self,default_val,env=None,**kwarg):
+		self.__default=default_val
+		if 'stat' not in kwarg:
 			if env is None:
 				import inspect
 				env=inspect.currentframe().f_back.f_locals
 			self.__stat=type('',(),env)()
+		else:
+			stat = kwarg['stat']
+			if stat==None:
+				self.__stat=default_val
+				self.__exception=True
+			else:
+				self.__stat=stat
 	def __dir__(self):
 		return self.__stat.__dir__()
 	def __repr__(self):
@@ -40,32 +42,26 @@ class default:
 		if self.__exception:
 			return self
 		try:
-			stat=self.__stat
-			return default(self.__default,stat=getattr(stat,key))
+			stat=stat=getattr(self.__stat,key)
 		except Exception as e:
-			self.__stat=self.__default
-			self.__exception=True
-			return self
+			stat=None
+		return default(self.__default,stat=stat)
 	def __call__(self,*arg,**kwarg):
 		if self.__exception:
 			return self
 		try:
-			stat=self.__stat
-			return default(self.__default,stat=stat.__call__(*arg,**kwarg))
+			stat=self.__stat.__call__(*arg,**kwarg)
 		except:
-			self.__exception=True
-			self.__stat=self.__default
-		return self
+			stat=None
+		return default(self.__default,stat=stat)
 	def __getitem__(self,key):
 		if self.__exception:
 			return self
 		try:
-			return default(self.__default,stat=self.__stat[key])
+			stat=self.__stat[key]
 		except:
-			self.__exception=True
-			self.__stat=self.__default
-		return self
-	
+			stat=None
+		return default(self.__default,stat=stat)	
 	@property
 	def __class__(self):
 		return type(self.__stat)
