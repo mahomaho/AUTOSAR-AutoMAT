@@ -1100,10 +1100,12 @@ class Type():
 		# always create a datatype mappingset when types in package
 		package.ELEMENTS.DATA_TYPE_MAPPING_SET['dataTypeMappingSet']
 		self.package=package
+		category='VALUE'
 		if typeclass=='boolean':
 			self.min=0
 			self.max=1
 			typeclass='int'
+			category='BOOLEAN'
 		elif typeclass in ('real','fixed'):
 			str2val=floatval
 		else:
@@ -1124,7 +1126,7 @@ class Type():
 			nextkey=next(keyiter)
 			name=shortName(nextkey)
 			self.path=package.ELEMENTS.APPLICATION_PRIMITIVE_DATA_TYPE[name]
-			self.path.CATEGORY.value='VALUE'
+			self.path.CATEGORY.value=category
 			self.path.SW_DATA_DEF_PROPS.SW_DATA_DEF_PROPS_VARIANTS.SW_DATA_DEF_PROPS_CONDITIONAL[0].SW_CALIBRATION_ACCESS.value='READ-ONLY'
 			self.implpath=None
 		else:
@@ -1326,8 +1328,8 @@ class DataTypeMappingSet():
 		nextkey=next(keyiter)
 		while nextkey!='}':
 			ASSERT_EQ(nextkey,'map')
-			impltype=shortName(next(keyiter))
-			applormode=shortName(next(keyiter))
+			impltype=ref(next(keyiter))
+			applormode=ref(next(keyiter))
 			self.mappings.append((impltype,applormode))
 			nextkey=next(keyiter)
 		return next(keyiter,None)
