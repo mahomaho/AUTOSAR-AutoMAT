@@ -377,7 +377,7 @@ class EcucValueTypeBase(ComplexTypeBase):
 		try:
 			return self._valueType(self.value._xml[0].text)
 		except:
-			return default(ModelNone).self.definition.ref().defaultValue.val()
+			return self.definition.ref().defaultValue.val()
 	@property
 	def _valueType(self):
 		from .. import autosar_r4p0
@@ -532,10 +532,11 @@ class EcucAggregation(Aggregation):
 	def __doc__(self):
 		return self._definition.desc.l2[0].val()
 	def upperMultiplicity(self):
-		return math.inf if self._definition.upperMultiplicityInfinite.val() is True else default(1).self._definition.upperMultiplicity.val()
+		ret=math.inf if self._definition.upperMultiplicityInfinite.val() is True else self._definition.upperMultiplicity.val()
+		return 1 if ret==None else ret
 	def lowerMultiplicity(self):
-		ret=default(0).self._definition.lowerMultiplicity.val()
-		return ret
+		ret=self._definition.lowerMultiplicity.val()
+		return 0 if ret==None else ret
 	def name(self):
 		return self._definition.shortName.val()
 	def definition(self):
@@ -674,8 +675,10 @@ class EcucAggregation(Aggregation):
 				else:
 					raise AssertionError('Automat error')
 			self.valuetype=valuetype
+	def __dir__(self):
+		return list(e for e in object.__dir__(self) if e[0]!='_')
 	def __getattr__(self,val):
-		ModelList.__getattr__(self, val)	
+		raise AttributeError()
 	def validate(self):
 		assert self._definition!=None,'missing or not loaded module definition'
 		mult=len(self)
