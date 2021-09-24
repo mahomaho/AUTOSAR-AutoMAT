@@ -112,7 +112,9 @@ def _setup_Referrable(self):
 	path=str(self)
 	try:
 		missing=support.complexbase.ModelReference._missingReferences.pop(path)
-		self._references=missing
+		for m in missing:
+			m._ref=self
+		self._references.extend(missing)
 	except:
 		pass
 	try:
@@ -121,8 +123,6 @@ def _setup_Referrable(self):
 			# test if this could be the missing path, then pop from relmissings, append to _references
 	except:
 		pass
-	for m in self._references:
-		m._ref=self
 autosar_r4p0.Group.Referrable._setup=_setup_Referrable
 
 def _unsetup_Referrable(self):
