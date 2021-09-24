@@ -56,6 +56,11 @@ enum type11 min 9 max 11 closed unit myUnit extends uint8 {
 	VAL3=11
 }
 
+dataTypeMappingSet TestMappingSet1 {
+	map ImplBoolean AppBoolean
+	map root.artexttestpkg.ImplementationDataTypes.T_BOOLEAN  root.artexttestpkg.T_BOOLEAN
+}
+
 interface clientServer service interface1 {
 	error apa1 1
 	operation op possibleErrors apa1 {

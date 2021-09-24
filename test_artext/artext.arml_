@@ -159,6 +159,19 @@
                 <MAX-NUMBER-OF-ELEMENTS>5</MAX-NUMBER-OF-ELEMENTS>
               </ELEMENT>
             </APPLICATION-ARRAY-DATA-TYPE>
+            <DATA-TYPE-MAPPING-SET>
+              <SHORT-NAME>TestMappingSet1</SHORT-NAME>
+              <DATA-TYPE-MAPS>
+                <DATA-TYPE-MAP>
+                  <APPLICATION-DATA-TYPE-REF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/AppBoolean</APPLICATION-DATA-TYPE-REF>
+                  <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/root/artexttestpkg/ImplBoolean</IMPLEMENTATION-DATA-TYPE-REF>
+                </DATA-TYPE-MAP>
+                <DATA-TYPE-MAP>
+                  <APPLICATION-DATA-TYPE-REF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/T_BOOLEAN</APPLICATION-DATA-TYPE-REF>
+                  <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/root/artexttestpkg/ImplementationDataTypes/T_BOOLEAN</IMPLEMENTATION-DATA-TYPE-REF>
+                </DATA-TYPE-MAP>
+              </DATA-TYPE-MAPS>
+            </DATA-TYPE-MAPPING-SET>
             <DATA-CONSTR>
               <SHORT-NAME>constr1</SHORT-NAME>
               <DATA-CONSTR-RULES>

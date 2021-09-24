@@ -1362,8 +1362,8 @@ class DataTypeMappingSet():
 		nextkey=next(keyiter)
 		while nextkey!='}':
 			ASSERT_EQ(nextkey,'map')
-			impltype=shortName(next(keyiter))
-			applormode=shortName(next(keyiter))
+			impltype=ref(next(keyiter))
+			applormode=ref(next(keyiter))
 			self.mappings.append((impltype,applormode))
 			nextkey=next(keyiter)
 		return next(keyiter,None)
