@@ -24,7 +24,7 @@ import helpers.rtehelper
 from helpers.rtehelper import *
 
 # and finally get the conf
-EcucValueCollection = autosar.BSW_pkg.AQ_E41
+EcucValueCollection = autosar.BSW_pkg.AY_E41
 extract = EcucValueCollection.ecuExtract.ref()
 rte = EcucValueCollection.ecucValue.EcucModuleConfigurationValues.select.findfirst(lambda e:e.ref().definition.ref().refinedModuleDef.val().split('/')[-1]=='Rte').ref()
 com = EcucValueCollection.ecucValue.EcucModuleConfigurationValues.select.findfirst(lambda e:e.ref().definition.ref().refinedModuleDef.val().split('/')[-1]=='Com').ref()
@@ -587,32 +587,24 @@ class CSV():
 		#mode mappings
 		reftypes.extend(self._internal_behavior.dataTypeMapping.ref().modeRequestTypeMap.implementationDataType.ref())
 		
-		refs={}
+		refs=set()
 		for reftype in reftypes:
-			if reftype.swDataDefProps.compuMethod.ref().category.val()=='TEXTTABLE':
-				refs[reftype.shortName.val()]=reftype
-		#refs=ReferencedObjects(self._internal_behavior)
-		scales={}
-		#for scale in (refs['APPLICATION-PRIMITIVE-DATA-TYPE'] + refs['IMPLEMENTATION-DATA-TYPE']).swDataDefProps.compuMethod.ref().select.findall(lambda e:e.category.val() == 'TEXTTABLE').compuInternalToPhys.compuScale:
-		for scale in (e for ref in refs.values() for e in ref.swDataDefProps.compuMethod.ref().compuInternalToPhys.compuScale if ref.swDataDefProps.compuMethod.ref().category.val() == 'TEXTTABLE'):
-		#RteList(refs.values()).swDataDefProps.compuMethod.ref().select(lambda e:e.category.val() == 'TEXTTABLE').compuInternalToPhys.compuScale:
-			if not scale.symbol==None:
-				name = scale.symbol.val()
-			elif not scale.compuConst.vt==None:
-				name = scale.compuConst.vt.val()
-			elif not scale.shortLabel==None:
-				name = scale.shortLabel.val()
-			else:
-				continue
-			if scale.lowerLimit.val() != scale.upperLimit.val():
-				continue
-			scales[name] = scale.lowerLimit.val()
-				
-		for name, val in scales.items():
-			c << f'''#ifndef {name}
-				#define {name} {val}
-				#endif // {name}
-				'''
+			if reftype.swDataDefProps.compuMethod.ref().category.val()=='TEXTTABLE' and reftype not in refs:
+				refs.add(reftype)
+				t=TYPE(reftype,self._internal_behavior)
+				for scale in reftype.swDataDefProps.compuMethod.ref().compuInternalToPhys.compuScale:
+					if scale.symbol!=None:
+						name = scale.symbol.val()
+					elif scale.compuConst.vt!=None:
+						name = scale.compuConst.vt.val()
+					elif scale.shortLabel!=None:
+						name = scale.shortLabel.val()
+					else:
+						continue
+					c << f'''#ifndef {name}
+						#define {name} (({t.name()}){t.print_val(scale.lowerLimit.val())})
+						#endif // {name}
+						'''
 		# get all the used mode ports
 		refmodedeclgroups=set(interfaces.modeGroup.type.ref())
 		for modedeclgroup in refmodedeclgroups:
@@ -734,7 +726,7 @@ extern "C" {{
 				c << runnable.print_def()
 			for localvar,accesslist in instance._irvdataelements.items():
 				vartype=TYPE(localvar.type.ref(),instance._behavior)
-				if isinstance(localvar,autosar_r4p0.VariableDataPrototype):
+				if localvar.binding().name()=='implicitInterRunnableVariable':
 					maxprio=max((instance._runnables[runnable]._maxprio for runnable in accesslist._runnable))
 					for irv in accesslist:
 						irv_runnable=instance._runnables[irv._runnable]
@@ -792,11 +784,11 @@ extern "C" {{
 							else:
 								needsprotection=False
 							if vartype.isPrimitive():
-								res+=f'static inline {vartype.shortName.val()} Rte_IrvRead_{irv._runnable.shortName.val()}_{localvar.shortName.val()}(void) {{\n'
-								res+=f'extern {vartype.shortName.val()} Rte_Irv_{instanceobj.shortName.val()}_{localvar.shortName.val()};\n'
+								res+=f'static inline {vartype.name()} Rte_IrvRead_{irv._runnable.shortName.val()}_{localvar.shortName.val()}(void) {{\n'
+								res+=f'extern {vartype.name()} Rte_Irv_{instanceobj.shortName.val()}_{localvar.shortName.val()};\n'
 								if needsprotection:
 									res+='Rte_EnterExclusive();\n'
-								res+=f'{vartype.shortName.val()} ret = Rte_Irv_{instanceobj.shortName.val()}_{localvar.shortName.val()};\n'
+								res+=f'{vartype.name()} ret = Rte_Irv_{instanceobj.shortName.val()}_{localvar.shortName.val()};\n'
 								if needsprotection:
 									res+='Rte_ExitExclusive();\n'
 								res+='return ret;\n'
@@ -814,8 +806,8 @@ extern "C" {{
 								needsprotection=irv._runnable._minprio < maxreadprio
 							else:
 								needsprotection=False
-							res+=f'static inline void Rte_IrvWrite_{irv._runnable.shortName.val()}_{localvar.shortName.val()}({vartype.shortName.val()} data) {{\n'
-							res+=f'extern {vartype.shortName.val()} Rte_Irv_{instanceobj.shortName.val()}_{localvar.shortName.val()};\n'
+							res+=f'static inline void Rte_IrvWrite_{irv._runnable.shortName.val()}_{localvar.shortName.val()}({vartype.name()} data) {{\n'
+							res+=f'extern {vartype.name()} Rte_Irv_{instanceobj.shortName.val()}_{localvar.shortName.val()};\n'
 							if needsprotection:
 								res+='Rte_EnterExclusive();\n'
 							res+=f'Rte_Irv_{instanceobj.shortName.val()}_{localvar.shortName.val()} = data;\n'
@@ -954,8 +946,8 @@ extern "C" {{
 				for arg in id[1].argument:
 					argtype=TYPE(arg.type.ref(),instance._behavior)
 					callarglist.append((argtype,arg.shortName.val()))
-					arglist.append(f'\n\t/* {arg.direction.val().value} */ {"const " if arg.direction.val().name=="in" else ""}{argtype.name()} ' +
-						('*' if not arg.direction.val().name=="in" and not argtype.isArray() or arg.direction.val().name=="in" and argtype.isRecord() else '') +
+					arglist.append(f'\n\t/* {arg.direction.val().value} */ {"const " if arg.direction.val().value=="IN" else ""}{argtype.name()} ' +
+						('*' if not arg.direction.val().value=="IN" and not argtype.isArray() or arg.direction.val().value=="IN" and argtype.isRecord() else '') +
 						arg.shortName.val())
 				args=','.join(arglist)
 				res += f'static inline Std_ReturnType Rte_Call_{id[0].shortName.val()}_{id[1].shortName.val()}({args}) {{\n'
@@ -1229,7 +1221,7 @@ for csv in csvs.values():
 				init=f' = {_type.VALUE2str(pim.initValue)}'
 			else:
 				init=''
-			c << f'{_type.name()} Rte_Pim_{instance._behavior.shortName.val()}_{pim.shortName.val()}{init};'
+			c << f'{_type.impl_name()} Rte_Pim_{instance._behavior.shortName.val()}_{pim.shortName.val()}{init};'
 
 		# identify runnables to be scheduled
 		for timingEvent in instance._behavior.event.TimingEvent:
@@ -1311,7 +1303,7 @@ for task,events in tasks.items():
 			for (mapping,type,obj) in events:
 				ev = mapping.RteUsedOsEventRef.ref()
 				if prevEvent != ev:
-					if not prevEvent==None:
+					if prevEvent:
 						c << '}'
 					c << f'if(event & EVENT_MASK_{ev.shortName.val()}) {{'
 					prevEvent=ev

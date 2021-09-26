@@ -129,6 +129,7 @@ class _TYPE():
 class _VALUE_TYPE(_TYPE):
 	_type_base=None
 	_compu=None
+	_texttranslate={}
 	def __init__(self,type_ref, internalBehavior=None):
 		self._type=type_ref
 		# internalBehaviour only needed for application data types
@@ -145,6 +146,23 @@ class _VALUE_TYPE(_TYPE):
 		while type_ref.category.val() == 'TYPE_REFERENCE':
 			type_ref = type_ref.swDataDefProps.implementationDataType.ref()
 		self._type_base=type_ref.swDataDefProps.baseType.ref()
+		if self._compu:
+			if self.isEnum():
+				for scale in self._compu.compuInternalToPhys.compuScale:
+					if scale.symbol!=None:
+						name = scale.symbol.val()
+					elif scale.compuConst.vt!=None:
+						name = scale.compuConst.vt.val()
+					elif scale.shortLabel!=None:
+						name = scale.shortLabel.val()
+					else:
+						raise AssertionError('compu error')
+					if self.base_isFloat():
+						val=float(scale.lowerLimit.val())
+					else:
+						val=int(scale.lowerLimit.val())
+					self._texttranslate[name]=val
+					
 		#self._int_beh=internalBehavior
 	def isArray(self):
 		return False
@@ -165,22 +183,35 @@ class _VALUE_TYPE(_TYPE):
 			return int(self._type_base.baseTypeSize.val())
 		except:
 			raise
+	def isEnum(self):
+		return self._compu and self._compu.category.val()=='TEXTTABLE'
 	def _scale_val(self,val):
-		if self._compu and self._compu.category.val() == 'LINEAR':
-			val=float(val)
-			toF = float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[1].val()) / float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
-			toO=float(default(0).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[0].val()) / float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
-			val=(val+toO)/toF
-			if not self.base_isFloat():
-				val=round(val)
+		if self._compu:
+			if self.isEnum():
+				if isinstance(val, str):
+					val=self._texttranslate[val]
+				else:
+					if self.base_isFloat():
+						val=float(val)
+					else:
+						val=int(val)
+			elif self._compu.category.val() == 'LINEAR':
+				val=float(val)
+				toF = float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[1].val()) / float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
+				toO=float(default(0).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[0].val()) / float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
+				val=(val+toO)/toF
+				if not self.base_isFloat():
+					val=round(val)
 		return val
 	def print_val(self,val):
 		if self.base_isFloat():
-			return str(val)
+			return str(float(val))
 		elif self.base_isSigned():
 			return str(val.__round__())
 		elif self.base_isBoolean():
 			return 'TRUE' if val else 'FALSE'
+		elif self.isEnum():
+			return str(val)
 		else:
 			return str(val.__round__())+'U'
 		
@@ -190,13 +221,14 @@ class _VALUE_TYPE(_TYPE):
 			VALUE_SPEC=VALUE_SPEC.constant.ref().valueSpec[0]
 		if isinstance(VALUE_SPEC,autosar_r4p0.ApplicationValueSpecification):
 			if VALUE_SPEC.swValueCont.swValuesPhys.vt:
-				return VALUE_SPEC.swValueCont.swValuesPhys.vt[0].val()
-			val=self._scale_val(VALUE_SPEC.swValueCont.swValuesPhys.v[0].val())
+				val=self._scale_val(VALUE_SPEC.swValueCont.swValuesPhys.vt[0].val())
+			else:
+				val=self._scale_val(VALUE_SPEC.swValueCont.swValuesPhys.v[0].val())
 		elif isinstance(VALUE_SPEC,autosar_r4p0.NumericalValueSpecification):
-			val=self._scale_val(VALUE_SPEC.value.val())
+			val=VALUE_SPEC.value.val()
 		else:
 			val=0.0
-		return str(val)
+		return self.print_val(val)
 	def isLinear(self):
 		if not self._compu:
 			return True
