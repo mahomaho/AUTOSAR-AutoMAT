@@ -118,21 +118,56 @@ def TYPE(_type, internalBehavior=None):
 class _TYPE():
 	_impl_type=None
 	_type=None
+	_compu=None
+	_type_base=None
 	#_int_beh=None
-	def isAppl(self):
-		return not isinstance(self._type,autosar_r4p0.IMPLEMENTATION_DATA_TYPE)
 	def name(self):
 		return self._type.shortName.val()
 	def impl_name(self):
 		return self._impl_type.shortName.val()
+	def isArray(self):
+		return False
+	def isRecord(self):
+		return False
+	def isPrimitive(self):
+		return False
+	def isAtomic(self):
+		return False
+	def isEnum(self):
+		return self._compu and self._compu.category.val()=='TEXTTABLE'
+	def _scale_val(self,val):
+		if self._compu:
+			if self.isEnum():
+				if isinstance(val, str):
+					val=self._texttranslate[val]
+				else:
+					if self.base_isFloat():
+						val=float(val)
+					else:
+						val=int(val)
+			elif self._compu.category.val() == 'LINEAR':
+				val=float(val)
+				toF = float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[1].val()) / float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
+				toO=float(default(0).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[0].val()) / float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
+				val=(val+toO)/toF
+				if not self.base_isFloat():
+					val=round(val)
+		return val
+	def base_isSigned(self):
+		return self._type_base.baseTypeEncoding.val() in ('2C','IEEE754')
+	def base_isFloat(self):
+		return self._type_base.baseTypeEncoding.val() == 'IEEE754'
+	def base_isBoolean(self):
+		return self._type_base.baseTypeEncoding.val() == 'BOOLEAN'
+	def base_size(self):
+		return int(self._type_base.baseTypeSize.val())
 
 class _VALUE_TYPE(_TYPE):
-	_type_base=None
-	_compu=None
 	_texttranslate={}
 	def __init__(self,type_ref, internalBehavior=None):
 		self._type=type_ref
 		# internalBehaviour only needed for application data types
+
 		if isinstance(type_ref,autosar_r4p0.ApplicationPrimitiveDataType):
 			self._compu=type_ref.swDataDefProps.compuMethod.ref()
 			if internalBehavior is None:
@@ -141,6 +176,9 @@ class _VALUE_TYPE(_TYPE):
 		elif isinstance(type_ref,autosar_r4p0.ModeDeclarationGroup):
 			assert internalBehavior is not None
 			type_ref=internalBehavior.dataTypeMapping.ref().modeRequestTypeMap.select.findfirst(lambda e: e.modeGroup.ref() == type_ref).implementationDataType.ref()
+		else:
+			# ImplementationDataType
+			self._compu=type_ref.swDataDefProps.compuMethod.ref()
 		#if type_ref.category.val() == 'ARRAY' and 
 		self._impl_type=type_ref
 		while type_ref.category.val() == 'TYPE_REFERENCE':
@@ -164,45 +202,10 @@ class _VALUE_TYPE(_TYPE):
 					self._texttranslate[name]=val
 					
 		#self._int_beh=internalBehavior
-	def isArray(self):
-		return False
-	def isRecord(self):
-		return False
 	def isPrimitive(self):
 		return True
 	def isAtomic(self):
 		return int(self._type_base.baseTypeSize.val()) <= 64
-	def base_isSigned(self):
-		return self._type_base.baseTypeEncoding.val() in ('2C','IEEE754')
-	def base_isFloat(self):
-		return self._type_base.baseTypeEncoding.val() == 'IEEE754'
-	def base_isBoolean(self):
-		return self._type_base.baseTypeEncoding.val() == 'BOOLEAN'
-	def base_size(self):
-		try:
-			return int(self._type_base.baseTypeSize.val())
-		except:
-			raise
-	def isEnum(self):
-		return self._compu and self._compu.category.val()=='TEXTTABLE'
-	def _scale_val(self,val):
-		if self._compu:
-			if self.isEnum():
-				if isinstance(val, str):
-					val=self._texttranslate[val]
-				else:
-					if self.base_isFloat():
-						val=float(val)
-					else:
-						val=int(val)
-			elif self._compu.category.val() == 'LINEAR':
-				val=float(val)
-				toF = float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[1].val()) / float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
-				toO=float(default(0).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[0].val()) / float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
-				val=(val+toO)/toF
-				if not self.base_isFloat():
-					val=round(val)
-		return val
 	def print_val(self,val):
 		if self.base_isFloat():
 			return str(float(val))
@@ -306,7 +309,7 @@ class _VALUE_TYPE(_TYPE):
 		res+=')'
 		return res
 
-class _CALIB_ARRAY_TYPE(_VALUE_TYPE):
+class _CALIB_ARRAY_TYPE(_TYPE):
 	_elementType=None
 	_size=0
 	def __init__(self,type_ref, internalBehavior=None):
@@ -315,7 +318,7 @@ class _CALIB_ARRAY_TYPE(_VALUE_TYPE):
 		assert isinstance(type_ref,autosar_r4p0.ApplicationPrimitiveDataType),f'Only primitive appl types may have a category {type_ref.category.val()}'
 		if type_ref.category.val()=='COM_AXIS':
 			# todo: handle axisGrouped
-			type_ref.swDataDefProps.swCalprmAxisSet.swCalprmAxis[0].swAxisIndividual.compuMethod.ref()
+			self._compu=type_ref.swDataDefProps.swCalprmAxisSet.swCalprmAxis[0].swAxisIndividual.compuMethod.ref()
 		elif type_ref.category.val()=='CURVE':
 			self._compu=type_ref.swDataDefProps.compuMethod.ref()
 		elif type_ref.category.val()=='MAP':
@@ -333,10 +336,6 @@ class _CALIB_ARRAY_TYPE(_VALUE_TYPE):
 		self._type_base=self._elementType._type_base
 	def isArray(self):
 		return True
-	def isPrimitive(self):
-		return False
-	def isAtomic(self):
-		return False
 	def element_type(self):
 		return self._elementType
 	def VALUE2str(self,VALUE_SPEC):
@@ -350,9 +349,9 @@ class _CALIB_ARRAY_TYPE(_VALUE_TYPE):
 				elif isinstance(physval, autosar_r4p0.Numerical):
 					vals.append(str(self._scale_val(physval.val())))
 				else:
-					todo()
+					raise AssertionError('Unsupported data element type')
 		elif isinstance(VALUE_SPEC,autosar_r4p0.NumericalValueSpecification):
-			val=self._scale_val(VALUE_SPEC.value.val())
+			val=VALUE_SPEC.value.val()
 		else:
 			raise AssertionError('Unsupported data type')
 		return f'{{{", ".join(vals)}}}'
@@ -392,6 +391,7 @@ class _ARRAY_TYPE(_TYPE):
 			if internalBehavior is not None:
 				self._impl_type=internalBehavior.dataTypeMapping.ref().dataTypeMap.select.findfirst(lambda e: e.applicationDataType.ref() == type_ref).implementationDataType.ref()
 		elif isinstance(type_ref,autosar_r4p0.ApplicationPrimitiveDataType):
+			assert 0, "shouldn't end up here"
 			#self._compu=type_ref.element.type.ref().swDataDefProps.compuMethod.ref()
 			self._elementType=TYPE(type_ref.element.type.ref(),internalBehavior)
 			self._size=int(type_ref.element.maxNumberOfElements.val())
@@ -407,12 +407,6 @@ class _ARRAY_TYPE(_TYPE):
 		#self._int_beh=internalBehavior
 	def isArray(self):
 		return True
-	def isRecord(self):
-		return False
-	def isPrimitive(self):
-		return False
-	def isAtomic(self):
-		return False
 	def element_type(self):
 		return self._elementType
 		
