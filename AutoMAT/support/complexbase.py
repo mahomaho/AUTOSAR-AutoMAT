@@ -164,8 +164,12 @@ This primitive is used by the meta-model tools to create the references."""
 		from .. import autosar
 		ref=self.val()
 		try:
-			self._ref=functools.reduce(getattr,ref.split('/')[1:],autosar)
-			self._ref._references.append(self)
+			if ref[0]=='/':
+				self._ref=functools.reduce(getattr,ref.split('/')[1:],autosar)
+				self._ref._references.append(self)
+			else:
+				#todo
+				self._missingReferences[ref.rsplit('/',1)[-1]].append(self)
 		except:
 			self._missingReferences[ref if ref[0]=='/' else ref.rsplit('/',1)[-1]].append(self)
 	def _unsetup(self):
