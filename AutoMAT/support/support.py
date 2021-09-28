@@ -159,7 +159,15 @@ class Select:
 	def findall(self, function, *args,**kwargs):
 		return ModelList(list(cont for cont in self._contList if function(cont,*args,**kwargs)).__iter__)
 	def foreach(self,function, *args,**kwargs):
-		return ModelList(list(function(cont,*args,**kwargs) for cont in self._contList).__iter__)
+		ret=[]
+		for cont in self._contList:
+			res=function(cont,*args,**kwargs)
+			if isinstance(res,ModelList):
+				ret.extend(res)
+			elif res!=None:
+				ret.append(res)
+		return ModelList(ret.__iter__)
+		#return ModelList(list(function(cont,*args,**kwargs) for cont in self._contList).__iter__)
 	def findfirst(self, function,default=None, *args,**kwargs):
 		for cont in self._contList:
 			try:
