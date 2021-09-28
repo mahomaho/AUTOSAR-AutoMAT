@@ -957,7 +957,7 @@ extern "C" {{
 					runnableargs=RteList()
 					for arg in portApiOption.portArgValue:
 						type_=TYPE(arg.valueType.ref(),intbeh)
-						runnableargs.append(type_.VALUE2str(arg.value))
+						runnableargs.append(type_.VALUE2str(arg.value[0]))
 						unnamedarg+=1
 					for arg, callarg in zip(op._operation.argument, callarglist):
 						argtype=TYPE(arg.type.ref(),intbeh)
