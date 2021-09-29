@@ -159,9 +159,9 @@ class TreeDataModel(QAbstractItemModel):
 					return [(self.element.name(),None),]
 			assert self.type!=1
 			ret=[]
+			if self.isProperty:
+				return ret
 			if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
-				if self.isProperty:
-					return []
 				aggregations=self.model.ecucAggregations()
 				if isinstance(self.model.definition.ref(),autosar_r4p0.Group.EcucChoiceContainerDef) and len(self.model.subContainer)>0:
 					return ()
@@ -261,7 +261,10 @@ class TreeDataModel(QAbstractItemModel):
 		if node is None:
 			node=self._root[row]
 		else:
-			node=node.subnodes[row]
+			try:
+				node=node.subnodes[row]
+			except:
+				return QModelIndex()
 		return self.createIndex(row, column, node)
 	def parent(self,child):
 		node=child.internalPointer()
@@ -400,7 +403,16 @@ class TreeDataModel(QAbstractItemModel):
 			except:
 				return None
 		return None
-
+#	def removeRows(self,row,count,parent):
+#		node=parent.internalPointer()
+#		if row < 0 or len(node.subnodes) < row+count:
+#			return False
+#		for i in range(count):
+#			node._subnodes.pop(row)
+#			node.model.editor().delete()
+#		for i,child in enumerate(node._subnodes[row:],row):
+#			child.row=i
+#		return True
 class PropertyDataModel(TreeDataModel):
 	class TreeNode(TreeDataModel.TreeNode):
 		modelValues=True
@@ -525,6 +537,49 @@ class ModelTree(QTreeView):
 		node.model=newcont.model()
 		self.update(idx)
 		self.setCurrentIndex(idx)
+	
+	def _delete(self,idx):
+		node=idx.internalPointer()
+		if node.type==3:
+			rows=len(node._subnodes)
+			if rows:
+				delattr(node.model.editor(),node.element.name())
+				self.datamodel.beginRemoveRows(idx, 0, rows-1)	
+				node._subnodes=[]
+				self.datamodel.endRemoveRows()
+				self.update(idx)
+		elif node.type in (0,2,4):
+			if self._refModel:
+				self._refModel.beginResetModel()
+				self._refModel.setRoot([])
+				self._refModel._widget.setWindowTitle(f'properties')
+				self._refModel.endResetModel()
+			parentidx=idx.parent()
+			if node.type==2 and node.showNonExisting and node.element.upperMultiplicity()==1:
+				node.type=1
+				parent=node.model.parent()
+				node.model.editor().delete()
+				node.model=parent
+				rows=self.datamodel.rowCount(idx)
+				if rows:
+					self.datamodel.beginRemoveRows(idx, 0, rows-1)
+					node._subnodes=[]
+					self.datamodel.endRemoveRows()
+				self.update(idx)
+				self.clearSelection()
+			else:
+				self.datamodel.beginRemoveRows(parentidx, node.row, node.row)
+				node.model.editor().delete()
+				node.parent._subnodes.pop(node.row)
+				for i,child in enumerate(node.parent._subnodes[node.row:],node.row):
+					child.row=i
+				self.datamodel.endRemoveRows()
+				
+	def keyPressEvent(self, event):
+		if event.key()==Qt.Key_Delete:
+			for idx in  self.selectionModel().selectedIndexes():
+				if idx.column()==0:
+					self._delete(idx)
 	def contextMenuEvent(self, event):
 		idx=self.indexAt(event.pos())
 		if idx.column()!=0:
@@ -552,28 +607,8 @@ class ModelTree(QTreeView):
 						#groupmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
 						for name in subtypes:
 							groupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
-		if node.type==3 and len(node.subnodes)>0:
-			def deleteAll():
-				delattr(node.model.editor(),node.element.name())
-				self.rowsRemoved(idx,0,len(node._subnodes)-1)
-				node._subnodes=[]
-				self.update(idx)
-				#self.removeRow()
-			menu.addAction('delete').triggered.connect(deleteAll)
-		if node.type in (2,4):
-			def delete():
-				if self._refModel:
-					self._refModel.beginResetModel()
-					self._refModel.setRoot([])
-					self._refModel._widget.setWindowTitle(f'properties')
-					self._refModel.endResetModel()
-				parentidx=idx.model().parent(idx)
-				node.model.editor().delete()
-				node.parent._subnodes.pop(node.row)
-				for i,child in enumerate(node.parent._subnodes[node.row:],node.row):
-					child.row=i
-				self.rowsRemoved(parentidx, node.row, node.row)
-			menu.addAction('delete').triggered.connect(delete)
+		if node.type in (2,4) or (node.type==3 and len(node.subnodes)>0):
+			menu.addAction('delete').triggered.connect(lambda: self._delete(idx))
 		menu.exec_(event.globalPos())
 
 	def currentChanged(self, current, previous):

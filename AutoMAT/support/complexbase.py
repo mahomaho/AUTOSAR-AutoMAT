@@ -520,11 +520,12 @@ class Aggregation(ModelList):
 				return desttype._valueType.valuetype()
 			self.valuetype=types.MethodType(valuetype, self)
 	def __getattr__(self,val):
-		if self._selected is None and self._element._numInstancesMax>1 and val in (e.__name__ for e in self._element._desttype.values()):
-			ret=Aggregation(self._instance,self._element)
-			ret._selected=val
-			return ret
-		return super().__getattr__(val)
+		raise AttributeError()
+		#if self._selected is None and self._element._numInstancesMax>1 and val in (e.__name__ for e in self._element._desttype.values()):
+		#	ret=Aggregation(self._instance,self._element)
+		#	ret._selected=val
+		#	return ret
+		#return super().__getattr__(val)
 	def validate(self):
 		if not self._instance._atpMixed:
 			mult=len(self)
