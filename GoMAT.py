@@ -537,6 +537,18 @@ class ModelTree(QTreeView):
 		node.model=newcont.model()
 		self.update(idx)
 		self.setCurrentIndex(idx)
+
+	def focusInEvent(self,event):
+		if event.gotFocus() and self._refModel:
+			for idx in self.selectedIndexes():
+				if idx.column()==0:
+					self.currentChanged(idx,idx)
+					return
+			self._refModel.beginResetModel()
+			self._refModel.setRoot([])
+			self._refModel._widget.setWindowTitle(f'properties')
+			self._refModel.endResetModel()
+			
 	
 	def _delete(self,idx):
 		node=idx.internalPointer()
