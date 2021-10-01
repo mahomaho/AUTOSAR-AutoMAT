@@ -986,7 +986,10 @@ extern "C" {{
 					}}
 					'''
 				else:
-					res+='return RTE_E_UNCONNECTED;\n}\n'
+					res+='''// unconnected
+					return RTE_E_OK;
+					}
+					'''
 				res+=RunnableApiClose()
 				c << res
 			
@@ -1096,21 +1099,20 @@ for conn in rootcomposition.softwareComposition.ref().connector.AssemblySwConnec
 	elif isinstance(provider_port.providedInterface.ref(),autosar_r4p0.ModeSwitchInterface):
 		#for operation in provider_port.providedInterface.ref().operation:
 		modegroup=provider_port.providedInterface.ref().modeGroup
-		if not modegroup==None:
-			if (provider_port,modegroup) in provider_inst_obj._modes:
-				# search for requester port
-				modeclient=None
-				for (rport,rop) in requester_inst_obj._rxmodes.keys():
-					if rport == requester_port and rop.shortName.val() == modegroup.shortName.val():
-						modeclient=rop
-						break
-				if modeclient is not None and (requester_port,modeclient) in requester_inst_obj._rxmodes:
-					rxdataelem=requester_inst_obj._rxmodes[(requester_port,modeclient)]
-					txdataelem=provider_inst_obj._modes[(provider_port,modegroup)]
-					rxdataelem._dataelementref.append(txdataelem)
-					txdataelem._dataelementref.append(rxdataelem)
-					if rxdataelem._mapping.RteMappedToTaskRef.ref()==None:
-						RteList(rxdataelem._runnables.values())._activatedByRunnables.update(txdataelem._runnables['modeSwitchPoint'])
+		if (provider_port,modegroup) in provider_inst_obj._modes:
+			# search for requester port
+			modeclient=None
+			for (rport,rop) in requester_inst_obj._rxmodes.keys():
+				if rport == requester_port and rop.shortName.val() == modegroup.shortName.val():
+					modeclient=rop
+					break
+			if modeclient is not None and (requester_port,modeclient) in requester_inst_obj._rxmodes:
+				rxdataelem=requester_inst_obj._rxmodes[(requester_port,modeclient)]
+				txdataelem=provider_inst_obj._modes[(provider_port,modegroup)]
+				rxdataelem._dataelementref.append(txdataelem)
+				txdataelem._dataelementref.append(rxdataelem)
+				if rxdataelem._mapping.RteMappedToTaskRef.ref()==None:
+					RteList(rxdataelem._runnables.values())._activatedByRunnables.update(txdataelem._runnables['modeSwitchPoint'])
 		#provider_port.providedInterface.
 for mapping in extract.mapping.dataMapping:
 	port=mapping.dataElement.contextPort.ref()
