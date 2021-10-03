@@ -79,7 +79,7 @@ class ContainerBase(object):
 			file=LoadFile(file)
 		return edit.Editor(self,file,undo)
 	def __str__(self):
-		return self.__repr__()[7:].replace('.','/')
+		return '/'+self.__repr__()[8:].replace('.','/')
 	def __repr__(self):
 		names=[]
 		cont=self
@@ -553,6 +553,11 @@ class EcucAggregation(Aggregation):
 		return isinstance(self._definition,(autosar_r4p0.Group.EcucParameterDef,autosar_r4p0.Group.EcucAbstractReferenceDef))
 	def desttype(self):
 		return self._definition.shortName.val()
+	def __eq__(self, other):
+		try:
+			return self._definition is other._definition
+		except:
+			return False
 	def _values_general(self):
 		from .. import autosar_r4p0
 		ret=[]

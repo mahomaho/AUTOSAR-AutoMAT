@@ -30,6 +30,7 @@ from PySide6.QtUiTools import QUiLoader
 import sys
 import os
 import time
+from collections import defaultdict
 
 gomatpath=os.path.dirname(__file__)
 
@@ -187,7 +188,7 @@ class TreeDataModel(QAbstractItemModel):
 				group=self
 				desttype=group.element.desttype()
 			else:
-				group=next((child for child in self._subnodes if child.element.name()==groupname),None)
+				group=next((child for child in self.subnodes if child.element.name()==groupname),None)
 				if group==None:
 					if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
 						aggregations=self.model.ecucAggregations()
@@ -205,11 +206,12 @@ class TreeDataModel(QAbstractItemModel):
 							model.editor().shortName=groupname
 					group.element=aggregation
 					group.subnodes
-					pos=next((i for i,child in enumerate(self._subnodes) if groupname.lower() < child.element.name().lower()),len(self._subnodes))
-					self._subnodes.insert(pos,group)
-					for i,child in enumerate(self._subnodes[pos:],pos):
+					pos=next((i for i,child in enumerate(self.subnodes) if groupname.lower() < child.element.name().lower()),len(self.subnodes))
+					self.subnodes.insert(pos,group)
+					for i,child in enumerate(self.subnodes[pos:],pos):
 						child.row=i
 					parentidx.model().rowsInserted.emit(parentidx, pos, pos)
+				group.subnodes
 				parentidx=parentidx.model().index(group.row,0,parentidx)	
 				desttype=group.element.desttype()
 			if group.type==3:
@@ -230,14 +232,14 @@ class TreeDataModel(QAbstractItemModel):
 						newItem.shortName=name+'_'+str(j)
 					else:
 						newItem.shortName=name
-					pos=next((i for i,child in enumerate(group._subnodes) if newItem.shortName.val().lower() < child.model.shortName.val().lower()),len(group._subnodes))
+					pos=next((i for i,child in enumerate(group.subnodes) if newItem.shortName.val().lower() < child.model.shortName.val().lower()),len(group.subnodes))
 					newNode.type=4
 				else:
 					pos=len(group.element)-1
 					newNode.type=2
 				newNode.element=group.element
-				group._subnodes.insert(pos,newNode)
-				for i,child in enumerate(group._subnodes[pos:],pos):
+				group.subnodes.insert(pos,newNode)
+				for i,child in enumerate(group.subnodes[pos:],pos):
 					child.row=i
 				parentidx.model().rowsInserted.emit(parentidx, pos, pos)
 				parentidx=parentidx.model().index(pos, 0, parentidx)
@@ -482,14 +484,14 @@ class Delegate(QStyledItemDelegate):
 				setattr(node.model.editor(),node.element.name(),val)
 				node.model=getattr(node.model,node.element.name())
 			else:
-				row=len(node.parent._subnodes)
+				row=len(node.parent.subnodes)
 				t=node.__class__(node.parent,row,node.model)
 				t.type=node.type
 				t.element=node.element
 				t.isProperty=node.isProperty
 				node.model=getattr(node.model.editor(),node.element.name()).append(val).model()
 				model.beginInsertRows(index.parent(),row,row)
-				node.parent._subnodes.append(t)
+				node.parent.subnodes.append(t)
 				model.endInsertRows()
 			node.type=2
 		else:
@@ -508,6 +510,38 @@ class Delegate(QStyledItemDelegate):
 		editor.setGeometry(option.rect)
 	
 class ModelTree(QTreeView):
+	
+	class SelectionModel(QItemSelectionModel):
+		def select(self, indexes, command):
+			if 0==(QItemSelectionModel.Select & command):
+				return QItemSelectionModel.select(self,indexes, command)
+			if not isinstance(indexes, QItemSelection):
+				idxs=(indexes,)
+			else:
+				idxs=indexes.indexes()
+			rows=self.selectedRows()
+			if rows and 0==(command & QItemSelectionModel.Clear):
+				try:
+					refnode=rows[0].internalPointer()
+					command=QItemSelectionModel.Select | QItemSelectionModel.Rows
+				except:
+					return
+			else:
+				try:
+					refnode=idxs[0].internalPointer()
+					command=QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows
+				except:
+					QItemSelectionModel.select(self,indexes, command)
+					return
+			for idx in idxs:
+				if idx in rows:
+					continue
+				node=idx.internalPointer()
+				if not node:
+					continue
+				if node.type == refnode.type and (node.type==0 or node.element.name() == refnode.element.name()):
+					QItemSelectionModel.select(self,QItemSelection(idx,idx), command)
+					command=QItemSelectionModel.Select | QItemSelectionModel.Rows
 	_refModel=None
 
 	def onExpanded(self,index):
@@ -527,6 +561,10 @@ class ModelTree(QTreeView):
 		self.setEditTriggers(QTreeView.EditTrigger.DoubleClicked | QTreeView.EditTrigger.SelectedClicked | QTreeView.EditTrigger.AnyKeyPressed)
 		self.doubleClicked.connect(self.isDoubleClicked)
 		self.expanded.connect(self.onExpanded)
+		self._selectionModel=self.SelectionModel(dataModel)
+		self.setSelectionMode(QAbstractItemView.ExtendedSelection)
+		self.setSelectionBehavior(QAbstractItemView.SelectRows)
+		self.setSelectionModel(self._selectionModel)
 
 	def isDoubleClicked(self,idx):
 		node=idx.internalPointer()
@@ -550,48 +588,59 @@ class ModelTree(QTreeView):
 			self._refModel.endResetModel()
 			
 	
-	def _delete(self,idx):
-		node=idx.internalPointer()
-		if node.type==3:
-			rows=len(node._subnodes)
-			if rows:
-				delattr(node.model.editor(),node.element.name())
-				self.datamodel.beginRemoveRows(idx, 0, rows-1)	
-				node._subnodes=[]
-				self.datamodel.endRemoveRows()
-				self.update(idx)
-		elif node.type in (0,2,4):
-			if self._refModel:
-				self._refModel.beginResetModel()
-				self._refModel.setRoot([])
-				self._refModel._widget.setWindowTitle(f'properties')
-				self._refModel.endResetModel()
-			parentidx=idx.parent()
-			if node.type==2 and node.showNonExisting and node.element.upperMultiplicity()==1:
-				node.type=1
-				parent=node.model.parent()
-				node.model.editor().delete()
-				node.model=parent
-				rows=self.datamodel.rowCount(idx)
-				if rows:
-					self.datamodel.beginRemoveRows(idx, 0, rows-1)
-					node._subnodes=[]
-					self.datamodel.endRemoveRows()
-				self.update(idx)
-				self.clearSelection()
+	def _delete(self,indexes):
+		sorted=defaultdict(list)
+		for idx in indexes:
+			sorted[idx.parent().internalPointer().model.__str__()].append(idx)
+		deleted=[]
+		for parentpath,idxlist in sorted.items():
+			for d in deleted:
+				if parentpath.startswith(d):
+					# already deleted
+					break
 			else:
-				self.datamodel.beginRemoveRows(parentidx, node.row, node.row)
-				node.model.editor().delete()
-				node.parent._subnodes.pop(node.row)
-				for i,child in enumerate(node.parent._subnodes[node.row:],node.row):
-					child.row=i
-				self.datamodel.endRemoveRows()
+				idxlist.sort(key=lambda e:e.row(),reverse=True)
+				for idx in idxlist:
+					node=idx.internalPointer()
+					deleted.append(node.model.__str__())
+					if node.type==3:
+						rows=len(node.subnodes)
+						if rows:
+							delattr(node.model.editor(),node.element.name())
+							self.datamodel.beginRemoveRows(idx, 0, rows-1)	
+							node._subnodes=[]
+							self.datamodel.endRemoveRows()
+							self.update(idx)
+					elif node.type in (0,2,4):
+						if self._refModel:
+							self._refModel.beginResetModel()
+							self._refModel.setRoot([])
+							self._refModel._widget.setWindowTitle(f'properties')
+							self._refModel.endResetModel()
+						parentidx=idx.parent()
+						if node.type==2 and node.showNonExisting and node.element.upperMultiplicity()==1:
+							node.type=1
+							parent=node.model.parent()
+							node.model.editor().delete()
+							node.model=parent
+							rows=self.datamodel.rowCount(idx)
+							if rows:
+								self.datamodel.beginRemoveRows(idx, 0, rows-1)
+								node._subnodes=[]
+								self.datamodel.endRemoveRows()
+							self.update(idx)
+							self.clearSelection()
+						else:
+							self.datamodel.beginRemoveRows(parentidx, node.row, node.row)
+							node.model.editor().delete()
+							node.parent._subnodes.pop(node.row)
+							for i,child in enumerate(node.parent._subnodes[node.row:],node.row):
+								child.row=i
+							self.datamodel.endRemoveRows()
 				
 	def keyPressEvent(self, event):
 		if event.key()==Qt.Key_Delete:
-			for idx in  self.selectionModel().selectedIndexes():
-				if idx.column()==0:
-					self._delete(idx)
+			self._delete(self.selectionModel().selectedRows())
 	def contextMenuEvent(self, event):
 		idx=self.indexAt(event.pos())
 		if idx.column()!=0:
@@ -600,27 +649,29 @@ class ModelTree(QTreeView):
 		if node.model.editor().readonly():
 			return
 		menu=QMenu(self)
-		if node.type==1:
-			menu.addAction('add').triggered.connect(lambda :self.isDoubleClicked(idx))
-		else:
-			creatableChildren=node.creatableChildren()
-			if len(creatableChildren)>0:
-				submenu=menu.addMenu('add')
-				#submenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
-				def create_lambda(idx,name,groupname=None):
-					return lambda : node.createnode(idx,name,groupname,self)# add(t.__name__)
-				for child,subtypes in creatableChildren:
-					if node.type==3:
-						submenu.addAction(child).triggered.connect(create_lambda(idx,child,node.element.name()))
-					elif subtypes==None:
-						submenu.addAction(child).triggered.connect(create_lambda(idx,None,child))
-					else:
-						groupmenu=submenu.addMenu(child)
-						#groupmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
-						for name in subtypes:
-							groupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
-		if node.type in (2,4) or (node.type==3 and len(node.subnodes)>0):
-			menu.addAction('delete').triggered.connect(lambda: self._delete(idx))
+		selectedrows=self.selectionModel().selectedRows()
+		if len(selectedrows) == 1:
+			if node.type==1:
+				menu.addAction('add').triggered.connect(lambda :self.isDoubleClicked(idx))
+			else:
+				creatableChildren=node.creatableChildren()
+				if len(creatableChildren)>0:
+					submenu=menu.addMenu('add')
+					#submenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
+					def create_lambda(idx,name,groupname=None):
+						return lambda : node.createnode(idx,name,groupname,self)# add(t.__name__)
+					for child,subtypes in creatableChildren:
+						if node.type==3:
+							submenu.addAction(child).triggered.connect(create_lambda(idx,child,node.element.name()))
+						elif subtypes==None:
+							submenu.addAction(child).triggered.connect(create_lambda(idx,None,child))
+						else:
+							groupmenu=submenu.addMenu(child)
+							#groupmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
+							for name in subtypes:
+								groupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
+		if len(selectedrows) > 1 or node.type in (2,4) or (node.type==3 and len(node.subnodes)>0):
+			menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
 		menu.exec_(event.globalPos())
 
 	def currentChanged(self, current, previous):
