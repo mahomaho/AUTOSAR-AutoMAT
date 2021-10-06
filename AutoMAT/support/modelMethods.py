@@ -40,24 +40,7 @@ autosar_r4p0.Group.EcucAbstractReferenceValue.ref=ref_EcucAbstractReferenceValue
 #autosar_r4p0.Group.EcucAbstractReferenceValue #refar
 #autosar_r4p0.Group.EcucParameterValue #values
 
-def __dir__Referrable_AUTOSAR(self):
-	ret=[o for o in object.__dir__(self) if o[0]!='_' and getattr(self,o)!=ModelNone]
-	ret.extend(c.shortName.val() for c in self._children if isinstance(c,autosar_r4p0.Group.Referrable))
-	return list(set(ret))
-autosar_r4p0.Group.Referrable.__dir__=__dir__Referrable_AUTOSAR
-autosar_r4p0.Group.AUTOSAR.__dir__=__dir__Referrable_AUTOSAR
-
-def __getattr__Referrable_AUTOSAR(self,name):
-	#ret=next((child for child in self._children if child._xml[0].findtext('{http://autosar.org/schema/r4.0}SHORT-NAME',None)==name),None)
-	ret=next((child for child in self._children if isinstance(child,autosar_r4p0.Group.Referrable) and child.shortName.val()==name),None)
-	if ret is None:
-		raise AttributeError(f'No element named {name} in {self.__repr__()}')
-	return ret
-autosar_r4p0.Group.Referrable.__getattr__=__getattr__Referrable_AUTOSAR
-autosar_r4p0.Group.AUTOSAR.__getattr__=__getattr__Referrable_AUTOSAR
-
-def __dir__EcucModuleConfigurationValues_EcucContainerValue(self):
-	ret=__dir__Referrable_AUTOSAR(self)
+def __dir__EcucModuleConfigurationValues_EcucContainerValue(self,ret):
 	try:
 		_def=self.definition.ref()
 		for c in self._children:
@@ -71,8 +54,14 @@ def __dir__EcucModuleConfigurationValues_EcucContainerValue(self):
 		except: pass
 	except:pass
 	return list(set(ret))
-autosar_r4p0.Group.EcucModuleConfigurationValues.__dir__=__dir__EcucModuleConfigurationValues_EcucContainerValue
-autosar_r4p0.Group.EcucContainerValue.__dir__=__dir__EcucModuleConfigurationValues_EcucContainerValue
+def __dir__EcucModuleConfigurationValues(self):
+	ret=super(autosar_r4p0.Group.EcucModuleConfigurationValues,self).__dir__()
+	return __dir__EcucModuleConfigurationValues_EcucContainerValue(self,ret)
+autosar_r4p0.Group.EcucModuleConfigurationValues.__dir__=__dir__EcucModuleConfigurationValues
+def __dir__EcucContainerValue(self):
+	ret=super(autosar_r4p0.Group.EcucContainerValue,self).__dir__()
+	return __dir__EcucModuleConfigurationValues_EcucContainerValue(self,ret)
+autosar_r4p0.Group.EcucContainerValue.__dir__=__dir__EcucContainerValue
 
 def __getattr__EcucModuleConfigurationValues_EcucContainerValue(self,name):
 	_def=self.definition.ref()
@@ -99,7 +88,8 @@ def __getattr__EcucModuleConfigurationValues_EcucContainerValue(self,name):
 				return support.complexbase.EcucList(generator,self,pdef)
 	except:
 		pass
-	return __getattr__Referrable_AUTOSAR(self,name)
+	raise AttributeError()
+	#return __getattr__Referrable(self,name)
 autosar_r4p0.Group.EcucModuleConfigurationValues.__getattr__=__getattr__EcucModuleConfigurationValues_EcucContainerValue
 autosar_r4p0.Group.EcucContainerValue.__getattr__=__getattr__EcucModuleConfigurationValues_EcucContainerValue
 
@@ -108,6 +98,9 @@ def references_Referrable(self):
 autosar_r4p0.Group.Referrable.references=references_Referrable
 
 def _setup_Referrable(self):
+	name=self.shortName.val()
+	if name:
+		self._parent.__dict__[name]=self
 	super(autosar_r4p0.Group.Referrable, self)._setup()
 	path=str(self)
 	try:
@@ -137,6 +130,9 @@ def _unsetup_Referrable(self):
 			# relative ref
 			support.complexbase.ModelReference._missingReferences[refval.rsplit('/',1)[-1]].append(ref)
 	self._references.clear()
+	name=self.shortName.val()
+	if name:
+		del self._parent.__dict__[name]
 autosar_r4p0.Group.Referrable._unsetup=_unsetup_Referrable
 
 def ecucAggregations_EcucContainerValue(self):

@@ -71,10 +71,51 @@ class TreeDataModel(QAbstractItemModel):
 		self.endResetModel()
 		for i in range(0,self.rowCount(QModelIndex())):
 			modelView.setExpanded(self.index(i, 0, QModelIndex()),True)
+	def supportedDropActions(self):
+		return Qt.CopyAction | Qt.MoveAction
+	def mimeTypes(self):
+		return ["AutoMAT/row/list",]
+	def mimeData(self, indexes):
+		mimeData = QMimeData()
+		data='\n'.join((idx.internalPointer().model.__repr__() for idx in indexes if idx.column() == 0))
+		mimeData.setData("AutoMAT/row/list", QByteArray(data));
+		return mimeData;
+	def canDropMimeData(self, data, action, row, column, parent):
+		node=parent.internalPointer()
+		print(row, parent,node.type)
+		model=eval(data.data("AutoMAT/row/list").split('\n')[0])
+		if row>=0:
+			if row < len(node.subnodes):
+				node=node.subnodes[row]
+				print(node.type,node.element.name(),model.binding().name())
+			if node.type not in (1,2):
+				# can only select index if array type without name
+				print('jj')
+				return False
+		return model.binding().name()==node.element.name()
+	def dropMimeData(self, data, action, row, column, parent):
+		node=parent.internalPointer()
+		print(row, parent,node.type)
+		if row>=0:
+			if row < len(node.subnodes):
+				node=node.subnodes[row]
+			if node.type not in (1,2):
+				# can only select index if array type without name
+				return False
+		model=eval(data.data("AutoMAT/row/list").split('\n')[0])
+		if model.binding().name()!=node.element.name():
+			return False
+		if node.type==1:
+			setattr(node.model.editor(),node.element.name(),model)
+		elif node.type==2:
+			setattr(node.model.parent().editor(),node.model.binding().name(),model)
+		else:
+			pass
+		return True
 	class TreeNode:
 		modelValues=False
 		modelContainers=True
-		type=0
+		type=0 # type 0: root element, type 1: non existing, type 2: single container, type 3: array container, type 4: named array container
 		isProperty=False
 		showNonExisting=True
 		showAttributes=True
@@ -124,8 +165,7 @@ class TreeDataModel(QAbstractItemModel):
 					if child.isProperty() and not self.modelValues or not child.isProperty() and not self.modelContainers:
 						continue
 					if child.upperMultiplicity() == 1:
-						obj=getattr(self.model,child.name())
-						if obj==None: # check if empty list
+						if not child:
 							if not self.showNonExisting:
 								continue
 							# this is a single container non existing
@@ -134,10 +174,10 @@ class TreeDataModel(QAbstractItemModel):
 							t._subnodes=[]
 						else:
 							# this is a single container existing
-							t=self.__class__(self,len(self._subnodes),obj)
+							t=self.__class__(self,len(self._subnodes),child[0])
 							t.type=2
 					else:
-						if next(child.__iter__(),None) is None and not self.showNonExisting: # check if empty list
+						if not child and not self.showNonExisting: # check if empty list
 							continue
 						t=self.__class__(self,len(self._subnodes),self.model)
 						t.type=3
@@ -300,14 +340,21 @@ class TreeDataModel(QAbstractItemModel):
 			return 'type'
 		if section==3:
 			return 'file'
+
 	def flags(self,index):
 		node=index.internalPointer()
+		if not node:
+			return Qt.NoItemFlags
 		ret=Qt.ItemIsSelectable
 		if not (node.type==1 and not self.enableNonExisting):# or node.type==3 and len(node.subnodes)==0):
 			ret |= Qt.ItemIsEnabled
 		if index.column()==1:
 			if node.type!=0 and node.isProperty and not (node.model.editor().readonly() if not isinstance(node.model,support.complexbase.DefaultValueType) else node.model.parent().editor().readonly()):
-				return ret | Qt.ItemIsEditable
+				ret |= Qt.ItemIsEditable
+		if node.type in (2,4):
+			ret |= Qt.ItemIsDragEnabled
+		elif node.type != 2 or node.element.upperMultiplicity() > 1:
+			ret |= Qt.ItemIsDropEnabled
 		return ret
 	def data(self,index, role):
 		node=index.internalPointer()
@@ -565,6 +612,10 @@ class ModelTree(QTreeView):
 		self.setSelectionMode(QAbstractItemView.ExtendedSelection)
 		self.setSelectionBehavior(QAbstractItemView.SelectRows)
 		self.setSelectionModel(self._selectionModel)
+		# drag drop
+		self.setDragEnabled(True);
+		self.setAcceptDrops(True);
+		self.setDropIndicatorShown(True);
 
 	def isDoubleClicked(self,idx):
 		node=idx.internalPointer()

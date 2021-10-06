@@ -37,6 +37,7 @@ autosar.editor(file='test1.xml').delete()
 autosar.editor(file='test2.xml').delete()
 autosar.editor(file='test3.xml').delete()
 autosar.editor(file='test_conf1.xml').delete()
+autosar.editor().save()
 autosar.editor(file='test1.xml').arPackage['test1']
 autosar.__dir__()
 autosar.test1
@@ -106,12 +107,12 @@ autosar.editor().test1.app_comp.mybeh.Runnable.runsInsideExclusiveArea[1]=autosa
 assert not autosar.editor().test1.app_comp.mybeh.Runnable.runsInsideExclusiveArea[1].ref()==None
 assert not autosar.editor().test1.app_comp.mybeh.Runnable.runsInsideExclusiveArea[2].ref()==None
 autosar.editor().test1.shortName='anothername'
-assert default(None).autosar.editor().anothername.app_comp.mybeh.Runnable.runsInsideExclusiveArea[1].ref()==None
-assert default(None).autosar.editor().anothername.app_comp.mybeh.Runnable.runsInsideExclusiveArea[2].ref()==None
+assert autosar.editor().anothername.app_comp.mybeh.Runnable.runsInsideExclusiveArea[1].ref()==None
+assert autosar.editor().anothername.app_comp.mybeh.Runnable.runsInsideExclusiveArea[2].ref()==None
 autosar.editor().anothername.app_comp.mybeh.runnable.runsInsideExclusiveArea[1]=autosar.editor().anothername.app_comp.mybeh.exclarea
 assert not autosar.editor().anothername.app_comp.mybeh.runnable.runsInsideExclusiveArea[1].ref()==None
 autosar.editor().anothername.shortName='test1'
-assert default(None).autosar.editor().test1.app_comp.mybeh.runnable.runsInsideExclusiveArea[1].ref()==None
+assert autosar.editor().test1.app_comp.mybeh.runnable.runsInsideExclusiveArea[1].ref()==None
 assert not autosar.editor().test1.app_comp.mybeh.runnable.runsInsideExclusiveArea[2].ref()==None
 autosar.editor(file='test1.xml').save()
 autosar.editor().test1.shortName='test2'
@@ -146,12 +147,16 @@ autosar.editor().save()
 autosar.editor(file='test4.xml').arPackage['somethingnew']
 #assert not os.path.exists('test4.xml')
 autosar.editor(file='test4.xml').delete()
+assert os.path.exists('test4.xml')
+autosar.editor().save()
 assert not os.path.exists('test4.xml')
 autosar.editor(file='test4.xml').arPackage['somethingnew'].save()
 assert os.path.exists('test4.xml')
 autosar.editor(file='test4.xml').somethingnew.delete()
 assert os.path.exists('test4.xml')
 autosar.editor(file='test4.xml').delete()
+assert os.path.exists('test4.xml')
+autosar.editor().save()
 assert not os.path.exists('test4.xml')
 autosar.editor(file='test_conf1.xml').arPackage['MyConf'].element.EcucModuleConfigurationValues['Com'].definition=autosar.AUTOSAR.EcucDefs.Com
 Com=autosar.editor(file='test_conf1.xml').MyConf.Com

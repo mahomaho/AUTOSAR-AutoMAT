@@ -18,6 +18,7 @@ import os as _os
 
 _loaded={}
 _loadedabspath={}
+_deleted={}
 
 class File:
 	def __init__(self,file,abspath):
@@ -31,11 +32,16 @@ class File:
 	def __ne__(self,other):
 		return self._file!=str(other)
 	def delete(self):
-		_os.remove(self._abspath)
+		self._modified=True
+		del self._root
+		_deleted[self._abspath]=self
 		_loadedabspath.pop(self._abspath)
 		_loaded.pop(str(self))
 	def readonly(self):
 		return not _os.access(self._abspath, _os.W_OK)
+	def _removefromdisk(self):
+		_os.remove(self._abspath)
+		
 
 def clearmodified(file):
 	f=get(file)
@@ -54,7 +60,11 @@ def get(file):
 	ret=_loadedabspath.get(abspath,None)
 	if ret is not None:
 		return ret
-	ret=File(file,abspath)
+	ret=_deleted.get(abspath,None)
+	if ret is not None:
+		del _deleted[abspath]
+	else:
+		ret=File(file,abspath)
 	_loaded[file]=ret
 	_loadedabspath[abspath]=ret
 	return ret
@@ -62,3 +72,8 @@ def get(file):
 def deleteallfiles():
 	for file in tuple(_loaded.values()):
 		file.delete()
+
+def deleteondisk():
+	for d in _deleted.values():
+		d._removefromdisk()
+	_deleted.clear()

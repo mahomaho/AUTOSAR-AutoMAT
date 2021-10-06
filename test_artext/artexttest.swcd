@@ -50,7 +50,7 @@ real type10 allowNaN min 3.23 max 5.66 unit myUnit
 
 array type10[23] type11
 
-enum type11 min 9 max 11 closed unit myUnit extends uint8 {
+enum type12 min 9 max 11 closed unit myUnit extends uint8 {
 	VAL1=9,
 	VAL2=10,
 	VAL3=11

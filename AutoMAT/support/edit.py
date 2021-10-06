@@ -146,13 +146,19 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 			newxml.text=val
 	e=newtype()
 	childref=parent.__dict__[element._childname]
-	if type(childref) is list:
-		childref.append(e)
-	else:
+	if setup and element._name=='shortName':
+		parent._unsetup()
 		parent.__dict__[element._childname]=e
-	e._setxml(newxml,element,parent)
-	if setup:
-		e._setup()
+		e._setxml(newxml,element,parent)
+		parent._setup()
+	else:
+		if type(childref) is list:
+			childref.append(e)
+		else:
+			parent.__dict__[element._childname]=e
+		e._setxml(newxml,element,parent)
+		if setup:
+			e._setup()
 	return e
 		
 def _createchild_ContainerBase(self,name,selectedFile,val=None):
@@ -167,17 +173,18 @@ def _createchild_ContainerBase(self,name,selectedFile,val=None):
 				xml.attrib[binding._xmlname]=val
 		return ModelNone
 	assert type(binding) in (Element,Elements), f'{name} is not a valid property of container'
-	if binding._property:
-		if val is None:
-			return ModelNone
-	else:
-		assert val is None,'Currently only support for setting values to properties'
 	if isinstance(binding._desttype,dict):
-		assert val is None,'Currently only support for setting values to properties, no array updates'
-		assert len(binding._desttype)==1, 'Cannot create arraymember when multiple member types supported and no type selected'
-		newtype=next(binding._desttype.values().__iter__())
+		if val is None:
+			newtype=next(binding._desttype.values().__iter__())
+			assert len(binding._desttype)==1, 'Cannot create arraymember when multiple member types supported and no type selected'
+		else:
+			newtype=val.__class__
+			assert newtype in binding._desttype, 'value type set not allowed'
 	else:
 		newtype=binding._desttype
+		if binding._property:
+			if val is None:
+				return ModelNone
 	files=iter((xml.base for xml in self._xml) if selectedFile is None else (selectedFile,))
 	newcont=_create(self,binding,next(files),val,newtype)
 	for file in files:
@@ -475,10 +482,8 @@ class Editor(object):
 			ret+=self._instance.definition.ref().children().select.findall(lambda e:isinstance(e,Group.EcucDefinitionElement)).shortName.val()
 		return list(set(ret))
 	def set(self,value):
-		vals=tuple(self._instance)
-		assert len(vals)==1,'Cannot set value to non existing element or array of elements'
-		val=vals[0]
-		val._set(self._file,value)
+		assert not isinstance(self._instance,ModelList),'Cannot set value to array of elements'
+		self._instance._set(self._file,value)
 		return
 	def __iter__(self):
 		def generator():
@@ -582,53 +587,82 @@ class Editor(object):
 		else:
 			raise AttributeError('Cannot index arrays with names when setting properties')
 	def delete(self):
-		parent=self._instance._parent
-		xmls=self._instance._xml[:]
-		self._delete(self._instance)
-		if parent is None:
+		if isinstance(self._instance, ModelList):
+			for i in self._instance:
+				self._delete(i)
+		else:
+			self._delete(self._instance)
+	def _delete(self,cont):
+		def _del(cont):
+			cont._unsetup()
+			if cont._parent:
+				if isinstance(cont,ComplexTypeBase):
+					for element in cont._xmlchildren.values():
+						parent=cont
+						while not isinstance(parent,element._parenttype):
+							parent=parent._parent
+						c=parent.__dict__[element._childname]
+						if isinstance(c,list):
+							c.clear()
+						elif c is not ModelNone:
+							parent.__dict__[element._childname]=ModelNone
+				element=cont._binding
+				parent=cont._parent
+				c=parent.__dict__[element._childname]
+				if isinstance(c,list):
+					c.remove(cont)
+				else:
+					parent.__dict__[element._childname]=ModelNone				
+		def _updatemodel(cont):
+			xmls=tuple(xml for xml in cont._xml if xml.base!=self._file)
+			if len(xmls)==0:
+				_del(cont)
+			if len(xmls)==len(cont._xml):
+				return
+			cont._xml=xmls
+			if isinstance(cont,ComplexTypeBase):
+				for element in cont._xmlchildren.values():
+					parent=cont
+					while not isinstance(parent,element._parenttype):
+						parent=parent._parent
+					c=parent.__dict__[element._childname]
+					if isinstance(c,list):
+						for child in c[:]:
+							_updatemodel(child)
+					elif c is not ModelNone:
+						_updatemodel(c)
+
+		parent=cont._parent
+		if self._file is None:
+			_del(cont)
+			xmls=cont._xml
+		else:
+			xml=next((xml for xml in cont._xml if xml.base==self._file),None)
+			if xml is None:
+				return
+			_updatemodel(cont)
+		if not parent:
 			if self._file:
 				self._file.delete()
 			else:
 				fileH.deleteallfiles()
 		else:
-			for xml in xmls:
-				if not xml in self._instance._xml:
+			if self._file is None:
+				for xml in xmls:
 					xml.getparent().remove(xml)
-	def _delete(self,cont):
-		if self._file:
-			fileH.modified(self._file)
-			remaining=tuple((x for x in cont._xml if x.base!=self._file))
-			if len(cont._xml)==len(remaining):
-				return
-		else:
-			for xml in cont._xml:
-				fileH.modified(xml.base)
-			remaining=()
-		if isinstance(cont,ComplexTypeBase):
-			for element in cont._xmlchildren.values():
-				parent=cont
-				while not isinstance(parent,element._parenttype):
-					parent=parent._parent
-				c=parent.__dict__[element._childname]
-				if isinstance(c,list):
-					for child in c[:]:
-						self._delete(child)
-				elif c is not ModelNone:
-					self._delete(c)
-		if len(remaining)==0 and cont._parent is not None:
-			cont._unsetup()
-			cont._parent._children.remove(cont)
-			c=cont._parent.__dict__[cont._binding._childname]
-			if isinstance(c,list):
-				c.remove(cont)
+					fileH.modified(xml.base)
 			else:
-				cont._parent.__dict__[cont._binding._childname]=ModelNone
-			cont._parent=None
-			cont._binding=None
-		cont._xml=remaining
+				xml.getparent().remove(xml)
+				fileH.modified(self._file)
+
 	def __delattr__(self, name):
-		for child in getattr(self._instance,name):
-			Editor(child,self._file,self._undo).delete()
+		e=getattr(self._instance,name)
+		if e:
+			if isinstance(e, ModelList):
+				for i in e:
+					self._delete(i)
+			else:
+				self._delete(e)
 	def save(self):
 		def savefile(file):
 			if fileH.clearmodified(file):
@@ -645,6 +679,9 @@ class Editor(object):
 			for filename in filenames:
 				file=fileH.get(filename)
 				savefile(file)
+			if self._instance is autosar:
+				fileH.deleteondisk()
+		
 	def readonly(self):
 		filenames=set((xml.base for cont in self._instance for xml in cont._xml))
 		for filename in filenames:

@@ -37,7 +37,7 @@
               </ELEMENT>
             </APPLICATION-ARRAY-DATA-TYPE>
             <COMPU-METHOD>
-              <SHORT-NAME>COMPU_type11</SHORT-NAME>
+              <SHORT-NAME>COMPU_type12</SHORT-NAME>
               <CATEGORY>TEXTTABLE</CATEGORY>
               <COMPU-INTERNAL-TO-PHYS>
                 <COMPU-SCALES>
@@ -97,7 +97,7 @@
               </DATA-CONSTR-RULES>
             </DATA-CONSTR>
             <DATA-CONSTR>
-              <SHORT-NAME>DC_type11</SHORT-NAME>
+              <SHORT-NAME>DC_type12</SHORT-NAME>
               <DATA-CONSTR-RULES>
                 <DATA-CONSTR-RULE>
                   <PHYS-CONSTRS>
@@ -223,8 +223,8 @@
                   <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/root/artexttestpkg/ImplementationDataTypes/type11</IMPLEMENTATION-DATA-TYPE-REF>
                 </DATA-TYPE-MAP>
                 <DATA-TYPE-MAP>
-                  <APPLICATION-DATA-TYPE-REF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/type11</APPLICATION-DATA-TYPE-REF>
-                  <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/root/artexttestpkg/ImplementationDataTypes/type11</IMPLEMENTATION-DATA-TYPE-REF>
+                  <APPLICATION-DATA-TYPE-REF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/type12</APPLICATION-DATA-TYPE-REF>
+                  <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/root/artexttestpkg/ImplementationDataTypes/type12</IMPLEMENTATION-DATA-TYPE-REF>
                 </DATA-TYPE-MAP>
                 <DATA-TYPE-MAP>
                   <APPLICATION-DATA-TYPE-REF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/type6</APPLICATION-DATA-TYPE-REF>
@@ -682,14 +682,14 @@
               </ELEMENT>
             </APPLICATION-ARRAY-DATA-TYPE>
             <APPLICATION-PRIMITIVE-DATA-TYPE>
-              <SHORT-NAME>type11</SHORT-NAME>
+              <SHORT-NAME>type12</SHORT-NAME>
               <CATEGORY>VALUE</CATEGORY>
               <SW-DATA-DEF-PROPS>
                 <SW-DATA-DEF-PROPS-VARIANTS>
                   <SW-DATA-DEF-PROPS-CONDITIONAL>
                     <SW-CALIBRATION-ACCESS>READ-ONLY</SW-CALIBRATION-ACCESS>
-                    <COMPU-METHOD-REF DEST="COMPU-METHOD">/root/artexttestpkg/COMPU_type11</COMPU-METHOD-REF>
-                    <DATA-CONSTR-REF DEST="DATA-CONSTR">/root/artexttestpkg/DC_type11</DATA-CONSTR-REF>
+                    <COMPU-METHOD-REF DEST="COMPU-METHOD">/root/artexttestpkg/COMPU_type12</COMPU-METHOD-REF>
+                    <DATA-CONSTR-REF DEST="DATA-CONSTR">/root/artexttestpkg/DC_type12</DATA-CONSTR-REF>
                     <UNIT-REF DEST="UNIT">/root/artexttestpkg/myUnit</UNIT-REF>
                   </SW-DATA-DEF-PROPS-CONDITIONAL>
                 </SW-DATA-DEF-PROPS-VARIANTS>
@@ -825,14 +825,7 @@
                 </IMPLEMENTATION-DATA-TYPE>
                 <IMPLEMENTATION-DATA-TYPE>
                   <SHORT-NAME>type11</SHORT-NAME>
-                  <CATEGORY>VALUE</CATEGORY>
-                  <SW-DATA-DEF-PROPS>
-                    <SW-DATA-DEF-PROPS-VARIANTS>
-                      <SW-DATA-DEF-PROPS-CONDITIONAL>
-                        <BASE-TYPE-REF DEST="SW-BASE-TYPE">/AUTOSAR/Platform/BaseTypes/uint8</BASE-TYPE-REF>
-                      </SW-DATA-DEF-PROPS-CONDITIONAL>
-                    </SW-DATA-DEF-PROPS-VARIANTS>
-                  </SW-DATA-DEF-PROPS>
+                  <CATEGORY>ARRAY</CATEGORY>
                   <SUB-ELEMENTS>
                     <IMPLEMENTATION-DATA-TYPE-ELEMENT>
                       <SHORT-NAME>type11</SHORT-NAME>
@@ -848,6 +841,17 @@
                       </SW-DATA-DEF-PROPS>
                     </IMPLEMENTATION-DATA-TYPE-ELEMENT>
                   </SUB-ELEMENTS>
+                </IMPLEMENTATION-DATA-TYPE>
+                <IMPLEMENTATION-DATA-TYPE>
+                  <SHORT-NAME>type12</SHORT-NAME>
+                  <CATEGORY>VALUE</CATEGORY>
+                  <SW-DATA-DEF-PROPS>
+                    <SW-DATA-DEF-PROPS-VARIANTS>
+                      <SW-DATA-DEF-PROPS-CONDITIONAL>
+                        <BASE-TYPE-REF DEST="SW-BASE-TYPE">/AUTOSAR/Platform/BaseTypes/uint8</BASE-TYPE-REF>
+                      </SW-DATA-DEF-PROPS-CONDITIONAL>
+                    </SW-DATA-DEF-PROPS-VARIANTS>
+                  </SW-DATA-DEF-PROPS>
                 </IMPLEMENTATION-DATA-TYPE>
                 <IMPLEMENTATION-DATA-TYPE>
                   <SHORT-NAME>type7</SHORT-NAME>
