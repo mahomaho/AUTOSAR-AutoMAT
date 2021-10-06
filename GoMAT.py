@@ -165,7 +165,8 @@ class TreeDataModel(QAbstractItemModel):
 					if child.isProperty() and not self.modelValues or not child.isProperty() and not self.modelContainers:
 						continue
 					if child.upperMultiplicity() == 1:
-						if not child:
+						childobj=getattr(self.model, child.name())
+						if not childobj:
 							if not self.showNonExisting:
 								continue
 							# this is a single container non existing
@@ -174,7 +175,7 @@ class TreeDataModel(QAbstractItemModel):
 							t._subnodes=[]
 						else:
 							# this is a single container existing
-							t=self.__class__(self,len(self._subnodes),child[0])
+							t=self.__class__(self,len(self._subnodes),childobj)
 							t.type=2
 					else:
 						if not child and not self.showNonExisting: # check if empty list

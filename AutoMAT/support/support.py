@@ -321,7 +321,7 @@ class ModelNoneType:
 	def __iter__(cls):
 		return ().__iter__()
 	def __getitem__(self,key):
-		raise KeyError('Cannot get item from ModelNone')
+		return self
 	def __len__(self):
 		return 0
 	def __bool__(self):

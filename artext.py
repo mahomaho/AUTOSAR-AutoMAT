@@ -1148,9 +1148,6 @@ class Type():
 			self.typeoftype=nextkey
 			nextkey=next(keyiter)
 			name=shortName(nextkey)
-			if typeclass=='fixed':
-#				raise AssertionError('Only allowed to have a compu method with a physical representation on application datatypes')
-				print(f'Warning:Only allowed to have a compu method with a physical representation on application datatypes {package.__repr__()}:{name}')
 			self.path=package.element.ImplementationDataType[name]
 			self.implpath=self.path			
 			self.implpath.category='VALUE'

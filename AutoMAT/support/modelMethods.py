@@ -43,15 +43,9 @@ autosar_r4p0.Group.EcucAbstractReferenceValue.ref=ref_EcucAbstractReferenceValue
 def __dir__EcucModuleConfigurationValues_EcucContainerValue(self,ret):
 	try:
 		_def=self.definition.ref()
-		for c in self._children:
-			try:
-				cdef=c.definition.ref()
-				if cdef._parent==_def and cdef.upperMultiplicity.val()==1:
-					ret.append(cdef.shortName.val())
-			except:pass
-		try:
-			ret.extend(c.shortName.val() for c in _def._children if isinstance(c,autosar_r4p0.Group.Referrable) and c.upperMultiplicity.val()!=1)
-		except: pass
+		for dchild in _def._children:
+			if isinstance(dchild,autosar_r4p0.Group.Referrable) and getattr(self,dchild.shortName.val()):
+				ret.append(dchild.shortName.val())
 	except:pass
 	return list(set(ret))
 def __dir__EcucModuleConfigurationValues(self):
