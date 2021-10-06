@@ -733,7 +733,7 @@ extern "C" {{
 						needsprotection=irv_runnable._minprio < maxprio
 						irvvarname=f'Rte_Irv_{instanceobj.shortName.val()}_{localvar.shortName.val()}'
 						if needsprotection:
-							varname=f'Rte_Implicit_{irv._runnable.shortName.val()}_Irv_{instanceobj.shortName.val()}_{localvar.shortName.val()}'
+							varname=f'Rte_Implicit_Irv_{irv._runnable.shortName.val()}_{instanceobj.shortName.val()}_{localvar.shortName.val()}'
 							for runnable in accesslist._runnable:
 								instance._runnables[runnable]._implicits[varname] = vartype
 							decl = f'''extern {vartype.impl_name()} {varname};
@@ -839,7 +839,7 @@ extern "C" {{
 						if dataelement._comSignalRef.__len__() > 0 or runnable._minprio < max((*(runnable._maxprio for d in dataelement._dataelementref for runnables in d._runnables.values() for runnable in runnables),runnable._maxprio)) or dataelement._type.isArray():
 							# protected variable
 							vartype=dataelement._type
-							varname=f'Rte_Implicit_{runnable._runnable.shortName.val()}_SR_{id[0].shortName.val()}_{id[1].shortName.val()}'
+							varname=f'Rte_Implicit_SR_{runnable._runnable.shortName.val()}_{runnable._runnable.parent().parent().shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'
 							res+=f'extern {vartype.name()} {varname};\n'
 							res+=f'return {varname};\n}}\n'
 						else:
@@ -1173,7 +1173,7 @@ for csv in csvs.values():
 				if txdataelem._comSignalRef.__len__() > 0 or runnable._minprio < max((*(runnable._maxprio for d in txdataelem._dataelementref for runnables in d._runnables.values() for runnable in runnables), runnable._maxprio)):
 					# protected variable
 					vartype=txdataelem._type
-					varname=f'Rte_Implicit_{runnable._runnable.shortName.val()}_SR_{id[0].shortName.val()}_{id[1].shortName.val()}'
+					varname=f'Rte_Implicit_SR_{runnable._runnable.shortName.val()}_{runnable._runnable.parent().parent().shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'
 					runnable._implicits[varname]=vartype
 					runnable._post+=f'extern {vartype.impl_name()} {varname};\n'
 					runnable._post+=txdataelem.print_write(varname)
@@ -1186,7 +1186,7 @@ for csv in csvs.values():
 					if dataelement._comSignalRef.__len__() > 0 or runnable._minprio < max((*(runnable._maxprio for d in dataelement._dataelementref for runnables in d._runnables.values() for runnable in runnables),runnable._maxprio)) or dataelement._type.isArray():
 						# protected variable
 						vartype=dataelement._type
-						varname=f'Rte_Implicit_{runnable._runnable.shortName.val()}_SR_{id[0].shortName.val()}_{id[1].shortName.val()}'
+						varname=f'Rte_Implicit_SR_{runnable._runnable.shortName.val()}_{runnable._runnable.parent().parent().shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'
 						runnable._implicits[varname]=vartype
 						if not vartype.isArray():
 							varnameptr='&'+varname
@@ -1241,7 +1241,16 @@ for csv in csvs.values():
 				init=f' = {_type.VALUE2str(pim.initValue)}'
 			else:
 				init=''
-			c << f'{_type.impl_name()} Rte_Pim_{instance._behavior.shortName.val()}_{pim.shortName.val()}{init};'
+			# todo: save variable declaration once to be used on multiple places
+			postdecl=''
+			if pim.swDataDefProps.swAddrMethod:
+				# todo: don't think that VAR should be included here
+				c << f'''#define {csv._csv.shortName.val()}_START_SEC_VAR_{pim.swDataDefProps.swAddrMethod.ref().shortName.val()}
+					#include "{csv._csv.shortName.val()}_MemMap.h"'''
+				postdecl= f'''
+				#define {csv._csv.shortName.val()}_STOP_SEC_VAR_{pim.swDataDefProps.swAddrMethod.ref().shortName.val()}
+					#include "{csv._csv.shortName.val()}_MemMap.h"'''
+			c << f'{_type.impl_name()} Rte_Pim_{instance._behavior.shortName.val()}_{pim.shortName.val()}{init};{postdecl}'
 
 		# identify runnables to be scheduled
 		for timingEvent in instance._behavior.event.TimingEvent:
