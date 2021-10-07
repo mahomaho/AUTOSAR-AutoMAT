@@ -134,7 +134,8 @@ class TreeDataModel(QAbstractItemModel):
 				objs=self.element[:]
 				if len(objs)>0 and isinstance(objs[0],autosar_r4p0.Group.Identifiable):
 					subtype=4
-					objs=sorted(objs,key=lambda e:e.shortName.val())
+					if not isinstance(objs[0],autosar_r4p0.Group.EcucIndexableValue):
+						objs=sorted(objs,key=lambda e:e.shortName.val())
 				for obj in objs:
 					t=self.__class__(self,len(self._subnodes),obj)
 					t.type=subtype

@@ -618,12 +618,17 @@ class EcucAggregation(Aggregation):
 		elif isinstance(definition,autosar_r4p0.Group.EcucAbstractReferenceDef):
 			self._element=instance.__class__.referenceValue
 		self._definition=definition
-		def generator():
-			elist=getattr(self._instance,self._element._name)
-			defpath=self._definition.__repr__()[7:].replace('.', '/')
-			for e in elist:
-				if e.definition.val() == defpath:
-					yield e			
+		if definition.requiresIndex.val():
+			def generator():
+				ret=sorted((child for child in getattr(self._instance,self._element._name) if child.definition.ref() is self._definition),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
+				for e in ret:
+					yield e
+		else:
+			def generator():
+				elist=getattr(self._instance,self._element._name)
+				for e in elist:
+					if e.definition.ref() is self._definition:
+						yield e			
 		ModelList.__init__(self,generator)
 		if self.isProperty():
 			deftype=type(self._definition)

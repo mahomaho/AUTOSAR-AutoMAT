@@ -70,6 +70,9 @@ def __getattr__EcucModuleConfigurationValues_EcucContainerValue(self,name):
 						return support.complexbase.DefaultValueType(self,pdef)
 					return ModelNone
 			else:
+				if pdef.requiresIndex.val():
+					ret=sorted((child for child in self._children if isinstance(child,autosar_r4p0.Group.EcucIndexableValue) and child.definition.ref() is pdef),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
+					return support.complexbase.EcucList(ret.__iter__,self,pdef)
 				def generator():
 					for child in self._children:
 						if isinstance(child,autosar_r4p0.Group.EcucIndexableValue):
