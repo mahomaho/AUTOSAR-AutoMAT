@@ -467,6 +467,12 @@ class Aggregation(ModelList):
 		return self._element._name
 	def parent(self):
 		return self._instance
+	def sortable(self):
+		if self.upperMultiplicity()==1:
+			return False
+		if self._element._splitable:
+			return False
+		return True
 	def isProperty(self):
 		return self._element._property
 	def desttype(self):
@@ -537,7 +543,7 @@ class EcucAggregation(Aggregation):
 	def __doc__(self):
 		return self._definition.desc.l2[0].val()
 	def upperMultiplicity(self):
-		ret=math.inf if self._definition.upperMultiplicityInfinite.val() is True else self._definition.upperMultiplicity.val()
+		ret=math.inf if self._definition.upperMultiplicityInfinite.val() else self._definition.upperMultiplicity.val()
 		return 1 if ret==None else ret
 	def lowerMultiplicity(self):
 		ret=self._definition.lowerMultiplicity.val()
@@ -548,6 +554,8 @@ class EcucAggregation(Aggregation):
 		return self._definition
 	def parent(self):
 		return self._instance
+	def sortable(self):
+		return self._definition.requiresIndex.val()
 	def isProperty(self):
 		from .. import autosar_r4p0
 		return isinstance(self._definition,(autosar_r4p0.Group.EcucParameterDef,autosar_r4p0.Group.EcucAbstractReferenceDef))

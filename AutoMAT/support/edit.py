@@ -192,6 +192,28 @@ def _createchild_ContainerBase(self,name,selectedFile,val=None):
 	return newcont
 ContainerBase._createchild=_createchild_ContainerBase
 
+def _move_ContainerBase(self,to_parent,to_idx,file,undo):
+	raise AssertionError('Currently no support')
+ContainerBase._move=_move_ContainerBase
+
+def _move_EcucIndexableValue(self,to_parent,to_idx,file,undo):
+	if not self.definition.ref().requiresIndex.val():
+		return super(self,Group.EcucIndexableValue)._move(self,to_parent,to_idx,file,undo)
+	assert self.parent()==to_parent, 'No support yet to move containers between parents'
+	assert file is None or len(self._xml)==1 and self._xml[0].base==file,'No support yet for file split move'
+	newlist=list(self.ecucBinding())
+	newlist.remove(self)
+	newlist.insert(to_idx, self)
+	if file:
+		for idx,e in enumerate(newlist):
+			if e.index.val()!=idx:
+				assert len(e._xml)==1 and self._xml[0].base==file,f'Cannot update index of container {e} since it is not completely stored in file {file}'
+	for idx,e in enumerate(newlist):
+		if e.index.val()!=idx:
+			e.editor(file, undo=undo).index=idx
+Group.EcucIndexableValue._move=_move_EcucIndexableValue
+
+
 def _set_ModelReference(self,selectedFile,value):
 	if isinstance(value,autosar_r4p0.Group.Referrable):
 		if type(value) is Editor:
@@ -458,6 +480,9 @@ class Editor(object):
 		return self._instance==other
 	def __ne__(self, other):
 		return self._instance!=other
+	def move(self,to_parent,to_idx=None):
+		''' moves this container to new parent and new index. Container will be kept, or if file selected, only that file content will be moved'''
+		self._instance._move(to_parent, to_idx, self._file, self._undo)
 	def model(self):
 		''' Returns the model referenced by editor'''
 		return self._instance
@@ -479,7 +504,7 @@ class Editor(object):
 		ret+=list((d for d in object.__dir__(self._instance) if d[0]!='_'))
 		ret+=self._instance.__dir__()
 		if isinstance(self._instance,(Group.EcucModuleConfigurationValues,Group.EcucContainerValue)) and self._instance.definition.ref()!=None:
-			ret+=self._instance.definition.ref().children().select.findall(lambda e:isinstance(e,Group.EcucDefinitionElement)).shortName.val()
+			ret+=self._instance.definition.ref().children().shortName.val()
 		return list(set(ret))
 	def set(self,value):
 		assert not isinstance(self._instance,ModelList),'Cannot set value to array of elements'

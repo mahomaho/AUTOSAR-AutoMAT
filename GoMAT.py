@@ -85,6 +85,8 @@ class TreeDataModel(QAbstractItemModel):
 		print(row, parent,node.type)
 		model=eval(data.data("AutoMAT/row/list").split('\n')[0])
 		if row>=0:
+			if node.element.sortable() and node.element.parent().definition.ref() is model.parent().definition.ref():
+				return True
 			if row < len(node.subnodes):
 				node=node.subnodes[row]
 				print(node.type,node.element.name(),model.binding().name())
@@ -96,7 +98,19 @@ class TreeDataModel(QAbstractItemModel):
 	def dropMimeData(self, data, action, row, column, parent):
 		node=parent.internalPointer()
 		print(row, parent,node.type)
+		model=eval(data.data("AutoMAT/row/list").split('\n')[0])
 		if row>=0:
+			if node.element.sortable() and node.element.parent().definition.ref() is model.parent().definition.ref():
+				if node.element.parent() is model.parent():
+					if row > list(node.element).index(model):
+						row-=1
+					self.layoutAboutToBeChanged.emit()
+					model.editor().move(model.parent(),row)
+					
+					del node._subnodes
+					self.layoutChanged.emit()
+					#self.modelReset.emit()
+					return True
 			if row < len(node.subnodes):
 				node=node.subnodes[row]
 			if node.type not in (1,2):
@@ -108,10 +122,10 @@ class TreeDataModel(QAbstractItemModel):
 		if node.type==1:
 			setattr(node.model.editor(),node.element.name(),model)
 		elif node.type==2:
-			setattr(node.model.parent().editor(),node.model.binding().name(),model)
+			setattr(node.model().editor(),node.model.binding().name(),model)
 		else:
 			pass
-		return True
+		return False
 	class TreeNode:
 		modelValues=False
 		modelContainers=True
