@@ -18,18 +18,14 @@
 
 from AutoMAT import *
 
-
-loggo='R0lGODdhMQApANUAAP/////VZv+qZsyqZv+qmczVZszVmf/Vmcyqmf+qM8yAZsyqM8yAM5mAM8zVzMyAAJmAAP/VzJlVAJlVM2YrAGZVAMxVAJmqZv//zJmqM/+AM8wAAJkrAJkAAJmAZswrM8wrAJkrM8xVM8wAM5kAM/8rAP8rM2ZVM/8AAP8AM8xVZv9VM////////////////////////////////////////////////////////////////////////////////ywAAAAAMQApAAAG/0CAcEgsGo/IpHLJbDqf0KgyIBAMCAGBVDoUFAoFw2EQKAQOA4IUWggECgZEQRAoBAICQkAgbRqAgkIgcAgIEIPEYCAQBA4BAhAgHA4RCiKRSBQGBIHDoSAYDASJwWIgSCQGAgKBKBwMBoxho0EkEgcIQWEgGCwEi8FAQCQCFgugAwAADAYDBgAAQDAGQIBwSBQIBoiFIDEYJBILIpFIHAwQC8VwwGAQicJBYbEQLASDxWLBeBCJxCFiMBBAhJHB4EEkCoGCxWIxWAwEi8UgIQEChENiETAQDAYTiWAweBiHg0ZjIRgIEovBYJFYSIzGIWIwGAwQiMJAYkwsBAoFQ/8gGAgEgsFgAFwMKBUgQDgkEgeDwaAwGBAKg2JgsGg0LAzGQ7AYDASDhYLRmEiKxWFhMBggDIPLoAgILBgMCARCXAwWwAFjwVAoKpIFECAcEgeDgWAwUBCJGMYi05hMiEQGo8FQMBgVyWCxGAwWguFAgBAMBkSiUMNYNCREokCwYTQYDSBDwZFwNpxOpzMQDAaDAWIwAAKEQyJg4WEwigBB4gMCgUAMhcLjqUg2G06ns+kMBoIBwrAYJBKDgaAIYDCKA80HtAF9Qp8OgwFkMBqNCojT6WwEg4FgMBhwNptNZ7BIJD5AgHAoXIg2IE5n8/mEPptOx9NoKAYSCqSzGQz/BojBoNPhdDqdxWAB6hABjoRoRAJtQB3Q5rP5dIAcDojBYDA8HAikMRgIDINBp7PpcBIJEGgUAgKEwlJpMUgMEqHRZ7MBgTgczobjaTQ4lAoE0hAMEIMOZ8MRDAYg0GfzGQpBIFOpBBIMBILBAAT8gDqcDqfD4EgkFY6IIRoMEBxORzAAbTgf0OYDBAiFoBLoUwKVSqVPabEQCBILTqcjkUgknJNEMoFANpyFILH5gEabzeYzFIJKJZDpYyqZSiVTCVgqgQSLgUCQAEqEQ4nIslgsRqDNB/TZfDYfIEAoLIFKJlPJBAJ9TJ9SqWT6lEqf0kKQGAwWEwlnMBhsQKAN/wjU4YA+oKHQZAKVSqUSqFQymUrAEupTKplKJdOmVGIIFoPBYMQBgTYb0IYDAm1AQIBQaCqZPiVQyfQplVKgEqhkKpVKJRPIVPqAPqUSCAQCfTigz4YDAoE+w6GpVAKZSp8PqGQCgYAlU6lUKqE+JdOmVCqlSh/Sh7MBfUCbEQc0AgKEQ0DJVDJ9QKZSCQRCgT6fEhAkFJZKoJIJVAKNQJvNR7gRbjhAgHAoLJlKpRIIVCqVUKVSqWQqfUygUqlkKoFMplJo09mAPhzQhgQiEoWl0gf0AZVMINAHhCp9gCVQyVQCgUogEAi0+YBApBFoE9pwgADhkEgElUqlD6hUApiZSp8SqFQybUqmUslUKo2AIOFw8wEChENikQgymUCmT6lUApVKpZKpBBqVSiUQiNMBbUAjo9FY3JQ+JhAIWBIOSyBQ6VMCjUCgDUgFBAiHxKLxCCwJh6aSSQj6lD6gDgcEBAiHxKLxWASBSiWQCVQCgT6j0OaDRCKRxVWpZAKVTKDRB4REIpFIIQgEMoFCSCQSiTSCQshiEAA7'
 undo = []
 redo = []
 
 from PySide6.QtWidgets import *
 from PySide6.QtGui import *
 from PySide6.QtCore import *
-from PySide6.QtUiTools import QUiLoader
 import sys
 import os
-import time
 from collections import defaultdict
 
 gomatpath=os.path.dirname(__file__)
@@ -38,6 +34,49 @@ PadLockIcon=QIcon(os.path.join(gomatpath,'padlock.svg'))
 ErrorIcon=QIcon(os.path.join(gomatpath,'error.svg'))
 WarnIcon=QIcon(os.path.join(gomatpath,'warning.svg'))
 
+class Model(QAbstractItemModel):
+	def supportedDropActions(self):
+		return Qt.CopyAction | Qt.MoveAction
+	def mimeTypes(self):
+		return ["AutoMAT/row/list",]
+	def mimeData(self, indexes):
+		mimeData = QMimeData()
+		data='\n'.join((idx.internalPointer().__repr__() for idx in indexes if idx.column() == 0))
+		mimeData.setData("AutoMAT/row/list", QByteArray(data));
+	def canDropMimeData(self, data, action, row, column, parent):
+		return False
+	def dropMimeData(self, data, action, row, column, parent):
+		return False
+	def index(self, row, column , parent):
+		automat=parent.internalPointer()
+		if not automat:
+			return self.createIndex(0, column, autosar)
+		#child=(child for binding in automat.aggregations() for child in binding)[row]
+		child=automat.children()[row]
+		return self.createIndex(0, column, child)
+	def parent(self,child):
+		automat=child.internalPointer()
+		return self.createIndex(0, 0, automat.parent())
+	def rowCount(self,parent):
+		if not parent.isValid():
+			return 1
+		automat=parent.internalPointer()
+		return len(automat.children())
+ # def hasChildren(self, parent):
+ # 	automat=parent.internalPointer()
+ # 	if automat is None:
+ # 		return True
+ # 	if parent.row() < 0:
+ # 		return len(automat.aggregations()) > 0
+ # 	return automat.aggregations()[parent.row()].upperMultiplicity() > 1
+	def columnCount(self,parent):
+		return 1
+	def data(self,index, role):
+		automat=index.internalPointer()
+		if role==Qt.UserRole:
+			return automat
+		return None	
+	
 class TreeDataModel(QAbstractItemModel):
 	enableNonExisting=False
 	def existing_changed(self,show,modelView):
@@ -82,34 +121,38 @@ class TreeDataModel(QAbstractItemModel):
 		return mimeData;
 	def canDropMimeData(self, data, action, row, column, parent):
 		node=parent.internalPointer()
-		print(row, parent,node.type)
 		model=eval(data.data("AutoMAT/row/list").split('\n')[0])
 		if row>=0:
 			if node.element.sortable() and node.element.parent().definition.ref() is model.parent().definition.ref():
+				subnode=next((n for n in node._subnodes if n.model is model))
+				if subnode.row in (row-1,row):
+					return False
 				return True
 			if row < len(node.subnodes):
 				node=node.subnodes[row]
-				print(node.type,node.element.name(),model.binding().name())
 			if node.type not in (1,2):
 				# can only select index if array type without name
-				print('jj')
 				return False
 		return model.binding().name()==node.element.name()
 	def dropMimeData(self, data, action, row, column, parent):
 		node=parent.internalPointer()
-		print(row, parent,node.type)
 		model=eval(data.data("AutoMAT/row/list").split('\n')[0])
 		if row>=0:
 			if node.element.sortable() and node.element.parent().definition.ref() is model.parent().definition.ref():
 				if node.element.parent() is model.parent():
+					destrow=row
 					if row > list(node.element).index(model):
 						row-=1
-					self.layoutAboutToBeChanged.emit()
 					model.editor().move(model.parent(),row)
-					
-					del node._subnodes
-					self.layoutChanged.emit()
-					#self.modelReset.emit()
+					subnode=next((n for n in node._subnodes if n.model is model))
+					if subnode.row==destrow:
+						return False
+					self.beginMoveRows(parent,subnode.row,subnode.row,parent,destrow)
+					node._subnodes.remove(subnode)
+					node._subnodes.insert(row,subnode)
+					for idx,s in enumerate(node._subnodes):
+						s.row=idx
+					self.endMoveRows()
 					return True
 			if row < len(node.subnodes):
 				node=node.subnodes[row]
@@ -814,7 +857,6 @@ class MainWindow(QMainWindow):
 		self.setTabPosition( Qt.TopDockWidgetArea , QTabWidget.North )
 		self.setDockOptions( QMainWindow.AllowNestedDocks | QMainWindow.AllowTabbedDocks | QMainWindow.GroupedDragging)
 		
-		
 		datamodel=TreeDataModel(autosar)
 		self.mergedModelView=DockWidget('Merged Model view',ModelTree(datamodel))
 		self.mergedModelView.widget.hideColumn(1)
@@ -916,25 +958,6 @@ ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid) # must te
 app.setWindowIcon(QIcon(os.path.join(gomatpath,'automat.svg')))
 
 QSettings.setDefaultFormat(QSettings.IniFormat)
-#mainwindow=themain()
-#loader = QUiLoader()
-#path = os.path.join(os.path.dirname(__file__), "mainwindow.ui")
-#ui_file = QFile(path)
-#ui_file.open(QFile.ReadOnly)
-#mainwindow=loader.load(ui_file)
-#ui_file.close()
-#mainwindow.treeView.setModel(DataModel())
 mainWindow=MainWindow()
-#mainwindow.treeView_2.setModel(TreeDataModel())
 mainWindow.show()
 sys.exit(app.exec_())
-
-
-# def main(argv):
-	#
- # #	window.title('GoMAT: An AUTOSAR model viewer from AutoMAT')
-  # # try:
-   # # import base64
-   # # imgicon = tk.PhotoImage(data=base64.b64decode(loggo))
-   # # tree.pack()
-   # # window.tk.call('wm', 'iconphoto', window._w, imgicon)
