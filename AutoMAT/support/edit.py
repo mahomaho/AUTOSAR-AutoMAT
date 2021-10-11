@@ -424,23 +424,27 @@ ElementList._createchild=_createchild_ElementList
 
 def _createchild_EcucList(self,selectedFile,val=None):
 	if isinstance(self._definition,Group.EcucContainerDef): #EcucParamConfContainerDef
+		_def=self._definition
 		if val is None:
-			val=self._definition.shortName.val()
+			val=_def.shortName.val()
 		assert val not in (child.shortName.val() for child in self._instance._children if isinstance(child,Group.Referrable))
 		if isinstance(self._instance,Group.EcucModuleConfigurationValues):
 			ret=self._instance.editor(file=selectedFile).container[val]
 		else:
 			ret=self._instance.editor(file=selectedFile).subContainer[val]
-		ret.definition=self._definition
-		return ret._instance
+		ret.definition=_def
+		ret=ret._instance
 	elif isinstance(self._definition,Group.EcucAbstractReferenceDef): #EcucReferenceDef
 		_def=self._definition
 		assert len(self)<default(math.inf)._def.upperMultiplicity.val(),'upperMultiplicity already reached'
-		return self._instance._createchild(_def.shortName.val(),selectedFile,val)
+		ret=self._instance._createchild(_def.shortName.val(),selectedFile,val)
 	else:
 		_def=self._definition
 		assert len(self)<default(math.inf)._def.upperMultiplicity.val(),'upperMultiplicity already reached'
-		return self._instance._createchild(_def.shortName.val(),selectedFile,val)
+		ret=self._instance._createchild(_def.shortName.val(),selectedFile,val)
+	if _def.requiresIndex.val() is True:
+		ret.editor(file=selectedFile).index=max(0,len(self._instance)-1,*getattr(self._instance, _def.shortName.val()).select.foreach(lambda e:e.index.val()))
+	return ret
 EcucList._createchild=_createchild_EcucList
 
 class Editor(object):
@@ -494,9 +498,9 @@ class Editor(object):
 			if file is not None:
 				_complement(instance, file)
 		elif isinstance(instance, ElementList):
-			object.__setattr__(self,'append',lambda val=None:Editor(self._instance._createchild(self._file,val),self._file,self._undo))
 			if file is not None:
 				_complement(instance._instance,file)
+			object.__setattr__(self,'append',lambda val=None:Editor(self._instance._createchild(self._file,val),self._file,self._undo))
 	def __dir__(self):
 		ret=list((d for d in type.__dir__(Editor) if d[0]!='_'))
 		if hasattr(self,'append'):

@@ -191,6 +191,11 @@ Com.ComConfig.ipdu1.ComIPduGroupRef[0]=Com.ComConfig.Group2
 Com.ComConfig.ipdu1.ComIPduGroupRef[1]=Com.ComConfig.Group2
 Com.ComConfig.ipdu1.ComIPduGroupRef[0]=Com.ComConfig.Group1
 Com.ComConfig.ipdu1.ComIPduGroupRef.append(Com.ComConfig.Group3)
+# validate indexed array sort order
+assert Com.ComConfig.ipdu1.ComIPduGroupRef.val()==['/MyConf/Com/ComConfig/Group1', '/MyConf/Com/ComConfig/Group2', '/MyConf/Com/ComConfig/Group3'], 'Indexed group not correctly indexed'
+Com.ComConfig.ipdu1.ComIPduGroupRef[1].move(Com.ComConfig.ipdu1,2)
+assert Com.ComConfig.ipdu1.ComIPduGroupRef.val()==['/MyConf/Com/ComConfig/Group1', '/MyConf/Com/ComConfig/Group3', '/MyConf/Com/ComConfig/Group2'], 'Indexed group not correctly indexed'
+
 #autosar.editor(file='test_conf1.xml').arPackage['Extract'].ELEMENTS.SYSTEM_SIGNAL['MySystemSignal']
 autosar.editor(file='test_conf1.xml').arPackage['Extract'].element.ISignal['MyISignal']
 autosar.editor(file='test_conf1.xml').arPackage['Extract'].element.ISignalIPdu['MyIpdu'].iSignalToPduMapping['MyISignalMapping'].iSignal=autosar.Extract.MyISignal
