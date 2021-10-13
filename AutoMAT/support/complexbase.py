@@ -71,13 +71,13 @@ class ContainerBase(object):
 		return 1
 	def __bool__(self):
 		return True
-	def editor(self,file=None,undo=None):
+	def editor(self,file=None):
 		#todo: get fileInfo
 		from . import edit
 		if file is not None:
 			from .. import LoadFile
 			file=LoadFile(file)
-		return edit.Editor(self,file,undo)
+		return edit.Editor(self,file)
 	def __str__(self):
 		return '/'+self.__repr__()[8:].replace('.','/')
 	def __repr__(self):
@@ -498,6 +498,8 @@ class Aggregation(ModelList):
 		else:
 			def generator():
 				elist=getattr(self._instance,self._element._name)
+				if self._element._splitkey:
+					elist=sorted(elist,key=lambda e:e._binding._key(e))
 				for e in elist:
 					if self._selected is None or type(e).__name__==self._selected:
 						yield e			
@@ -705,7 +707,7 @@ class EcucAggregation(Aggregation):
 	def validate(self):
 		assert self._definition!=None,'missing or not loaded module definition'
 		mult=len(self)
-		assert self.lowerMultiplicity()<=mult, 'multiplicity low'
+		assert self.lowerMultiplicity()<=mult or self.lowerMultiplicity() == 1 and hasattr(self._definition,'defaultValue') and self._definition.defaultValue, 'multiplicity low'
 		assert mult<=self.upperMultiplicity(), 'multiplicity to high'
 
 class DefaultValueType():

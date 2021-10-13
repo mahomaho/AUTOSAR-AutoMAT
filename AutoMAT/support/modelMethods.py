@@ -101,6 +101,11 @@ autosar_r4p0.Group.Referrable.references=references_Referrable
 def _setup_Referrable(self):
 	name=self.shortName.val()
 	if name:
+		if name in self._parent.__dict__:
+			print(f"Warning: two containers with same path {str(self)} is not supported by automat since variation points not supported. Last loaded will be ignored")
+			self._parent.__dict__[self._binding._childname]=list((c for c in self._parent.__dict__[self._binding._childname] if c is not self)) # cannot just pop becaue calling function accesses the list and then there will be an error due to modified list while looping through it
+			self._parent._children.remove(self)
+			return
 		self._parent.__dict__[name]=self
 	super(autosar_r4p0.Group.Referrable, self)._setup()
 	path=str(self)

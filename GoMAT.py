@@ -21,12 +21,14 @@ from AutoMAT import *
 undo = []
 redo = []
 
+import PySide6
 from PySide6.QtWidgets import *
 from PySide6.QtGui import *
 from PySide6.QtCore import *
 import sys
 import os
 from collections import defaultdict
+from typing import *
 
 gomatpath=os.path.dirname(__file__)
 
@@ -35,47 +37,390 @@ ErrorIcon=QIcon(os.path.join(gomatpath,'error.svg'))
 WarnIcon=QIcon(os.path.join(gomatpath,'warning.svg'))
 
 class Model(QAbstractItemModel):
+	def __init__(self)->None:
+		QAbstractItemModel.__init__(self)
+		autosar._modelrow=0
+		autosar._property=False
+		autosar._aggr=False
 	def supportedDropActions(self):
 		return Qt.CopyAction | Qt.MoveAction
-	def mimeTypes(self):
-		return ["AutoMAT/row/list",]
-	def mimeData(self, indexes):
-		mimeData = QMimeData()
-		data='\n'.join((idx.internalPointer().__repr__() for idx in indexes if idx.column() == 0))
-		mimeData.setData("AutoMAT/row/list", QByteArray(data));
-	def canDropMimeData(self, data, action, row, column, parent):
-		return False
-	def dropMimeData(self, data, action, row, column, parent):
-		return False
+	def supportedDragActions(self)->PySide6.QtCore.Qt.DropActions:
+		return Qt.CopyAction | Qt.MoveAction
+	def parent(self,child):
+		automat=child.internalPointer()
+		if automat is autosar:
+			return QModelIndex()
+		return self.createIndex(automat._modelparent._modelrow, 0, automat._modelparent)
 	def index(self, row, column , parent):
 		automat=parent.internalPointer()
 		if not automat:
-			return self.createIndex(0, column, autosar)
-		#child=(child for binding in automat.aggregations() for child in binding)[row]
-		child=automat.children()[row]
-		return self.createIndex(0, column, child)
-	def parent(self,child):
-		automat=child.internalPointer()
-		return self.createIndex(0, 0, automat.parent())
+			return self.createIndex(row, column, autosar)
+		if row >= len(automat._modelchildren):
+			return QModelIndex()
+		return self.createIndex(row, column, automat._modelchildren[row])
 	def rowCount(self,parent):
 		if not parent.isValid():
 			return 1
 		automat=parent.internalPointer()
-		return len(automat.children())
- # def hasChildren(self, parent):
- # 	automat=parent.internalPointer()
- # 	if automat is None:
- # 		return True
- # 	if parent.row() < 0:
- # 		return len(automat.aggregations()) > 0
- # 	return automat.aggregations()[parent.row()].upperMultiplicity() > 1
+		if '_modelchildren' not in automat.__dict__:
+			automat._modelchildren=[]
+			if isinstance(automat,support.complexbase.ComplexTypeBase):
+				automat._savedaggregations=automat.aggregations()
+				for row,aggregation in enumerate(automat._savedaggregations):
+					aggregation._array=aggregation.upperMultiplicity()>1
+					aggregation._property=aggregation.upperMultiplicity()==1 and aggregation.isProperty()					
+					aggregation._modelrow=row
+					aggregation._modelparent=automat
+					aggregation._aggr=True
+					automat._modelchildren.append(aggregation)
+			elif automat._property:
+				pass
+			else:
+				for row,child in enumerate(automat):
+					child._modelrow=row
+					child._property=automat.isProperty()
+					child._modelparent=automat
+					child._aggr=False
+					automat._modelchildren.append(child)
+		return len(automat._modelchildren)
 	def columnCount(self,parent):
-		return 1
+		return 4
 	def data(self,index, role):
 		automat=index.internalPointer()
 		if role==Qt.UserRole:
 			return automat
-		return None	
+		if role in (Qt.WhatsThisRole,Qt.ToolTipRole):
+			ret=None
+			if index.column() == 1:
+				ret=automat.__doc__
+				try:
+					automat.validate()
+				except AssertionError as e:
+					return 'Error: '+str(e)
+			elif index.column() == 0:
+				if automat is autosar:
+					return None
+				if hasattr(automat,'binding'):
+					ret=automat.binding().__doc__
+			return ret
+		if role==Qt.DecorationRole:
+			if index.column()==0:
+				try:
+					automat.validate()
+				except AssertionError as e:
+					return ErrorIcon					
+				if (automat.editor().readonly() if not automat._aggr else automat.parent().editor().readonly()):
+					return PadLockIcon
+			return None
+		if role==Qt.DisplayRole:
+			if index.column() == 0:
+				#if hasattr(e,'shortName'):
+				#	return f'{e.shortName}'
+				if automat is autosar:
+					return 'autosar'
+				elif isinstance(automat,autosar_r4p0.Group.Referrable):
+					return automat.shortName.val()
+				elif isinstance(automat,support.complexbase.ContainerBase):
+					return automat.binding().name()
+				elif automat._aggr:
+					name=automat.name()
+					if automat._array:
+						return name+('s[' if name[-1]!='s' else 'es[')+str(len(automat))+']'
+					elif automat and isinstance(automat[0],autosar_r4p0.Group.Referrable):
+						name=automat[0].shortName().val()
+					return name
+			if index.column() == 1:
+				if automat._property:
+					if automat._aggr:
+						if automat:
+							return str(automat[0].val())
+					else:
+						return str(automat.val())
+				elif automat._aggr and automat.isProperty():
+					return '-'
+				return None
+			if index.column()==2:
+				if automat._aggr:
+					if automat:
+						return type(automat[0]).__name__
+					else:
+						return str(automat.desttype())
+				else:
+					return type(automat).__name__
+			if index.column()==3:
+				try:
+					return str(automat.file())
+				except:
+					return None
+		return None
+	def canDropMimeData(self, data:PySide6.QtCore.QMimeData, action:PySide6.QtCore.Qt.DropAction, row:int, column:int, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->bool:
+		return False
+	def dropMimeData(self, data:PySide6.QtCore.QMimeData, action:PySide6.QtCore.Qt.DropAction, row:int, column:int, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->bool:
+		return False
+	def mimeData(self, indexes:List[int])->PySide6.QtCore.QMimeData:
+		return False
+	def mimeTypes(self)->List[str]:
+		return ['AutoMAT/row/list',]
+	def flags(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->PySide6.QtCore.Qt.ItemFlags:
+		automat=index.internalPointer()
+		if not automat:
+			return Qt.NoItemFlags
+		ret=Qt.ItemIsSelectable|Qt.ItemIsEnabled|Qt.ItemIsDragEnabled|Qt.ItemIsDropEnabled
+		if index.column()==1 and (automat._property or automat._aggr and automat.isProperty()):
+			ret|=Qt.ItemIsEditable
+		return ret
+	def setData(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], value:Any, role:int=...)->bool:
+		if role==Qt.EditRole:
+			automat=index.internalPointer()
+			if automat._aggr:
+				if automat._array:
+					getattr(automat.parent().editor(),automat.name()).append(value)
+					child=automat[-1]
+					child._modelrow=len(automat)-1
+					child._property=True
+					child._modelparent=automat
+					child._aggr=False
+					child._modelchildren=[]
+					self.beginInsertRows(index, child._modelrow, child._modelrow)
+					automat._modelchildren.append(child)
+					self.endInsertRows()
+				else:
+					setattr(automat.parent().editor(),automat.name(),value)
+					#self.dataChanged.emit(index,index)
+					if automat.desttype() is autosar_r4p0.Identifier:
+						parent=self.parent(index)
+						#self.dataChanged.emit(parent,parent)
+						parent=self.parent(parent)
+						siblings=parent.internalPointer()
+						for row,sibling in enumerate(siblings):
+							if sibling._modelrow != row:
+								self.beginMoveRows(parent, sibling._modelrow, sibling._modelrow, parent, row)
+								for i in range(row, sibling._modelrow+1):
+									siblings[i]._modelrow=i
+								self.endMoveRows()
+						siblings._modelchildren.sort(key=lambda e:e._modelrow)
+					return True
+			else:
+				automat.editor().set(value)
+				self.dataChanged.emit(index,index)
+			return True
+		return False
+	def insertRows(self, row:int, count:int, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]=...)->bool:
+		QAbstractItemModel.insertRows(self, row, count, parent=parent)
+	def moveRows(self, sourceParent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], sourceRow:int, count:int, destinationParent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], destinationChild:int)->bool:
+		QAbstractItemModel.moveRows(self, sourceParent, sourceRow, count, destinationParent, destinationChild)
+	def removeRows(self, row:int, count:int, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]=...)->bool:
+		QAbstractItemModel.removeRows(self, row, count, parent=parent)
+	def hasChildren(self, parent):
+		automat=parent.internalPointer()
+		if not automat:
+			return True
+		if automat._aggr:
+			return automat._array
+		return self.rowCount(parent)>0
+			
+		
+class ProxyModel(QAbstractProxyModel):
+	class Node:
+		bsw=False
+		pass
+	def __init__(self,model):
+		super().__init__()
+		self.setSourceModel(model)
+		self._source=model
+		self._root=self.Node()
+		self._root._modelrow=0
+		self._root._ref=autosar
+		self._source2proxy={autosar:self._root}
+	def mapFromSource(self, sourceIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->PySide6.QtCore.QModelIndex:
+		automat=sourceIndex.internalPointer()
+		try:
+			node=self._source2proxy[automat]
+			return self.createIndex(node._modelrow,sourceIndex.column(),node)
+		except:
+			return QModelIndex()
+	def mapToSource(self, proxyIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->PySide6.QtCore.QModelIndex:
+		node=proxyIndex.internalPointer()
+		try:
+			return self._source.createIndex(node._ref._modelrow,proxyIndex.column(),node._ref)
+		except:
+			return QModelIndex()
+	def parent(self,child):
+		node=child.internalPointer()
+		if node is self._root:
+			return QModelIndex()
+		return self.createIndex(node._modelparent._modelrow, 0, node._modelparent)
+	def index(self, row, column , parent):
+		node=parent.internalPointer()
+		if not node:
+			return self.createIndex(row, column, self._root)
+		if row >= len(node._modelchildren):
+			return QModelIndex()
+		return self.createIndex(row, column, node._modelchildren[row])
+	def rowCount(self,parent):
+		if not parent.isValid():
+			return 1
+		node=parent.internalPointer()
+		if not hasattr(node,'_modelchildren'):
+			node._modelchildren=[]
+			if isinstance(node._ref,(autosar_r4p0.Group.EcucContainerValue,autosar_r4p0.Group.EcucModuleConfigurationValues)):
+				# ensure that base model is updated
+				parentidx=self._source.createIndex(node._ref._modelrow,0,node._ref)
+				for row in range(self._source.rowCount(parentidx)):
+					self._source.rowCount(self._source.index(row,0,parentidx))
+				node._ecucAggregations=node._ref.ecucAggregations()				
+				for row,c in enumerate(node._ecucAggregations):
+					n=self.Node()
+					n._modelrow=row
+					n._modelparent=node
+					if c.upperMultiplicity()==1 and c:
+						n._ref=c[0]
+						self._source2proxy[n._ref]=n
+					else:
+						n._ref=c
+					n.bsw=True
+					node._modelchildren.append(n)
+			elif node.bsw:
+				if not isinstance(node._ref,support.complexbase.Aggregation):
+					# this is a value parameter, ignrore children
+					pass
+				else:
+					for row,c in enumerate(node._ref):
+						n=self.Node()
+						n._modelrow=row
+						n._modelparent=node
+						n._ref=c
+						self._source2proxy[n._ref]=n
+						n.bsw=True
+						node._modelchildren.append(n)
+			else:
+				self._source.rowCount(self._source.createIndex(node._ref._modelrow,0,node._ref))
+				children=node._ref._modelchildren
+				for row,c in enumerate(children):
+					n=self.Node()
+					n._modelrow=row
+					n._modelparent=node
+					n._ref=c
+					self._source2proxy[c]=n
+					node._modelchildren.append(n)
+		return len(node._modelchildren)
+	def columnCount(self,parent):
+		return 4
+	def flags(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->PySide6.QtCore.Qt.ItemFlags:
+		node=index.internalPointer()
+		if not node.bsw:
+			return QAbstractProxyModel.flags(self, index)
+		if isinstance(node._ref,support.complexbase.Aggregation) and node._ref.upperMultiplicity()==1 and not (hasattr(node._ref._definition,'defaultValue') and node._ref._definition.defaultValue):
+			return Qt.NoItemFlags
+		ret=Qt.ItemIsSelectable|Qt.ItemIsEnabled|Qt.ItemIsDragEnabled|Qt.ItemIsDropEnabled
+		if index.column()==1 and isinstance(node._ref,support.complexbase.ValueTypeBase):
+			ret|=Qt.ItemIsEditable
+		return ret
+	def data(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], role:int=...)->Any:
+		node=index.internalPointer()
+		if not node.bsw:
+			return QAbstractProxyModel.data(self, index, role=role)
+		if role==Qt.FontRole:
+			if index.column()==1 and isinstance(node._ref,support.complexbase.DefaultValueType):
+				font=QFont()
+				font.setItalic(True)
+				font.setWeight(QFont.Weight.Thin)
+				return font
+		if role in (Qt.WhatsThisRole,Qt.ToolTipRole):
+			ret=None
+			if index.column() == 1:
+				ret=node._ref.__doc__
+				try:
+					node._ref.validate()
+				except AssertionError as e:
+					return 'Error: '+str(e)
+			elif index.column() == 0:
+				if hasattr(node._ref,'binding'):
+					ret=node._ref.binding().__doc__
+			return ret
+		if role==Qt.DecorationRole:
+			if index.column()==0:
+				try:
+					node._ref.validate()
+				except AssertionError as e:
+					return ErrorIcon					
+				if (node._ref.editor().readonly() if not isinstance(node._ref,support.complexbase.Aggregation) else node._ref.parent().editor().readonly()):
+					return PadLockIcon
+			return None
+		if role==Qt.DisplayRole:
+			if index.column() == 0:
+				if isinstance(node._ref,autosar_r4p0.Group.Referrable) and node._ref.ecucBinding().upperMultiplicity()>1:
+					return node._ref.shortName.val()
+				elif isinstance(node._ref,support.complexbase.ContainerBase):
+					return node._ref.ecucBinding().name()
+				elif isinstance(node._ref,support.complexbase.Aggregation):
+					name=node._ref.name()
+					if node._ref.upperMultiplicity()>1:
+						return name+('s[' if name[-1]!='s' else 'es[')+str(len(node._ref))+']'
+					else:
+						return name
+			if index.column() == 1:
+				if isinstance(node._ref,support.complexbase.ValueTypeBase):
+					return str(node._ref.val())
+				elif isinstance(node._ref,support.complexbase.Aggregation):
+					if node._ref.isProperty():
+						if node._ref.upperMultiplicity()==1:
+							val=getattr(node._ref.parent(),node._ref.name()).val()
+							if val is not None:
+								return '<DEFAULT> '+str(val)
+						return '-'
+				elif isinstance(node._ref,support.complexbase.DefaultValueType):
+					return '<DEFAULT> '+str(node._ref.val())
+				return None
+			if index.column()==2:
+				if isinstance(node._ref,support.complexbase.ContainerBase):
+					return type(node._ref).__name__
+				elif isinstance(node._ref,support.complexbase.Aggregation):
+					return str(node._ref.desttype())
+				return None
+			if index.column()==3:
+				try:
+					return str(automat.file())
+				except:
+					return None
+		return None
+	
+	def hasChildren(self, parent):
+		node=parent.internalPointer()
+		if node is None:
+			# root element
+			return True
+		if not node.bsw:
+			return self._source.hasChildren(self.mapToSource(parent))
+		if isinstance(node._ref,support.complexbase.Aggregation):
+			# this is a list
+			return node._ref.upperMultiplicity()>1
+		return self.rowCount(parent)>0
+
+class ModelView(QTreeView):
+	def __init__(self,dataModel):
+		super().__init__()
+		self.datamodel=dataModel
+		self.setModel(self.datamodel)
+		#self.delegate=Delegate()
+		#self.setItemDelegate(self.delegate)
+		#self.setEditTriggers(QTreeView.EditTrigger.DoubleClicked | QTreeView.EditTrigger.SelectedClicked | QTreeView.EditTrigger.AnyKeyPressed)
+		#self.doubleClicked.connect(self.isDoubleClicked)
+		self.expanded.connect(self.onExpanded)
+		#self._selectionModel=self.SelectionModel(dataModel)
+		#self.setSelectionModel(self._selectionModel)
+		self.setSelectionMode(QAbstractItemView.ExtendedSelection)
+		self.setSelectionBehavior(QAbstractItemView.SelectRows)
+		# drag drop
+		self.setDragEnabled(True);
+		self.setAcceptDrops(True);
+		self.setDropIndicatorShown(True);
+	def onExpanded(self,index):
+		d=self.datamodel.data(index,role=Qt.UserRole)
+		if isinstance(d,autosar_r4p0.Group.Referrable):
+			for i in range(0,self.datamodel.rowCount(index)):
+				idx=self.datamodel.index(i, 0, index)
+				self.setExpanded(idx,True)	
 	
 class TreeDataModel(QAbstractItemModel):
 	enableNonExisting=False
@@ -856,6 +1201,10 @@ class MainWindow(QMainWindow):
 		
 		self.setTabPosition( Qt.TopDockWidgetArea , QTabWidget.North )
 		self.setDockOptions( QMainWindow.AllowNestedDocks | QMainWindow.AllowTabbedDocks | QMainWindow.GroupedDragging)
+		
+		#self.mergedModelView=DockWidget('Merged Model view new2',ModelView((Model())))
+		#self.mergedModelView.widget.hideColumn(1)
+		#self.addDockWidget(Qt.TopDockWidgetArea, self.mergedModelView)
 		
 		datamodel=TreeDataModel(autosar)
 		self.mergedModelView=DockWidget('Merged Model view',ModelTree(datamodel))

@@ -192,13 +192,13 @@ def _createchild_ContainerBase(self,name,selectedFile,val=None):
 	return newcont
 ContainerBase._createchild=_createchild_ContainerBase
 
-def _move_ContainerBase(self,to_parent,to_idx,file,undo):
+def _move_ContainerBase(self,to_parent,to_idx,file):
 	raise AssertionError('Currently no support')
 ContainerBase._move=_move_ContainerBase
 
-def _move_EcucIndexableValue(self,to_parent,to_idx,file,undo):
+def _move_EcucIndexableValue(self,to_parent,to_idx,file):
 	if not self.definition.ref().requiresIndex.val():
-		return super(self,Group.EcucIndexableValue)._move(self,to_parent,to_idx,file,undo)
+		return super(self,Group.EcucIndexableValue)._move(self,to_parent,to_idx,file)
 	assert self.parent()==to_parent, 'No support yet to move containers between parents'
 	assert file is None or len(self._xml)==1 and self._xml[0].base==file,'No support yet for file split move'
 	newlist=list(self.ecucBinding())
@@ -210,7 +210,7 @@ def _move_EcucIndexableValue(self,to_parent,to_idx,file,undo):
 				assert len(e._xml)==1 and self._xml[0].base==file,f'Cannot update index of container {e} since it is not completely stored in file {file}'
 	for idx,e in enumerate(newlist):
 		if e.index.val()!=idx:
-			e.editor(file, undo=undo).index=idx
+			e.editor(file).index=idx
 Group.EcucIndexableValue._move=_move_EcucIndexableValue
 
 
@@ -246,7 +246,7 @@ def _set_ValueTypeBase(self,selectedFile,value):
 			assert selectedFile in (xml.base for xml in self._xml), 'Automat error'
 			if len(self._xml)>1:
 				raise AssertionError('Currently no support for model copy by rename')
-# 					editor=Edit(self._parent,selectedFile,self._undo)
+# 					editor=Edit(self._parent,selectedFile)
 # 					xml=next(xml for xml in self._parent._xml if xml.base==str(selectedFile))
 # 					newxml=deepcopy(xml)
 # 					newxml.find(AR_NS+'SHORT-NAME').text=str(value)
@@ -477,8 +477,6 @@ class Editor(object):
 		args=[]
 		if self._file is not None:
 			args.append("file="+self._file._file)
-		if self._undo is not None:
-			args.append("undo="+self._undo.__repr__())
 		return f'{self._instance.__repr__()}.editor({",".join(args)})'
 	def __eq__(self, other):
 		return self._instance==other
@@ -486,21 +484,20 @@ class Editor(object):
 		return self._instance!=other
 	def move(self,to_parent,to_idx=None):
 		''' moves this container to new parent and new index. Container will be kept, or if file selected, only that file content will be moved'''
-		self._instance._move(to_parent, to_idx, self._file, self._undo)
+		self._instance._move(to_parent, to_idx, self._file)
 	def model(self):
 		''' Returns the model referenced by editor'''
 		return self._instance
-	def __init__(self, instance,file=None,undo=None):
+	def __init__(self, instance,file=None):
 		object.__setattr__(self,'_instance',instance)
 		object.__setattr__(self,'_file',file)
-		object.__setattr__(self,'_undo',undo)
 		if isinstance(instance,ContainerBase):
 			if file is not None:
 				_complement(instance, file)
 		elif isinstance(instance, ElementList):
 			if file is not None:
 				_complement(instance._instance,file)
-			object.__setattr__(self,'append',lambda val=None:Editor(self._instance._createchild(self._file,val),self._file,self._undo))
+			object.__setattr__(self,'append',lambda val=None:Editor(self._instance._createchild(self._file,val),self._file))
 	def __dir__(self):
 		ret=list((d for d in type.__dir__(Editor) if d[0]!='_'))
 		if hasattr(self,'append'):
@@ -517,7 +514,7 @@ class Editor(object):
 	def __iter__(self):
 		def generator():
 			for i in self._instance.__iter__():
-				yield Editor(i,self._file,self._undo)
+				yield Editor(i,self._file)
 		return generator()
 	def __getattr__(self,name):
 		ret=getattr(self._instance,name)
@@ -525,26 +522,26 @@ class Editor(object):
 			def op(*args,**kwargs):
 				res=ret(*args,**kwargs)
 				if issubclass(type(res),ContainerBase): # use subclass instead of isinstance to handle edit call
-					return Editor(res,self._file,self._undo)
+					return Editor(res,self._file)
 				return res
 			return op
 		elif type(ret) is ElementList:
 			if ret._element._numInstancesMax==1:
 				#if len(ret)==1:
-				#	return Editor(ret[0],self._file,self._undo)
+				#	return Editor(ret[0],self._file)
 				if isinstance(ret._element._desttype,type) or ret._selected is not None:
-					return Editor(ret,self._file,self._undo)[0]
-			return Editor(ret,self._file,self._undo)
+					return Editor(ret,self._file)[0]
+			return Editor(ret,self._file)
 		elif isinstance(ret,ModelList):
-			return Editor(ret,self._file,self._undo)
+			return Editor(ret,self._file)
 		elif isinstance(ret,ContainerBase):	
-			return Editor(ret,self._file,self._undo)
+			return Editor(ret,self._file)
 		elif ret==ModelNone:
 			assert isinstance(self._instance,ContainerBase),'Automat error'
 			ret=self._instance._createchild(name,self._file)
 			if ret is ModelNone:
 				return ret
-			return Editor(ret,self._file,self._undo)
+			return Editor(ret,self._file)
 		else:
 			return ret
 	def __setattr__(self, name, value):
@@ -568,7 +565,7 @@ class Editor(object):
 		if res==None or isinstance(res,DefaultValueType):
 			self._instance._createchild(name,self._file, value)
 		else:
-			Editor(res,self._file,self._undo).set(value)
+			Editor(res,self._file).set(value)
 	def __getitem__(self,key):
 		#if not isinstance(self._instance,ModelList):
 		#	raise AttributeError('Object is not a list')
@@ -584,12 +581,12 @@ class Editor(object):
 				if key>=length:
 					assert False,"currently no support for insert before"
 			ret=self._instance[key]
-			return Editor(ret,self._file,self._undo)
+			return Editor(ret,self._file)
 		elif isinstance(key,str):
 			try:
 				ret=self._instance[key]
 				if ret!=ModelNone:
-					return Editor(ret,self._file,self._undo)				
+					return Editor(ret,self._file)				
 			except:
 				ret=ModelNone
 			assert isinstance(self._instance,ElementList),'Cannot create named container on this list.'
@@ -612,7 +609,7 @@ class Editor(object):
 				if key>=length:
 					assert 0,'insert before currently not supported'
 			res=self._instance[key]
-			return Editor(res,self._file,self._undo).set(value)
+			return Editor(res,self._file).set(value)
 		else:
 			raise AttributeError('Cannot index arrays with names when setting properties')
 	def delete(self):
