@@ -487,6 +487,8 @@ class Aggregation(ModelList):
 		if self._selected!=None:
 			ret+='.'+self._selected
 		return ret+super().__repr__()
+	def __hash__(self):
+		return hash(self._instance) ^ hash(self._element)
 	def __init__(self,instance,element):
 		self._instance=instance
 		self._element=element
