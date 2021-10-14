@@ -886,7 +886,10 @@ class Elements(object):
 		if instance is None:
 			return self
 		def generator():
-			for i in instance.__dict__[self._childname]:
+			elist=instance.__dict__[self._childname]
+			if self._splitkey:
+				elist=sorted(elist,key=lambda e:self._key(e))
+			for i in elist:
 				yield i
 		generator.__doc__=self.__doc__
 		return ElementList(generator,instance,self)
