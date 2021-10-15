@@ -174,10 +174,13 @@ class Model(QAbstractItemModel):
 		return False
 	def dropMimeData(self, data:PySide6.QtCore.QMimeData, action:PySide6.QtCore.Qt.DropAction, row:int, column:int, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->bool:
 		return False
-	def mimeData(self, indexes:List[int])->PySide6.QtCore.QMimeData:
-		return False
+	def mimeData(self, indexes)->PySide6.QtCore.QMimeData:
+		mimeData = QMimeData()
+		data='\n'.join((idx.internalPointer().__repr__() for idx in indexes if idx.column() == 0))
+		mimeData.setData("AutoMAT/row/AUTOSAR", QByteArray(data));
+		return mimeData;
 	def mimeTypes(self)->List[str]:
-		return ['AutoMAT/row/list',]
+		return ['AutoMAT/row/AUTOSAR',]
 	def flags(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->PySide6.QtCore.Qt.ItemFlags:
 		automat=index.internalPointer()
 		if automat is None:
@@ -244,8 +247,8 @@ class Model(QAbstractItemModel):
 		automat=parent.internalPointer()
 		if automat is None:
 			return True
-		if automat._aggr:
-			return automat._array
+		if automat._aggr and automat._array:
+			return True
 		return self.rowCount(parent)>0
 			
 		
@@ -299,18 +302,38 @@ class ProxyModel(QAbstractProxyModel):
 		if index.isValid():
 			self.dataChanged.emit(index,index,roles)
 		automat=self._source.data(topLeft,Qt.UserRole)
-		if automat._aggr:
-			return
+		if automat._aggr and not automat._array and automat._property:
+			if automat.name()=='index' and isinstance(automat.parent(),autosar_r4p0.EcucContainerValue):
+				node=self._source2proxy[automat.parent()]
+				parentnode=node._modelparent
+				parentidx=self.createIndex(parentnode._modelrow,0,parentnode)
+				for row,child in enumerate(parentnode._ref):
+					childnode=self._source2proxy[child]
+					if childnode._modelrow != row:
+						self.beginMoveRows(parentidx,childnode._modelrow,childnode._modelrow,parentidx,row)
+						parentnode._modelchildren.remove(childnode)
+						parentnode._modelchildren.insert(row,childnode)
+						for idx,s in enumerate(parentnode._modelchildren[row+1:childnode._modelrow+1],row):
+							s._modelrow+=1
+						childnode._modelrow=row
+						self.endMoveRows()
+				return
+				
+		return
 		#node=index.internalPointer()
 		#if type(node._ref)
 	def moveRows(self, sourceParent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], sourceRow:int, count:int, destinationParent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], destinationChild:int)->bool:
 		QAbstractItemModel.moveRows(self, sourceParent, sourceRow, count, destinationParent, destinationChild)
 	def mapToSource(self, proxyIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->PySide6.QtCore.QModelIndex:
 		node=proxyIndex.internalPointer()
+		if node is None:
+			return QModelIndex()
 		try:
 			return self._source.createIndex(node._ref._modelrow,proxyIndex.column(),node._ref)
 		except:
-			return QModelIndex()
+			if node.bsw:
+				return QModelIndex()
+			return self._source.createIndex(proxyIndex.row(),proxyIndex.column(),node._ref)
 	def parent(self,child):
 		node=child.internalPointer()
 		if node is self._root:
@@ -323,45 +346,45 @@ class ProxyModel(QAbstractProxyModel):
 		if row >= len(node._modelchildren):
 			return QModelIndex()
 		return self.createIndex(row, column, node._modelchildren[row])
-	def _appendContainer(self,parent,node):
-		# call rowCount on parent model to ensure that the model has indexes
-		parentidx=self._source.createIndex(parent._modelrow,0,parent)
-		for row in range(self._source.rowCount(parentidx)):
-			self._source.rowCount(self._source.index(row,0,parentidx))
-		if isinstance(parent,(autosar_r4p0.Group.EcucContainerValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and parent.definition:
-			node._ecucAggregations=parent.ecucAggregations()
-			for row,child in enumerate(node._ecucAggregations):
-				n=self.Node()
-				n.bsw=True
-				n._modelrow=row
-				n._modelparent=node
-				n._ref=child
-				n._aggr=True
-				n._array=child.upperMultiplicity()>1
-				if not n._array:
-					n._property=child.isProperty()
-					if child:
-						self._source2proxy[child[0]]=n
-					elif n._property:
-						n._defaultVal= n._ref.lowerMultiplicity()==1 and n._ref._definition.defaultValue
-				node._modelchildren.append(n)
-		else:
-			for row,child in enumerate(node._ref._modelchildren):
-				n=self.Node()
-				n._modelrow=row
-				n._modelparent=node
-				n._ref=child
-				n._aggr=True
-				n._array=child._array
-				self._source2proxy[child]=n
-				n._property=child._property
-				node._modelchildren.append(n)
-			
 	def rowCount(self,parent):
 		if not parent.isValid():
 			return 1
 		node=parent.internalPointer()
 		if not hasattr(node,'_modelchildren'):
+			def _appendContainer(self,parent,node):
+				# call rowCount on parent model to ensure that the model has indexes
+				parentidx=self._source.createIndex(parent._modelrow,0,parent)
+				for row in range(self._source.rowCount(parentidx)):
+					self._source.rowCount(self._source.index(row,0,parentidx))
+				if isinstance(parent,(autosar_r4p0.Group.EcucContainerValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and parent.definition:
+					node._ecucAggregations=parent.ecucAggregations()
+					for row,child in enumerate(node._ecucAggregations):
+						n=self.Node()
+						n.bsw=True
+						n._modelrow=row
+						n._modelparent=node
+						n._ref=child
+						n._aggr=True
+						n._array=child.upperMultiplicity()>1
+						if not n._array:
+							n._property=child.isProperty()
+							if child:
+								self._source2proxy[child[0]]=n
+							elif n._property:
+								n._defaultVal= n._ref.lowerMultiplicity()==1 and n._ref._definition.defaultValue
+						node._modelchildren.append(n)
+				else:
+					for row,child in enumerate(node._ref._modelchildren):
+						n=self.Node()
+						n._modelrow=row
+						n._modelparent=node
+						n._ref=child
+						n._aggr=child._aggr
+						if n._aggr:
+							n._array=child._array
+						self._source2proxy[child]=n
+						n._property=child._property
+						node._modelchildren.append(n)
 			node._modelchildren=[]
 			if node._property:
 				# do nothing
@@ -377,10 +400,58 @@ class ProxyModel(QAbstractProxyModel):
 					self._source2proxy[child]=n
 					node._modelchildren.append(n)
 			elif node._aggr and node._ref:
-				self._appendContainer(node._ref[0],node)
+				_appendContainer(self,node._ref[0],node)
 			elif not node._aggr:
-				self._appendContainer(node._ref,node)
+				_appendContainer(self,node._ref,node)
 		return len(node._modelchildren)
+
+	def canDropMimeData(self, data:PySide6.QtCore.QMimeData, action:PySide6.QtCore.Qt.DropAction, row:int, column:int, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->bool:
+		d=data.data("AutoMAT/row/BSW")
+		if not d:
+			return super().canDropMimeData(data, action, row, column, parent)
+		rows=d.split('\n')
+		if len(rows) > 1:
+			return False
+		model=eval(d)
+		dest=parent.internalPointer()
+		if not dest:
+			return False
+		if not dest._aggr:
+			return False
+		if dest._ref.parent() is not model.parent():
+			return False
+		node=self._source2proxy[model]
+		if node._modelrow <= row <=node._modelrow+1:
+			return False
+		return bool(model.definition.ref().requiresIndex.val())
+	def dropMimeData(self, data, action, row, column, parent):
+		d=data.data("AutoMAT/row/BSW")
+		if not d:
+			return super().canDropMimeData(data, action, row, column, parent)
+		rows=d.split('\n')
+		model=eval(d)
+		node=self._source2proxy[model]
+		dest=parent.internalPointer()
+		childs=dest._modelchildren[:]
+		childs.remove(node)
+		childs.insert(row if row < node._modelrow else row-1, node)
+		for i,child in enumerate(childs):
+			if i!=child._ref.index.val():
+				aggr=next(a for a in child._ref._modelchildren if a.name()=='index')
+				self._source.setData(self._source.createIndex(aggr._modelrow,1,aggr),i,Qt.EditRole)
+		return False
+	def mimeData(self, indexes)->PySide6.QtCore.QMimeData:
+		if not indexes[0].internalPointer().bsw:
+			return super().mimeData(indexes)
+		mimeData = QMimeData()
+		data='\n'.join((idx.internalPointer()._ref.__repr__() for idx in indexes if idx.column() == 0))
+		mimeData.setData("AutoMAT/row/BSW", QByteArray(data));
+		return mimeData;
+	def mimeTypes(self)->List[str]:
+		ret=super().mimeTypes()
+		ret.append('AutoMAT/row/BSW')
+		return ret
+	
 	def columnCount(self,parent):
 		return 4
 	def flags(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->PySide6.QtCore.Qt.ItemFlags:
@@ -465,20 +536,13 @@ class ProxyModel(QAbstractProxyModel):
 		return None
 	
 	def hasChildren(self, parent):
-		automat=parent.internalPointer()
-		if automat is None:
-			return True
-		if automat._aggr:
-			return automat._array
-		return self.rowCount(parent)>0
-	def hasChildren(self, parent):
 		node=parent.internalPointer()
 		if node is None:
 			# root element
 			return True
-		if node._aggr:
+		if node._aggr and node._array:
 			# this is a list
-			return node._array
+			return True
 		return self.rowCount(parent)>0
 
 class ModelView(QTreeView):
@@ -1399,4 +1463,4 @@ app.setWindowIcon(QIcon(os.path.join(gomatpath,'automat.svg')))
 QSettings.setDefaultFormat(QSettings.IniFormat)
 mainWindow=MainWindow()
 mainWindow.show()
-sys.exit(app.exec_())
+sys.exit(app.exec())
