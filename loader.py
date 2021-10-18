@@ -82,6 +82,7 @@ if __name__ == '__main__':
 			script = script.split()
 			#loader.configureAutoMAT()
 			scriptname=os.path.abspath(script[0])
+			sys.path.append(os.path.dirname(scriptname))
 			mymodule = SourceFileLoader('script', scriptname).load_module()
 			if hasattr(mymodule,'main'):
 				ret=mymodule.main(script[1:])
@@ -91,6 +92,7 @@ if __name__ == '__main__':
 						exitcode=ret
 					if args.stop_on_error:
 						sys.exit(exitcode)
+			sys.path.remove(os.path.dirname(scriptname))
 			del sys.modules['script']
 	except SystemExit as e:
 		raise

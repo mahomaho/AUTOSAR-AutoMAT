@@ -191,6 +191,11 @@ This primitive is used by the meta-model tools to create the references."""
 		if cont[0]!='/':
 			return cont.rsplit('.',1)[-1]
 		return 'autosar'+cont.replace('/','.')
+	def validate(self):
+		from .. import autosar_r4p0
+		assert self._ref is not ModelNone,'Referred model not loaded'
+		assert self.DEST.value in self._dests,f'Specified DEST {self.DEST.value} not valid'
+		assert isinstance(self._ref, self._dests[self.DEST.value]), f'referred model not of specified type {self.DEST.value}'
 	def ref(self):
 		return self._ref
 
