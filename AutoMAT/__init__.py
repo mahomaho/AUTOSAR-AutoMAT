@@ -41,7 +41,7 @@ autosar._children=[]
 _ET.register_namespace('AR',"http://autosar.org/schema/r4.0")
 _schema=_ET.XMLSchema(file=_os.path.join(_os.path.dirname(__file__), autosar_r4p0.schemafile.replace('AutoMAT', '.')))
 _vprint=print
-_parser = _ET.XMLParser(remove_blank_text=True,collect_ids=False,remove_comments=True)
+_parser = _ET.XMLParser(remove_blank_text=True,collect_ids=False,remove_comments=False)
 
 def LoadFile(file):
 	from . import files

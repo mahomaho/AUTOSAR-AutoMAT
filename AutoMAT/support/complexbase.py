@@ -279,7 +279,11 @@ class ComplexTypeBase(ContainerBase):
 				try:
 					return order.index(no_ns(val.tag))
 				except:
-					return 0
+					n=next(val.itersiblings(),None)
+					if n is None:
+						return 0xFFFFFFFF
+					else:
+						return index(n)
 			xml[:]=sorted(xml,key=index)
 	def _setxml(self,xml,binding,parent,sort=False):
 		self._xml=(xml,)
@@ -288,7 +292,9 @@ class ComplexTypeBase(ContainerBase):
 		if sort:
 			self._sortxml(xml)
 		for child in xml:
-			tag=child.tag.removeprefix('{http://autosar.org/schema/r4.0}')
+			if child.__class__ is not ET._Element or not child.tag.startswith('{http://autosar.org/schema/r4.0}'):
+				continue
+			tag=child.tag[len('{http://autosar.org/schema/r4.0}'):]
 			try:
 				element=self._xmlchildren[tag]
 			except KeyError:
@@ -831,7 +837,9 @@ class Element(object):
 			childobj._setxml(xml,self,instance,sort)
 		except:
 			instance.__dict__[self._childname]=ModelNone
-			print(f'Invalid content {xml.text} at {instance.__str__()}/{self._name}, object will be deleted')
+			print(f'Invalid content {xml.text} at {instance.__str__()}/{self._name}, object will be deleted when file saved')
+			import AutoMAT
+			AutoMAT.files.modified(xml.base)
 			xml.getparent().remove(xml)
 	def _appendxml(self,to,other):
 		otherval=other.__dict__[self._childname]
@@ -931,7 +939,19 @@ class Elements(object):
 			if len(children)>1:
 				xml=children[0]._xml[0].getparent()
 				children.sort(key=lambda e:e._binding._key(e))
-				xml[:]=[child._xml[0] for child in children]
+				sortedxml=tuple(child._xml[0] for child in children)
+				def index(xml):
+					try:
+						ret=sortedxml.index(xml)
+						return ret
+					except:							
+						n=next(xml.itersiblings(),None)
+						if n is None:
+							return 0xFFFFFFFF
+						else:
+							return index(n)
+						
+				xml[:]=sorted(xml,key=index)
 	def _merge(self,to,other):
 		otherval=other.__dict__[self._childname]
 		if len(otherval)==0:
@@ -967,7 +987,9 @@ class Elements(object):
 		children=instance.__dict__[self._childname]
 		if isinstance(self._desttype,dict):
 			for child in xml:
-				tag=no_ns(child.tag)
+				if child.__class__ is not ET._Element or not child.tag.startswith('{http://autosar.org/schema/r4.0}'):
+					continue
+				tag=child.tag[len('{http://autosar.org/schema/r4.0}'):]
 				if tag in self._desttype:
 					assert len(children) < self._numInstancesMax, f'To many child instances in {no_ns(xml.tag)}, file {child.base}, line {child.sourceline}'
 					childtype=self._desttype[tag]
@@ -977,7 +999,9 @@ class Elements(object):
 						childobj._setxml(child,self,instance,sort)
 					except:
 						children.pop()
-						print(f'Invalid content {child.text} at {instance.__str__()}, object will be deleted')
+						print(f'Invalid content {child.text} at {instance.__str__()}, object will be deleted when file saved')
+						import AutoMAT
+						AutoMAT.files.modified(child.base)
 						child.getparent().remove(child)
 			if sort:
 				self._sortxml(instance)
@@ -989,7 +1013,9 @@ class Elements(object):
 				childobj._setxml(xml,self,instance,sort)
 			except:
 				children.pop()
-				print(f'Invalid content  {xml.text} at {instance.__str__()}, object will be deleted')
+				print(f'Invalid content  {xml.text} at {instance.__str__()}, object will be deleted when file saved')
+				import AutoMAT
+				AutoMAT.files.modified(xml.base)
 				xml.getparent().remove(xml)
 
 class Attribute:

@@ -693,11 +693,13 @@ class Editor(object):
 		def savefile(file):
 			if fileH.clearmodified(file):
 				with open(str(file),'wb') as f:
+					f.write(b'<?xml version="1.0" encoding="UTF-8"?>\n')
 					from ..autosar_r4p0 import AUTOSAR
 					model=AUTOSAR()
 					model._setxml(file._root.getroot(),None,None,sort=True)
 					ET.indent(file._root, space="  ")
-					f.write(ET.tostring(file._root, xml_declaration=False, encoding='utf-8', doctype='<?xml version="1.0" encoding="utf-8"?>'))#,pretty_print=True
+					f.write(ET.tostring(file._root,method="c14n"))#,pretty_print=True
+					#file._root.write(str(file),xml_declaration=False, doctype='<?xml version="1.0" encoding="utf-8"?>',method="c14n",pretty_print=True)
 		if self._file:
 			savefile(self._file)
 		else:
