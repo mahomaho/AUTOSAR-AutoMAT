@@ -930,7 +930,7 @@ class Elements(object):
 				ret=cont
 				for spl in key.split('.'):
 					ret=getattr(ret,spl,ModelNone)
-				yield str(ret.val())
+				yield str(ret.val()).lower()
 			yield type(cont).__name__
 		return ','.join(generator(cont,self._splitkey))
 	def _sortxml(self,instance):
