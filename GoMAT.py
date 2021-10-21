@@ -1077,7 +1077,11 @@ class Delegate(QStyledItemDelegate):
 		else:
 			val=editor.text()
 			if hasattr(node.element,'valuetype'):
-				val=node.element.valuetype()(val)
+				valuetype=node.element.valuetype()
+				if valuetype is int:
+					val=int(val,0)
+				else:
+					val=valuetype(val)
 		if node.type==1:
 			if node.element.upperMultiplicity()==1:
 				setattr(node.model.editor(),node.element.name(),val)

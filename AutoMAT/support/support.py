@@ -331,11 +331,12 @@ class ModelNoneType:
 	def __setattr__(self,name,val):
 		raise AttributeError(f'Cannot set attributes on ModelNone')
 	def __getattr__(self,val):
-		#raise AttributeError(f'Cannot get attribute {val} from ModelNone')
-		# this function returns ModelNone since it ensures that it still is possible to fetch members from missing model items. This handling may change in the future
+		# this function returns ModelNone since it ensures that it still is possible to fetch members from missing model items.
 		return self
 	def __repr__(self):
 		return 'ModelNone'
+	def __str__(self):
+		return ''
 	@classmethod
 	def __eq__(cls,val):
 		return hash(val)==cls._hash
