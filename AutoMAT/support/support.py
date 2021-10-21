@@ -198,7 +198,7 @@ class ModelList:
 			for d in e.__dir__():
 				if not callable(getattr(e,d)) or d in ('ref','val'):
 					ret.add(d)
-		ret.update(('select','parent'))
+		ret.update(('select','parent','index'))
 		return list(ret)
 	def ref(self):
 		def generator():
