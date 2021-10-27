@@ -586,7 +586,11 @@ class EcucAggregation(Aggregation):
 		ret=[]
 		#fixa: finns redan metod, och returnerqa objekt istallet for strangar
 		try:
-			dests=[self._definition.destination.ref()]
+			dests=self._definition.destination.ref()
+			if isinstance(dests, ModelList):
+				dests=list(dests)
+			else:
+				dests=[dests]
 			for dest in dests[:]:
 				path=[dest.shortName.val()]
 				module=dest.parent()
@@ -950,7 +954,6 @@ class Elements(object):
 							return 0xFFFFFFFF
 						else:
 							return index(n)
-						
 				xml[:]=sorted(xml,key=index)
 	def _merge(self,to,other):
 		otherval=other.__dict__[self._childname]
