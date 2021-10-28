@@ -72,12 +72,9 @@ class ContainerBase(object):
 	def __bool__(self):
 		return True
 	def editor(self,file=None):
-		#todo: get fileInfo
 		from . import edit
-		if file is not None:
-			from .. import LoadFile
-			file=LoadFile(file)
-		return edit.Editor(self,file)
+		from .. import files
+		return edit.Editor(self,files.get(file))
 	def __str__(self):
 		return '/'+self.__repr__()[8:].replace('.','/')
 	def __repr__(self):

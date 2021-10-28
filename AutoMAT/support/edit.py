@@ -14,15 +14,15 @@
 # You should have received a copy of the GNU General Public License
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
-from lxml import etree as ET
+from lxml import etree as _ET
 from .complexbase import *
 from .support import *
 from copy import deepcopy
+from .. import autosar_r4p0
 from ..autosar_r4p0 import Group
 from .. import *
 from .. import files as fileH
 import math
-import string
 import functools
 
 
@@ -84,7 +84,22 @@ def _createxml(cont,element,file,newtype,setup):
 def _complement(cont,file):
 	if str(file) in (xml.base for xml in cont._xml):
 		return
-	assert cont._parent is not None,'automat error'
+	if cont._parent is None:
+		f=fileH.get(file)
+		assert not hasattr(f,'_root'), 'Automat error: file handler has a reference to xml but is not loaded into autosar'
+		xsi = "http://www.w3.org/2001/XMLSchema-instance"
+		tree = _ET.Element(
+			"{"+autosar_r4p0.AR_NS+"}AUTOSAR",
+			attrib={"{" + xsi + "}schemaLocation": autosar_r4p0.schemaLocation},
+			nsmap={'xsi': xsi, None: autosar_r4p0.AR_NS}
+		)
+		tree.base=str(file)
+		f._root=_ET.ElementTree(tree,file=str(file))
+		tree=f._root.getroot()
+		cont._xml=(*cont._xml,tree)
+		fileH.modified(file)
+		return
+		
 	assert cont._binding._splitable, f'current action will result in creation of a container split at {cont.__repr__()} for a non splitable container'
 
 	assert len(cont._xml) > 0, 'automat error'
@@ -694,8 +709,7 @@ class Editor(object):
 			if fileH.clearmodified(file):
 				with open(str(file),'wb') as f:
 					f.write(b'<?xml version="1.0" encoding="UTF-8"?>\n')
-					from ..autosar_r4p0 import AUTOSAR
-					model=AUTOSAR()
+					model=autosar_r4p0.AUTOSAR()
 					model._setxml(file._root.getroot(),None,None,sort=True)
 					ET.indent(file._root, space="  ")
 					f.write(ET.tostring(file._root,method="c14n"))#,pretty_print=True
