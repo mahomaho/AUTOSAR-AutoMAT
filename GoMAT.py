@@ -1265,11 +1265,16 @@ class ModelTree(QTreeView):
 			else:
 				creatableChildren=node.creatableChildren()
 				if len(creatableChildren)>0:
-					submenu=menu.addMenu('add')
-					#submenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
+					addmenu=menu.addMenu('add')
+					#addmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
 					def create_lambda(idx,name,groupname=None):
 						return lambda : node.createnode(idx,name,groupname,self)# add(t.__name__)
+					char=None
+					submenu=addmenu
 					for child,subtypes in creatableChildren:
+						if len(creatableChildren) > 50 and child[0].upper()!=char:
+							char=child[0].upper()
+							submenu=addmenu.addMenu(char)
 						if node.type==3:
 							submenu.addAction(child).triggered.connect(create_lambda(idx,child,node.element.name()))
 						elif subtypes==None:
@@ -1277,8 +1282,16 @@ class ModelTree(QTreeView):
 						else:
 							groupmenu=submenu.addMenu(child)
 							#groupmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
-							for name in subtypes:
-								groupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
+							if len(subtypes) < 50:
+								for name in subtypes:
+									groupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
+							else:
+								character=None
+								for name in subtypes:
+									if name[0].upper()!=character:
+										character=name[0].upper()
+										chargroupmenu=groupmenu.addMenu(character)
+									chargroupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
 		if len(selectedrows) > 1 or node.type in (2,4) or (node.type==3 and len(node.subnodes)>0):
 			menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
 		menu.exec_(event.globalPos())
