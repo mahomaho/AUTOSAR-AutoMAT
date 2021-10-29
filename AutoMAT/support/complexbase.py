@@ -74,7 +74,9 @@ class ContainerBase(object):
 	def editor(self,file=None):
 		from . import edit
 		from .. import files
-		return edit.Editor(self,files.get(file))
+		if file:
+			file=files.get(file)
+		return edit.Editor(self,file)
 	def __str__(self):
 		return '/'+self.__repr__()[8:].replace('.','/')
 	def __repr__(self):
