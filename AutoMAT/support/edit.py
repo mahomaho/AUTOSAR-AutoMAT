@@ -271,6 +271,7 @@ def _set_ValueTypeBase(self,selectedFile,value):
 # 					newchild._setxml(newxml,self._parent._binding,self._parent._parent)
 # 					self._parent._merge(newchild,self._parent._binding._splitkey)
 # 					return
+		assert not hasattr(self.parent().parent(),value), 'Trying to set a shortname already used in current namespace, not allowed'
 		self._parent._unsetup()
 		for xml in self._xml:
 			fileH.modified(xml.base)

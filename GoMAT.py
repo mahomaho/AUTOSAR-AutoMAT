@@ -1099,8 +1099,12 @@ class Delegate(QStyledItemDelegate):
 			node.type=2
 		else:
 			editor=node.model.editor()
-			editor.set(val)
-			node.model=editor.model()
+			try:
+				editor.set(val)
+			except AssertionError:
+				pass
+			else:
+				node.model=editor.model()
 		#from enum import Enum
 		#if issubclass(node.model.valuetype(),Enum):
 		#	val=getattr(node.model.valuetype(),editor.currentText())
