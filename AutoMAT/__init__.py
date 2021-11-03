@@ -68,10 +68,13 @@ def LoadFile(file):
 		print(f"Error in  file {_schema.error_log[0].filename}:")
 		for error in _schema.error_log:
 			print(f"\tline {error.line}: Error {error.type},{error.type_name}: {error.message}")
+	root=tree.getroot()
+	root.base.removeprefix('file:/')
 	model=autosar_r4p0.AUTOSAR()
 	model._setxml(tree.getroot(),None,None)
 	autosar._merge(model)
 	fileH._root=tree
+	fileH.updateRelName(root.base)
 	return fileH
 
 from .support import modelMethods as _modelMethods

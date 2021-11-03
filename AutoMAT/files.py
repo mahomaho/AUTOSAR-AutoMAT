@@ -41,6 +41,14 @@ class File:
 		return not _os.access(self._abspath, _os.W_OK)
 	def _removefromdisk(self):
 		_os.remove(self._abspath)
+	def updateRelName(self,newname):
+		if self._file in _loaded:
+			del _loaded[self._file]
+			_loaded[newname]=self
+		if self._file in _deleted:
+			del _deleted[self._file]
+			_deleted[newname]=self
+		self._file=newname
 		
 
 def clearmodified(file):

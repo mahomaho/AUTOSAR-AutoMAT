@@ -85,8 +85,7 @@ def _complement(cont,file):
 	if str(file) in (xml.base for xml in cont._xml):
 		return
 	if cont._parent is None:
-		f=fileH.get(file)
-		assert not hasattr(f,'_root'), 'Automat error: file handler has a reference to xml but is not loaded into autosar'
+		assert not hasattr(file,'_root'), 'Automat error: file handler has a reference to xml but is not loaded into autosar'
 		xsi = "http://www.w3.org/2001/XMLSchema-instance"
 		tree = _ET.Element(
 			"{"+autosar_r4p0.AR_NS+"}AUTOSAR",
@@ -94,8 +93,10 @@ def _complement(cont,file):
 			nsmap={'xsi': xsi, None: autosar_r4p0.AR_NS}
 		)
 		tree.base=str(file)
-		f._root=_ET.ElementTree(tree,file=str(file))
-		tree=f._root.getroot()
+		file._root=_ET.ElementTree(tree,file=str(file))
+		tree=file._root.getroot()
+		tree.base=tree.base.removeprefix('file:/')
+		file.updateRelName(tree.base)
 		cont._xml=(*cont._xml,tree)
 		fileH.modified(file)
 		return
