@@ -69,7 +69,7 @@ def LoadFile(file):
 		for error in _schema.error_log:
 			print(f"\tline {error.line}: Error {error.type},{error.type_name}: {error.message}")
 	root=tree.getroot()
-	root.base.removeprefix('file:/')
+	root.base=root.base.removeprefix('file:/')
 	model=autosar_r4p0.AUTOSAR()
 	model._setxml(tree.getroot(),None,None)
 	autosar._merge(model)
