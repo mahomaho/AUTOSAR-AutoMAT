@@ -1101,7 +1101,8 @@ class Delegate(QStyledItemDelegate):
 			editor=node.model.editor()
 			try:
 				editor.set(val)
-			except AssertionError:
+			except AssertionError as e:
+				print("error when trying to set value to model: " + str(e))
 				pass
 			else:
 				node.model=editor.model()
