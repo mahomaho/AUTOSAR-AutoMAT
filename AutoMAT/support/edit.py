@@ -92,12 +92,8 @@ def _complement(cont,file):
 			attrib={"{" + xsi + "}schemaLocation": autosar_r4p0.schemaLocation},
 			nsmap={'xsi': xsi, None: autosar_r4p0.AR_NS}
 		)
-		#tree.base=str(file)
-		import os
-		path=os.path.abspath(str(file)).replace('\\', '/')
-		tree.base=path		
+		tree.base = str(file)
 		file._root=_ET.ElementTree(tree)
-		file.updateRelName(path)
 		cont._xml=(*cont._xml,tree)
 		fileH.modified(file)
 		return

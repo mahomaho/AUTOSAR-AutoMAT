@@ -49,7 +49,7 @@ def LoadFile(file):
 	if hasattr(fileH,'_root'):
 		return fileH
 	try:
-		tree = _ET.parse(file,_parser)
+		tree = _ET.parse(str(fileH), _parser)
 	except (OSError,_ET.XMLSyntaxError):
 		xsi = "http://www.w3.org/2001/XMLSchema-instance"
 		tree = _ET.Element(
@@ -59,9 +59,9 @@ def LoadFile(file):
 		)
 		fileH._root=_ET.ElementTree(tree)
 		tree=fileH._root
-		with open(file, 'wb') as f:
+		with open(str(fileH), 'wb') as f:
 			f.write(_ET.tostring(fileH._root,pretty_print=True, xml_declaration=True, encoding='utf-8'))
-		tree = _ET.parse(file,_parser)
+		tree = _ET.parse(str(fileH), _parser)
 	try:
 		_schema.assertValid(tree)
 	except _ET.DocumentInvalid:
@@ -69,12 +69,10 @@ def LoadFile(file):
 		for error in _schema.error_log:
 			print(f"\tline {error.line}: Error {error.type},{error.type_name}: {error.message}")
 	root=tree.getroot()
-	root.base=root.base.removeprefix('file:/')
 	model=autosar_r4p0.AUTOSAR()
 	model._setxml(tree.getroot(),None,None)
 	autosar._merge(model)
 	fileH._root=tree
-	fileH.updateRelName(root.base)
 	return fileH
 
 from .support import modelMethods as _modelMethods

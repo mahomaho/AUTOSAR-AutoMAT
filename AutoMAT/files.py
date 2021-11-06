@@ -17,7 +17,6 @@
 import os as _os
 
 _loaded={}
-_loadedabspath={}
 _deleted={}
 
 class File:
@@ -27,28 +26,22 @@ class File:
 		self._modified=False
 	def __repr__(self):
 		return self._file
+
+	def __str__(self):
+		return self._abspath
 	def __eq__(self,other):
-		return self._file==str(other)
+		return self._abspath == str(other)
 	def __ne__(self,other):
-		return self._file!=str(other)
+		return self._abspath != str(other)
 	def delete(self):
 		self._modified=True
 		del self._root
 		_deleted[self._abspath]=self
-		_loadedabspath.pop(self._abspath)
-		_loaded.pop(str(self))
+		_loaded.pop(self._abspath)
 	def readonly(self):
 		return not _os.access(self._abspath, _os.W_OK)
 	def _removefromdisk(self):
 		_os.remove(self._abspath)
-	def updateRelName(self,newname):
-		if self._file in _loaded:
-			del _loaded[self._file]
-			_loaded[newname]=self
-		if self._file in _deleted:
-			del _deleted[self._file]
-			_deleted[newname]=self
-		self._file=newname
 		
 
 def clearmodified(file):
@@ -61,11 +54,8 @@ def modified(file):
 
 def get(file):
 	file=str(file)
-	ret=_loaded.get(file,None)
-	if ret is not None:
-		return ret
-	abspath=_os.path.abspath(_os.path.realpath(str(file)))
-	ret=_loadedabspath.get(abspath,None)
+	abspath = _os.path.abspath(_os.path.realpath(file)).replace('\\', '/')
+	ret = _loaded.get(abspath, None)
 	if ret is not None:
 		return ret
 	ret=_deleted.get(abspath,None)
@@ -73,8 +63,7 @@ def get(file):
 		del _deleted[abspath]
 	else:
 		ret=File(file,abspath)
-	_loaded[file]=ret
-	_loadedabspath[abspath]=ret
+	_loaded[abspath] = ret
 	return ret
 
 def deleteallfiles():
