@@ -14,14 +14,15 @@
 # You should have received a copy of the GNU General Public License
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
-from .support import *
-import lxml.etree as ET
 from collections import defaultdict
-import types,sys
-import math
-import inspect
 import functools
+import inspect
+import math
+import types, sys
 
+import lxml.etree as ET
+
+from .support import *
 
 AR_NS='{http://autosar.org/schema/r4.0}'
 AR={None : AR_NS}
@@ -440,8 +441,17 @@ class InstanceRef():
 		contexts=self._contexts[:]
 		contexts.append(self._target)
 		return InstanceRef(contexts,self._target.__dict__[self._target._isOfType].ref())
+
+	def context(self):
+		if len(self._contexts) > 1:
+			contexts = self._contexts[:-1]
+			return InstanceRef(contexts, self._contexts[-1])
+		else:
+			return self._contexts[0]
 	def __dir__(self):
-		return self._target.__dir__()
+		ret = list(self._target.__dir__())
+		ret.append('context')
+		return ret
 	def __repr__(self):
 		ref=self._contexts[0]
 		ret=ref.__repr__()
