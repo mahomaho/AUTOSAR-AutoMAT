@@ -232,11 +232,9 @@ class ModelList:
 		if isinstance(key,int):
 			return vals[key]
 		elif isinstance(key,slice):
-			vals=vals[key]
-			def generator():
-				for v in vals:
-					yield v
-			return ModelList(generator)
+			# for now use the list implementation of slice
+			vals = list(vals)[key]
+			return ModelList(vals.__iter__)
 		else:
 			try:
 				return next((i for i in vals if getattr(i,'shortName',ModelNone).val()==key))
@@ -267,7 +265,7 @@ class ModelList:
 		def generator():
 			for i in self.__iter__():
 				res=getattr(i,val,None)
-				if res is None:
+				if res == None:
 					continue
 				if callable(res):
 					raise AttributeError('Requested member is callable, not allowed')

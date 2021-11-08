@@ -19,7 +19,7 @@ import lxml.etree as _ET
 import os as _os
 # set import path to import correct version schema version
 if not 'AUTOSAR_RELEASE' in _os.environ:
-	_autosar_release='AUTOSAR_4-2-2'
+	_autosar_release = 'AUTOSAR_00049'
 else:
 	_autosar_release=_os.environ['AUTOSAR_RELEASE']
 __path__.append(_os.path.join(_os.path.dirname(__file__), './'+_autosar_release))
