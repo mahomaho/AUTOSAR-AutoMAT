@@ -111,11 +111,9 @@ class ContainerBase(object):
 			for xml in self._xml:
 				yield xml.base
 		return ModelList(generator)
-	def model(self,file=None):
-		if file is None:
-			return self
-		assert file in self.file(),f'file {file} not in merged content of {self.__repr__()}'
-		return FileViewer(self,file)
+
+	def model(self):
+		return self
 	def attributes(self):
 		ret=[name for name,e in inspect.getmembers(self.__class__, lambda e:isinstance(e,Attribute))]
 		ret.sort()
