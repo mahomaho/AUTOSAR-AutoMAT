@@ -14,16 +14,18 @@
 # You should have received a copy of the GNU General Public License
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
+from copy import deepcopy
+import functools
+import math
+
 from lxml import etree as _ET
+
+from .. import *
+from .. import autosar_r4p0
+from .. import files as fileH
+from ..autosar_r4p0 import Group
 from .complexbase import *
 from .support import *
-from copy import deepcopy
-from .. import autosar_r4p0
-from ..autosar_r4p0 import Group
-from .. import *
-from .. import files as fileH
-import math
-import functools
 
 
 def _createxml(cont,element,file,newtype,setup):
@@ -711,7 +713,13 @@ class Editor(object):
 					model=autosar_r4p0.AUTOSAR()
 					model._setxml(file._root.getroot(),None,None,sort=True)
 					ET.indent(file._root, space="  ")
-					f.write(ET.tostring(file._root,method="c14n"))#,pretty_print=True
+					content = ET.tostring(file._root, method="c14n")
+					if b'xml:base="' in content:
+						# remove xml:base="...."
+						firstsplit = content.split(b'xml:base="', 1)
+						secondsplit = firstsplit[1].split(b'"', 1)
+						content = firstsplit[0] + secondsplit[1]
+					f.write(content)  # ,pretty_print=True
 					#file._root.write(str(file),xml_declaration=False, doctype='<?xml version="1.0" encoding="utf-8"?>',method="c14n",pretty_print=True)
 		if self._file:
 			savefile(self._file)
