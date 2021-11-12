@@ -14,9 +14,12 @@
 # You should have received a copy of the GNU General Public License
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
-from AutoMAT import *
-from .support import *
 import re
+
+from AutoMAT import *
+
+from .support import *
+
 
 def __repr__EcucParameterValue_EcucAbstractReferenceValue(self):
 	try:
@@ -160,6 +163,11 @@ def ecucAggregations_EcucModuleConfigurationValues(self):
 	return ret
 autosar_r4p0.Group.EcucModuleConfigurationValues.ecucAggregations=ecucAggregations_EcucModuleConfigurationValues
 
+def ecucAggregations_EcucParameterValue_EcucAbstractReferenceValue(self):
+	return ()
+autosar_r4p0.Group.EcucAbstractReferenceValue.ecucAggregations = ecucAggregations_EcucParameterValue_EcucAbstractReferenceValue
+autosar_r4p0.Group.EcucParameterValue.ecucAggregations = ecucAggregations_EcucParameterValue_EcucAbstractReferenceValue
+
 def ecucBinding_EcucIndexableValue(self):
 	return support.complexbase.EcucAggregation(self.parent(),self.definition.ref())
 autosar_r4p0.Group.EcucIndexableValue.ecucBinding=ecucBinding_EcucIndexableValue
@@ -262,3 +270,36 @@ def _validate_EcucChoiceContainerDef(self,instance):
 	assert numchilds>0,'Missing subcontainer for choice element'
 	assert numchilds<=1,'Only one subcontainer allowed for choice container'
 autosar_r4p0.Group.EcucChoiceContainerDef._validate=_validate_EcucChoiceContainerDef
+
+
+class _AUTOSAR_Aggregation(ModelList):
+	'AutosSAR model root'
+	def __init__(self):
+		def generator():
+			yield autosar
+		super().__init__(generator)
+	def upperMultiplicity(self):
+		return 1
+	def lowerMultiplicity(self):
+		return 1
+	def name(self):
+		return 'autosar'
+	def parent(self):
+		return support.ModelNone
+	def sortable(self):
+		return False
+	def isProperty(self):
+		return False
+	def desttype(self):
+		return autosar_r4p0.AUTOSAR
+	def __dir__(self):
+		return list(e for e in object.__dir__(self) if e[0] != '_')
+	def __repr__(self):
+		return 'autosar.binding()'
+	def __hash__(self):
+		return hash(autosar) ^ hash(_AUTOSAR_Aggregation)
+	def validate(self):
+		pass
+def _binding_AUTOSAR(self):
+	return _AUTOSAR_Aggregation()
+autosar_r4p0.AUTOSAR.binding = _binding_AUTOSAR

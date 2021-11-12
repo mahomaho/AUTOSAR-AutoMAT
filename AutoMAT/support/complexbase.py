@@ -78,6 +78,8 @@ class ContainerBase(object):
 		if file:
 			file=files.get(file)
 		return edit.Editor(self,file)
+	def aggregations(self):
+		return ()
 	def __str__(self):
 		return '/'+self.__repr__()[8:].replace('.','/')
 	def __repr__(self):
