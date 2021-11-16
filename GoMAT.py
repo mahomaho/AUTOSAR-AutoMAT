@@ -40,10 +40,90 @@ ErrorIcon=QIcon(os.path.join(gomatpath,'error.svg'))
 WarnIcon=QIcon(os.path.join(gomatpath,'warning.svg'))
 
 
+class Ddelegate(QStyledItemDelegate):
+
+	def activatedCalled(self, index, editor):
+		# self.parent().setCurrentIndex(index)
+		self.commitData.emit(editor)
+		self.closeEditor.emit(editor)
+
+	def createEditor(self, parent, option, index):
+		automat = index.internalPointer()
+		if isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
+			binding = automat.ecucBinding()
+		elif isinstance(automat, ContainerBase):
+			binding = automat.binding()
+		else:
+			binding = automat
+			if automat and binding.upperMultiplicity() == 1:
+				automat = automat[0]
+		if hasattr(binding, 'values'):
+			ret = QComboBox(parent)
+			vals = binding.values()
+			if len(vals) == 0:
+				return None
+			ret.addItems(sorted((str(val) for val in vals), key=str.lower))
+			ret.activated.connect(lambda i: self.activatedCalled(i, ret))
+		else:
+			ret = QLineEdit(parent)
+			if hasattr(binding, 'regex'):
+				rx = QRegularExpression(binding.regex())
+				validator = QRegularExpressionValidator(rx, parent)
+				ret.setValidator(validator)
+				ret.setToolTip(binding.regex())
+			elif hasattr(binding, 'valuetype'):
+				valuetype = binding.valuetype()
+				if valuetype == float:
+					lo = QLocale(QLocale.C)
+					lo.setNumberOptions(QLocale.RejectGroupSeparator)
+					validator = QDoubleValidator(ret)  # todo: min max
+					validator.setLocale(lo)
+					ret.setValidator(validator)
+				elif valuetype == int:
+					validator = QIntValidator(ret)  # todo: min max
+					ret.setValidator(validator)
+		ret.binding = binding
+		ret.automat = automat
+		return ret
+
+	def setEditorData(self, editor, index):
+		val = None
+		if not isinstance(editor.automat, ContainerBase):
+			# non existent
+			if hasattr(editor.automat, 'defaultValue'):
+				val = editor.automat.defaultValue()
+		else:
+			val = editor.automat.val()
+		if val != None:
+			if hasattr(editor, 'setCurrentText'):
+				editor.setCurrentText(str(val))
+			else:
+				editor.setText(str(val))
+		if isinstance(editor, QComboBox):
+			editor.showPopup()
+
+	def setModelData(self, editor, model, index):
+		if hasattr(editor, 'currentText'):
+			val = editor.currentText()
+		else:
+			val = editor.text()
+			if hasattr(editor.binding, 'valuetype'):
+				valuetype = editor.binding.valuetype()
+				if valuetype is int:
+					val = int(val, 0)
+				else:
+					val = valuetype(val)
+		model.setData(index, val, Qt.EditRole)
+		self.parent().setExpanded(index, True)
+
+	def updateEditorGeometry(self, editor, option, index):
+		editor.setGeometry(option.rect)
+
+
 class Model(QAbstractItemModel):
 
-	def __init__(self):
-		super().__init__()
+	def __init__(self, object):
+		super().__init__(object)
 		autosar._modelrow = 0
 		autosar._modelchildren = autosar.aggregations()
 	@staticmethod
@@ -208,36 +288,66 @@ class Model(QAbstractItemModel):
 				ret |= Qt.ItemIsEditable
 		return ret
 	def setData(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], value:Any, role:int=...)->bool:
+		automat=index.internalPointer()
 		if role==Qt.EditRole:
-			automat=index.internalPointer()
 			if isinstance(automat, ContainerBase):
 				automat.editor().set(value)
-				self.dataChanged.emit(index, index)
+				self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 			else:
 				if automat.upperMultiplicity() > 1:
 					getattr(automat.parent().editor(),automat.name()).append(value)
 					child=automat[-1]
-					self.beginInsertRows(index, child._modelrow, child._modelrow)
+					self.beginInsertRows(index.siblingAtColumn(0), len(automat._modelchildren), len(automat._modelchildren))
 					automat._modelchildren.append(child)
 					self.automat2model(child)
 					self.endInsertRows()
+					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(0))
 				else:
 					setattr(automat.parent().editor(),automat.name(),value)
-					self.dataChanged.emit(index,index)
+					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 					if automat.desttype() is autosar_r4p0.Identifier:
 						parent=self.parent(index)
-						self.dataChanged.emit(parent,parent)
+						self.dataChanged.emit(parent.siblingAtColumn(0), parent.siblingAtColumn(3))
 						parent=self.parent(parent)
 						siblings=parent.internalPointer()
-						for row,sibling in enumerate(siblings):
-							if sibling._modelrow != row:
-								self.beginMoveRows(parent, sibling._modelrow, sibling._modelrow, parent, row)
-								siblings._modelchildren.remove(sibling)
-								siblings._modelchildren.insert(row,sibling)
-								for i in range(row, sibling._modelrow+1):
-									siblings[i]._modelrow=i
-								self.endMoveRows()
-					return True
+						if siblings.upperMultiplicity() > 1:
+							for row, sibling in enumerate(siblings):
+								if sibling._modelrow != row:
+									self.beginMoveRows(parent, sibling._modelrow, sibling._modelrow, parent, row)
+									siblings._modelchildren.remove(sibling)
+									siblings._modelchildren.insert(row, sibling)
+									for i in range(row, sibling._modelrow + 1):
+										siblings._modelchildren[i]._modelrow = i
+									self.endMoveRows()
+				return True
+			return True
+		if role==Qt.UserRole:
+			if isinstance(automat, ContainerBase) or automat.isProperty():
+				# cannot set data in userRole to existing containers
+				return False
+			if automat.upperMultiplicity() > 1:
+				child = getattr(automat.parent().editor(), automat.name()).append().model()
+				parent=index.siblingAtColumn(0)
+				self.beginInsertRows(parent, len(automat._modelchildren), len(automat._modelchildren))
+				automat._modelchildren.append(child)
+				self.automat2model(child)
+				self.endInsertRows()
+				for row, sibling in enumerate(automat):
+					if sibling._modelrow != row:
+						self.beginMoveRows(parent, sibling._modelrow, sibling._modelrow, parent, row)
+						siblings._modelchildren.remove(sibling)
+						siblings._modelchildren.insert(row, sibling)
+						for i in range(row, sibling._modelrow + 1):
+							siblings._modelchildren[i]._modelrow = i
+						self.endMoveRows()
+				self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(0))
+			else:	
+				child=getattr(automat.parent().editor(),automat.name())
+				children = child.aggregations()
+				self.beginInsertRows(index.siblingAtColumn(0), 0, len(children) - 1)
+				automat._modelchildren = children
+				self.endInsertRows()
+				self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 			return True
 		return False
 	def insertRows(self, row:int, count:int, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]=...)->bool:
@@ -265,7 +375,8 @@ class Model(QAbstractItemModel):
 			automat = self.automat2model(automat)
 			return len(automat._modelchildren) > 0
 		else:
-			return not automat.isProperty()
+			return not automat.isProperty() or automat.upperMultiplicity() > 1
+			# return not automat.isProperty()
 
 
 class ProxyModel(QAbstractProxyModel):
@@ -274,55 +385,42 @@ class ProxyModel(QAbstractProxyModel):
 		super().setSourceModel(sourceModel)
 		#self._source2proxy={autosar:self._root}
 		sourceModel.rowsMoved.connect(self._modelRowsMoved)
-		sourceModel.dataChanged.connect(self._modelDataChanged)
+		sourceModel.rowsInserted.connect(self._rowsInserted)
+		sourceModel.rowsRemoved.connect(self._rowsRemoved)
+		sourceModel.dataChanged.connect(self._dataChanged)
 		self.endResetModel()
 
 	def __init__(self, model):
 		super().__init__(model)
 		autosar._proxyrow = 0
-		autosar._proxychildren = autosar._modelchildren
+		autosar._proxychildren = autosar._modelchildren[:]
 		self.setSourceModel(model)
 	def mapFromSource(self, sourceIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->PySide6.QtCore.QModelIndex:
 		automat=sourceIndex.internalPointer()
 		if automat is None:
 			return QModelIndex()
 		model=ProxyModel.automat2model(automat)
+		if model is None:
+			return QModelIndex()
 		return self.createIndex(model._proxyrow, sourceIndex.column(), model)
 	def mapToSource(self, proxyIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->PySide6.QtCore.QModelIndex:
 		automat=proxyIndex.internalPointer()
 		if automat is None or isinstance(automat, support.complexbase.EcucAggregation):
 			return QModelIndex()
-		model = self.sourceModel().automat2model(automat)
+		model = Model.automat2model(automat)
 		return self.sourceModel().createIndex(model._modelrow, proxyIndex.column(), model)
 	@staticmethod
 	def automat2model(automat):
 		if hasattr(automat, '_proxyrow'):
 			# this automat is the model
 			return automat
-		parent = ProxyModel.automat2model(automat.parent())
-		if isinstance(automat,autosar_r4p0.Group.EcucModuleConfigurationValues):
-			Model.automat2model(automat)
-			automat._proxyparent = automat._modelparent
-			automat._proxyrow = automat._modelrow
-			automat._proxychildren = automat.ecucAggregations()
-			shortName = next(child for child in automat._modelchildren if child.name() == 'shortName')
-			automat._proxychildren.insert(0, shortName)
-		elif isinstance(automat,autosar_r4p0.Group.EcucIndexableValue):
-			Model.automat2model(automat)
-			binding = automat.ecucBinding()
-			if binding.upperMultiplicity() == 1:
-				# update parent to get the binding
-				return next(child for child in parent._proxychildren if child == binding)
-			automat._proxyparent = next(child for child in parent._proxychildren if child == binding)
-			automat._proxyrow = automat._proxyparent._proxychildren.index(automat)
-			automat._proxychildren = automat.ecucAggregations()
-			if isinstance(automat, autosar_r4p0.Group.Referrable):
-				shortName = next(child for child in automat._modelchildren if child.name() == 'shortName')
-				automat._proxychildren.insert(0, shortName)
-		elif isinstance(automat,support.complexbase.EcucAggregation):
+		if isinstance(automat, support.complexbase.EcucAggregation):
+			parent = automat.parent()
+			parent = ProxyModel.automat2model(parent)
 			automat._proxyrow = parent._proxychildren.index(automat)
 			automat._proxyparent = parent
 			if automat and automat.upperMultiplicity() == 1:
+				automat[0]._proxy = automat
 				automat._proxychildren = automat[0].ecucAggregations()
 				Model.automat2model(automat[0])
 				if isinstance(automat[0], autosar_r4p0.Group.Referrable):
@@ -330,11 +428,41 @@ class ProxyModel(QAbstractProxyModel):
 					automat._proxychildren.insert(0, shortName)
 			else:
 				automat._proxychildren = list(automat)
+			return automat
+		elif isinstance(automat,autosar_r4p0.Group.EcucIndexableValue):
+			if hasattr(automat, '_proxy'):
+				return automat._proxy
+			if not automat.definition.ref():
+				return None
+			Model.automat2model(automat)
+			parent = ProxyModel.automat2model(automat.parent())
+			if parent is None:
+				return None
+			binding = automat.ecucBinding()
+			if binding.upperMultiplicity() == 1:
+				# update parent to get the binding
+				ret = next(child for child in parent._proxychildren if child == binding)
+				automat._proxy = ret
+				return ret
+			automat._proxyparent = next(child for child in parent._proxychildren if child == binding)
+			automat._proxyrow = automat._proxyparent._proxychildren.index(automat)
+			automat._proxychildren = automat.ecucAggregations()
+			if isinstance(automat, autosar_r4p0.Group.Referrable):
+				shortName = next(child for child in automat._modelchildren if child.name() == 'shortName')
+				automat._proxychildren.insert(0, shortName)
+			return automat
+		automat = Model.automat2model(automat)
+		parent = ProxyModel.automat2model(automat._modelparent)
+		if parent is None:
+			return None
+		automat._proxyparent = parent
+		automat._proxyrow = automat._modelrow
+		if isinstance(automat, autosar_r4p0.Group.EcucModuleConfigurationValues):
+			automat._proxychildren = automat.ecucAggregations()
+			shortName = next(child for child in automat._modelchildren if child.name() == 'shortName')
+			automat._proxychildren.insert(0, shortName)
 		else:
-			automat = Model.automat2model(automat)
-			automat._proxyparent = ProxyModel.automat2model(automat._modelparent)
-			automat._proxychildren = automat._modelchildren
-			automat._proxyrow = automat._modelrow
+			automat._proxychildren = automat._modelchildren[:]
 		return automat	
 	def parent(self,child):
 		automat=child.internalPointer()
@@ -353,14 +481,26 @@ class ProxyModel(QAbstractProxyModel):
 		automat = parent.internalPointer()
 		if row >= len(automat._proxychildren):
 			return QModelIndex()
-		return self.createIndex(row, column, self.automat2model(automat._proxychildren[row]))
+		return self.createIndex(row, column, ProxyModel.automat2model(automat._proxychildren[row]))
 	def rowCount(self,parent):
 		if not parent.isValid():
 			return 1
 		automat=parent.internalPointer()
 		return len(automat._proxychildren)
 	
+	def _renumberChildren(self, parentidx):
+		parent = parentidx.internalPointer()
+		for row, sibling in enumerate(parent):
+			if sibling._proxyrow != row:
+				self.beginMoveRows(parentidx, sibling._proxyrow, sibling._proxyrow, parentidx, row)
+				parent._proxychildren.remove(sibling)
+				parent._proxychildren.insert(row, sibling)
+				for i in range(row, sibling._proxyrow + 1):
+					parent[i]._proxyrow = i
+				self.endMoveRows()
+
 	def _modelRowsMoved(self,index,start,end,destination,row):
+		return
 		mapedIdx=self.mapFromSource(index)
 		node=mapedIdx.internalPointer()
 		if node is None:
@@ -376,32 +516,82 @@ class ProxyModel(QAbstractProxyModel):
 				for i in range(row, n._modelrow+1):
 					node._modelchildren[i]._modelrow=i
 				self.endMoveRows()
-	def _modelDataChanged(self, topLeft, bottomRight, roles):
-		assert topLeft==bottomRight
-		index=self.mapFromSource(topLeft)
-		if index.isValid():
-			self.dataChanged.emit(index,index,roles)
-		automat=self._source.data(topLeft,Qt.UserRole)
-		if automat._aggr and not automat._array and automat._property:
-			if automat.name()=='index' and isinstance(automat.parent(),autosar_r4p0.EcucContainerValue):
-				node=self._source2proxy[automat.parent()]
-				parentnode=node._modelparent
-				parentidx=self.createIndex(parentnode._modelrow,0,parentnode)
-				for row,child in enumerate(parentnode._ref):
-					childnode=self._source2proxy[child]
-					if childnode._modelrow != row:
-						self.beginMoveRows(parentidx,childnode._modelrow,childnode._modelrow,parentidx,row)
-						parentnode._modelchildren.remove(childnode)
-						parentnode._modelchildren.insert(row,childnode)
-						for idx,s in enumerate(parentnode._modelchildren[row+1:childnode._modelrow+1],row):
-							s._modelrow+=1
-						childnode._modelrow=row
-						self.endMoveRows()
+
+	def _rowsInserted(self, parent, first, last):
+		automat = parent.internalPointer()
+		#model=ProxyModel.automat2model(automat)
+		# if model is None:
+		# 	return
+		if isinstance(automat, support.complexbase.EcucAggregation):
+			pass
+		elif isinstance(automat, (autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)):
+			if isinstance(automat, autosar_r4p0.Group.Referrable):
+				pass
+			else:
+				# this is a value or a reference
+				pass
+		else:
+			if hasattr(automat, '_proxychildren'):
+				self.beginInsertRows(self.mapFromSource(parent), first, last)
+				for idx in range(first, last + 1):
+					child = automat._modelchildren[idx]
+					automat._proxychildren.insert(idx, child)
+				for child in automat._proxychildren[first:]:
+					ProxyModel.automat2model(child)
+					child._proxyrow = child._modelrow
+				self.endInsertRows()
+			return
+		if isinstance(automat, autosar_r4p0.Group.EcucModuleConfigurationValues):
+			pass
+		pass
+
+	def _rowsRemoved(self, parent, first, last):
+		pass
+
+	def _dataChanged(self, topLeft, bottomRight, roles):
+		assert topLeft.row()==bottomRight.row()
+		automat=topLeft.internalPointer()
+		parent=automat.parent()
+		if isinstance(parent,autosar_r4p0.Group.EcucIndexableValue):
+			parentmodel=ProxyModel.automat2model(parent)
+			if parentmodel is None:
 				return
-				
-		return
-		#node=index.internalPointer()
-		#if type(node._ref)
+			parentidx=self.createIndex(parentmodel._proxyrow, 0, parentmodel)
+			if isinstance(parent, autosar_r4p0.Group.Referrable):
+				if isinstance(automat, autosar_r4p0.Group.Referrable):
+					# ignore event
+					return
+				if automat.name() == 'shortName':
+					automat = ProxyModel.automat2model(automat)
+					idx = self.createIndex(automat._proxyrow, 1, automat)
+					self.dataChanged.emit(idx, idx, roles)
+					self.dataChanged.emit(parentidx,parentidx.siblingAtColumn(3),roles)
+					if parent.ecucBinding().upperMultiplicity()>1:
+						self._renumberChildren(parentidx.parent())
+				return
+			
+			if automat.name() == 'value':
+				return self.dataChanged.emit(parentidx,parentidx.siblingAtColumn(3),roles)
+			elif automat.name() == 'index':
+				self._renumberChildren(parentidx.parent())
+				return self.dataChanged.emit(parentidx, parentidx.siblingAtColumn(3), roles)
+			elif automat.name() == 'definition':
+				# check if wrong
+				if hasattr(parent, '_proxy'):
+					del parent._proxy._proxyrow
+					del parent._proxy
+					# todo delete children
+					parent = ProxyModel.automat2model(parent)
+					# todo add children
+				self._renumberChildren(parentidx.parent())
+				# return self.dataChanged.emit(parentidx,parentidx.siblingAtColumn(3),roles)
+				return
+			elif automat.name() == 'isAutoValue':
+				self.dataChanged.emit(parentidx,parentidx.siblingAtColumn(3),roles)
+				return
+		else:
+			self.dataChanged.emit(self.mapFromSource(topLeft),self.mapFromSource(bottomRight),roles)
+			
 	def moveRows(self, sourceParent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], sourceRow:int, count:int, destinationParent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], destinationChild:int)->bool:
 		QAbstractItemModel.moveRows(self, sourceParent, sourceRow, count, destinationParent, destinationChild)
 	def canDropMimeData(self, data:PySide6.QtCore.QMimeData, action:PySide6.QtCore.Qt.DropAction, row:int, column:int, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->bool:
@@ -526,10 +716,6 @@ class ProxyModel(QAbstractProxyModel):
 				ret=''
 				if index.column() == 1:
 					ret=automat.__doc__
-					try:
-						node._ref.validate()
-					except AssertionError as e:
-						return 'Error: '+str(e)
 				elif index.column() == 0:
 					ret = automat.ecucBinding().__doc__
 				status=self.status(automat)
@@ -562,26 +748,39 @@ class ProxyModel(QAbstractProxyModel):
 					return str(automat.file())
 			return None
 		return self.sourceModel().data(index,role)
+
+	def setData(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], value:Any, role:int=...) -> bool:
+		sourceidx = self.mapToSource(index)
+		if sourceidx.isValid():
+			return self.sourceModel().setData(sourceidx, value, role)
+		return False
+		automat = index.internalPointer()
+		if role == Qt.EditRole:
+			if isinstance(automat, ContainerBase):
+				automat.editor().set(value)
+				self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 	def hasChildren(self, parent):
 		automat = parent.internalPointer()
 		if automat is None:
 			return True
 		if isinstance(automat, ContainerBase):
-			automat = self.automat2model(automat)
+			automat = ProxyModel.automat2model(automat)
+			if automat is None:
+				return False
 			return len(automat._proxychildren) > 0
 		else:
-			return not automat.isProperty()
+			return not automat.isProperty() or automat.upperMultiplicity() > 1
 
 
 class ModelView(QTreeView):
-	def __init__(self,dataModel):
-		super().__init__()
-		self.datamodel=dataModel
-		self.setModel(self.datamodel)
+
+	def __init__(self, object, model, settings):
+		super().__init__(object)
+		self.setModel(model)
+		self.settings = settings
 		#self.delegate=Delegate()
 		#self.setItemDelegate(self.delegate)
 		self.setEditTriggers(QTreeView.EditTrigger.DoubleClicked | QTreeView.EditTrigger.SelectedClicked | QTreeView.EditTrigger.AnyKeyPressed)
-		#self.doubleClicked.connect(self.isDoubleClicked)
 		self.expanded.connect(self.onExpanded)
 		#self._selectionModel=self.SelectionModel(dataModel)
 		#self.setSelectionModel(self._selectionModel)
@@ -591,12 +790,91 @@ class ModelView(QTreeView):
 		self.setDragEnabled(True);
 		self.setAcceptDrops(True);
 		self.setDropIndicatorShown(True);
+		self.setColumnWidth(0, self.settings.value('column0 width', 250, int))
+		self.setColumnWidth(1, self.settings.value('column1 width', 250, int))
+		self.setColumnWidth(2, self.settings.value('column2 width', 250, int))
 	def onExpanded(self,index):
-		d=self.datamodel.data(index,role=Qt.UserRole)
+		d = self.model().data(index, role=Qt.UserRole)
 		if isinstance(d,autosar_r4p0.Group.Referrable):
-			for i in range(0,self.datamodel.rowCount(index)):
-				idx=self.datamodel.index(i, 0, index)
-				self.setExpanded(idx,True)	
+			for i in range(0, self.model().rowCount(index)):
+				idx = self.model().index(i, 0, index)
+				self.setExpanded(idx, True)
+
+	def closeEvent(self, *args, **kwargs):
+		self.settings.setValue('column0 width', self.columnWidth(0))
+		self.settings.setValue('column1 width', self.columnWidth(1))
+		self.settings.setValue('column2 width', self.columnWidth(2))
+		self.settings.sync()
+		return QTreeView.closeEvent(self, *args, **kwargs)
+
+	def mouseDoubleClickEvent(self, event):
+		idx = self.indexAt(event.pos())
+		automat = idx.internalPointer()
+		if idx.column() != 1 or isinstance(automat, ContainerBase) or automat.isProperty():
+			return QTreeView.mouseDoubleClickEvent(self, event)
+		if automat.upperMultiplicity() > 1:
+			# append one
+			self.model().setData(idx, None, Qt.UserRole)
+		else:
+			# create one
+			self.model().setData(idx, None, Qt.UserRole)
+		self.setExpanded(idx, True)
+	def _delete(self,indexes):
+		sorted=defaultdict(list)
+		for idx in indexes:
+			sorted[idx.parent().internalPointer().model.__str__()].append(idx)
+		deleted=[]
+		for parentpath,idxlist in sorted.items():
+			for d in deleted:
+				if parentpath.startswith(d):
+					# already deleted
+					break
+			else:
+				idxlist.sort(key=lambda e:e.row(),reverse=True)
+				for idx in idxlist:
+					node=idx.internalPointer()
+					deleted.append(node.model.__str__())
+					if node.type==3:
+						rows=len(node.subnodes)
+						if rows:
+							delattr(node.model.editor(),node.element.name())
+							self.datamodel.beginRemoveRows(idx, 0, rows-1)	
+							node._subnodes=[]
+							self.datamodel.endRemoveRows()
+							self.update(idx)
+					elif node.type in (0,2,4):
+						if self._refModel:
+							self._refModel.beginResetModel()
+							self._refModel.setRoot([])
+							self._refModel._widget.setWindowTitle(f'properties')
+							self._refModel.endResetModel()
+						parentidx=idx.parent()
+						if node.type==2 and node.showNonExisting and node.element.upperMultiplicity()==1:
+							node.type=1
+							parent=node.model.parent()
+							node.model.editor().delete()
+							node.model=parent
+							rows=self.datamodel.rowCount(idx)
+							if rows:
+								self.datamodel.beginRemoveRows(idx, 0, rows-1)
+								node._subnodes=[]
+								self.datamodel.endRemoveRows()
+							self.update(idx)
+							self.clearSelection()
+						else:
+							self.datamodel.beginRemoveRows(parentidx, node.row, node.row)
+							node.model.editor().delete()
+							node.parent._subnodes.pop(node.row)
+							for i,child in enumerate(node.parent._subnodes[node.row:],node.row):
+								child.row=i
+							self.datamodel.endRemoveRows()
+				
+	def keyPressEvent(self, event:PySide6.QtGui.QKeyEvent)->None:
+		if event.key()==Qt.Key_Delete:
+			self._delete(self.selectionModel().selectedRows())
+		else:
+			super().keyPressEvent(event)
+
 	
 class TreeDataModel(QAbstractItemModel):
 	enableNonExisting=False
@@ -696,7 +974,7 @@ class TreeDataModel(QAbstractItemModel):
 		type=0 # type 0: root element, type 1: non existing, type 2: single container, type 3: array container, type 4: named array container
 		isProperty=False
 		showNonExisting=True
-		showAttributes=True
+		showAttributes = False
 		bswMode=True
 		def __init__(self,parent,row,model):
 			self.parent=parent
@@ -1355,6 +1633,11 @@ class DockWidget(QDockWidget):
 		self.setWidget(widget)
 		self.setAllowedAreas(Qt.AllDockWidgetAreas)
 
+	def closeEvent(self, *args, **kwargs):
+		self.widget.close()
+		return QDockWidget.closeEvent(self, *args, **kwargs)
+		
+
 class MainWindow(QMainWindow):
 	def __init__(self):
 		super().__init__()
@@ -1392,23 +1675,40 @@ class MainWindow(QMainWindow):
 		toolbar.addAction(action_bswMode)
 		self.action_bswMode=action_bswMode
 		
-		action_showAttributes = QAction("show attributes", toolbar)
-		action_showAttributes.setCheckable(True)
-		action_showAttributes.setChecked(settings.value('show attributes',True,bool))
+		# action_showAttributes = QAction("show attributes", toolbar)
+		# action_showAttributes.setCheckable(True)
+		# action_showAttributes.setChecked(settings.value('show attributes',True,bool))
 		#action_showAttributes.triggered.connect(self.existing_changed)
-		toolbar.addAction(action_showAttributes)
-		self.action_showAttributes=action_showAttributes
+		# toolbar.addAction(action_showAttributes)
+		# self.action_showAttributes=action_showAttributes
 
 		self.addToolBar(toolbar)
 		
 		#self.setTabPosition( Qt.TopDockWidgetArea , QTabWidget.North )
 		self.setDockOptions( QMainWindow.AllowNestedDocks | QMainWindow.AllowTabbedDocks | QMainWindow.GroupedDragging)
 		
-		#model=Model()
-		#self.mergedModelView=DockWidget('new Merged Model view',ModelView(model))
-		#self.addDockWidget(Qt.TopDockWidgetArea, self.mergedModelView)
-		#self.mergedModelView=DockWidget('Merged ProxyModel view',ModelView(ProxyModel(model)))
-		#self.addDockWidget(Qt.TopDockWidgetArea, self.mergedModelView)
+		model = Model(self)
+		def addnewmerged():
+			settings = QSettings()
+			settings.beginGroup('MainWindow')
+			settings.beginGroup('new Merged Model view')
+			view = ModelView(self, model, settings)
+			view.setItemDelegate(Ddelegate(view))
+			self.newmergedModelView = DockWidget('new Merged Model view', view)
+			self.addDockWidget(Qt.TopDockWidgetArea, self.newmergedModelView)
+
+		#addnewmerged()
+
+		def addproxy():
+			settings = QSettings()
+			settings.beginGroup('MainWindow')
+			settings.beginGroup('Merged ProxyModel view')
+			view = ModelView(self, ProxyModel(model), settings)
+			view.setItemDelegate(Ddelegate(view))
+			self.proxyModelView = DockWidget('Merged ProxyModel view', view)
+			self.addDockWidget(Qt.TopDockWidgetArea, self.proxyModelView)
+
+		#addproxy()
 		
 		datamodel=TreeDataModel(autosar)
 		self.mergedModelView=DockWidget('Merged Model view',ModelTree(datamodel))
@@ -1460,10 +1760,10 @@ class MainWindow(QMainWindow):
 		self.bswModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked(),self.bswModelView.widget)
 		action_bswMode.triggered.connect(lambda:self.mergedModelView.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked(),self.mergedModelView.widget))
 		self.mergedModelView.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked(),self.mergedModelView.widget)
-		action_showAttributes.triggered.connect(lambda:self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.mergedModelView.widget))
-		self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.mergedModelView.widget)
-		action_showAttributes.triggered.connect(lambda:self.bswModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.bswModelView.widget))
-		self.bswModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.bswModelView.widget)
+		# action_showAttributes.triggered.connect(lambda:self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.mergedModelView.widget))
+		# self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.mergedModelView.widget)
+		# action_showAttributes.triggered.connect(lambda:self.bswModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.bswModelView.widget))
+		# self.bswModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.bswModelView.widget)
 		#self.existing_changed()
 				
 	def closeEvent(self, *args, **kwargs):
@@ -1473,7 +1773,7 @@ class MainWindow(QMainWindow):
 		settings.setValue('position',self.pos())
 		settings.setValue('show non-existing',self.action_showNonExisting.isChecked())
 		settings.setValue('BSW Mode',self.action_bswMode.isChecked())
-		settings.setValue('show attributes',self.action_showAttributes.isChecked())
+		# settings.setValue('show attributes',self.action_showAttributes.isChecked())
 
 		settings.beginGroup('Merged Model view')
 		settings.setValue('size',self.mergedModelView.size())
@@ -1499,6 +1799,11 @@ class MainWindow(QMainWindow):
 		settings.setValue("geometry",self.saveGeometry())
 		settings.setValue("windowState",self.saveState())
 		settings.endGroup()
+		settings.sync()
+		super().closeEvent(*args, **kwargs)
+		#self.newmergedModelView.close()
+		#self.proxyModelView.close()
+
 
 app = QApplication([])
 

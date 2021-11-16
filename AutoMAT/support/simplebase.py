@@ -15,8 +15,9 @@
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
 import enum
-import re
 import math
+import re
+
 
 class SimpleStringSelectionElement(str):
 	__slots__=()
@@ -140,8 +141,7 @@ class SimpleNumericalElement(float):
 		self=float.__new__(cls,val)
 		self._valtype=valtype
 		return self
-	@classmethod
-	def valuetype(cls):
+	def valuetype(self):
 		return self._valtype
 	@classmethod
 	def _validate(cls,val):
