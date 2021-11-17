@@ -736,6 +736,21 @@ class EcucAggregation(Aggregation):
 		assert self.lowerMultiplicity()<=mult or self.lowerMultiplicity() == 1 and hasattr(self._definition,'defaultValue') and self._definition.defaultValue, 'multiplicity low'
 		assert mult<=self.upperMultiplicity(), 'multiplicity to high'
 
+
+class DefaultValueDefinition:
+	def __init__(self, parent, definition):
+		self._parent = parent
+		self._def = definition
+	def val(self):
+		return str(self._def)
+	def ref(self):
+		return self._def
+	def parent(self):
+		return self._parent
+	def __repr__(self):
+		return repr(self._parent) + '.definition'
+
+
 class DefaultValueType():
 	def __init__(self,parent,definition):
 		self._parent=parent
@@ -746,7 +761,7 @@ class DefaultValueType():
 		return self._parent
 	@property
 	def definition(self):
-		return self._def
+		return DefaultValueDefinition(self, self._def)
 	def validate(self):
 		pass
 	def editor(self,*args,**kwargs):
