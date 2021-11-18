@@ -443,7 +443,13 @@ def _createchild_EcucList(self,selectedFile,val=None):
 		_def=self._definition
 		if val is None:
 			val=_def.shortName.val()
-		assert val not in (child.shortName.val() for child in self._instance._children if isinstance(child,Group.Referrable))
+			if _def.upperMultiplicity.val() != 1:
+				idx = 0
+				while hasattr(self._instance, f'{val}_{idx}'):
+					idx += 1
+				val = f'{val}_{idx}'
+		else:
+			assert val not in (child.shortName.val() for child in self._instance._children if isinstance(child, Group.Referrable))
 		if isinstance(self._instance,Group.EcucModuleConfigurationValues):
 			ret=self._instance.editor(file=selectedFile).container[val]
 		else:
@@ -459,7 +465,8 @@ def _createchild_EcucList(self,selectedFile,val=None):
 		assert len(self)<default(math.inf)._def.upperMultiplicity.val(),'upperMultiplicity already reached'
 		ret=self._instance._createchild(_def.shortName.val(),selectedFile,val)
 	if _def.requiresIndex.val() is True:
-		ret.editor(file=selectedFile).index=max(0,len(self._instance)-1,*getattr(self._instance, _def.shortName.val()).select.foreach(lambda e:e.index.val()))
+		siblings = getattr(self._instance, _def.shortName.val())
+		ret.editor(file=selectedFile).index = max(0, len(siblings) - 1, *(sibling.index.val() + 1 for sibling in siblings if sibling.index))
 	return ret
 EcucList._createchild=_createchild_EcucList
 

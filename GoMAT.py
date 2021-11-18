@@ -1123,13 +1123,6 @@ class TreeDataModel(QAbstractItemModel):
 					newItem=getattr(group.model.editor(),groupname).append()
 				newNode=group.__class__(group,0,newItem.model())
 				if hasattr(newItem,'shortName'):
-					if group.element.upperMultiplicity() > 1:
-						j=0
-						while hasattr(group.model,name+'_'+str(j)):
-							j+=1
-						newItem.shortName=name+'_'+str(j)
-					else:
-						newItem.shortName=name
 					pos=next((i for i,child in enumerate(group.subnodes) if newItem.shortName.val().lower() < child.model.shortName.val().lower()),len(group.subnodes))
 					newNode.type=4
 				else:
