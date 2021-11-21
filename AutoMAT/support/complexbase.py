@@ -512,19 +512,18 @@ class Aggregation(ModelList):
 	def __init__(self,instance,element):
 		self._instance=instance
 		self._element=element
-		if element._numInstancesMax==1:
-			def generator():
-				e=getattr(self._instance,self._element._name)
-				if e!=None:
-					yield e
-		else:
-			def generator():
-				elist=getattr(self._instance,self._element._name)
-				if self._element._splitkey:
-					elist=sorted(elist,key=lambda e:e._binding._key(e))
-				for e in elist:
-					if self._selected is None or type(e).__name__==self._selected:
-						yield e			
+		def generator():
+			elist=getattr(self._instance,self._element._name)
+			if isinstance(elist, ModelList):
+				if self._selected is None:
+					for e in elist:
+						yield e
+				else:
+					for e in elist:
+						if type(e).__name__ == self._selected:
+							yield e
+			elif elist:
+				yield elist
 		super().__init__(generator)
 		if element._property:
 			if not isinstance(element._desttype,type):

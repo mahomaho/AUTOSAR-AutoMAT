@@ -125,13 +125,20 @@ def _complement(cont,file):
 	
 def _create(parent,element,file,val=None,newtype=None,setup=True):
 	newxml=_createxml(parent,element,file,newtype,setup=setup)
-	if val is not None:
-		if issubclass(newtype,Group.Referrable):
-			binding=getattr(newtype,'shortName')
-			val=binding._desttype._valueType(val)
-			shortName=ET.SubElement(newxml,AR_NS+'SHORT-NAME')
-			shortName.text=str(val)
-		elif issubclass(newtype,ModelReference):
+	if issubclass(newtype, Group.Referrable):
+		if val is not None:
+			assert not hasattr(parent, val), f'Cannot create container with name {val}, name already exist in parent {parent}'
+		else:
+			idx = 0
+			while hasattr(parent, f'{newtype.__name__}_{idx}'):
+				idx += 1
+			val = f'{newtype.__name__}_{idx}'
+		binding = getattr(newtype, 'shortName')
+		val = binding._desttype._valueType(val)
+		shortName = ET.SubElement(newxml, AR_NS + 'SHORT-NAME')
+		shortName.text = str(val)
+	elif val is not None:
+		if issubclass(newtype, ModelReference):
 			if type(val) is Editor:
 				val=val._instance
 			if isinstance(val,Group.Referrable):
@@ -334,8 +341,11 @@ def _createchild_EcucModuleConfigurationValues(self,name,selectedFile,val=None):
 	except:
 		return super(Group.EcucModuleConfigurationValues,self)._createchild(name,selectedFile,val)
 	if val is None:
-		val=name
-	ret=self.editor(file=selectedFile).container[val]
+		idx = 0
+		while hasattr(self, f'{name}_{idx}'):
+			idx += 1
+		val = f'{name}_{idx}'
+	ret = self.editor(file=selectedFile).container[val]
 	ret.definition=newdef
 	return ret._instance
 Group.EcucModuleConfigurationValues._createchild=_createchild_EcucModuleConfigurationValues
@@ -350,7 +360,10 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 		return super(Group.EcucContainerValue,self)._createchild(name,selectedFile,val)
 	if isinstance(newdef,Group.EcucContainerDef):
 		if val is None:
-			val=name
+			idx = 0
+			while hasattr(self, f'{name}_{idx}'):
+				idx += 1
+			val = f'{name}_{idx}'
 		ret=self.editor(file=selectedFile).subContainer[val]
 		ret.definition=newdef
 		return ret._instance
