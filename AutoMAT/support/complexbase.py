@@ -507,6 +507,11 @@ class Aggregation(ModelList):
 		if self._selected!=None:
 			ret+='.'+self._selected
 		return ret+super().__repr__()
+	def __str__(self):
+		ret = self._instance.__str__() + '/' + self.name()
+		if self._selected != None:
+			ret += '/' + self._selected
+		return ret
 	def __hash__(self):
 		return hash(self._instance) ^ hash(self._element)
 	def __init__(self,instance,element):

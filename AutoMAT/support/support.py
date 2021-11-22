@@ -14,6 +14,9 @@
 # You should have received a copy of the GNU General Public License
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
+import itertools
+
+
 class default:
 	__exception=False
 	__stat=None
@@ -228,22 +231,19 @@ class ModelList:
 	def __iter__(self):
 		return self._g()# todo*self._args,**self._kwargs)
 	def __getitem__(self,key):
-		vals=tuple(self.__iter__())
 		if isinstance(key,int):
-			return vals[key]
+			return next(itertools.islice(self.__iter__(), key, None), ModelNone)
 		elif isinstance(key,slice):
 			# for now use the list implementation of slice
-			vals = list(vals)[key]
-			return ModelList(vals.__iter__)
+			return list(itertools.islice(self.__iter__(), key.start, key.stop, key.step))
 		else:
 			try:
-				return next((i for i in vals if getattr(i,'shortName',ModelNone).val()==key))
+				return next((i for i in vals if i.shortName.val() == key))
 			except:
 				raise IndexError(f'{key} is not a valid index')
 			#return next((i for i in vals if i._matchkey(key)),ModelNone)
 	def index(self,value, *args, **kwargs):
-		vals=tuple(self.__iter__())
-		return vals.index(value, *args, **kwargs)
+		return next(idx for idx, val in enumerate(self.__iter__()) if val == value)
 	def __len__(self):
 		return sum(1 for _ in self.__iter__())
 	def __contains__(self,val):

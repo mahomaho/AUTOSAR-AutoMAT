@@ -134,6 +134,11 @@ class Model(QAbstractItemModel):
 		super().__init__(object)
 		autosar._modelrow = 0
 		autosar._modelchildren = autosar.aggregations()
+	def automat2index(self, automat):
+		automat = self.automat2model(automat)
+		if automat is None:
+			return QModelIndex()
+		return self.createIndex(automat._modelrow, 0, automat)
 	@staticmethod
 	def automat2model(automat):
 		if hasattr(automat, '_modelrow'):
@@ -311,8 +316,9 @@ class Model(QAbstractItemModel):
 						self.endInsertRows()
 					else:
 						child = getattr(getattr(automat.parent().editor(), automat.name()), value).append().model()
-						self.beginInsertRows(index.siblingAtColumn(0), len(automat._modelchildren), len(automat._modelchildren))
-						automat._modelchildren.append(child)
+						row = automat.index(child)
+						self.beginInsertRows(index.siblingAtColumn(0), row, row)
+						automat._modelchildren.insert(row, child)
 						self.automat2model(child)
 						self.endInsertRows()
 					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
@@ -433,6 +439,7 @@ class ProxyModel(QAbstractProxyModel):
 		if automat is None:
 			return QModelIndex()
 		elif isinstance(automat, support.complexbase.EcucAggregation):
+			return QModelIndex()
 			return sourceIndex
 		model=ProxyModel.automat2model(automat)
 		if model is None:
@@ -443,12 +450,19 @@ class ProxyModel(QAbstractProxyModel):
 		if automat is None:
 			return QModelIndex()
 		elif isinstance(automat, support.complexbase.EcucAggregation):
+			return QModelIndex()
 			return proxyIndex
 		model = Model.automat2model(automat)
 		return self.sourceModel().createIndex(model._modelrow, proxyIndex.column(), model)
+
+	def automat2index(self, automat):
+		automat = ProxyModel.automat2model(automat)
+		if automat is None:
+			return QModelIndex()
+		return self.createIndex(automat._proxyrow, 0, automat)
 	@staticmethod
 	def automat2model(automat):
-		if hasattr(automat, '_proxyrow'):
+		if hasattr(automat, '_proxychildren'):
 			# this automat is the model
 			return automat
 		if isinstance(automat, support.complexbase.EcucAggregation):
@@ -465,24 +479,32 @@ class ProxyModel(QAbstractProxyModel):
 					automat._proxychildren.insert(0, shortName)
 			else:
 				automat._proxychildren = list(automat)
+			for row,child in enumerate(automat._proxychildren):
+				child._proxyrow=row
+				child._proxyparent=automat
 			return automat
-		elif isinstance(automat,autosar_r4p0.Group.EcucIndexableValue):
+		elif isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
 			if hasattr(automat, '_proxy'):
 				return automat._proxy
 			if not automat.definition.ref():
 				return None
-			Model.automat2model(automat)
-			parent = ProxyModel.automat2model(automat.parent())
-			if parent is None:
-				return None
-			binding = automat.ecucBinding()
-			if binding.upperMultiplicity() == 1:
-				# update parent to get the binding
-				ret = next(child for child in parent._proxychildren if child == binding)
-				automat._proxy = ret
-				return ret
-			automat._proxyparent = next(child for child in parent._proxychildren if child == binding)
-			automat._proxyrow = automat._proxyparent._proxychildren.index(automat)
+			if hasattr(automat, '_proxyparent'):
+				# parent already configured
+				Model.automat2model(automat)
+			else:
+				Model.automat2model(automat)
+				parent = ProxyModel.automat2model(automat.parent())
+				if parent is None:
+					return None
+				binding = automat.ecucBinding()
+				if binding.upperMultiplicity() == 1:
+					# update parent to get the binding
+					ret = next(child for child in parent._proxychildren if child == binding)
+					automat._proxy = ret
+					ProxyModel.automat2model(ret)
+					return ret
+				automat._proxyparent = next(child for child in parent._proxychildren if child == binding)
+				automat._proxyrow = automat._proxyparent._proxychildren.index(automat)
 			automat._proxychildren = automat.ecucAggregations()
 			if isinstance(automat, autosar_r4p0.Group.Referrable):
 				shortName = next(child for child in automat._modelchildren if child.name() == 'shortName')
@@ -508,7 +530,7 @@ class ProxyModel(QAbstractProxyModel):
 		try:
 			return self.createIndex(automat._proxyparent._proxyrow, 0, automat._proxyparent)
 		except:
-			raise
+			QModelIndex()
 	def index(self, row, column , parent):
 		if not parent.isValid():
 			if row != 0:
@@ -564,7 +586,7 @@ class ProxyModel(QAbstractProxyModel):
 				child = automat._modelchildren[idx]
 				binding = child.ecucBinding()
 				binding = next(b for b in parent._proxychildren if b == binding)
-				if not hasattr(binding, '_proxyrow'):
+				if not hasattr(binding, '_proxychildren'):
 					continue
 				parentidx = self.createIndex(binding._proxyrow, 0, binding)
 				if binding.upperMultiplicity() > 1:
@@ -581,11 +603,15 @@ class ProxyModel(QAbstractProxyModel):
 					if len(binding._proxychildren) == 0:
 						self.beginInsertRows(parentidx, 0, len(aggregations) - 1)
 						binding._proxychildren = aggregations
+						for idx, m in enumerate(binding._proxychildren):
+							ProxyModel.automat2model(m)
+							m._proxyrow = idx
 						self.endInsertRows()
 				self.dataChanged.emit(parentidx.parent(), parentidx.parent().siblingAtColumn(3), Qt.EditRole)
 			return
 		if hasattr(automat, '_proxychildren'):
-			self.beginInsertRows(self.mapFromSource(parent), first, last)
+			parentidx = self.createIndex(automat._proxyrow, 0, automat)
+			self.beginInsertRows(parentidx, first, last)
 			for idx in range(first, last + 1):
 				child = automat._modelchildren[idx]
 				automat._proxychildren.insert(idx, child)
@@ -596,31 +622,82 @@ class ProxyModel(QAbstractProxyModel):
 
 	def _rowsRemoved(self, parent, first, last):
 		pass
+	@staticmethod
+	def _clearProxy(parent):
+		if hasattr(parent, '_proxyparent'):
+			del parent._proxyparent
+			del parent._proxyrow
+			if hasattr(parent, '_proxychildren'):
+				for child in parent._proxychildren:
+					if isinstance(child, support.complexbase.EcucAggregation) and child and child.upperMultiplicity() == 1:
+						del child[0]._proxy
+					ProxyModel._clearProxy(child)
+				del parent._proxychildren
 
 	def _dataChanged(self, topLeft, bottomRight, roles):
 		assert topLeft.row() == bottomRight.row()
 		automat=topLeft.internalPointer()
 		parent=automat.parent()
-		if hasattr(parent, '_proxyrow'):
-			parentmodel = parent
-		elif hasattr(parent, '_proxy'):
-			parentmodel = parent._proxy
-		else:
-			return
 		if isinstance(parent, (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)):
-			parentidx = self.createIndex(parentmodel._proxyrow, 0, parentmodel)
 			if automat.name() == 'definition':
 				# check if wrong
 				if hasattr(parent, '_proxy'):
-					del parent._proxy._proxyrow
+					if parent._proxy[0] == parent:
+						# nothing has changed return
+						return
+					proxy = parent._proxy
+					parentidx = self.createIndex(proxy._proxyrow, 0, proxy)
+					self.beginRemoveRows(parentidx, 0, len(proxy._proxychildren))
 					del parent._proxy
-					# todo delete children
-					parent = ProxyModel.automat2model(parent)
-					# todo add children
-				self._renumberChildren(parentidx.parent())
-				# return self.dataChanged.emit(parentidx,parentidx.siblingAtColumn(3),roles)
+					proxy._proxychildren.clear()
+					self.endRemoveRows()
+					# self._dataChanged.emit(parentidx, parentidx.siblingAtColumn(3), roles)
+				elif hasattr(parent, '_proxyparent'):
+					parentidx = self.createIndex(parent._proxyparent._proxyrow, 0, parent._proxyparent)
+					row = parent._proxyparent._proxychildren.index(parent)
+					self.beginRemoveRows(parentidx, row, row)
+					children = parent._proxyparent._proxychildren
+					ProxyModel._clearProxy(children.pop(row))
+					for idx, child in enumerate(children[row:], row):
+						child._proxyrow = idx
+					self.endRemoveRows()
+				if isinstance(parent, autosar_r4p0.Group.EcucModuleConfigurationValues):
+					binding = parent.binding()
+				else:
+					binding = parent.ecucBinding()
+					if binding is None:
+						# this model is invalid, ignore it
+						return
+				try:
+					binding = next(child for child in ProxyModel.automat2model(parent.parent())._proxychildren if child == binding)
+				except:
+					raise
+				if not hasattr(binding, '_proxychildren'):
+					return
+				parentidx = self.createIndex(binding._proxyrow, 0, binding)
+				# parent = ProxyModel.automat2model(parent.parent())
+				if binding.upperMultiplicity() > 1:
+					row = binding.index(parent)
+					self.beginInsertRows(parentidx, row, row)
+					parent._proxyparent = binding
+					parent._proxyrow = row
+					binding._proxychildren.insert(row, parent)
+					for idx, child in enumerate(binding._proxychildren[row:], row):
+						ProxyModel.automat2model(child)
+						child._proxyrow = idx
+					self.endInsertRows()
+				else:
+					parent._proxy = binding
+				self.dataChanged.emit(parentidx, parentidx.siblingAtColumn(3), roles)
 				return
-			elif isinstance(parent, autosar_r4p0.Group.Referrable):
+			if hasattr(parent, '_proxychildren'):
+				parentmodel = parent
+			elif hasattr(parent, '_proxy'):
+				parentmodel = parent._proxy
+			else:
+				return
+			parentidx = self.createIndex(parentmodel._proxyrow, 0, parentmodel)
+			if isinstance(parent, autosar_r4p0.Group.Referrable):
 				if isinstance(automat, autosar_r4p0.Group.Referrable):
 					# ignore event
 					return
@@ -808,7 +885,7 @@ class ProxyModel(QAbstractProxyModel):
 					files = automat.file()
 					return str(files if len(files) > 1 else files[0])
 			return None
-		return self.sourceModel().data(index,role)
+		return super().data(index, role)
 
 	def setData(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], value:Any, role:int=...) -> bool:
 		automat=index.internalPointer()
@@ -845,8 +922,7 @@ class ProxyModel(QAbstractProxyModel):
 				sourceModel.dataChanged.emit(sourceIdx, sourceIdx.siblingAtColumn(3))
 				return True
 		else:
-			sourceidx = self.mapToSource(index)
-			return self.sourceModel().setData(sourceidx, value, role)
+			return super().setData(index, value, role)
 		return False
 	def hasChildren(self, parent):
 		automat = parent.internalPointer()
@@ -859,6 +935,8 @@ class ProxyModel(QAbstractProxyModel):
 			return len(automat._proxychildren) > 0
 		else:
 			return not automat.isProperty() or automat.upperMultiplicity() > 1
+	def buddy(self, idx):
+		return idx
 
 
 class ModelView(QTreeView):
@@ -882,6 +960,16 @@ class ModelView(QTreeView):
 		self.setColumnWidth(0, self.settings.value('column0 width', 250, int))
 		self.setColumnWidth(1, self.settings.value('column1 width', 250, int))
 		self.setColumnWidth(2, self.settings.value('column2 width', 250, int))
+		selections = self.settings.value('selection', '', str).split(',')
+		for selection in selections:
+			selection = eval('autosar' + '.'.join(selection.split('/')))
+			if isinstance(selection, ModelList):
+				selection = selection.binding()
+			elif not selection:
+				continue
+			idx = model.automat2index(selection)
+			self.selectionChanged(QItemSelection(idx, idx.siblingAtColumn(3)), QItemSelection())
+			self.scrollTo(idx)
 	def onExpanded(self,index):
 		d = index.internalPointer()
 		if isinstance(d,autosar_r4p0.Group.Referrable):
@@ -893,6 +981,7 @@ class ModelView(QTreeView):
 		self.settings.setValue('column0 width', self.columnWidth(0))
 		self.settings.setValue('column1 width', self.columnWidth(1))
 		self.settings.setValue('column2 width', self.columnWidth(2))
+		self.settings.setValue('selection', ','.join(str(idx.internalPointer()) for idx in self.selectedIndexes()))
 		self.settings.sync()
 		return QTreeView.closeEvent(self, *args, **kwargs)
 
