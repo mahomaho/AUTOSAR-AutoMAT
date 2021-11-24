@@ -133,7 +133,7 @@ class Model(QAbstractItemModel):
 	def __init__(self, object):
 		super().__init__(object)
 		autosar._modelrow = 0
-		autosar._modelchildren = autosar.aggregations()
+		autosar._modelchildren = list(autosar.aggregations())
 	def automat2index(self, automat):
 		automat = self.automat2model(automat)
 		if automat is None:
@@ -149,7 +149,7 @@ class Model(QAbstractItemModel):
 			automat._modelparent = parent
 			automat._modelrow = parent._modelchildren.index(automat)
 			if automat and automat.upperMultiplicity() == 1:
-				automat._modelchildren = automat[0].aggregations()
+				automat._modelchildren = list(automat[0].aggregations())
 			else:
 				automat._modelchildren = list(automat)
 			return automat
@@ -159,7 +159,7 @@ class Model(QAbstractItemModel):
 			return Model.automat2model(next(child for child in parent._modelchildren if child == binding))
 		automat._modelparent = next(child for child in parent._modelchildren if child == binding)
 		Model.automat2model(automat._modelparent)
-		automat._modelchildren = automat.aggregations()
+		automat._modelchildren = list(automat.aggregations())
 		automat._modelrow = automat._modelparent._modelchildren.index(automat)
 		return automat
 	def parent(self,child):
@@ -355,26 +355,21 @@ class Model(QAbstractItemModel):
 			if automat.upperMultiplicity() > 1:
 				child = getattr(automat.parent().editor(), automat.name()).append().model()
 				parent=index.siblingAtColumn(0)
-				self.beginInsertRows(parent, len(automat._modelchildren), len(automat._modelchildren))
-				automat._modelchildren.append(child)
-				self.automat2model(child)
+				row = automat.index(child)
+				self.beginInsertRows(parent, row, row)
+				automat._modelchildren.insert(row, child)
+				for idx, c in enumerate(automat._modelchildren[row:], row):
+					self.automat2model(c)
+					c._modelrow = idx
 				self.endInsertRows()
-				for row, sibling in enumerate(automat):
-					if sibling._modelrow != row:
-						self.beginMoveRows(parent, sibling._modelrow, sibling._modelrow, parent, row)
-						siblings._modelchildren.remove(sibling)
-						siblings._modelchildren.insert(row, sibling)
-						for i in range(row, sibling._modelrow + 1):
-							siblings._modelchildren[i]._modelrow = i
-						self.endMoveRows()
-				self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(0))
-			else:	
+			else:
+				assert not automat
 				child=getattr(automat.parent().editor(),automat.name())
-				children = child.aggregations()
+				children = list(child.aggregations())
 				self.beginInsertRows(index.siblingAtColumn(0), 0, len(children) - 1)
 				automat._modelchildren = children
 				self.endInsertRows()
-				self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
+			self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 			return True
 		return False
 	def insertRows(self, row:int, count:int, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]=...)->bool:
@@ -416,6 +411,32 @@ class Model(QAbstractItemModel):
 		else:
 			return not automat.isProperty() or automat.upperMultiplicity() > 1
 			# return not automat.isProperty()
+	def _delete(self,path):
+		model=eval('autosar'+'.'.join(path.split('/')))
+		if isinstance(model,ContainerBase):
+			if model.binding().upperMultiplicity() > 1:
+				index=self.automat2index(model).parent()
+				row=model._modelrow
+				parent=model._modelparent
+				self.beginRemoveRows(index, row, row)
+				parent._modelchildren.pop(row)
+				model.editor().delete()
+				for idx, sibling in enumerate(parent._modelchildren[row:],row):
+					self.automat2model(sibling)
+					sibling._modelrow=idx
+				self.endRemoveRows()
+			else:
+				index=self.automat2index(model)
+				model.editor().delete()
+				if len(index.internalPointer()._modelchildren):
+					c = index.internalPointer()
+					self.beginRemoveRows(index, 0, len(c._modelchildren))
+					c._modelchildren = []
+					self.endRemoveRows()
+			self.dataChanged.emit(index, index.siblingAtColumn(3))
+		else:
+			for child in model:
+				self._delete(child.__str__())
 
 
 class ProxyModel(QAbstractProxyModel):
@@ -472,7 +493,7 @@ class ProxyModel(QAbstractProxyModel):
 			automat._proxyparent = parent
 			if automat and automat.upperMultiplicity() == 1:
 				automat[0]._proxy = automat
-				automat._proxychildren = automat[0].ecucAggregations()
+				automat._proxychildren = list(automat[0].ecucAggregations())
 				Model.automat2model(automat[0])
 				if isinstance(automat[0], autosar_r4p0.Group.Referrable):
 					shortName = next(child for child in automat[0]._modelchildren if child.name() == 'shortName')
@@ -505,7 +526,7 @@ class ProxyModel(QAbstractProxyModel):
 					return ret
 				automat._proxyparent = next(child for child in parent._proxychildren if child == binding)
 				automat._proxyrow = automat._proxyparent._proxychildren.index(automat)
-			automat._proxychildren = automat.ecucAggregations()
+			automat._proxychildren = list(automat.ecucAggregations())
 			if isinstance(automat, autosar_r4p0.Group.Referrable):
 				shortName = next(child for child in automat._modelchildren if child.name() == 'shortName')
 				automat._proxychildren.insert(0, shortName)
@@ -517,7 +538,7 @@ class ProxyModel(QAbstractProxyModel):
 		automat._proxyparent = parent
 		automat._proxyrow = automat._modelrow
 		if isinstance(automat, autosar_r4p0.Group.EcucModuleConfigurationValues):
-			automat._proxychildren = automat.ecucAggregations()
+			automat._proxychildren = list(automat.ecucAggregations())
 			shortName = next(child for child in automat._modelchildren if child.name() == 'shortName')
 			automat._proxychildren.insert(0, shortName)
 		else:
@@ -621,7 +642,45 @@ class ProxyModel(QAbstractProxyModel):
 			self.endInsertRows()
 
 	def _rowsRemoved(self, parent, first, last):
-		pass
+		automat=parent.internalPointer()
+		if isinstance(automat, ContainerBase) or not isinstance(automat.parent(), (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)):
+			if hasattr(automat, '_proxychildren'):
+				self.beginRemoveRows(self.createIndex(automat._proxyrow, 0, automat), first, last)
+				del automat._proxychildren[first:last+1]
+				for idx, child in enumerate(automat._proxychildren[first:], first):
+					child._proxyrow=idx
+				self.endRemoveRows()
+				self._dataChanged(parent, parent.siblingAtColumn(3), Qt.EditRole)
+			return
+		automat = automat.parent()
+		if hasattr(automat, '_proxy'):
+			automat = automat._proxy
+		if not hasattr(automat, '_proxychildren'):
+			return
+		for child in automat._proxychildren:
+			if hasattr(child, '_proxychildren'):
+				index = self.createIndex(child._proxyrow, 0, child)
+				if child.upperMultiplicity() > 1:
+					for idx, c in enumerate(child):
+						if c._proxyrow != idx:
+							self.beginRemoveRows(index, idx, c._proxyrow - 1)
+							del child._proxychildren[idx:c._proxyrow]
+							for i, x in enumerate(child._proxychildren[idx:], idx):
+								x._proxyrow = i
+							self.endRemoveRows()
+							self.dataChanged.emit(index, index.siblingAtColumn(3), Qt.EditRole)
+					l = len(child)
+					if l < len(child._proxychildren):
+						self.beginRemoveRows(index, l, len(child._proxychildren) - 1)
+						del child._proxychildren[l:]
+						self.endRemoveRows()
+						self.dataChanged.emit(index, index.siblingAtColumn(3), Qt.EditRole)
+				elif not child:
+					if len(child._proxychildren):
+						self.beginRemoveRows(index, 0, len(child._proxychildren) - 1)
+						child._proxychildren = []
+						self.endRemoveRows()
+					self.dataChanged.emit(index, index.siblingAtColumn(3), Qt.EditRole)
 	@staticmethod
 	def _clearProxy(parent):
 		if hasattr(parent, '_proxyparent'):
@@ -630,7 +689,10 @@ class ProxyModel(QAbstractProxyModel):
 			if hasattr(parent, '_proxychildren'):
 				for child in parent._proxychildren:
 					if isinstance(child, support.complexbase.EcucAggregation) and child and child.upperMultiplicity() == 1:
-						del child[0]._proxy
+						try:
+							del child[0]._proxy
+						except:
+							raise
 					ProxyModel._clearProxy(child)
 				del parent._proxychildren
 
@@ -766,10 +828,9 @@ class ProxyModel(QAbstractProxyModel):
 		mimeData.setData("AutoMAT/row/BSW", QByteArray(data));
 		return mimeData;
 	def mimeTypes(self)->List[str]:
-		ret=super().mimeTypes()
-		ret.append('AutoMAT/row/BSW')
-		return ret
-	
+		return ('AutoMAT/row/AUTOSAR', 'AutoMAT/row/BSW')
+	def supportedDropActions(self):
+		return Qt.CopyAction | Qt.MoveAction
 	def columnCount(self,parent):
 		return 4
 	def flags(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->PySide6.QtCore.Qt.ItemFlags:
@@ -937,9 +998,66 @@ class ProxyModel(QAbstractProxyModel):
 			return not automat.isProperty() or automat.upperMultiplicity() > 1
 	def buddy(self, idx):
 		return idx
+	def _delete(self,path):
+		model=eval('autosar'+'.'.join(path.split('/')))
+		if isinstance(model, ContainerBase):
+			if model.binding().name() == 'shortName':
+				# we do not allow delettion of shortNames
+				print("Not allowed to delete a shortName")
+				return
+			self.sourceModel()._delete(path)
+		elif isinstance(model, support.complexbase.DefaultValueType):
+			return
+		else:
+			for child in model:
+				self.sourceModel()._delete(child.__str__())
 
 
 class ModelView(QTreeView):
+
+	class SelectionModel(QItemSelectionModel):
+		def select(self, indexes, command):
+			if 0 == (QItemSelectionModel.Select & command):
+				#unselect
+				return QItemSelectionModel.select(self, indexes, command)
+			if not isinstance(indexes, QItemSelection):
+				idxs = (indexes,)
+			else:
+				idxs = indexes.indexes()
+			rows = self.selectedRows()
+			if rows and 0 == (command & QItemSelectionModel.Clear):
+				try:
+					refnode = rows[0].internalPointer()
+					command = QItemSelectionModel.Select | QItemSelectionModel.Rows
+				except:
+					return
+			else:
+				try:
+					refnode = idxs[0].internalPointer()
+					command = QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows
+				except:
+					QItemSelectionModel.select(self, indexes, command)
+					return
+			for idx in idxs:
+				if idx in rows:
+					continue
+				automat = idx.internalPointer()
+				if not automat:
+					continue
+				equal=False
+				if isinstance(automat,ContainerBase):
+					if isinstance(refnode,ContainerBase):
+						if automat.binding().desttype() == refnode.binding().desttype():
+							if isinstance(automat,autosar_r4p0.Group.EcucIndexableValue) and isinstance(refnode,autosar_r4p0.Group.EcucIndexableValue):
+								if automat.ecucBinding().desttype() == refnode.ecucBinding().desttype():
+									equal=True
+							else:
+								equal=True
+				elif not isinstance(refnode, ContainerBase) and automat.desttype() == refnode.desttype():
+					equal=True						
+				if equal:
+					QItemSelectionModel.select(self, QItemSelection(idx, idx), command)
+					command = QItemSelectionModel.Select | QItemSelectionModel.Rows
 
 	def __init__(self, object, model, settings):
 		super().__init__(object)
@@ -949,8 +1067,8 @@ class ModelView(QTreeView):
 		#self.setItemDelegate(self.delegate)
 		self.setEditTriggers(QTreeView.EditTrigger.DoubleClicked | QTreeView.EditTrigger.SelectedClicked | QTreeView.EditTrigger.AnyKeyPressed)
 		self.expanded.connect(self.onExpanded)
-		#self._selectionModel=self.SelectionModel(dataModel)
-		#self.setSelectionModel(self._selectionModel)
+		#self._selectionModel=self.SelectionModel(model)
+		self.setSelectionModel(self.SelectionModel(model))
 		self.setSelectionMode(QAbstractItemView.ExtendedSelection)
 		self.setSelectionBehavior(QAbstractItemView.SelectRows)
 		# drag drop
@@ -968,7 +1086,8 @@ class ModelView(QTreeView):
 			elif not selection:
 				continue
 			idx = model.automat2index(selection)
-			self.selectionChanged(QItemSelection(idx, idx.siblingAtColumn(3)), QItemSelection())
+			self.selectionModel().select(QItemSelection(idx, idx.siblingAtColumn(3)), QItemSelectionModel.SelectCurrent)
+			# self.selectionChanged(QItemSelection(idx, idx.siblingAtColumn(3)), QItemSelection())
 			self.scrollTo(idx)
 	def onExpanded(self,index):
 		d = index.internalPointer()
@@ -993,55 +1112,92 @@ class ModelView(QTreeView):
 			self.setExpanded(idx, True)
 		else:
 			QTreeView.mouseDoubleClickEvent(self, event)
+
+# def contextMenuEvent(self, event):
+# 	idx=self.indexAt(event.pos())
+# 	if idx.column()!=0:
+# 		return
+# 	automat=idx.internalPointer()
+# 	if automat.editor().readonly():
+# 		return
+# 	menu=QMenu(self)
+# 	selectedrows=self.selectionModel().selectedRows()
+# 	if len(selectedrows) == 1:
+# 		if not isinstance(automat,ContainerBase):
+# 			if automat.upperMultiplicity() > len(automat):
+# 				if isinstance(automat.desttype(),list):
+# 					pass
+# 				else:
+# 					menu.addAction('add').triggered.connect(lambda :self.isDoubleClicked(idx))
+# 		else:
+#
+#
+# 	if len(selectedrows) == 1:
+# 		if node.type==1:
+# 			menu.addAction('add').triggered.connect(lambda :self.isDoubleClicked(idx))
+# 		else:
+# 			creatableChildren=node.creatableChildren()
+# 			if len(creatableChildren)>0:
+# 				addmenu=menu.addMenu('add')
+# 				#addmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
+# 				def create_lambda(idx,name,groupname=None):
+# 					return lambda : node.createnode(idx,name,groupname,self)# add(t.__name__)
+# 				char=None
+# 				submenu=addmenu
+# 				for child,subtypes in creatableChildren:
+# 					if len(creatableChildren) > 50 and child[0].upper()!=char:
+# 						char=child[0].upper()
+# 						submenu=addmenu.addMenu(char)
+# 					if node.type==3:
+# 						submenu.addAction(child).triggered.connect(create_lambda(idx,child,node.element.name()))
+# 					elif subtypes==None:
+# 						submenu.addAction(child).triggered.connect(create_lambda(idx,None,child))
+# 					else:
+# 						groupmenu=submenu.addMenu(child)
+# 						#groupmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
+# 						if len(subtypes) < 50:
+# 							for name in subtypes:
+# 								groupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
+# 						else:
+# 							character=None
+# 							for name in subtypes:
+# 								if name[0].upper()!=character:
+# 									character=name[0].upper()
+# 									chargroupmenu=groupmenu.addMenu(character)
+# 								chargroupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
+# 	if len(selectedrows) > 1 or node.type in (2,4) or (node.type==3 and len(node.subnodes)>0):
+# 		menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
+# 	menu.exec_(event.globalPos())
+
+ # def currentChanged(self, current, previous):
+ # 	if self._refModel:
+ # 		node=current.internalPointer()
+ # 		self._refModel.beginResetModel()
+ # 		if node.type in (2,4):
+ # 			self._refModel.setRoot(node.model,True)
+ # 			self._refModel._widget.setWindowTitle(f'properties of {str(node.model)}')
+ # 		else:
+ # 			self._refModel.setRoot([])
+ # 			self._refModel._widget.setWindowTitle(f'properties')
+ # 		self._refModel.endResetModel()
+ # 		for i in range(0,self._refModel.rowCount(QModelIndex())):
+ # 			self._refModel._widget.widget.setExpanded(self._refModel.index(i, 0, QModelIndex()),True)
+ # def focusInEvent(self,event):
+ # 	if event.gotFocus() and self._refModel:
+ # 		for idx in self.selectedIndexes():
+ # 			if idx.column()==0:
+ # 				self.currentChanged(idx,idx)
+ # 				return
+ # 		self._refModel.beginResetModel()
+ # 		self._refModel.setRoot([])
+ # 		self._refModel._widget.setWindowTitle(f'properties')
+ # 		self._refModel.endResetModel()
+
 	def _delete(self,indexes):
-		sorted=defaultdict(list)
-		for idx in indexes:
-			sorted[idx.parent().internalPointer().model.__str__()].append(idx)
-		deleted=[]
-		for parentpath,idxlist in sorted.items():
-			for d in deleted:
-				if parentpath.startswith(d):
-					# already deleted
-					break
-			else:
-				idxlist.sort(key=lambda e:e.row(),reverse=True)
-				for idx in idxlist:
-					node=idx.internalPointer()
-					deleted.append(node.model.__str__())
-					if node.type==3:
-						rows=len(node.subnodes)
-						if rows:
-							delattr(node.model.editor(),node.element.name())
-							self.datamodel.beginRemoveRows(idx, 0, rows-1)	
-							node._subnodes=[]
-							self.datamodel.endRemoveRows()
-							self.update(idx)
-					elif node.type in (0,2,4):
-						if self._refModel:
-							self._refModel.beginResetModel()
-							self._refModel.setRoot([])
-							self._refModel._widget.setWindowTitle(f'properties')
-							self._refModel.endResetModel()
-						parentidx=idx.parent()
-						if node.type==2 and node.showNonExisting and node.element.upperMultiplicity()==1:
-							node.type=1
-							parent=node.model.parent()
-							node.model.editor().delete()
-							node.model=parent
-							rows=self.datamodel.rowCount(idx)
-							if rows:
-								self.datamodel.beginRemoveRows(idx, 0, rows-1)
-								node._subnodes=[]
-								self.datamodel.endRemoveRows()
-							self.update(idx)
-							self.clearSelection()
-						else:
-							self.datamodel.beginRemoveRows(parentidx, node.row, node.row)
-							node.model.editor().delete()
-							node.parent._subnodes.pop(node.row)
-							for i,child in enumerate(node.parent._subnodes[node.row:],node.row):
-								child.row=i
-							self.datamodel.endRemoveRows()
+		paths=[idx.internalPointer().__str__() for idx in indexes]
+		for path in paths:
+			self.model()._delete(path)
+		return
 				
 	def keyPressEvent(self, event:PySide6.QtGui.QKeyEvent)->None:
 		if event.key()==Qt.Key_Delete:
