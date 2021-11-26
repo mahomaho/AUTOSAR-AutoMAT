@@ -38,6 +38,8 @@ gomatpath=os.path.dirname(__file__)
 PadLockIcon=QIcon(os.path.join(gomatpath,'padlock.svg'))
 ErrorIcon=QIcon(os.path.join(gomatpath,'error.svg'))
 WarnIcon=QIcon(os.path.join(gomatpath,'warning.svg'))
+Qt.AddListRole=Qt.UserRole+1
+Qt.CreateChildRole = Qt.AddListRole + 1
 
 
 class Ddelegate(QStyledItemDelegate):
@@ -277,6 +279,35 @@ class Model(QAbstractItemModel):
 			if index.column()==3:
 				files = automat.file() if isinstance(automat, ContainerBase) else automat.parent().file() if not automat or automat.upperMultiplicity() > 1 else automat[0].file()
 				return str(files if len(files) > 1 else files[0])
+		if role==Qt.AddListRole:
+			if not isinstance(automat,ContainerBase):
+				if automat.parent().editor().readonly() or automat.isProperty():
+					return None
+				if automat.upperMultiplicity() == 1:
+					if automat:
+						automat = automat[0]
+					else:
+						return True
+				else:
+					desttype=automat.desttype()
+					if isinstance(desttype,list):
+						return {t.__name__:None for t in desttype}
+					return {desttype.__name__:None}
+			ret={}
+			for child in automat.aggregations():
+				if child.isProperty():
+					continue
+				if child.upperMultiplicity() <= len(child):
+					continue
+				desttype = child.desttype()
+				if isinstance(desttype,list):
+					if len(desttype)==1:
+						desttype=desttype[0]
+					else:
+						ret[child.name()] = [t.__name__ for t in desttype]
+						continue
+				ret[child.name()] = None
+			return ret
 		return None
 	def canDropMimeData(self, data:PySide6.QtCore.QMimeData, action:PySide6.QtCore.Qt.DropAction, row:int, column:int, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->bool:
 		return False
@@ -346,9 +377,56 @@ class Model(QAbstractItemModel):
 									for i in range(row, sibling._modelrow + 1):
 										siblings._modelchildren[i]._modelrow = i
 									self.endMoveRows()
-				return True
+			return True
+		if role==Qt.CreateChildRole:
+			if isinstance(automat, ContainerBase):
+				if value is None:
+					return False
+				automat = next(child for child in automat._modelchildren if child.name() == value)
+				index = self.automat2index(automat)
+			else:
+				if value is None:
+					self = automat
+				else:
+					if automat.upperMultiplicity() == 1:
+						assert not automat
+						child = getattr(getattr(automat.parent().editor(), automat.name()), value).model()
+						children = child.aggregations()
+						self.beginInsertRows(index.siblingAtColumn(0), 0, len(children) - 1)
+						automat._modelchildren.extend(children)
+						self.endInsertRows()
+					else:
+						child = getattr(getattr(automat.parent().editor(), automat.name()), value).append().model()
+						row = automat.index(child)
+						self.beginInsertRows(index.siblingAtColumn(0), row, row)
+						automat._modelchildren.insert(row, child)
+						self.automat2model(child)
+						self.endInsertRows()
+					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
+					return True
+			if automat.isProperty():
+				return False
+			if automat.upperMultiplicity() > 1:
+				child = getattr(automat.parent().editor(), automat.name()).append().model()
+				parent = index.siblingAtColumn(0)
+				row = automat.index(child)
+				self.beginInsertRows(parent, row, row)
+				automat._modelchildren.insert(row, child)
+				for idx, c in enumerate(automat._modelchildren[row:], row):
+					self.automat2model(c)
+					c._modelrow = idx
+				self.endInsertRows()
+			else:
+				assert not automat
+				child = getattr(automat.parent().editor(), automat.name())
+				children = list(child.aggregations())
+				self.beginInsertRows(index.siblingAtColumn(0), 0, len(children) - 1)
+				automat._modelchildren = children
+				self.endInsertRows()
+			self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 			return True
 		if role==Qt.UserRole:
+			assert False
 			if isinstance(automat, ContainerBase) or automat.isProperty():
 				# cannot set data in userRole to existing containers
 				return False
@@ -853,6 +931,8 @@ class ProxyModel(QAbstractProxyModel):
 			return str(e)
 	def data(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], role:int=...)->Any:
 		automat=index.internalPointer()
+		if role == Qt.UserRole:
+			return automat
 		if isinstance(automat,support.complexbase.EcucAggregation):
 			if automat and automat.upperMultiplicity() == 1:
 				automat = automat[0]
@@ -1103,71 +1183,92 @@ class ModelView(QTreeView):
 		self.settings.setValue('selection', ','.join(str(idx.internalPointer()) for idx in self.selectedIndexes()))
 		self.settings.sync()
 		return QTreeView.closeEvent(self, *args, **kwargs)
-
 	def mouseDoubleClickEvent(self, event):
 		idx = self.indexAt(event.pos())
 		automat = idx.internalPointer()
 		if idx.column() == 1 and not isinstance(automat, ContainerBase) and not automat.isProperty() and not (automat and automat.upperMultiplicity() == 1) and (not isinstance(automat.desttype(), list) or len(automat.desttype()) == 1):
-			self.model().setData(idx, None, Qt.UserRole)
+			self.model().setData(idx, None, Qt.CreateChildRole)
 			self.setExpanded(idx, True)
 		else:
 			QTreeView.mouseDoubleClickEvent(self, event)
 
-# def contextMenuEvent(self, event):
-# 	idx=self.indexAt(event.pos())
-# 	if idx.column()!=0:
-# 		return
-# 	automat=idx.internalPointer()
-# 	if automat.editor().readonly():
-# 		return
-# 	menu=QMenu(self)
-# 	selectedrows=self.selectionModel().selectedRows()
-# 	if len(selectedrows) == 1:
-# 		if not isinstance(automat,ContainerBase):
-# 			if automat.upperMultiplicity() > len(automat):
-# 				if isinstance(automat.desttype(),list):
-# 					pass
-# 				else:
-# 					menu.addAction('add').triggered.connect(lambda :self.isDoubleClicked(idx))
-# 		else:
-#
-#
-# 	if len(selectedrows) == 1:
-# 		if node.type==1:
-# 			menu.addAction('add').triggered.connect(lambda :self.isDoubleClicked(idx))
-# 		else:
-# 			creatableChildren=node.creatableChildren()
-# 			if len(creatableChildren)>0:
-# 				addmenu=menu.addMenu('add')
-# 				#addmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
-# 				def create_lambda(idx,name,groupname=None):
-# 					return lambda : node.createnode(idx,name,groupname,self)# add(t.__name__)
-# 				char=None
-# 				submenu=addmenu
-# 				for child,subtypes in creatableChildren:
-# 					if len(creatableChildren) > 50 and child[0].upper()!=char:
-# 						char=child[0].upper()
-# 						submenu=addmenu.addMenu(char)
-# 					if node.type==3:
-# 						submenu.addAction(child).triggered.connect(create_lambda(idx,child,node.element.name()))
-# 					elif subtypes==None:
-# 						submenu.addAction(child).triggered.connect(create_lambda(idx,None,child))
-# 					else:
-# 						groupmenu=submenu.addMenu(child)
-# 						#groupmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
-# 						if len(subtypes) < 50:
-# 							for name in subtypes:
-# 								groupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
-# 						else:
-# 							character=None
-# 							for name in subtypes:
-# 								if name[0].upper()!=character:
-# 									character=name[0].upper()
-# 									chargroupmenu=groupmenu.addMenu(character)
-# 								chargroupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
-# 	if len(selectedrows) > 1 or node.type in (2,4) or (node.type==3 and len(node.subnodes)>0):
-# 		menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
-# 	menu.exec_(event.globalPos())
+	def contextMenuEvent(self, event):
+		idx = self.indexAt(event.pos())
+		if idx.column()==0:
+			selectedrows = self.selectionModel().selectedRows()
+			menu = QMenu(self)
+			if len(selectedrows) == 1:
+				addlist = self.model().data(idx, Qt.AddListRole)
+				if addlist:
+					if addlist is True:
+						menu.addAction('add').triggered.connect(lambda:self.model().setData(idx, None, Qt.CreateChildRole))
+					else:
+						addmenu = menu.addMenu('add')
+						for menuitem, subs in sorted(addlist.items(), key=lambda e:e[0].lower()):
+							if subs:
+								cmenu = addmenu.addMenu(menuitem)
+								itemidx = next(childidx for row in range(0, self.model().rowCount(idx)) if self.model().data(childidx := self.model().index(row, 0, idx), Qt.CreateChildRole).name() == menuitem)
+								for sub in subs:
+									cmenu.addAction(sub).triggered.connect(lambda *, sub=sub, itemidx=itemidx:self.model().setData(itemidx, sub, Qt.CreateChildRole))
+							else:
+								addmenu.addAction(menuitem).triggered.connect(lambda *, menuitem=menuitem:self.model().setData(idx, menuitem, Qt.CreateChildRole))
+			menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
+			menu.exec_(event.globalPos())
+
+  # return
+  # if idx.column()!=0:
+  # 	return
+  # automat=idx.internalPointer()
+  # if automat.editor().readonly():
+  # 	return
+  # menu=QMenu(self)
+  # selectedrows=self.selectionModel().selectedRows()
+  # if len(selectedrows) == 1:
+  # 	if not isinstance(automat,ContainerBase):
+  # 		if automat.upperMultiplicity() > len(automat):
+  # 			if isinstance(automat.desttype(),list):
+  # 				pass
+  # 			else:
+  # 				menu.addAction('add').triggered.connect(lambda :self.isDoubleClicked(idx))
+  # 	else:
+  # 		pass
+  #
+  # if len(selectedrows) == 1:
+  # 	if node.type==1:
+  # 		menu.addAction('add').triggered.connect(lambda :self.isDoubleClicked(idx))
+  # 	else:
+  # 		creatableChildren=node.creatableChildren()
+  # 		if len(creatableChildren)>0:
+  # 			addmenu=menu.addMenu('add')
+  # 			#addmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
+  # 			def create_lambda(idx,name,groupname=None):
+  # 				return lambda : node.createnode(idx,name,groupname,self)# add(t.__name__)
+  # 			char=None
+  # 			submenu=addmenu
+  # 			for child,subtypes in creatableChildren:
+  # 				if len(creatableChildren) > 50 and child[0].upper()!=char:
+  # 					char=child[0].upper()
+  # 					submenu=addmenu.addMenu(char)
+  # 				if node.type==3:
+  # 					submenu.addAction(child).triggered.connect(create_lambda(idx,child,node.element.name()))
+  # 				elif subtypes==None:
+  # 					submenu.addAction(child).triggered.connect(create_lambda(idx,None,child))
+  # 				else:
+  # 					groupmenu=submenu.addMenu(child)
+  # 					#groupmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
+  # 					if len(subtypes) < 50:
+  # 						for name in subtypes:
+  # 							groupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
+  # 					else:
+  # 						character=None
+  # 						for name in subtypes:
+  # 							if name[0].upper()!=character:
+  # 								character=name[0].upper()
+  # 								chargroupmenu=groupmenu.addMenu(character)
+  # 							chargroupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
+  # if len(selectedrows) > 1 or node.type in (2,4) or (node.type==3 and len(node.subnodes)>0):
+  # 	menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
+  # menu.exec_(event.globalPos())
 
  # def currentChanged(self, current, previous):
  # 	if self._refModel:
