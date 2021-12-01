@@ -551,8 +551,8 @@ class Aggregation(ModelList):
 					return desttype._valueType._regex
 				self.regex=types.MethodType(regex, self)
 			def valuetype(self):
-				return desttype._valueType.valuetype()
-			self.valuetype=types.MethodType(valuetype, self)
+				return desttype._valueType
+			self.valuetype = types.MethodType(valuetype, self)
 	def __getattr__(self,val):
 		raise AttributeError()
 		#if self._selected is None and self._element._numInstancesMax>1 and val in (e.__name__ for e in self._element._desttype.values()):

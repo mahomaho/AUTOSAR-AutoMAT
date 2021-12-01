@@ -128,6 +128,8 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 	if issubclass(newtype, Group.Referrable):
 		if val is not None:
 			assert not hasattr(parent, val), f'Cannot create container with name {val}, name already exist in parent {parent}'
+		elif element._numInstancesMax == 1:
+			val = 'newtype.__name__'
 		else:
 			idx = 0
 			while hasattr(parent, f'{newtype.__name__}_{idx}'):
@@ -278,7 +280,7 @@ def _set_ValueTypeBase(self,selectedFile,value):
 # 					newchild._setxml(newxml,self._parent._binding,self._parent._parent)
 # 					self._parent._merge(newchild,self._parent._binding._splitkey)
 # 					return
-		assert not hasattr(self.parent().parent(),value), 'Trying to set a shortname already used in current namespace, not allowed'
+		assert getattr(self.parent().parent(), value, None) == None, f'Trying to set a name {value} already taken in the namespace {self.parent().parent()} which is not allowed'
 		self._parent._unsetup()
 		for xml in self._xml:
 			fileH.modified(xml.base)
@@ -341,11 +343,16 @@ def _createchild_EcucModuleConfigurationValues(self,name,selectedFile,val=None):
 	except:
 		return super(Group.EcucModuleConfigurationValues,self)._createchild(name,selectedFile,val)
 	if val is None:
-		idx = 0
-		while hasattr(self, f'{name}_{idx}'):
-			idx += 1
-		val = f'{name}_{idx}'
-	ret = self.editor(file=selectedFile).container[val]
+		if newdef.upperMultiplicity.val() == 1:
+			val = name
+		else:
+			idx = 0
+			while hasattr(self, f'{name}_{idx}'):
+				idx += 1
+			val = f'{name}_{idx}'
+	assert getattr(self, val, None) == None, f'{self} already contain a subcontainer of name {val}'
+	ret = self.editor(file=selectedFile).container.append()
+	ret.shortName = val
 	ret.definition=newdef
 	return ret._instance
 Group.EcucModuleConfigurationValues._createchild=_createchild_EcucModuleConfigurationValues
@@ -360,11 +367,16 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 		return super(Group.EcucContainerValue,self)._createchild(name,selectedFile,val)
 	if isinstance(newdef,Group.EcucContainerDef):
 		if val is None:
-			idx = 0
-			while hasattr(self, f'{name}_{idx}'):
-				idx += 1
-			val = f'{name}_{idx}'
-		ret=self.editor(file=selectedFile).subContainer[val]
+			if newdef.upperMultiplicity.val() == 1:
+				val = name
+			else:
+				idx = 0
+				while hasattr(self, f'{name}_{idx}'):
+					idx += 1
+				val = f'{name}_{idx}'
+		assert getattr(self, val, None) == None, f'{self} already contain a subcontainer of name {val}'
+		ret = self.editor(file=selectedFile).subContainer.append()
+		ret.shortName = val
 		ret.definition=newdef
 		return ret._instance
 	elif isinstance(newdef,Group.EcucParameterDef):

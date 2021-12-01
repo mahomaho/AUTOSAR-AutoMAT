@@ -119,10 +119,10 @@ class Ddelegate(QStyledItemDelegate):
 			val = editor.text()
 			if hasattr(editor.binding, 'valuetype'):
 				valuetype = editor.binding.valuetype()
-				if valuetype is int:
-					val = int(val, 0)
-				else:
-					val = valuetype(val)
+				# if valuetype is int:
+				# 	val = int(val, 0)
+				# else:
+				val = valuetype(val)
 		model.setData(index, val, Qt.EditRole)
 		self.parent().setExpanded(index, True)
 
@@ -143,7 +143,7 @@ class Model(QAbstractItemModel):
 		return self.createIndex(automat._modelrow, 0, automat)
 	@staticmethod
 	def automat2model(automat):
-		if hasattr(automat, '_modelrow'):
+		if hasattr(automat, '_modelchildren'):
 			# this automat is the model
 			return automat
 		parent = Model.automat2model(automat.parent())
@@ -386,7 +386,7 @@ class Model(QAbstractItemModel):
 				index = self.automat2index(automat)
 			else:
 				if value is None:
-					self = automat
+					pass
 				else:
 					if automat.upperMultiplicity() == 1:
 						assert not automat
@@ -418,10 +418,10 @@ class Model(QAbstractItemModel):
 				self.endInsertRows()
 			else:
 				assert not automat
-				child = getattr(automat.parent().editor(), automat.name())
+				child = getattr(automat.parent().editor(), automat.name()).model()
 				children = list(child.aggregations())
 				self.beginInsertRows(index.siblingAtColumn(0), 0, len(children) - 1)
-				automat._modelchildren = children
+				automat._modelchildren = list(children)
 				self.endInsertRows()
 			self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 			return True
