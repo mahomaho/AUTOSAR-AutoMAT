@@ -990,8 +990,33 @@ class ProxyModel(QAbstractProxyModel):
 					if not automat:
 						return app.palette().color(QPalette.Disabled, QPalette.Text)
 					return None
+				elif role == Qt.AddListRole:
+					if automat.parent().editor().readonly() or automat.isProperty():
+						return None
+					desttype = automat.desttype()
+					if automat.upperMultiplicity() > len(automat):
+						if isinstance(desttype, list):
+							return {t:None for t in desttype}
+						return True
+					return None
 				return None
-		if isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
+		if role == Qt.AddListRole and isinstance(automat, (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)):
+			ret = {}
+			for child in automat.ecucAggregations():
+				if child.isProperty():
+					continue
+				if child.upperMultiplicity() <= len(child):
+					continue
+				desttype = child.desttype()
+				if isinstance(desttype, list):
+					if len(desttype) == 1:
+						desttype = desttype[0]
+					else:
+						ret[child.name()] = list(desttype)
+						continue
+				ret[child.name()] = None
+			return ret
+		elif isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
 			if role in (Qt.WhatsThisRole, Qt.ToolTipRole):
 				ret=''
 				if index.column() == 1:
@@ -1053,8 +1078,24 @@ class ProxyModel(QAbstractProxyModel):
 						newModel = getattr(automat.parent().editor(), automat.name()).model()
 					self.sourceModel()._addedModel(newModel)
 					return True
+				elif role == Qt.CreateChildRole:
+					assert value is None
+					if automat.upperMultiplicity() > 1:
+						newModel = getattr(automat.parent().editor(), automat.name()).append().model()
+					else:
+						assert len(automat) == 0
+						newModel = getattr(automat.parent().editor(), automat.name()).model()
+					self.sourceModel()._addedModel(newModel)
+					return True
 				return False
-		if isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
+		if role == Qt.CreateChildRole and isinstance(automat, (autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)):
+			child = getattr(automat.editor(), value)
+			if isinstance(child, support.complexbase.EcucList):
+				child = child.append()
+			child = child.model()
+			self.sourceModel()._addedModel(child)
+			return True
+		elif isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
 			if role == Qt.EditRole:
 				automat.editor().set(value)
 				sourceModel = self.sourceModel()
