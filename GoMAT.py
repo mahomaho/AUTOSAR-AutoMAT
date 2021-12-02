@@ -382,12 +382,17 @@ class Model(QAbstractItemModel):
 			if isinstance(automat, ContainerBase):
 				if value is None:
 					return False
-				automat = next(child for child in automat._modelchildren if child.name() == value)
-				index = self.automat2index(automat)
+				elif isinstance(value, str):
+					automat = next(child for child in automat._modelchildren if child.name() == value)
+					index = self.automat2index(automat)
+				else:
+					automat = next(child for child in automat._modelchildren if child.name() == value[0])
+					index = self.automat2index(automat)
+					return self.setData(index, value[1], Qt.CreateChildRole)
 			else:
 				if value is None:
 					pass
-				else:
+				elif isinstance(value, str):
 					if automat.upperMultiplicity() == 1:
 						assert not automat
 						child = getattr(getattr(automat.parent().editor(), automat.name()), value).model()
@@ -404,6 +409,10 @@ class Model(QAbstractItemModel):
 						self.endInsertRows()
 					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 					return True
+				else:
+					automat = next(child for child in automat._modelchildren if child.name() == value[0])
+					index = self.automat2index(automat)
+					return self.setData(index, value[1], Qt.CreateChildRole)
 			if automat.isProperty():
 				return False
 			if automat.upperMultiplicity() > 1:
@@ -1248,9 +1257,8 @@ class ModelView(QTreeView):
 						for menuitem, subs in sorted(addlist.items(), key=lambda e:e[0].lower()):
 							if subs:
 								cmenu = addmenu.addMenu(menuitem)
-								itemidx = next(childidx for row in range(0, self.model().rowCount(idx)) if self.model().data(childidx := self.model().index(row, 0, idx), Qt.CreateChildRole).name() == menuitem)
 								for sub in subs:
-									cmenu.addAction(sub).triggered.connect(lambda *, sub=sub, itemidx=itemidx:self.model().setData(itemidx, sub, Qt.CreateChildRole))
+									cmenu.addAction(sub).triggered.connect(lambda *, val=(menuitem, sub),:self.model().setData(idx, val, Qt.CreateChildRole))
 							else:
 								addmenu.addAction(menuitem).triggered.connect(lambda *, menuitem=menuitem:self.model().setData(idx, menuitem, Qt.CreateChildRole))
 			menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
