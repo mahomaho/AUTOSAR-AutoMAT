@@ -552,7 +552,7 @@ class CSV():
 		self._instances={}
 		self._error_codes={}
 	def add(self,instance, behavior):
-		instanceObj = self._instances[instance]=self.Instance(instance,behavior,self)
+		self._instances[instance] = self.Instance(instance, behavior, self)
 		self._internal_behavior=behavior
 	def Write_Rte_SWC_type_h(self):
 		c = CWriter(f'Rte_{self._csv.shortName.val()}_Type.h')

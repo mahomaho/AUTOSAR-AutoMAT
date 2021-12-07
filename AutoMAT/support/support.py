@@ -238,7 +238,7 @@ class ModelList:
 			return list(itertools.islice(self.__iter__(), key.start, key.stop, key.step))
 		else:
 			try:
-				return next((i for i in vals if i.shortName.val() == key))
+				return next((i for i in self._g() if i.shortName.val() == key))
 			except:
 				raise IndexError(f'{key} is not a valid index')
 			#return next((i for i in vals if i._matchkey(key)),ModelNone)

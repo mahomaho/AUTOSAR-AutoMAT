@@ -2121,7 +2121,7 @@ class MainWindow(QMainWindow):
 			self.newmergedModelView = DockWidget('new Merged Model view', view)
 			self.addDockWidget(Qt.TopDockWidgetArea, self.newmergedModelView)
 
-		addnewmerged()
+		# addnewmerged()
 
 		def addproxy():
 			settings = QSettings()
@@ -2132,7 +2132,7 @@ class MainWindow(QMainWindow):
 			self.proxyModelView = DockWidget('Merged ProxyModel view', view)
 			self.addDockWidget(Qt.TopDockWidgetArea, self.proxyModelView)
 
-		addproxy()
+		# addproxy()
 		
 		datamodel=TreeDataModel(autosar)
 		self.mergedModelView=DockWidget('Merged Model view',ModelTree(datamodel))
