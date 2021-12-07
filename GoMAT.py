@@ -2120,7 +2120,7 @@ class MainWindow(QMainWindow):
 			view.setItemDelegate(Ddelegate(view))
 			self.newmergedModelView = DockWidget('AutoSAR Merged Model view', view)
 			self.addDockWidget(Qt.TopDockWidgetArea, self.newmergedModelView)
-		addmerged()
+		addnewmerged()
 
 		def addproxy():
 			settings = QSettings()

@@ -129,7 +129,7 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 		if val is not None:
 			assert not hasattr(parent, val), f'Cannot create container with name {val}, name already exist in parent {parent}'
 		elif element._numInstancesMax == 1:
-			val = 'newtype.__name__'
+			val = newtype.__name__
 		else:
 			idx = 0
 			while hasattr(parent, f'{newtype.__name__}_{idx}'):

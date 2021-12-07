@@ -14,20 +14,22 @@
 # You should have received a copy of the GNU General Public License
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
-from AutoMAT import *
-from enum import Enum
 from collections import defaultdict, OrderedDict
+from enum import Enum
 import csv
-import sys,os
-sys.path.append(os.path.abspath('.'))
-import helpers.rtehelper
+import sys, os
+
+from AutoMAT import *
 from helpers.rtehelper import *
+import helpers.rtehelper
+
+sys.path.append(os.path.abspath('.'))
 
 # and finally get the conf
-EcucValueCollection = autosar.BSW_pkg.AY_E41
+EcucValueCollection = autosar_r4p0.EcucValueCollection.instances()[0]
 extract = EcucValueCollection.ecuExtract.ref()
-rte = EcucValueCollection.ecucValue.EcucModuleConfigurationValues.select.findfirst(lambda e:e.ref().definition.ref().refinedModuleDef.val().split('/')[-1]=='Rte').ref()
-com = EcucValueCollection.ecucValue.EcucModuleConfigurationValues.select.findfirst(lambda e:e.ref().definition.ref().refinedModuleDef.val().split('/')[-1]=='Com').ref()
+rte = EcucValueCollection.ecucValue.EcucModuleConfigurationValues.select.findfirst(lambda e:e.ref().definition.val().split('/')[-1] == 'Rte').ref()
+com = EcucValueCollection.ecucValue.EcucModuleConfigurationValues.select.findfirst(lambda e:e.ref().definition.ref().refinedModuleDef.val().split('/')[-1] == 'Com', default=ModelNone).ref()
 rootcomposition = extract.rootSoftwareComposition[0]
 
 class CWriter():
@@ -53,6 +55,7 @@ class CWriter():
 		return self
 	
 	def close(self):
+		os.makedirs('Rte', exist_ok=True)
 		with open('Rte/'+self._filename,'w') as f:
 			f.write(self._content)
 		print(f'file {self._filename} closed')
@@ -549,7 +552,7 @@ class CSV():
 		self._instances={}
 		self._error_codes={}
 	def add(self,instance, behavior):
-		instanceObj = self._instances[instance]=self.Instance(instance,behavior,self)
+		self._instances[instance] = self.Instance(instance, behavior, self)
 		self._internal_behavior=behavior
 	def Write_Rte_SWC_type_h(self):
 		c = CWriter(f'Rte_{self._csv.shortName.val()}_Type.h')
