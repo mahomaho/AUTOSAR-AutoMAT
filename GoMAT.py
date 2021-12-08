@@ -1143,6 +1143,7 @@ class ModelView(QTreeView):
 	def __init__(self, object, model, settings):
 		super().__init__(object)
 		self.setModel(model)
+		self.expandToDepth(1)
 		self.settings = settings
 		#self.delegate=Delegate()
 		#self.setItemDelegate(self.delegate)
@@ -2120,7 +2121,7 @@ class MainWindow(QMainWindow):
 			view.setItemDelegate(Ddelegate(view))
 			self.newmergedModelView = DockWidget('AutoSAR Merged Model view', view)
 			self.addDockWidget(Qt.TopDockWidgetArea, self.newmergedModelView)
-		addnewmerged()
+		addmerged()
 
 		def addproxy():
 			settings = QSettings()
