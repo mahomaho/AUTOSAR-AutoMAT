@@ -41,94 +41,7 @@ WarnIcon=QIcon(os.path.join(gomatpath,'warning.svg'))
 Qt.AddListRole=Qt.UserRole+1
 Qt.CreateChildRole = Qt.AddListRole + 1
 Qt.AutoMATRole = Qt.CreateChildRole + 1
-
-
-class Ddelegate(QStyledItemDelegate):
-
-	def activatedCalled(self, index, editor):
-		# self.parent().setCurrentIndex(index)
-		self.commitData.emit(editor)
-		self.closeEditor.emit(editor)
-
-	def createEditor(self, parent, option, index):
-		automat = index.internalPointer()
-		if isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
-			binding = automat.ecucBinding()
-		elif isinstance(automat, ContainerBase):
-			binding = automat.binding()
-		else:
-			binding = automat
-			if automat and binding.upperMultiplicity() == 1:
-				automat = automat[0]
-		if not binding.isProperty():
-			ret = QComboBox(parent)
-			if isinstance(automat, support.complexbase.EcucAggregation):
-				vals = automat.desttype()
-			else:
-				vals = list(t.__name__ for t in automat.desttype())
-			ret.addItems(sorted((str(val) for val in vals), key=str.lower))
-			ret.activated.connect(lambda i: self.activatedCalled(i, ret))
-		elif hasattr(binding, 'values'):
-			ret = QComboBox(parent)
-			vals = binding.values()
-			if len(vals) == 0:
-				return None
-			ret.addItems(sorted((str(val) for val in vals), key=str.lower))
-			ret.activated.connect(lambda i: self.activatedCalled(i, ret))
-		else:
-			ret = QLineEdit(parent)
-			if hasattr(binding, 'regex'):
-				rx = QRegularExpression(binding.regex())
-				validator = QRegularExpressionValidator(rx, parent)
-				ret.setValidator(validator)
-				ret.setToolTip(binding.regex())
-			elif hasattr(binding, 'valuetype'):
-				valuetype = binding.valuetype()
-				if valuetype == float:
-					lo = QLocale(QLocale.C)
-					lo.setNumberOptions(QLocale.RejectGroupSeparator)
-					validator = QDoubleValidator(ret)  # todo: min max
-					validator.setLocale(lo)
-					ret.setValidator(validator)
-				elif valuetype == int:
-					validator = QIntValidator(ret)  # todo: min max
-					ret.setValidator(validator)
-		ret.binding = binding
-		ret.automat = automat
-		return ret
-
-	def setEditorData(self, editor, index):
-		val = None
-		if not isinstance(editor.automat, ContainerBase):
-			# non existent
-			if hasattr(editor.automat, 'defaultValue'):
-				val = editor.automat.defaultValue()
-		else:
-			val = editor.automat.val()
-		if val != None:
-			if hasattr(editor, 'setCurrentText'):
-				editor.setCurrentText(str(val))
-			else:
-				editor.setText(str(val))
-		if isinstance(editor, QComboBox):
-			editor.showPopup()
-
-	def setModelData(self, editor, model, index):
-		if hasattr(editor, 'currentText'):
-			val = editor.currentText()
-		else:
-			val = editor.text()
-			if hasattr(editor.binding, 'valuetype'):
-				valuetype = editor.binding.valuetype()
-				# if valuetype is int:
-				# 	val = int(val, 0)
-				# else:
-				val = valuetype(val)
-		model.setData(index, val, Qt.EditRole)
-		self.parent().setExpanded(index, True)
-
-	def updateEditorGeometry(self, editor, option, index):
-		editor.setGeometry(option.rect)
+Qt.DeleteRole = Qt.AutoMATRole + 1
 
 
 class Model(QAbstractItemModel):
@@ -418,6 +331,9 @@ class Model(QAbstractItemModel):
 				self.endInsertRows()
 			self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 			return True
+		if role == Qt.DeleteRole:
+			self._delete(value)
+			return False
 		return False
 	def insertRows(self, row:int, count:int, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]=...)->bool:
 		QAbstractItemModel.insertRows(self, row, count, parent=parent)
@@ -1023,6 +939,9 @@ class ProxyModel(QAbstractProxyModel):
 		return super().data(index, role)
 
 	def setData(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], value:Any, role:int=...) -> bool:
+		if role == Qt.DeleteRole:
+			self._delete(value)
+			return False
 		automat=index.internalPointer()
 		if isinstance(automat,support.complexbase.EcucAggregation):
 			if automat and automat.upperMultiplicity() == 1:
@@ -1079,6 +998,7 @@ class ProxyModel(QAbstractProxyModel):
 			return not automat.isProperty() or automat.upperMultiplicity() > 1
 	def buddy(self, idx):
 		return idx
+
 	def _delete(self,path):
 		model=eval('autosar'+'.'.join(path.split('/')))
 		if isinstance(model, ContainerBase):
@@ -1095,6 +1015,94 @@ class ProxyModel(QAbstractProxyModel):
 
 
 class ModelView(QTreeView):
+	_refModel = None
+
+	class Delegate(QStyledItemDelegate):
+
+		def activatedCalled(self, index, editor):
+			# self.parent().setCurrentIndex(index)
+			self.commitData.emit(editor)
+			self.closeEditor.emit(editor)
+
+		def createEditor(self, parent, option, index):
+			automat = index.model().data(index, Qt.AutoMATRole)
+			if isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
+				binding = automat.ecucBinding()
+			elif isinstance(automat, ContainerBase):
+				binding = automat.binding()
+			else:
+				binding = automat
+				if automat and binding.upperMultiplicity() == 1:
+					automat = automat[0]
+			if not binding.isProperty():
+				ret = QComboBox(parent)
+				if isinstance(automat, support.complexbase.EcucAggregation):
+					vals = automat.desttype()
+				else:
+					vals = list(t.__name__ for t in automat.desttype())
+				ret.addItems(sorted((str(val) for val in vals), key=str.lower))
+				ret.activated.connect(lambda i: self.activatedCalled(i, ret))
+			elif hasattr(binding, 'values'):
+				ret = QComboBox(parent)
+				vals = binding.values()
+				if len(vals) == 0:
+					return None
+				ret.addItems(sorted((str(val) for val in vals), key=str.lower))
+				ret.activated.connect(lambda i: self.activatedCalled(i, ret))
+			else:
+				ret = QLineEdit(parent)
+				if hasattr(binding, 'regex'):
+					rx = QRegularExpression(binding.regex())
+					validator = QRegularExpressionValidator(rx, parent)
+					ret.setValidator(validator)
+					ret.setToolTip(binding.regex())
+				elif hasattr(binding, 'valuetype'):
+					valuetype = binding.valuetype()
+					if valuetype == float:
+						lo = QLocale(QLocale.C)
+						lo.setNumberOptions(QLocale.RejectGroupSeparator)
+						validator = QDoubleValidator(ret)  # todo: min max
+						validator.setLocale(lo)
+						ret.setValidator(validator)
+					elif valuetype == int:
+						validator = QIntValidator(ret)  # todo: min max
+						ret.setValidator(validator)
+			ret.binding = binding
+			ret.automat = automat
+			return ret
+
+		def setEditorData(self, editor, index):
+			val = None
+			if not isinstance(editor.automat, ContainerBase):
+				# non existent
+				if hasattr(editor.automat, 'defaultValue'):
+					val = editor.automat.defaultValue()
+			else:
+				val = editor.automat.val()
+			if val != None:
+				if hasattr(editor, 'setCurrentText'):
+					editor.setCurrentText(str(val))
+				else:
+					editor.setText(str(val))
+			if isinstance(editor, QComboBox):
+				editor.showPopup()
+
+		def setModelData(self, editor, model, index):
+			if hasattr(editor, 'currentText'):
+				val = editor.currentText()
+			else:
+				val = editor.text()
+				if hasattr(editor.binding, 'valuetype'):
+					valuetype = editor.binding.valuetype()
+					# if valuetype is int:
+					# 	val = int(val, 0)
+					# else:
+					val = valuetype(val)
+			model.setData(index, val, Qt.EditRole)
+			self.parent().setExpanded(index, True)
+
+		def updateEditorGeometry(self, editor, option, index):
+			editor.setGeometry(option.rect)
 
 	class SelectionModel(QItemSelectionModel):
 		def select(self, indexes, command):
@@ -1108,13 +1116,13 @@ class ModelView(QTreeView):
 			rows = self.selectedRows()
 			if rows and 0 == (command & QItemSelectionModel.Clear):
 				try:
-					refnode = rows[0].internalPointer()
+					refnode = self.model().data(rows[0], Qt.AutoMATRole)
 					command = QItemSelectionModel.Select | QItemSelectionModel.Rows
 				except:
 					return
 			else:
 				try:
-					refnode = idxs[0].internalPointer()
+					refnode = self.model().data(idxs[0], Qt.AutoMATRole)
 					command = QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows
 				except:
 					QItemSelectionModel.select(self, indexes, command)
@@ -1122,7 +1130,7 @@ class ModelView(QTreeView):
 			for idx in idxs:
 				if idx in rows:
 					continue
-				automat = idx.internalPointer()
+				automat = self.model().data(idx, Qt.AutoMATRole)
 				if not automat:
 					continue
 				equal=False
@@ -1145,8 +1153,7 @@ class ModelView(QTreeView):
 		self.setModel(model)
 		self.expandToDepth(1)
 		self.settings = settings
-		#self.delegate=Delegate()
-		#self.setItemDelegate(self.delegate)
+		self.setItemDelegate(self.Delegate(self))
 		self.setEditTriggers(QTreeView.EditTrigger.DoubleClicked | QTreeView.EditTrigger.SelectedClicked | QTreeView.EditTrigger.AnyKeyPressed)
 		self.expanded.connect(self.onExpanded)
 		#self._selectionModel=self.SelectionModel(model)
@@ -1161,6 +1168,7 @@ class ModelView(QTreeView):
 		self.setColumnWidth(1, self.settings.value('column1 width', 250, int))
 		self.setColumnWidth(2, self.settings.value('column2 width', 250, int))
 		selections = self.settings.value('selection', '', str).split(',')
+		return
 		for selection in selections:
 			selection = autosar if selection == '/' else eval('autosar' + '.'.join(selection.split('/')))
 			if isinstance(selection, ModelList):
@@ -1172,7 +1180,7 @@ class ModelView(QTreeView):
 			# self.selectionChanged(QItemSelection(idx, idx.siblingAtColumn(3)), QItemSelection())
 			self.scrollTo(idx)
 	def onExpanded(self,index):
-		d = index.internalPointer()
+		d = self.model().data(index, Qt.AutoMATRole)
 		if isinstance(d,autosar_r4p0.Group.Referrable):
 			for i in range(0, self.model().rowCount(index)):
 				idx = self.model().index(i, 0, index)
@@ -1187,7 +1195,7 @@ class ModelView(QTreeView):
 		return QTreeView.closeEvent(self, *args, **kwargs)
 	def mouseDoubleClickEvent(self, event):
 		idx = self.indexAt(event.pos())
-		automat = idx.internalPointer()
+		automat = self.model().data(idx, Qt.AutoMATRole)
 		if idx.column() == 1 and not isinstance(automat, ContainerBase) and not automat.isProperty() and not (automat and automat.upperMultiplicity() == 1) and (not isinstance(automat.desttype(), list) or len(automat.desttype()) == 1):
 			self.model().setData(idx, None, Qt.CreateChildRole)
 			self.setExpanded(idx, True)
@@ -1216,89 +1224,12 @@ class ModelView(QTreeView):
 			menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
 			menu.exec_(event.globalPos())
 
-  # return
-  # if idx.column()!=0:
-  # 	return
-  # automat=idx.internalPointer()
-  # if automat.editor().readonly():
-  # 	return
-  # menu=QMenu(self)
-  # selectedrows=self.selectionModel().selectedRows()
-  # if len(selectedrows) == 1:
-  # 	if not isinstance(automat,ContainerBase):
-  # 		if automat.upperMultiplicity() > len(automat):
-  # 			if isinstance(automat.desttype(),list):
-  # 				pass
-  # 			else:
-  # 				menu.addAction('add').triggered.connect(lambda :self.isDoubleClicked(idx))
-  # 	else:
-  # 		pass
-  #
-  # if len(selectedrows) == 1:
-  # 	if node.type==1:
-  # 		menu.addAction('add').triggered.connect(lambda :self.isDoubleClicked(idx))
-  # 	else:
-  # 		creatableChildren=node.creatableChildren()
-  # 		if len(creatableChildren)>0:
-  # 			addmenu=menu.addMenu('add')
-  # 			#addmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
-  # 			def create_lambda(idx,name,groupname=None):
-  # 				return lambda : node.createnode(idx,name,groupname,self)# add(t.__name__)
-  # 			char=None
-  # 			submenu=addmenu
-  # 			for child,subtypes in creatableChildren:
-  # 				if len(creatableChildren) > 50 and child[0].upper()!=char:
-  # 					char=child[0].upper()
-  # 					submenu=addmenu.addMenu(char)
-  # 				if node.type==3:
-  # 					submenu.addAction(child).triggered.connect(create_lambda(idx,child,node.element.name()))
-  # 				elif subtypes==None:
-  # 					submenu.addAction(child).triggered.connect(create_lambda(idx,None,child))
-  # 				else:
-  # 					groupmenu=submenu.addMenu(child)
-  # 					#groupmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
-  # 					if len(subtypes) < 50:
-  # 						for name in subtypes:
-  # 							groupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
-  # 					else:
-  # 						character=None
-  # 						for name in subtypes:
-  # 							if name[0].upper()!=character:
-  # 								character=name[0].upper()
-  # 								chargroupmenu=groupmenu.addMenu(character)
-  # 							chargroupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
-  # if len(selectedrows) > 1 or node.type in (2,4) or (node.type==3 and len(node.subnodes)>0):
-  # 	menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
-  # menu.exec_(event.globalPos())
-
- # def currentChanged(self, current, previous):
- # 	if self._refModel:
- # 		node=current.internalPointer()
- # 		self._refModel.beginResetModel()
- # 		if node.type in (2,4):
- # 			self._refModel.setRoot(node.model,True)
- # 			self._refModel._widget.setWindowTitle(f'properties of {str(node.model)}')
- # 		else:
- # 			self._refModel.setRoot([])
- # 			self._refModel._widget.setWindowTitle(f'properties')
- # 		self._refModel.endResetModel()
- # 		for i in range(0,self._refModel.rowCount(QModelIndex())):
- # 			self._refModel._widget.widget.setExpanded(self._refModel.index(i, 0, QModelIndex()),True)
- # def focusInEvent(self,event):
- # 	if event.gotFocus() and self._refModel:
- # 		for idx in self.selectedIndexes():
- # 			if idx.column()==0:
- # 				self.currentChanged(idx,idx)
- # 				return
- # 		self._refModel.beginResetModel()
- # 		self._refModel.setRoot([])
- # 		self._refModel._widget.setWindowTitle(f'properties')
- # 		self._refModel.endResetModel()
-
 	def _delete(self,indexes):
-		paths=[idx.internalPointer().__str__() for idx in indexes]
+		if self._refModel:
+			self._refModel.setRoot(None, None)
+		paths = [self.model().data(idx, Qt.AutoMATRole).__str__() for idx in indexes]
 		for path in paths:
-			self.model()._delete(path)
+			self.model().setData(QModelIndex(), path, Qt.DeleteRole)
 		return
 				
 	def keyPressEvent(self, event:PySide6.QtGui.QKeyEvent)->None:
@@ -1306,749 +1237,19 @@ class ModelView(QTreeView):
 			self._delete(self.selectionModel().selectedRows())
 		else:
 			super().keyPressEvent(event)
-	
-# class TreeDataModel(QAbstractItemModel):
-# 	enableNonExisting=False
-# 	def existing_changed(self,show,modelView):
-# 		self.beginResetModel()
-# 		self.TreeNode.showNonExisting=show
-# 		for e in self._root:
-# 			if hasattr(e,'_subnodes'):
-# 				del e._subnodes
-# 		#self.setRoot(autosar)
-# 		self.endResetModel()
-# 		for i in range(0,self.rowCount(QModelIndex())):
-# 			modelView.setExpanded(self.index(i, 0, QModelIndex()),True)
-#
-# 	def bswMode_changed(self,bswMode,modelView):
-# 		self.beginResetModel()
-# 		self.TreeNode.bswMode=bswMode
-# 		for e in self._root:
-# 			if hasattr(e,'_subnodes'):
-# 				del e._subnodes
-# 		#self.setRoot(autosar)
-# 		self.endResetModel()
-# 		for i in range(0,self.rowCount(QModelIndex())):
-# 			modelView.setExpanded(self.index(i, 0, QModelIndex()),True)
-# 	def showAttributes_changed(self,show,modelView):
-# 		self.beginResetModel()
-# 		self.TreeNode.showAttributes=show
-# 		for e in self._root:
-# 			if hasattr(e,'_subnodes'):
-# 				del e._subnodes
-# 		#self.setRoot(autosar)
-# 		self.endResetModel()
-# 		for i in range(0,self.rowCount(QModelIndex())):
-# 			modelView.setExpanded(self.index(i, 0, QModelIndex()),True)
-# 	def supportedDropActions(self):
-# 		return Qt.CopyAction | Qt.MoveAction
-# 	def mimeTypes(self):
-# 		return ["AutoMAT/row/list",]
-# 	def mimeData(self, indexes):
-# 		mimeData = QMimeData()
-# 		data='\n'.join((idx.internalPointer().model.__repr__() for idx in indexes if idx.column() == 0))
-# 		mimeData.setData("AutoMAT/row/list", QByteArray(data));
-# 		return mimeData;
-# 	def canDropMimeData(self, data, action, row, column, parent):
-# 		node=parent.internalPointer()
-# 		model=eval(data.data("AutoMAT/row/list").split('\n')[0])
-# 		if row>=0:
-# 			if node.element.sortable() and node.element.parent().definition.ref() is model.parent().definition.ref():
-# 				subnode=next((n for n in node._subnodes if n.model is model))
-# 				if subnode.row in (row-1,row):
-# 					return False
-# 				return True
-# 			if row < len(node.subnodes):
-# 				node=node.subnodes[row]
-# 			if node.type not in (1,2):
-# 				# can only select index if array type without name
-# 				return False
-# 		return model.binding().name()==node.element.name()
-# 	def dropMimeData(self, data, action, row, column, parent):
-# 		node=parent.internalPointer()
-# 		model=eval(data.data("AutoMAT/row/list").split('\n')[0])
-# 		if row>=0:
-# 			if node.element.sortable() and node.element.parent().definition.ref() is model.parent().definition.ref():
-# 				if node.element.parent() is model.parent():
-# 					destrow=row
-# 					if row > list(node.element).index(model):
-# 						row-=1
-# 					model.editor().move(model.parent(),row)
-# 					subnode=next((n for n in node._subnodes if n.model is model))
-# 					if subnode.row==destrow:
-# 						return False
-# 					self.beginMoveRows(parent,subnode.row,subnode.row,parent,destrow)
-# 					node._subnodes.remove(subnode)
-# 					node._subnodes.insert(row,subnode)
-# 					for idx,s in enumerate(node._subnodes):
-# 						s.row=idx
-# 					self.endMoveRows()
-# 					return True
-# 			if row < len(node.subnodes):
-# 				node=node.subnodes[row]
-# 			if node.type not in (1,2):
-# 				# can only select index if array type without name
-# 				return False
-# 		model=eval(data.data("AutoMAT/row/list").split('\n')[0])
-# 		if model.binding().name()!=node.element.name():
-# 			return False
-# 		if node.type==1:
-# 			setattr(node.model.editor(),node.element.name(),model)
-# 		elif node.type==2:
-# 			setattr(node.model().editor(),node.model.binding().name(),model)
-# 		else:
-# 			pass
-# 		return False
-# 	class TreeNode:
-# 		modelValues=False
-# 		modelContainers=True
-# 		type=0 # type 0: root element, type 1: non existing, type 2: single container, type 3: array container, type 4: named array container
-# 		isProperty=False
-# 		showNonExisting=True
-# 		showAttributes = False
-# 		bswMode=True
-# 		def __init__(self,parent,row,model):
-# 			self.parent=parent
-# 			self.row=row
-# 			self.model=model
-# 		@property
-# 		def subnodes(self):
-# 			if hasattr(self,'_subnodes'):
-# 				return self._subnodes
-# 			if self.type==3:
-# 				self._subnodes=[]
-# 				subtype=2
-# 				objs=self.element[:]
-# 				if len(objs)>0 and isinstance(objs[0],autosar_r4p0.Group.Identifiable):
-# 					subtype=4
-# 					if not isinstance(objs[0],autosar_r4p0.Group.EcucIndexableValue):
-# 						objs=sorted(objs,key=lambda e:e.shortName.val())
-# 				for obj in objs:
-# 					t=self.__class__(self,len(self._subnodes),obj)
-# 					t.type=subtype
-# 					t.element=self.element
-# 					t.isProperty=self.isProperty
-# 					self._subnodes.append(t)
-# 				if self.isProperty and self.showNonExisting:
-# 					t=self.__class__(self,len(self._subnodes),self.model)
-# 					t.type=1
-# 					t.element=self.element
-# 					t.isProperty=self.isProperty
-# 					self._subnodes.append(t)
-#
-# 			elif not isinstance(self.model,(support.complexbase.ContainerBase,support.complexbase.ValueTypeBase)):
-# 				self._subnodes=[]
-# 			else:
-# 				if self.isProperty:
-# 					self._subnodes=[]
-# 					return self._subnodes
-# 				if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
-# 					childs=self.model.ecucAggregations()
-# 					if hasattr(self.model,'shortName'):
-# 						childs.insert(0,self.model.shortName.binding())
-# 				else:
-# 					childs=self.model.aggregations()
-# 				self._subnodes=[]
-# 				for child in childs:
-# 					if child.isProperty() and not self.modelValues or not child.isProperty() and not self.modelContainers:
-# 						continue
-# 					if child.upperMultiplicity() == 1:
-# 						childobj=getattr(self.model, child.name())
-# 						if not childobj:
-# 							if not self.showNonExisting:
-# 								continue
-# 							# this is a single container non existing
-# 							t=self.__class__(self,len(self._subnodes),self.model)
-# 							t.type=1
-# 							t._subnodes=[]
-# 						else:
-# 							# this is a single container existing
-# 							t=self.__class__(self,len(self._subnodes),childobj)
-# 							t.type=2
-# 					else:
-# 						if not child and not self.showNonExisting: # check if empty list
-# 							continue
-# 						t=self.__class__(self,len(self._subnodes),self.model)
-# 						t.type=3
-# 					t.isProperty=child.isProperty()
-# 					t.element=child
-# 					self._subnodes.append(t)
-# 			return self._subnodes
-# 		def creatableChildren(self):
-# 			if self.type==3:
-# 				if self.isProperty and not self.modelValues or not self.isProperty and not self.modelContainers:
-# 					return []
-# 				if self.element.upperMultiplicity()<=len(self.element):
-# 					return []
-# 				desttype=self.element.desttype()
-# 				if isinstance(desttype,list):
-# 					ret=list(((e.__name__,None) for e in desttype))
-# 					ret.sort(key=lambda e:e[0])
-# 					return ret
-# 				else:
-# 					return [(self.element.name(),None),]
-# 			assert self.type!=1
-# 			ret=[]
-# 			if self.isProperty:
-# 				return ret
-# 			if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
-# 				aggregations=self.model.ecucAggregations()
-# 				if isinstance(self.model.definition.ref(),autosar_r4p0.Group.EcucChoiceContainerDef) and len(self.model.subContainer)>0:
-# 					return ()
-# 			else:
-# 				aggregations=self.model.aggregations()
-# 			for aggregation in aggregations:
-# 				if aggregation.isProperty() and not self.modelValues or not aggregation.isProperty() and not self.modelContainers:
-# 					continue
-# 				if aggregation.upperMultiplicity()<=len(aggregation):
-# 					continue
-# 				aggregation_destType=aggregation.desttype()
-# 				if isinstance(aggregation_destType,list):
-# 					ret.append((aggregation.name(),list((e.__name__ for e in aggregation_destType))))
-# 				else:
-# 					ret.append((aggregation.name(),None))
-#
-# 			ret.sort(key=lambda e:e[0])
-# 			return ret
-# 			return ret
-# 		def createnode(self,parentidx,name,groupname,treemodel):
-# 			if self.type==3:
-# 				# this is the group node
-# 				group=self
-# 				desttype=group.element.desttype()
-# 			else:
-# 				group=next((child for child in self.subnodes if child.element.name()==groupname),None)
-# 				if group==None:
-# 					if self.bswMode and isinstance(self.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.model.definition.ref()!=None:
-# 						aggregations=self.model.ecucAggregations()
-# 					else:
-# 						aggregations=self.model.aggregations()
-# 					aggregation=next(iter(aggregation for aggregation in aggregations if aggregation.name()==groupname))
-# 					if aggregation.upperMultiplicity()>1:
-# 						group=self.__class__(self,0,self.model)
-# 						group.type=3
-# 					else:
-# 						model=getattr(self.model.editor(),groupname).model()
-# 						group=self.__class__(self,0,model)
-# 						group.type=2
-# 						if hasattr(model,'shortName'):
-# 							model.editor().shortName=groupname
-# 					group.element=aggregation
-# 					group.subnodes
-# 					pos=next((i for i,child in enumerate(self.subnodes) if groupname.lower() < child.element.name().lower()),len(self.subnodes))
-# 					self.subnodes.insert(pos,group)
-# 					for i,child in enumerate(self.subnodes[pos:],pos):
-# 						child.row=i
-# 					parentidx.model().rowsInserted.emit(parentidx, pos, pos)
-# 				group.subnodes
-# 				parentidx=parentidx.model().index(group.row,0,parentidx)
-# 				desttype=group.element.desttype()
-# 			if group.type==3:
-# 				if isinstance(desttype,list):
-# 					if name is None:
-# 						name=desttype[0].__name__
-# 					newItem=getattr(getattr(group.model.editor(),groupname),name).append()
-# 				else:
-# 					if name is None:
-# 						name=groupname
-# 					newItem=getattr(group.model.editor(),groupname).append()
-# 				newNode=group.__class__(group,0,newItem.model())
-# 				if hasattr(newItem,'shortName'):
-# 					pos=next((i for i,child in enumerate(group.subnodes) if newItem.shortName.val().lower() < child.model.shortName.val().lower()),len(group.subnodes))
-# 					newNode.type=4
-# 				else:
-# 					pos=len(group.element)-1
-# 					newNode.type=2
-# 				newNode.element=group.element
-# 				group.subnodes.insert(pos,newNode)
-# 				for i,child in enumerate(group.subnodes[pos:],pos):
-# 					child.row=i
-# 				parentidx.model().rowsInserted.emit(parentidx, pos, pos)
-# 				parentidx=parentidx.model().index(pos, 0, parentidx)
-# 			treemodel.scrollTo(parentidx)
-# 			treemodel.setCurrentIndex(parentidx)
-#
-# 	def __init__(self,root=None):
-# 		super().__init__()
-# 		self.setRoot(root)
-#
-# 	def setRoot(self,root,hideroot=False):
-# 		if not root:
-# 			self._root=[]
-# 		elif hideroot:
-# 			self._root=self.TreeNode(None,0,root).subnodes
-# 		else:
-# 			self._root=[self.TreeNode(None,0,root),]
-#
-# 	def index(self, row, column , parent):
-# 		node=parent.internalPointer()
-# 		if node is None:
-# 			node=self._root[row]
-# 		else:
-# 			try:
-# 				node=node.subnodes[row]
-# 			except:
-# 				return QModelIndex()
-# 		return self.createIndex(row, column, node)
-# 	def parent(self,child):
-# 		node=child.internalPointer()
-# 		if node.parent is None:
-# 			return QModelIndex()
-# 		return self.createIndex(node.parent.row, 0, node.parent)
-# 	def rowCount(self,parent):
-# 		node=parent.internalPointer()
-# 		if node is None:
-# 			return len(self._root)
-# 		return len(node.subnodes)
-# 	def hasChildren(self, parent):
-# 		node=parent.internalPointer()
-# 		if node is None:
-# 			return len(self._root)
-# 		if len(node.subnodes)>0 or node.type==3:
-# 			return True
-# 		return False
-# 	def columnCount(self,parent):
-# 		return 4
-# 	def headerData(self,section, orientation,role):
-# 		if role!=Qt.DisplayRole:
-# 			return None
-# 		if orientation!=Qt.Horizontal:
-# 			return None
-# 		if section==0:
-# 			return 'Model element'
-# 		if section==1:
-# 			return 'value'
-# 		if section==2:
-# 			return 'type'
-# 		if section==3:
-# 			return 'file'
-#
-# 	def flags(self,index):
-# 		node=index.internalPointer()
-# 		if not node:
-# 			return Qt.NoItemFlags
-# 		ret=Qt.ItemIsSelectable
-# 		if not (node.type==1 and not self.enableNonExisting):# or node.type==3 and len(node.subnodes)==0):
-# 			ret |= Qt.ItemIsEnabled
-# 		if index.column()==1:
-# 			if node.type!=0 and node.isProperty and not (node.model.editor().readonly() if not isinstance(node.model,support.complexbase.DefaultValueType) else node.model.parent().editor().readonly()):
-# 				ret |= Qt.ItemIsEditable
-# 		if node.type in (2,4):
-# 			ret |= Qt.ItemIsDragEnabled
-# 		elif node.type != 2 or node.element.upperMultiplicity() > 1:
-# 			ret |= Qt.ItemIsDropEnabled
-# 		return ret
-# 	def data(self,index, role):
-# 		node=index.internalPointer()
-# 		if role==Qt.FontRole:
-# 			if index.column() == 0:
-# 				font=QFont()
-# 				if node.type==3:
-# 					pass
-# 					#font.setItalic(True)
-# 				if node.type in (1,2) and node.isProperty:
-# 					pass
-# 					#font.setBold(True)
-# 				return font
-# 			if index.column()==1 and isinstance(node.model,support.complexbase.DefaultValueType):
-# 				font=QFont()
-# 				font.setItalic(True)
-# 				font.setWeight(QFont.Weight.Thin)
-# 				return font
-# 		if role in (Qt.WhatsThisRole,Qt.ToolTipRole) and node.type!=0:
-# 			ret=None
-# 			if isinstance(node.model,(autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)) and self.TreeNode.bswMode:
-# 				try:
-# 					ret=node.element.__doc__
-# 				except:
-# 					ret=None
-# 			if index.column() == 0:
-# 				ret=node.element.__doc__
-# 			if index.column() in (1,2):
-# 				if node.type in (0,2,4):
-# 					ret=type(node.model).__doc__
-# 				elif node.type==1:
-# 					ret=node.element.desttype().__doc__
-# 				else:
-# 					ret=node.element.__doc__
-# 			try:
-# 				if node.type in (1,3):
-# 					node.element.validate()
-# 				else:
-# 					node.model.validate()
-# 			except AssertionError as e:
-# 				if ret is None:
-# 					return 'Error: '+str(e)
-# 				else:
-# 					return ret+'\n\nError: '+str(e)
-# 			return ret
-# 		#if role==Qt.ForegroundRole:
-# 		#	if index.column() == 0:
-# 		#		if node.type==1 or node.type==3 and len(node.subnodes)==0:
-# 		#			return app.palette().color(QPalette.Disabled, QPalette.Text)
-# 		if role==Qt.DecorationRole:
-# 			if index.column()==0:
-# 				try:
-# 					if node.type in (1,3):
-# 						node.element.validate()
-# 					elif node.type in (2,4):
-# 						node.model.validate()
-# 				except AssertionError as e:
-# 					return ErrorIcon
-# 				if (node.model.editor().readonly() if not isinstance(node.model,support.complexbase.DefaultValueType) else node.model.parent().editor().readonly()):
-# 					return PadLockIcon
-# 			return None
-# 		if role!=Qt.DisplayRole:
-# 			return None
-# 		if index.column() == 0:
-# 			#if hasattr(e,'shortName'):
-# 			#	return f'{e.shortName}'
-# 			if node.type==0:
-# 				return 'autosar'
-# 			elif node.type==4:
-# 				return node.model.shortName.val()
-# 			elif node.type in (1,2):
-# 				return node.element.name()
-# 			elif node.type==3:
-# 				name=node.element.name()
-# 				return name+('s[' if name[-1]!='s' else 'es[')+str(sum(1 for e in node.subnodes if e.type!=1))+']'
-# 		if index.column() == 1:
-# 			if node.isProperty:
-# 				if node.type==2:
-# 					obj=node.model
-# 					if isinstance(obj,support.complexbase.DefaultValueType):
-# 						return '<DEFAULT> '+str(obj.val())
-# 					return str(obj.val())
-# 				elif node.type==1:
-# 					return '-'
-# 			return None
-# 		if index.column()==2:
-# 			if node.type in (0,2,4):
-# 				return type(node.model).__name__
-# 			elif node.type==1:
-# 				return str(node.element.desttype())
-# 			return None
-# 		if node.type in (0,2,4):
-# 			try:
-# 				return str(node.model.file())
-# 			except:
-# 				return None
-# 		return None
-#	def removeRows(self,row,count,parent):
-#		node=parent.internalPointer()
-#		if row < 0 or len(node.subnodes) < row+count:
-#			return False
-#		for i in range(count):
-#			node._subnodes.pop(row)
-#			node.model.editor().delete()
-#		for i,child in enumerate(node._subnodes[row:],row):
-#			child.row=i
-#		return True
-# class PropertyDataModel(TreeDataModel):
-# 	class TreeNode(TreeDataModel.TreeNode):
-# 		modelValues=True
-# 		modelContainers=False
-# 		showNonExisting=True
-#
-# class Delegate(QStyledItemDelegate):
-# 	def activatedCalled(self,index,editor):
-# 		#self.parent().setCurrentIndex(index)
-# 		self.commitData.emit(editor)
-# 		self.closeEditor.emit(editor)
-# 	def destroyEditor(self,editor, index):
-# 		node=index.internalPointer()
-# 	def createEditor(self, parent, option, index):
-# 		node=index.internalPointer()
-# 		if hasattr(node.element,'values'):
-# 			ret=QComboBox(parent)
-# 			vals=node.element.values()
-# 			if len(vals)==0:
-# 				return None
-# 			ret.addItems(sorted((str(val) for val in vals)))
-# 			ret.activated.connect(lambda i: self.activatedCalled(i,ret))
-# 		else:
-# 			ret=QLineEdit(parent)
-# 			if hasattr(node.element,'regex'):
-# 				rx=QRegularExpression(node.element.regex())
-# 				validator=QRegularExpressionValidator(rx,parent)
-# 				ret.setValidator(validator)
-# 			elif hasattr(node.element,'valuetype'):
-# 				valuetype=node.element.valuetype()
-# 				if valuetype==float:
-# 					lo=QLocale(QLocale.C)
-# 					lo.setNumberOptions(QLocale.RejectGroupSeparator)
-# 					validator=QDoubleValidator(ret)# todo: min max
-# 					validator.setLocale(lo)
-# 					ret.setValidator(validator)
-# 				elif valuetype==int:
-# 					validator=QIntValidator(ret) # todo: min max
-# 					ret.setValidator(validator)
-# 		return ret
-# 	def setEditorData(self, editor, index):
-# 		node=index.internalPointer()
-# 		val=None
-# 		if node.type==1:
-# 			# non existent
-# 			if hasattr(node.element,'defaultValue'):
-# 				val=node.element.defaultValue()
-# 		else:
-# 			val=node.model.val()
-# 		if val != None:
-# 			if hasattr(editor,'setCurrentText'):
-# 				editor.setCurrentText(str(val))
-# 			else:
-# 				editor.setText(str(val))
-# 		if isinstance(editor,QComboBox):
-# 			editor.showPopup()
-# 	def setModelData(self, editor, model, index):
-# 		node=index.internalPointer()
-# 		if hasattr(editor,'currentText'):
-# 			val=editor.currentText()
-# 		else:
-# 			val=editor.text()
-# 			if hasattr(node.element,'valuetype'):
-# 				valuetype=node.element.valuetype()
-# 				if valuetype is int:
-# 					val=int(val,0)
-# 				else:
-# 					val=valuetype(val)
-# 		if node.type==1:
-# 			if node.element.upperMultiplicity()==1:
-# 				setattr(node.model.editor(),node.element.name(),val)
-# 				node.model=getattr(node.model,node.element.name())
-# 			else:
-# 				row=len(node.parent.subnodes)
-# 				t=node.__class__(node.parent,row,node.model)
-# 				t.type=node.type
-# 				t.element=node.element
-# 				t.isProperty=node.isProperty
-# 				node.model=getattr(node.model.editor(),node.element.name()).append(val).model()
-# 				model.beginInsertRows(index.parent(),row,row)
-# 				node.parent.subnodes.append(t)
-# 				model.endInsertRows()
-# 			node.type=2
-# 		else:
-# 			editor=node.model.editor()
-# 			try:
-# 				editor.set(val)
-# 			except AssertionError as e:
-# 				print("error when trying to set value to model: " + str(e))
-# 				pass
-# 			else:
-# 				node.model=editor.model()
-# 		#from enum import Enum
-# 		#if issubclass(node.model.valuetype(),Enum):
-# 		#	val=getattr(node.model.valuetype(),editor.currentText())
-# 		#elif hasattr(editor,'currentText'):
-# 		#	val=node.model.valuetype()(editor.currentText())
-# 		#else:
-# 		#	val=node.model.valuetype()(editor.text())
-# 		#node.model.editor().set(val)
-# 	def updateEditorGeometry(self, editor, option, index):
-# 		editor.setGeometry(option.rect)
-#
-# class ModelTree(QTreeView):
-#
-# 	class SelectionModel(QItemSelectionModel):
-# 		def select(self, indexes, command):
-# 			if 0==(QItemSelectionModel.Select & command):
-# 				return QItemSelectionModel.select(self,indexes, command)
-# 			if not isinstance(indexes, QItemSelection):
-# 				idxs=(indexes,)
-# 			else:
-# 				idxs=indexes.indexes()
-# 			rows=self.selectedRows()
-# 			if rows and 0==(command & QItemSelectionModel.Clear):
-# 				try:
-# 					refnode=rows[0].internalPointer()
-# 					command=QItemSelectionModel.Select | QItemSelectionModel.Rows
-# 				except:
-# 					return
-# 			else:
-# 				try:
-# 					refnode=idxs[0].internalPointer()
-# 					command=QItemSelectionModel.ClearAndSelect | QItemSelectionModel.Rows
-# 				except:
-# 					QItemSelectionModel.select(self,indexes, command)
-# 					return
-# 			for idx in idxs:
-# 				if idx in rows:
-# 					continue
-# 				node=idx.internalPointer()
-# 				if not node:
-# 					continue
-# 				if node.type == refnode.type and (node.type==0 or node.element.name() == refnode.element.name()):
-# 					QItemSelectionModel.select(self,QItemSelection(idx,idx), command)
-# 					command=QItemSelectionModel.Select | QItemSelectionModel.Rows
-# 	_refModel=None
-#
-# 	def onExpanded(self,index):
-# 		node=index.internalPointer()
-# 		if node.type!=3:
-# 			for i in range(0,self.datamodel.rowCount(index)):
-# 				idx=self.datamodel.index(i, 0, index)
-# 				if idx.internalPointer().type==3:
-# 					self.setExpanded(idx,True)
-# 		pass
-# 	def __init__(self,dataModel):
-# 		super().__init__()
-# 		self.datamodel=dataModel
-# 		self.setModel(self.datamodel)
-# 		self.delegate=Delegate()
-# 		self.setItemDelegate(self.delegate)
-# 		self.setEditTriggers(QTreeView.EditTrigger.DoubleClicked | QTreeView.EditTrigger.SelectedClicked | QTreeView.EditTrigger.AnyKeyPressed)
-# 		self.doubleClicked.connect(self.isDoubleClicked)
-# 		self.expanded.connect(self.onExpanded)
-# 		self._selectionModel=self.SelectionModel(dataModel)
-# 		self.setSelectionMode(QAbstractItemView.ExtendedSelection)
-# 		self.setSelectionBehavior(QAbstractItemView.SelectRows)
-# 		self.setSelectionModel(self._selectionModel)
-# 		# drag drop
-# 		self.setDragEnabled(True);
-# 		self.setAcceptDrops(True);
-# 		self.setDropIndicatorShown(True);
-#
-# 	def isDoubleClicked(self,idx):
-# 		node=idx.internalPointer()
-# 		if idx.column()!=0 or node.type!=1 or node.isProperty:
-# 			return
-# 		newcont=getattr(node.model.editor(),node.element.name())
-# 		node.type=2
-# 		node.model=newcont.model()
-# 		self.update(idx)
-# 		self.setCurrentIndex(idx)
-#
-# 	def focusInEvent(self,event):
-# 		if event.gotFocus() and self._refModel:
-# 			for idx in self.selectedIndexes():
-# 				if idx.column()==0:
-# 					self.currentChanged(idx,idx)
-# 					return
-# 			self._refModel.beginResetModel()
-# 			self._refModel.setRoot([])
-# 			self._refModel._widget.setWindowTitle(f'properties')
-# 			self._refModel.endResetModel()
-#
-#
-# 	def _delete(self,indexes):
-# 		sorted=defaultdict(list)
-# 		for idx in indexes:
-# 			sorted[idx.parent().internalPointer().model.__str__()].append(idx)
-# 		deleted=[]
-# 		for parentpath,idxlist in sorted.items():
-# 			for d in deleted:
-# 				if parentpath.startswith(d):
-# 					# already deleted
-# 					break
-# 			else:
-# 				idxlist.sort(key=lambda e:e.row(),reverse=True)
-# 				for idx in idxlist:
-# 					node=idx.internalPointer()
-# 					deleted.append(node.model.__str__())
-# 					if node.type==3:
-# 						rows=len(node.subnodes)
-# 						if rows:
-# 							delattr(node.model.editor(),node.element.name())
-# 							self.datamodel.beginRemoveRows(idx, 0, rows-1)
-# 							node._subnodes=[]
-# 							self.datamodel.endRemoveRows()
-# 							self.update(idx)
-# 					elif node.type in (0,2,4):
-# 						if self._refModel:
-# 							self._refModel.beginResetModel()
-# 							self._refModel.setRoot([])
-# 							self._refModel._widget.setWindowTitle(f'properties')
-# 							self._refModel.endResetModel()
-# 						parentidx=idx.parent()
-# 						if node.type==2 and node.showNonExisting and node.element.upperMultiplicity()==1:
-# 							node.type=1
-# 							parent=node.model.parent()
-# 							node.model.editor().delete()
-# 							node.model=parent
-# 							rows=self.datamodel.rowCount(idx)
-# 							if rows:
-# 								self.datamodel.beginRemoveRows(idx, 0, rows-1)
-# 								node._subnodes=[]
-# 								self.datamodel.endRemoveRows()
-# 							self.update(idx)
-# 							self.clearSelection()
-# 						else:
-# 							self.datamodel.beginRemoveRows(parentidx, node.row, node.row)
-# 							node.model.editor().delete()
-# 							node.parent._subnodes.pop(node.row)
-# 							for i,child in enumerate(node.parent._subnodes[node.row:],node.row):
-# 								child.row=i
-# 							self.datamodel.endRemoveRows()
-#
-# 	def keyPressEvent(self, event:PySide6.QtGui.QKeyEvent)->None:
-# 		if event.key()==Qt.Key_Delete:
-# 			self._delete(self.selectionModel().selectedRows())
-# 		else:
-# 			QTreeView.keyPressEvent(self, event)
-# 	def contextMenuEvent(self, event):
-# 		idx=self.indexAt(event.pos())
-# 		if idx.column()!=0:
-# 			return
-# 		node=idx.internalPointer()
-# 		if node.model.editor().readonly():
-# 			return
-# 		menu=QMenu(self)
-# 		selectedrows=self.selectionModel().selectedRows()
-# 		if len(selectedrows) == 1:
-# 			if node.type==1:
-# 				menu.addAction('add').triggered.connect(lambda :self.isDoubleClicked(idx))
-# 			else:
-# 				creatableChildren=node.creatableChildren()
-# 				if len(creatableChildren)>0:
-# 					addmenu=menu.addMenu('add')
-# 					#addmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
-# 					def create_lambda(idx,name,groupname=None):
-# 						return lambda : node.createnode(idx,name,groupname,self)# add(t.__name__)
-# 					char=None
-# 					submenu=addmenu
-# 					for child,subtypes in creatableChildren:
-# 						if len(creatableChildren) > 50 and child[0].upper()!=char:
-# 							char=child[0].upper()
-# 							submenu=addmenu.addMenu(char)
-# 						if node.type==3:
-# 							submenu.addAction(child).triggered.connect(create_lambda(idx,child,node.element.name()))
-# 						elif subtypes==None:
-# 							submenu.addAction(child).triggered.connect(create_lambda(idx,None,child))
-# 						else:
-# 							groupmenu=submenu.addMenu(child)
-# 							#groupmenu.setStyleSheet("QMenu { menu-scrollable: 1; }")
-# 							if len(subtypes) < 50:
-# 								for name in subtypes:
-# 									groupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
-# 							else:
-# 								character=None
-# 								for name in subtypes:
-# 									if name[0].upper()!=character:
-# 										character=name[0].upper()
-# 										chargroupmenu=groupmenu.addMenu(character)
-# 									chargroupmenu.addAction(name).triggered.connect(create_lambda(idx,name,child))
-# 		if len(selectedrows) > 1 or node.type in (2,4) or (node.type==3 and len(node.subnodes)>0):
-# 			menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
-# 		menu.exec_(event.globalPos())
-#
-# 	def currentChanged(self, current, previous):
-# 		if self._refModel:
-# 			node=current.internalPointer()
-# 			self._refModel.beginResetModel()
-# 			if node.type in (2,4):
-# 				self._refModel.setRoot(node.model,True)
-# 				self._refModel._widget.setWindowTitle(f'properties of {str(node.model)}')
-# 			else:
-# 				self._refModel.setRoot([])
-# 				self._refModel._widget.setWindowTitle(f'properties')
-# 			self._refModel.endResetModel()
-# 			for i in range(0,self._refModel.rowCount(QModelIndex())):
-# 				self._refModel._widget.widget.setExpanded(self._refModel.index(i, 0, QModelIndex()),True)
-		#e=current.internalPointer()
-		#self._parent._propertywindow._itemmodel.beginResetModel()
-		#self._parent._propertywindow._itemmodel._base=e
-		#self._parent._propertywindow._itemmodel.endResetModel()
 
+	def currentChanged(self, current, previous):
+		if self._refModel:
+			self._refModel.setRoot(self.model().sourceModel(), self.model().mapToSource(current))
+		return QTreeView.currentChanged(self, current, previous)
+
+	def focusInEvent(self, event):
+		if event.gotFocus() and self._refModel:
+			for idx in self.selectedIndexes():
+				if idx.column() == 0:
+					self.currentChanged(idx, idx)
+					return
+	
 class DockWidget(QDockWidget):
 	def __init__(self, name, widget):
 		super().__init__(name)
@@ -2056,6 +1257,7 @@ class DockWidget(QDockWidget):
 		self.widget=widget
 		self.setWidget(widget)
 		self.setAllowedAreas(Qt.AllDockWidgetAreas)
+		self.topLevelChanged.connect(lambda e:print(e))
 
 	def closeEvent(self, *args, **kwargs):
 		self.widget.close()
@@ -2092,13 +1294,24 @@ class MainWindow(QMainWindow):
 		toolbar.addAction(action_showNonExisting)
 		self.action_showNonExisting=action_showNonExisting
 
-		action_bswMode = QAction("BSW Mode", toolbar)
-		action_bswMode.setCheckable(True)
-		action_bswMode.setChecked(settings.value('BSW Mode',True,bool))
-		#action_bswMode.triggered.connect(self.existing_changed)
-		toolbar.addAction(action_bswMode)
-		self.action_bswMode=action_bswMode
+		action_properties = QAction("show properties", toolbar)
+		action_properties.setCheckable(True)
+		action_properties.setChecked(settings.value('show properties', True, bool))
+		toolbar.addAction(action_properties)
+		self.action_properties = action_properties
+
+  # action_bswMode = QAction("BSW Mode", toolbar)
+  # action_bswMode.setCheckable(True)
+  # action_bswMode.setChecked(settings.value('BSW Mode',True,bool))
+  # #action_bswMode.triggered.connect(self.existing_changed)
+  # toolbar.addAction(action_bswMode)
+  # self.action_bswMode=action_bswMode
 		
+		fileselector = QComboBox(toolbar)
+		fileselector.addItems([''])
+		fileselector.addItems(autosar.file())
+		toolbar.addWidget(fileselector)
+
 		# action_showAttributes = QAction("show attributes", toolbar)
 		# action_showAttributes.setCheckable(True)
 		# action_showAttributes.setChecked(settings.value('show attributes',True,bool))
@@ -2117,108 +1330,84 @@ class MainWindow(QMainWindow):
 			settings = QSettings()
 			settings.beginGroup('MainWindow')
 			settings.beginGroup('AutoSAR Merged Model view')
-			view = ModelView(self, model, settings)
-			view.setItemDelegate(Ddelegate(view))
-			self.newmergedModelView = DockWidget('AutoSAR Merged Model view', view)
-			self.addDockWidget(Qt.TopDockWidgetArea, self.newmergedModelView)
+
+			class MyQSortFilterProxyModel(QSortFilterProxyModel):
+
+				def filterAcceptsRow(self, source_row:int, source_parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> bool:
+					if not action_showNonExisting.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 0, source_parent), Qt.ForegroundRole) is not None:
+						return False
+					if not action_properties.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 1, source_parent), Qt.DisplayRole) is not None:
+						return False
+					return not fileselector.currentText() or fileselector.currentText() in self.sourceModel().data(self.sourceModel().index(source_row, 3, source_parent), Qt.DisplayRole)
+
+			filterModel = MyQSortFilterProxyModel()
+			filterModel.setSourceModel(model)
+			action_showNonExisting.changed.connect(lambda: filterModel.invalidateFilter())
+			action_properties.changed.connect(lambda: filterModel.invalidateFilter())
+			fileselector.currentTextChanged.connect(lambda: filterModel.invalidateFilter())
+			# filterModel.filterAcceptsRow = lambda source_row, source_parent: filterModel.data(filterModel.index(source_row, 0, source_parent), Qt.ForegroundRole) is not None
+			self._mergedview = ModelView(self, filterModel, settings)
+			# view.setSortingEnabled(True)
+			self.mergedModelView = DockWidget('AutoSAR Merged Model view', self._mergedview)
+			self.addDockWidget(Qt.TopDockWidgetArea, self.mergedModelView)
+
 		addmerged()
 
-		def addproxy():
+		def addBasMAT():
 			settings = QSettings()
 			settings.beginGroup('MainWindow')
 			settings.beginGroup('BasMAT Merged Model view')
 			view = ModelView(self, ProxyModel(model), settings)
-			view.setItemDelegate(Ddelegate(view))
 			self.proxyModelView = DockWidget('BasMAT Merged Model view', view)
 			self.addDockWidget(Qt.TopDockWidgetArea, self.proxyModelView)
-		addproxy()
-		
-		# datamodel=TreeDataModel(autosar)
-		# self.mergedModelView=DockWidget('Merged Model view',ModelTree(datamodel))
-		# self.mergedModelView.widget.hideColumn(1)
-		# self.addDockWidget(Qt.TopDockWidgetArea, self.mergedModelView)
-		
-		# datamodel=PropertyDataModel()
-		# datamodel.enableNonExisting=True
-		# self.propertywindow=DockWidget('properties',ModelTree(datamodel))
-		# self.addDockWidget(Qt.BottomDockWidgetArea, self.propertywindow)
 
-		# basmatmodel=TreeDataModel()
-		# basmatmodel._root=sorted(list(TreeDataModel.TreeNode(None,idx,e) for idx,e in enumerate(autosar_r4p0.EcucModuleConfigurationValues.instances())), key=lambda e:e.model.shortName.val())
-		# for e in basmatmodel._root:
-		# 	e.type=4
-		# 	e.isProperty=False
-		# 	e.element=e.model.binding()
-		# self.bswModelView=DockWidget('BasMAT BSW Configuration view',ModelTree(basmatmodel))
-		# self.bswModelView.widget.hideColumn(1)
-		# self.addDockWidget(Qt.TopDockWidgetArea, self.bswModelView)
-		
-		# self.mergedModelView.widget._refModel=datamodel
-		# self.bswModelView.widget._refModel=datamodel
-		# datamodel._widget=self.propertywindow
+		addBasMAT()
 
-  # settings.beginGroup('Merged Model view')
-  # self.mergedModelView.widget.setColumnWidth(0,settings.value('column0 width',250,int))
-  # self.mergedModelView.widget.setColumnWidth(1,settings.value('column1 width',250,int))
-  # self.mergedModelView.widget.setColumnWidth(2,settings.value('column2 width',250,int))
-  # settings.endGroup()
-  # settings.beginGroup('BasMAT Model view')
-  # self.bswModelView.widget.setColumnWidth(0,settings.value('column0 width',250,int))
-  # self.bswModelView.widget.setColumnWidth(1,settings.value('column1 width',250,int))
-  # self.bswModelView.widget.setColumnWidth(2,settings.value('column2 width',250,int))
-  # settings.endGroup()
-  # settings.beginGroup('properties')
-  # self.propertywindow.widget.setColumnWidth(0,settings.value('column0 width',250,int))
-  # self.propertywindow.widget.setColumnWidth(1,settings.value('column1 width',250,int))
-  # self.propertywindow.widget.setColumnWidth(2,settings.value('column2 width',250,int))
-  # settings.endGroup()
-  #
-  # self.restoreGeometry(settings.value("geometry",self.saveGeometry()))
-  # self.restoreState(settings.value("windowState",self.saveState()))
-  #
-  # settings.endGroup()
-  # action_showNonExisting.triggered.connect(lambda:self.mergedModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked(),self.mergedModelView.widget))
-  # self.mergedModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked(),self.mergedModelView.widget)
-  # action_showNonExisting.triggered.connect(lambda:self.bswModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked(),self.bswModelView.widget))
-  # self.bswModelView.widget.datamodel.existing_changed(self.action_showNonExisting.isChecked(),self.bswModelView.widget)
-  # action_bswMode.triggered.connect(lambda:self.mergedModelView.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked(),self.mergedModelView.widget))
-  # self.mergedModelView.widget.datamodel.bswMode_changed(self.action_bswMode.isChecked(),self.mergedModelView.widget)
-		# action_showAttributes.triggered.connect(lambda:self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.mergedModelView.widget))
-		# self.mergedModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.mergedModelView.widget)
-		# action_showAttributes.triggered.connect(lambda:self.bswModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.bswModelView.widget))
-		# self.bswModelView.widget.datamodel.showAttributes_changed(self.action_showAttributes.isChecked(),self.bswModelView.widget)
-		#self.existing_changed()
+		def addProperty():
+
+			class PropertyFilterProxyModel(QSortFilterProxyModel):
+				_sourceRoot = QModelIndex()
+				def filterAcceptsRow(self, source_row:int, source_parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> bool:
+					return self.sourceModel().data(self.sourceModel().index(source_row, 1, source_parent), Qt.DisplayRole) is not None
+
+				def mapFromSource(self, sourceIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.QModelIndex:
+					if sourceIndex == self._sourceRoot:
+					 	return QModelIndex()
+					return QSortFilterProxyModel.mapFromSource(self, sourceIndex)
+
+				def mapToSource(self, proxyIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.QModelIndex:
+					if not proxyIndex.isValid():
+					 	return self._sourceRoot
+					return QSortFilterProxyModel.mapToSource(self, proxyIndex)
+
+				def data(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], role:int=...) -> Any:
+					if role == Qt.ForegroundRole:
+						return None
+					return QSortFilterProxyModel.data(self, index, role=role)
+
+				def setRoot(self, model, index):
+					self.beginResetModel()
+					self._sourceRoot = index
+					self.setSourceModel(model)
+					# self.sourceModelChanged.emit()
+					self.endResetModel()
+
+			settings = QSettings()
+			settings.beginGroup('MainWindow')
+			settings.beginGroup('Property view')
+			self.propertyModel = PropertyFilterProxyModel(self)
+			view = ModelView(self, self.propertyModel, settings)
+			self.proxyModelView = DockWidget('Property view', view)
+			self.addDockWidget(Qt.BottomDockWidgetArea, self.proxyModelView)
+			self._mergedview._refModel = self.propertyModel
+
+		addProperty()
 				
 	def closeEvent(self, *args, **kwargs):
 		settings=QSettings()
 		settings.beginGroup('MainWindow')
 		settings.setValue('size',self.size())
 		settings.setValue('position',self.pos())
-  # settings.setValue('show non-existing',self.action_showNonExisting.isChecked())
-  # settings.setValue('BSW Mode',self.action_bswMode.isChecked())
-		# settings.setValue('show attributes',self.action_showAttributes.isChecked())
-
-  # settings.beginGroup('Merged Model view')
-  # settings.setValue('size',self.mergedModelView.size())
-  # settings.setValue('position',self.mergedModelView.pos())
-  # settings.setValue('column0 width',self.mergedModelView.widget.columnWidth(0))
-  # settings.setValue('column1 width',self.mergedModelView.widget.columnWidth(1))
-  # settings.setValue('column2 width',self.mergedModelView.widget.columnWidth(2))
-  # settings.endGroup()
-  # settings.beginGroup('BasMAT Model view')
-  # settings.setValue('size',self.bswModelView.size())
-  # settings.setValue('position',self.bswModelView.pos())
-  # settings.setValue('column0 width',self.bswModelView.widget.columnWidth(0))
-  # settings.setValue('column1 width',self.bswModelView.widget.columnWidth(1))
-  # settings.setValue('column2 width',self.bswModelView.widget.columnWidth(2))
-  # settings.endGroup()
-  # settings.beginGroup('properties')
-  # settings.setValue('size',self.propertywindow.size())
-  # settings.setValue('position',self.propertywindow.pos())
-  # settings.setValue('column0 width',self.propertywindow.widget.columnWidth(0))
-  # settings.setValue('column1 width',self.propertywindow.widget.columnWidth(1))
-  # settings.setValue('column2 width',self.propertywindow.widget.columnWidth(2))
-  # settings.endGroup()
 		settings.setValue("geometry",self.saveGeometry())
 		settings.setValue("windowState",self.saveState())
 		settings.endGroup()
