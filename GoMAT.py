@@ -161,14 +161,17 @@ class Model(QAbstractItemModel):
 			if index.column() == 0:
 				#if hasattr(e,'shortName'):
 				#	return f'{e.shortName}'
-				if isinstance(automat, autosar_r4p0.Group.Referrable):
-					return automat.shortName.val()
-				elif isinstance(automat,ContainerBase):
+				if isinstance(automat, ContainerBase):
+					binding = automat.binding()
+					if binding.sortable():
+						return f'{binding.name()}[{automat._modelrow}]'
+					if isinstance(automat, autosar_r4p0.Group.Referrable):
+						return automat.shortName.val()
 					return automat.binding().name()
 				else:
 					name=automat.name()
 					if automat.upperMultiplicity()>1:
-						return name+('s[' if name[-1]!='s' else 'es[')+str(len(automat))+']'
+						return name + ('s{' if name[-1] != 's' else 'es{') + str(len(automat)) + '}'
 					elif automat and isinstance(automat[0],autosar_r4p0.Group.Referrable):
 						name = automat[0].shortName.val()
 					return name
@@ -859,7 +862,7 @@ class ProxyModel(QAbstractProxyModel):
 					if index.column() == 0:
 						name=automat.name()
 						if automat.upperMultiplicity()>1:
-							return name+('s[' if name[-1]!='s' else 'es[')+str(len(automat))+']'
+							return name + ('s{' if name[-1] != 's' else 'es{') + str(len(automat)) + '}'
 						else:
 							return name
 					if index.column() == 1:
@@ -923,9 +926,12 @@ class ProxyModel(QAbstractProxyModel):
 				return None
 			elif role == Qt.DisplayRole:
 				if index.column() == 0:
+					binding = automat.ecucBinding()
+					if binding.sortable():
+						return f'{binding.name()}[{automat._proxyrow}]'
 					if isinstance(automat,autosar_r4p0.Group.Referrable) and automat.ecucBinding().upperMultiplicity()>1:
 						return automat.shortName.val()
-					return automat.ecucBinding().name()
+					return binding.name()
 				if index.column() == 1:
 					if isinstance(automat, support.complexbase.ValueTypeBase):
 						return str(automat.val())
@@ -1226,7 +1232,7 @@ class ModelView(QTreeView):
 
 	def _delete(self,indexes):
 		if self._refModel:
-			self._refModel.setRoot(None, None)
+			self._refModel.setRoot(None, QModelIndex())
 		paths = [self.model().data(idx, Qt.AutoMATRole).__str__() for idx in indexes]
 		for path in paths:
 			self.model().setData(QModelIndex(), path, Qt.DeleteRole)
