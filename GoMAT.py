@@ -1048,6 +1048,7 @@ class ModelView(QTreeView):
 					vals = list(t.__name__ for t in automat.desttype())
 				ret.addItems(sorted((str(val) for val in vals), key=str.lower))
 				ret.activated.connect(lambda i: self.activatedCalled(i, ret))
+				ret.role = Qt.CreateChildRole
 			elif hasattr(binding, 'values'):
 				ret = QComboBox(parent)
 				vals = binding.values()
@@ -1055,8 +1056,10 @@ class ModelView(QTreeView):
 					return None
 				ret.addItems(sorted((str(val) for val in vals), key=str.lower))
 				ret.activated.connect(lambda i: self.activatedCalled(i, ret))
+				ret.role = Qt.EditRole
 			else:
 				ret = QLineEdit(parent)
+				ret.role = Qt.EditRole
 				if hasattr(binding, 'regex'):
 					rx = QRegularExpression(binding.regex())
 					validator = QRegularExpressionValidator(rx, parent)
@@ -1104,7 +1107,7 @@ class ModelView(QTreeView):
 					# 	val = int(val, 0)
 					# else:
 					val = valuetype(val)
-			model.setData(index, val, Qt.EditRole)
+			model.setData(index, val, editor.role)
 			self.parent().setExpanded(index, True)
 
 		def updateEditorGeometry(self, editor, option, index):
@@ -1259,6 +1262,7 @@ class ModelView(QTreeView):
 class DockWidget(QDockWidget):
 	def __init__(self, name, widget):
 		super().__init__(name)
+		self.setFeatures(self.DockWidgetMovable)
 		self.setObjectName(name)
 		self.widget=widget
 		self.setWidget(widget)
@@ -1403,9 +1407,11 @@ class MainWindow(QMainWindow):
 			settings.beginGroup('Property view')
 			self.propertyModel = PropertyFilterProxyModel(self)
 			view = ModelView(self, self.propertyModel, settings)
-			self.proxyModelView = DockWidget('Property view', view)
-			self.addDockWidget(Qt.BottomDockWidgetArea, self.proxyModelView)
+			self.propertyModelView = DockWidget('Property view', view)
+			self.addDockWidget(Qt.BottomDockWidgetArea, self.propertyModelView)
 			self._mergedview._refModel = self.propertyModel
+			action_properties.changed.connect(lambda: self.propertyModelView.setVisible(not action_properties.isChecked()))
+			self.propertyModelView.setVisible(not action_properties.isChecked())
 
 		addProperty()
 				
