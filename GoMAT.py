@@ -841,7 +841,7 @@ class ProxyModel(QAbstractProxyModel):
 						return None
 				if role in (Qt.WhatsThisRole,Qt.ToolTipRole):
 					ret=''
-					if index.column() == 1:
+					if index.column() <= 1:
 						ret=automat.__doc__
 					else:
 						return None
@@ -908,7 +908,8 @@ class ProxyModel(QAbstractProxyModel):
 			if role in (Qt.WhatsThisRole, Qt.ToolTipRole):
 				ret=''
 				if index.column() == 1:
-					ret=automat.__doc__
+					ret = automat.ecucBinding().__doc__
+					# ret=automat.__doc__
 				elif index.column() == 0:
 					ret = automat.ecucBinding().__doc__
 				status=self.status(automat)
@@ -1157,22 +1158,7 @@ class ModelView(QTreeView):
 					QItemSelectionModel.select(self, QItemSelection(idx, idx), command)
 					command = QItemSelectionModel.Select | QItemSelectionModel.Rows
 
-	def __init__(self, object, model, settings):
-		super().__init__(object)
-		self.setModel(model)
-		self.expandToDepth(1)
-		self.settings = settings
-		self.setItemDelegate(self.Delegate(self))
-		self.setEditTriggers(QTreeView.EditTrigger.DoubleClicked | QTreeView.EditTrigger.SelectedClicked | QTreeView.EditTrigger.AnyKeyPressed)
-		self.expanded.connect(self.onExpanded)
-		#self._selectionModel=self.SelectionModel(model)
-		self.setSelectionModel(self.SelectionModel(model))
-		self.setSelectionMode(QAbstractItemView.ExtendedSelection)
-		self.setSelectionBehavior(QAbstractItemView.SelectRows)
-		# drag drop
-		self.setDragEnabled(True);
-		self.setAcceptDrops(True);
-		self.setDropIndicatorShown(True);
+	def _restoreSettings(self):
 		self.setColumnWidth(0, self.settings.value('column0 width', 250, int))
 		self.setColumnWidth(1, self.settings.value('column1 width', 250, int))
 		self.setColumnWidth(2, self.settings.value('column2 width', 250, int))
@@ -1188,6 +1174,24 @@ class ModelView(QTreeView):
 			self.selectionModel().select(QItemSelection(idx, idx.siblingAtColumn(3)), QItemSelectionModel.SelectCurrent)
 			# self.selectionChanged(QItemSelection(idx, idx.siblingAtColumn(3)), QItemSelection())
 			self.scrollTo(idx)
+
+	def __init__(self, object, model, settings):
+		QTreeView.__init__(self, object)
+		self.setModel(model)
+		self.expandToDepth(1)
+		self.settings = settings
+		self.setItemDelegate(self.Delegate(self))
+		self.setEditTriggers(QTreeView.EditTrigger.DoubleClicked | QTreeView.EditTrigger.SelectedClicked | QTreeView.EditTrigger.AnyKeyPressed)
+		self.expanded.connect(self.onExpanded)
+		#self._selectionModel=self.SelectionModel(model)
+		self.setSelectionModel(self.SelectionModel(model))
+		self.setSelectionMode(QAbstractItemView.ExtendedSelection)
+		self.setSelectionBehavior(QAbstractItemView.SelectRows)
+		# drag drop
+		self.setDragEnabled(True);
+		self.setAcceptDrops(True);
+		self.setDropIndicatorShown(True);
+		self._restoreSettings()
 	def onExpanded(self,index):
 		d = self.model().data(index, Qt.AutoMATRole)
 		if isinstance(d,autosar_r4p0.Group.Referrable):
@@ -1196,9 +1200,12 @@ class ModelView(QTreeView):
 				self.setExpanded(idx, True)
 
 	def closeEvent(self, *args, **kwargs):
-		self.settings.setValue('column0 width', self.columnWidth(0))
-		self.settings.setValue('column1 width', self.columnWidth(1))
-		self.settings.setValue('column2 width', self.columnWidth(2))
+		if self.columnWidth(0):
+			self.settings.setValue('column0 width', self.columnWidth(0))
+		if self.columnWidth(1):
+			self.settings.setValue('column1 width', self.columnWidth(1))
+		if self.columnWidth(2):
+			self.settings.setValue('column2 width', self.columnWidth(2))
 		self.settings.setValue('selection', ','.join(str(idx.internalPointer()) for idx in self.selectedIndexes()))
 		self.settings.sync()
 		return QTreeView.closeEvent(self, *args, **kwargs)
@@ -1276,7 +1283,7 @@ class DockWidget(QDockWidget):
 
 class MainWindow(QMainWindow):
 	def __init__(self):
-		super().__init__()
+		QMainWindow.__init__(self)
 		settings=QSettings()
 		settings.beginGroup('MainWindow')
 		self.resize(settings.value('size',QScreen().availableGeometry().size() * 0.7))
@@ -1297,18 +1304,16 @@ class MainWindow(QMainWindow):
 		action_save.triggered.connect(lambda:autosar.editor().save())
 		toolbar.addAction(action_save)
 		
-		action_showNonExisting = QAction("show non-existing", toolbar)
-		action_showNonExisting.setCheckable(True)
-		action_showNonExisting.setChecked(settings.value('show non-existing',True,bool))
+		self.action_showNonExisting = QAction("show non-existing", toolbar)
+		self.action_showNonExisting.setCheckable(True)
+		self.action_showNonExisting.setChecked(settings.value('show non-existing', True, bool))
 		#action_showNonExisting.triggered.connect(self.existing_changed)
-		toolbar.addAction(action_showNonExisting)
-		self.action_showNonExisting=action_showNonExisting
+		toolbar.addAction(self.action_showNonExisting)
 
-		action_properties = QAction("show properties", toolbar)
-		action_properties.setCheckable(True)
-		action_properties.setChecked(settings.value('show properties', True, bool))
-		toolbar.addAction(action_properties)
-		self.action_properties = action_properties
+		self.action_properties = QAction("show properties", toolbar)
+		self.action_properties.setCheckable(True)
+		self.action_properties.setChecked(settings.value('show properties', True, bool))
+		toolbar.addAction(self.action_properties)
 
   # action_bswMode = QAction("BSW Mode", toolbar)
   # action_bswMode.setCheckable(True)
@@ -1317,10 +1322,16 @@ class MainWindow(QMainWindow):
   # toolbar.addAction(action_bswMode)
   # self.action_bswMode=action_bswMode
 		
-		fileselector = QComboBox(toolbar)
-		fileselector.addItems([''])
-		fileselector.addItems(autosar.file())
-		toolbar.addWidget(fileselector)
+		self.fileselector = QComboBox(toolbar)
+		self.fileselector.addItems([''])
+		self.fileselector.addItems(autosar.file())
+		self.fileselector.setCurrentText(settings.value('selected file', '', str))
+		toolbar.addWidget(self.fileselector)
+
+		self.bswselector = QComboBox(toolbar)
+		self.bswselector.addItems(s.__str__() for s in autosar_r4p0.EcucModuleConfigurationValues.instances())
+		self.bswselector.setCurrentText(settings.value('selected bsw', self.bswselector.itemText(0), str))
+		toolbar.addWidget(self.bswselector)
 
 		# action_showAttributes = QAction("show attributes", toolbar)
 		# action_showAttributes.setCheckable(True)
@@ -1335,41 +1346,102 @@ class MainWindow(QMainWindow):
 		self.setDockOptions( QMainWindow.AllowNestedDocks | QMainWindow.AllowTabbedDocks | QMainWindow.GroupedDragging)
 		
 		model = Model(self)
+		mainwindow = self
 
 		def addmerged():
 			settings = QSettings()
 			settings.beginGroup('MainWindow')
-			settings.beginGroup('AutoSAR Merged Model view')
+			settings.beginGroup('AutoSAR Model view')
 
 			class MyQSortFilterProxyModel(QSortFilterProxyModel):
 
 				def filterAcceptsRow(self, source_row:int, source_parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> bool:
-					if not action_showNonExisting.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 0, source_parent), Qt.ForegroundRole) is not None:
+					if not mainwindow.action_showNonExisting.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 0, source_parent), Qt.ForegroundRole) is not None:
 						return False
-					if not action_properties.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 1, source_parent), Qt.DisplayRole) is not None:
+					if not mainwindow.action_properties.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 1, source_parent), Qt.DisplayRole) is not None:
 						return False
-					return not fileselector.currentText() or fileselector.currentText() in self.sourceModel().data(self.sourceModel().index(source_row, 3, source_parent), Qt.DisplayRole)
+					return not mainwindow.fileselector.currentText() or mainwindow.fileselector.currentText() in self.sourceModel().data(self.sourceModel().index(source_row, 3, source_parent), Qt.DisplayRole)
 
 			filterModel = MyQSortFilterProxyModel()
 			filterModel.setSourceModel(model)
-			action_showNonExisting.changed.connect(lambda: filterModel.invalidateFilter())
-			action_properties.changed.connect(lambda: filterModel.invalidateFilter())
-			fileselector.currentTextChanged.connect(lambda: filterModel.invalidateFilter())
 			# filterModel.filterAcceptsRow = lambda source_row, source_parent: filterModel.data(filterModel.index(source_row, 0, source_parent), Qt.ForegroundRole) is not None
 			self._mergedview = ModelView(self, filterModel, settings)
 			# view.setSortingEnabled(True)
-			self.mergedModelView = DockWidget('AutoSAR Merged Model view', self._mergedview)
+			self.mergedModelView = DockWidget('AutoSAR Model view', self._mergedview)
 			self.addDockWidget(Qt.TopDockWidgetArea, self.mergedModelView)
+			self.action_showNonExisting.changed.connect(lambda: filterModel.invalidateFilter())
+			self.action_properties.changed.connect(lambda: filterModel.invalidateFilter() or self._mergedview.setColumnHidden(1, not self.action_properties.isChecked()))
+			self.fileselector.currentTextChanged.connect(lambda: filterModel.invalidateFilter())
 
 		addmerged()
 
 		def addBasMAT():
+
+			class BasMATFilterProxyModel(QSortFilterProxyModel):
+				_sourceRoot = QModelIndex()
+				_proxyRoot = QModelIndex()
+
+				def filterAcceptsRow(self, source_row:int, source_parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> bool:
+					if not mainwindow.action_showNonExisting.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 0, source_parent), Qt.ForegroundRole) is not None:
+					 	return False
+					if not mainwindow.action_properties.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 1, source_parent), Qt.DisplayRole) is not None:
+						return False
+					return not mainwindow.fileselector.currentText() or mainwindow.fileselector.currentText() in self.sourceModel().data(self.sourceModel().index(source_row, 3, source_parent), Qt.DisplayRole)
+
+				def _mapFromSource(self, sourceIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.QModelIndex:
+					if sourceIndex == self._sourceRoot:
+					 	return QModelIndex()
+					return QSortFilterProxyModel.mapFromSource(self, sourceIndex)
+
+				def _mapToSource(self, proxyIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.QModelIndex:
+					if not proxyIndex.isValid():
+					 	return self._sourceRoot
+					return QSortFilterProxyModel.mapToSource(self, proxyIndex)
+
+				def index(self, row:int, column:int, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]=...) -> PySide6.QtCore.QModelIndex:
+					if not parent.isValid():
+						if row == 0:
+							return self._proxyRoot
+						return parent
+					return QSortFilterProxyModel.index(self, row, column, parent)
+
+				def parent(self, index) -> PySide6.QtCore.QObject:
+					if index == self._proxyRoot:
+						return QModelIndex()
+					return QSortFilterProxyModel.parent(self, index)
+
+				def rowCount(self, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]=...) -> int:
+					if not parent.isValid():
+						return 1
+					return QSortFilterProxyModel.rowCount(self, parent)
+
+				# def data(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], role:int=...) -> Any:
+				# 	if role == Qt.ForegroundRole:
+				# 		return None
+				# 	return QSortFilterProxyModel.data(self, index, role=role)
+
+				def setRoot(self, model, index):
+					self.beginResetModel()
+					self._sourceRoot = index
+					self.setSourceModel(model)
+					# self.sourceModelChanged.emit()
+					self.endResetModel()
+					self._proxyRoot = QSortFilterProxyModel.mapFromSource(self, index)
 			settings = QSettings()
 			settings.beginGroup('MainWindow')
-			settings.beginGroup('BasMAT Merged Model view')
-			view = ModelView(self, ProxyModel(model), settings)
-			self.proxyModelView = DockWidget('BasMAT Merged Model view', view)
-			self.addDockWidget(Qt.TopDockWidgetArea, self.proxyModelView)
+			settings.beginGroup('BasMAT Model view')
+			proxyModel = ProxyModel(model)
+			basmatModel = BasMATFilterProxyModel(proxyModel)
+			self.bswselector.currentTextChanged.connect(lambda t: basmatModel.setRoot(proxyModel, proxyModel.automat2index(eval('autosar' + t.replace('/', '.')))))
+			if self.bswselector.currentText():
+				self.bswselector.currentTextChanged.emit(self.bswselector.currentText())
+			self.basmatView = ModelView(self, basmatModel, settings)
+			self.bswselector.currentTextChanged.connect(lambda t: self.basmatView._restoreSettings())
+			self.basmatModelView = DockWidget('BasMAT Model view', self.basmatView)
+			self.addDockWidget(Qt.TopDockWidgetArea, self.basmatModelView)
+			self.action_showNonExisting.changed.connect(lambda: basmatModel.invalidateFilter())
+			self.action_properties.changed.connect(lambda: basmatModel.invalidateFilter() or self.basmatView.setColumnHidden(1, not self.action_properties.isChecked()))
+			self.fileselector.currentTextChanged.connect(lambda: basmatModel.invalidateFilter())
 
 		addBasMAT()
 
@@ -1410,10 +1482,11 @@ class MainWindow(QMainWindow):
 			self.propertyModelView = DockWidget('Property view', view)
 			self.addDockWidget(Qt.BottomDockWidgetArea, self.propertyModelView)
 			self._mergedview._refModel = self.propertyModel
-			action_properties.changed.connect(lambda: self.propertyModelView.setVisible(not action_properties.isChecked()))
-			self.propertyModelView.setVisible(not action_properties.isChecked())
+			self.basmatView._refModel = self.propertyModel
+			self.action_properties.changed.connect(lambda: self.propertyModelView.setVisible(not self.action_properties.isChecked()))
 
 		addProperty()
+		self.action_properties.changed.emit()
 				
 	def closeEvent(self, *args, **kwargs):
 		settings=QSettings()
@@ -1422,11 +1495,16 @@ class MainWindow(QMainWindow):
 		settings.setValue('position',self.pos())
 		settings.setValue("geometry",self.saveGeometry())
 		settings.setValue("windowState",self.saveState())
+		settings.setValue('show non-existing', self.action_showNonExisting.isChecked())
+		settings.setValue('show properties', self.action_properties.isChecked())
+		settings.setValue('selected file', self.fileselector.currentText())
+		settings.setValue('selected bsw', self.bswselector.currentText())
 		settings.endGroup()
 		settings.sync()
 		super().closeEvent(*args, **kwargs)
-		self.newmergedModelView.close()
-		self.proxyModelView.close()
+		self.mergedModelView.close()
+		self.basmatModelView.close()
+		self.propertyModelView.close()
 
 
 app = QApplication([])
