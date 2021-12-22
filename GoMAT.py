@@ -801,7 +801,17 @@ class ProxyModel(QAbstractProxyModel):
 		return 4
 	def flags(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->PySide6.QtCore.Qt.ItemFlags:
 		automat = index.internalPointer()
-		if not isinstance(automat, (autosar_r4p0.Group.EcucIndexableValue, support.complexbase.EcucAggregation)):
+		if isinstance(automat, support.complexbase.EcucAggregation):
+			try:
+				if isinstance(automat.definition(), autosar_r4p0.Group.EcucParameterDef) and automat.definition().withAuto.val():
+					return Qt.NoItemFlags
+			except:
+				raise
+		elif isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
+			binding = automat.ecucBinding()
+			if isinstance(binding.definition(), autosar_r4p0.Group.EcucParameterDef) and binding.definition().withAuto.val():
+				return Qt.NoItemFlags
+		else:
 			return super().flags(index)
 		ret=Qt.ItemIsSelectable|Qt.ItemIsEnabled|Qt.ItemIsDragEnabled|Qt.ItemIsDropEnabled
 		if index.column() == 1:
@@ -1192,6 +1202,7 @@ class ModelView(QTreeView):
 		self.setAcceptDrops(True);
 		self.setDropIndicatorShown(True);
 		self._restoreSettings()
+		model.modelReset.connect(lambda: self.expandToDepth(1))
 	def onExpanded(self,index):
 		d = self.model().data(index, Qt.AutoMATRole)
 		if isinstance(d,autosar_r4p0.Group.Referrable):
@@ -1379,54 +1390,36 @@ class MainWindow(QMainWindow):
 
 			class BasMATFilterProxyModel(QSortFilterProxyModel):
 				_sourceRoot = QModelIndex()
-				_proxyRoot = QModelIndex()
+				_row = 0
 
 				def filterAcceptsRow(self, source_row:int, source_parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> bool:
 					if not mainwindow.action_showNonExisting.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 0, source_parent), Qt.ForegroundRole) is not None:
 					 	return False
 					if not mainwindow.action_properties.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 1, source_parent), Qt.DisplayRole) is not None:
 						return False
-					return not mainwindow.fileselector.currentText() or mainwindow.fileselector.currentText() in self.sourceModel().data(self.sourceModel().index(source_row, 3, source_parent), Qt.DisplayRole)
+					if mainwindow.fileselector.currentText() and mainwindow.fileselector.currentText() not in self.sourceModel().data(self.sourceModel().index(source_row, 3, source_parent), Qt.DisplayRole):
+						return False
+					if source_parent == self._sourceRoot:
+						return source_row == self._row
+					return True
 
-				def _mapFromSource(self, sourceIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.QModelIndex:
+				def mapFromSource(self, sourceIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.QModelIndex:
 					if sourceIndex == self._sourceRoot:
 					 	return QModelIndex()
 					return QSortFilterProxyModel.mapFromSource(self, sourceIndex)
 
-				def _mapToSource(self, proxyIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.QModelIndex:
+				def mapToSource(self, proxyIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.QModelIndex:
 					if not proxyIndex.isValid():
 					 	return self._sourceRoot
 					return QSortFilterProxyModel.mapToSource(self, proxyIndex)
 
-				def index(self, row:int, column:int, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]=...) -> PySide6.QtCore.QModelIndex:
-					if not parent.isValid():
-						if row == 0:
-							return self._proxyRoot
-						return parent
-					return QSortFilterProxyModel.index(self, row, column, parent)
-
-				def parent(self, index) -> PySide6.QtCore.QObject:
-					if index == self._proxyRoot:
-						return QModelIndex()
-					return QSortFilterProxyModel.parent(self, index)
-
-				def rowCount(self, parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]=...) -> int:
-					if not parent.isValid():
-						return 1
-					return QSortFilterProxyModel.rowCount(self, parent)
-
-				# def data(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], role:int=...) -> Any:
-				# 	if role == Qt.ForegroundRole:
-				# 		return None
-				# 	return QSortFilterProxyModel.data(self, index, role=role)
-
 				def setRoot(self, model, index):
 					self.beginResetModel()
-					self._sourceRoot = index
+					self._sourceRoot = index.parent()
+					self._row = index.row()
 					self.setSourceModel(model)
-					# self.sourceModelChanged.emit()
 					self.endResetModel()
-					self._proxyRoot = QSortFilterProxyModel.mapFromSource(self, index)
+
 			settings = QSettings()
 			settings.beginGroup('MainWindow')
 			settings.beginGroup('BasMAT Model view')

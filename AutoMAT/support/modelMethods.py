@@ -204,6 +204,8 @@ autosar_r4p0.Group.AtpInstanceRef.InstanceRef=InstanceRef()
 def validate_EcucIndexableValue(self):
 	definition=self.definition.ref()
 	assert definition!=None,'Definition is missing'
+	if isinstance(definition, autosar_r4p0.Group.EcucParameterDef) and definition.withAuto.val():
+		assert self.isAutoValue.val(), 'Value without isAutoValue for property with withAuto set'
 	definition._validate(self)
 	for vc in definition._validationConds:
 		vc(self)
