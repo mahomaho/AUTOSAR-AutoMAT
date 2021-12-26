@@ -1393,18 +1393,18 @@ class MainWindow(QMainWindow):
 				_row = 0
 
 				def filterAcceptsRow(self, source_row:int, source_parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> bool:
+					if source_parent == self._sourceRoot:
+						 return source_row == self._row
 					if not mainwindow.action_showNonExisting.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 0, source_parent), Qt.ForegroundRole) is not None:
 					 	return False
 					if not mainwindow.action_properties.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 1, source_parent), Qt.DisplayRole) is not None:
 						return False
 					if mainwindow.fileselector.currentText() and mainwindow.fileselector.currentText() not in self.sourceModel().data(self.sourceModel().index(source_row, 3, source_parent), Qt.DisplayRole):
 						return False
-					if source_parent == self._sourceRoot:
-						return source_row == self._row
 					return True
 
 				def mapFromSource(self, sourceIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.QModelIndex:
-					if sourceIndex == self._sourceRoot:
+					if sourceIndex.siblingAtColumn(0) == self._sourceRoot:
 					 	return QModelIndex()
 					return QSortFilterProxyModel.mapFromSource(self, sourceIndex)
 
@@ -1477,6 +1477,10 @@ class MainWindow(QMainWindow):
 			self._mergedview._refModel = self.propertyModel
 			self.basmatView._refModel = self.propertyModel
 			self.action_properties.changed.connect(lambda: self.propertyModelView.setVisible(not self.action_properties.isChecked()))
+
+			self.bswselector.currentTextChanged.connect(lambda: self.propertyModel.setRoot(None, QModelIndex()))
+			self.action_showNonExisting.changed.connect(lambda: self.propertyModel.setRoot(None, QModelIndex()))
+			self.fileselector.currentTextChanged.connect(lambda: self.propertyModel.setRoot(None, QModelIndex()))
 
 		addProperty()
 		self.action_properties.changed.emit()
