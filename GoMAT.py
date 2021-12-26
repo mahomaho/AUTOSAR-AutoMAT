@@ -251,19 +251,19 @@ class Model(QAbstractItemModel):
 		automat=index.internalPointer()
 		if role==Qt.EditRole:
 			if isinstance(automat, ContainerBase):
-				automat.editor().set(value)
+				automat.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None).set(value)
 				self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 			else:
 				assert automat.isProperty()
 				if automat.upperMultiplicity() > 1:
-					child = getattr(automat.parent().editor(), automat.name()).append(value).model()
+					child = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()).append(value).model()
 					self.beginInsertRows(index.siblingAtColumn(0), len(automat._modelchildren), len(automat._modelchildren))
 					automat._modelchildren.append(child)
 					self.automat2model(child)
 					self.endInsertRows()
 					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(0))
 				else:
-					setattr(automat.parent().editor(),automat.name(),value)
+					setattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name(), value)
 					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 					if automat.desttype() is autosar_r4p0.Identifier:
 						parent=self.parent(index)
@@ -296,13 +296,13 @@ class Model(QAbstractItemModel):
 					if isinstance(value, str):
 						if automat.upperMultiplicity() == 1:
 							assert not automat
-							child = getattr(getattr(automat.parent().editor(), automat.name()), value).model()
+							child = getattr(getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()), value).model()
 							children = child.aggregations()
 							self.beginInsertRows(index.siblingAtColumn(0), 0, len(children) - 1)
 							automat._modelchildren.extend(children)
 							self.endInsertRows()
 						else:
-							child = getattr(getattr(automat.parent().editor(), automat.name()), value).append().model()
+							child = getattr(getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()), value).append().model()
 							row = automat.index(child)
 							self.beginInsertRows(index.siblingAtColumn(0), row, row)
 							automat._modelchildren.insert(row, child)
@@ -316,7 +316,7 @@ class Model(QAbstractItemModel):
 						return self.setData(index, value[1], Qt.CreateChildRole)
 			assert not automat.isProperty()
 			if automat.upperMultiplicity() > 1:
-				child = getattr(automat.parent().editor(), automat.name()).append().model()
+				child = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()).append().model()
 				parent = index.siblingAtColumn(0)
 				row = automat.index(child)
 				self.beginInsertRows(parent, row, row)
@@ -327,7 +327,7 @@ class Model(QAbstractItemModel):
 				self.endInsertRows()
 			else:
 				assert not automat
-				child = getattr(automat.parent().editor(), automat.name()).model()
+				child = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()).model()
 				children = list(child.aggregations())
 				self.beginInsertRows(index.siblingAtColumn(0), 0, len(children) - 1)
 				automat._modelchildren = list(children)
@@ -348,7 +348,7 @@ class Model(QAbstractItemModel):
 			self.beginRemoveRows(parent, row, row+count-1)
 			for child in automat._modelchildren[row:row+count]:
 				automat._modelchildren.remove(child)
-				child.editor().delete()
+				child.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None).delete()
 			for row,child in enumerate(automat._modelchildren[row+count:],row):
 				child._modelrow=row
 			self.endRemoveRows()
@@ -386,14 +386,14 @@ class Model(QAbstractItemModel):
 				parent=model._modelparent
 				self.beginRemoveRows(index, row, row)
 				parent._modelchildren.pop(row)
-				model.editor().delete()
+				model.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None).delete()
 				for idx, sibling in enumerate(parent._modelchildren[row:],row):
 					self.automat2model(sibling)
 					sibling._modelrow=idx
 				self.endRemoveRows()
 			else:
 				index=self.automat2index(model)
-				model.editor().delete()
+				model.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None).delete()
 				if len(index.internalPointer()._modelchildren):
 					c = index.internalPointer()
 					self.beginRemoveRows(index, 0, len(c._modelchildren))
@@ -968,24 +968,24 @@ class ProxyModel(QAbstractProxyModel):
 					Model.automat2model(child)
 				if role == Qt.EditRole:
 					if automat.upperMultiplicity() == 1:
-						setattr(automat.parent().editor(),automat.name(),value)
+						setattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name(), value)
 						newModel=automat[0]
 					else:
-						newModel = getattr(automat.parent().editor(), automat.name()).append(value).model()
+						newModel = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()).append(value).model()
 					self.sourceModel()._addedModel(newModel)
 					return True
 				elif role == Qt.CreateChildRole:
 					assert value is None
 					if automat.upperMultiplicity() > 1:
-						newModel = getattr(automat.parent().editor(), automat.name()).append().model()
+						newModel = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()).append().model()
 					else:
 						assert len(automat) == 0
-						newModel = getattr(automat.parent().editor(), automat.name()).model()
+						newModel = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()).model()
 					self.sourceModel()._addedModel(newModel)
 					return True
 				return False
 		if role == Qt.CreateChildRole and isinstance(automat, (autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)):
-			child = getattr(automat.editor(), value)
+			child = getattr(automat.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), value)
 			if isinstance(child, support.complexbase.EcucList):
 				child = child.append()
 			child = child.model()
@@ -993,7 +993,7 @@ class ProxyModel(QAbstractProxyModel):
 			return True
 		elif isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
 			if role == Qt.EditRole:
-				automat.editor().set(value)
+				automat.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None).set(value)
 				sourceModel = self.sourceModel()
 				node=Model.automat2model(automat.value)
 				sourceIdx = sourceModel.createIndex(node._modelrow, 0, node)
@@ -1312,7 +1312,7 @@ class MainWindow(QMainWindow):
 		action_save = QAction('save',toolbar)
 		action_save.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton))
 
-		action_save.triggered.connect(lambda:autosar.editor().save())
+		action_save.triggered.connect(lambda:autosar.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None).save())
 		toolbar.addAction(action_save)
 		
 		self.action_showNonExisting = QAction("show non-existing", toolbar)
@@ -1459,6 +1459,11 @@ class MainWindow(QMainWindow):
 					if role == Qt.ForegroundRole:
 						return None
 					return QSortFilterProxyModel.data(self, index, role=role)
+
+				def flags(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.Qt.ItemFlags:
+					if mainwindow.fileselector.currentText() and mainwindow.fileselector.currentText() not in self.data(index.siblingAtColumn(3), Qt.DisplayRole):
+						return Qt.NoItemFlags
+					return QSortFilterProxyModel.flags(self, index)
 
 				def setRoot(self, model, index):
 					self.beginResetModel()
