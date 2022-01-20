@@ -266,6 +266,8 @@ def _set_ValueTypeBase(self,selectedFile,value):
 	if toval==self.val():
 		return
 	if self._binding._name=='shortName':
+		assert getattr(self.parent().parent(), value, None) == None, f'Trying to set a name {value} already taken in the namespace {self.parent().parent()} which is not allowed'
+		self._parent._unsetup()
 		if selectedFile is not None:
 			assert selectedFile in (xml.base for xml in self._xml), 'Automat error'
 			if len(self._xml)>1:
@@ -280,8 +282,6 @@ def _set_ValueTypeBase(self,selectedFile,value):
 # 					newchild._setxml(newxml,self._parent._binding,self._parent._parent)
 # 					self._parent._merge(newchild,self._parent._binding._splitkey)
 # 					return
-		assert getattr(self.parent().parent(), value, None) == None, f'Trying to set a name {value} already taken in the namespace {self.parent().parent()} which is not allowed'
-		self._parent._unsetup()
 		for xml in self._xml:
 			fileH.modified(xml.base)
 			xml.text=value

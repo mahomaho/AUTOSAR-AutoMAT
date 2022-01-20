@@ -306,7 +306,9 @@ class Model(QAbstractItemModel):
 							row = automat.index(child)
 							self.beginInsertRows(index.siblingAtColumn(0), row, row)
 							automat._modelchildren.insert(row, child)
-							self.automat2model(child)
+							for idx, c in enumerate(automat._modelchildren[row:], row):
+								self.automat2model(c)
+								c._modelrow = idx
 							self.endInsertRows()
 						self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 						return True
@@ -666,7 +668,7 @@ class ProxyModel(QAbstractProxyModel):
 		assert topLeft.row() == bottomRight.row()
 		automat=topLeft.internalPointer()
 		parent=automat.parent()
-		if isinstance(parent, (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)):
+		if isinstance(parent, (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)) and isinstance(automat, support.complexbase.Aggregation):
 			if automat.name() == 'definition':
 				# check if wrong
 				if hasattr(parent, '_proxy'):
@@ -734,7 +736,7 @@ class ProxyModel(QAbstractProxyModel):
 					idx = self.createIndex(automatmodel._proxyrow, 1, automatmodel)
 					self.dataChanged.emit(idx, idx, roles)
 					self.dataChanged.emit(parentidx,parentidx.siblingAtColumn(3),roles)
-					if automat.ecucBinding().upperMultiplicity() > 1:
+					if automat.upperMultiplicity() > 1:
 						self._renumberChildren(parentidx)
 				return
 			elif automat.name() == 'value':
