@@ -90,9 +90,8 @@ def __getattr__EcucModuleConfigurationValues_EcucContainerValue(self,name):
 								continue
 							yield child
 				return support.complexbase.EcucList(generator,self,pdef)
-	except:
-		pass
-	raise AttributeError()
+	except Exception as e:
+		raise AttributeError(str(e))
 	#return __getattr__Referrable(self,name)
 autosar_r4p0.Group.EcucModuleConfigurationValues.__getattr__=__getattr__EcucModuleConfigurationValues_EcucContainerValue
 autosar_r4p0.Group.EcucContainerValue.__getattr__=__getattr__EcucModuleConfigurationValues_EcucContainerValue
