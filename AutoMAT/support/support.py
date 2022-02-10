@@ -212,7 +212,12 @@ class ModelList:
 				yield res;
 		return ModelList(generator)
 	def val(self):
-		return list(v.val() for v in self.__iter__())
+		def getVal(arg):
+			try:
+				return arg.val()
+			except:
+				return ModelNone
+		return list(self.select.foreach(getVal))
 	def parent(self):
 		def generator():
 			for i in self.__iter__():
