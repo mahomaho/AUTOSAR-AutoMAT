@@ -882,7 +882,7 @@ class ProxyModel(QAbstractProxyModel):
 							return '-'
 						return None
 					if index.column()==2:
-						return str(automat.desttype())
+						return str(automat.definition().__class__.__name__)
 					if index.column()==3:
 						files = automat.parent().file()
 						return str(files if len(files) > 1 else files[0])
@@ -950,7 +950,7 @@ class ProxyModel(QAbstractProxyModel):
 						return str(automat.val())
 					return None
 				if index.column()==2:
-					return automat.definition.ref().shortName.val()
+					return automat.definition.ref().__class__.__name__
 				if index.column()==3:
 					files = automat.file()
 					return str(files if len(files) > 1 else files[0])
