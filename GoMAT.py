@@ -28,7 +28,7 @@ from PySide6.QtWidgets import *
 import PySide6
 
 from AutoMAT import *
-from AutoMAT.support.complexbase import ComplexTypeBase, ContainerBase
+from AutoMAT.support.complexbase import Aggregation, ComplexTypeBase, ContainerBase
 
 undo = []
 redo = []
@@ -824,7 +824,7 @@ class ProxyModel(QAbstractProxyModel):
 	def status(self, automat):
 		try:
 			automat.validate()
-			if automat and hasattr(automat, 'upperMultiplicity') and automat.upperMultiplicity() == 1:
+			if isinstance(automat, support.complexbase.Aggregation) and automat and automat.upperMultiplicity() == 1:
 				automat[0].validate()
 			return ''
 		except AssertionError as e:
