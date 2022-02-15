@@ -1243,10 +1243,24 @@ class ModelView(QTreeView):
 						menu.addAction('add').triggered.connect(lambda:self.model().setData(idx, None, Qt.CreateChildRole))
 					else:
 						addmenu = menu.addMenu('add')
+						groupedAddList = len(addlist) > 30
+						if groupedAddList:
+							currentGroup = ''
+							addMenuOrg = addmenu
 						for menuitem, subs in sorted(addlist.items(), key=lambda e:e[0].lower()):
+							if groupedAddList and menuitem[0].lower() != currentGroup:
+								currentGroup = menuitem[0].lower()
+								addmenu = addMenuOrg.addMenu(currentGroup)
 							if subs:
 								cmenu = addmenu.addMenu(menuitem)
+								groupedSubList = len(subs) > 30
+								if groupedSubList:
+									currentSubGroup = ''
+									cmenuOrg = cmenu
 								for sub in subs:
+									if groupedSubList and sub[0].lower() != currentSubGroup:
+										currentSubGroup = sub[0].lower()
+										cmenu = cmenuOrg.addMenu(currentSubGroup)
 									cmenu.addAction(sub).triggered.connect(lambda *, val=(menuitem, sub),:self.model().setData(idx, val, Qt.CreateChildRole))
 							else:
 								addmenu.addAction(menuitem).triggered.connect(lambda *, menuitem=menuitem:self.model().setData(idx, menuitem, Qt.CreateChildRole))
