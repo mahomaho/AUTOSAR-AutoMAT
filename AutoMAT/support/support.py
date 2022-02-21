@@ -368,11 +368,11 @@ class singleiterator:
 		return ret
 
 def validator(definition):
-    '''Decorator to be used for validation conds on BSW definitions. Write your validation conds as:
-    @validator(path.to.definition)
-    def validator_funct(val):
-        assert validation, 'errorstring'
-    '''
+	'''Decorator to be used for validation conds on BSW definitions. Write your validation conds as:
+	@validator(path.to.definition)
+	def validator_funct(val):
+		assert validation, 'errorstring'
+	'''
 	def inner(func):
 		definition._validationConds.append(func)
 		return func
