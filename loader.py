@@ -15,11 +15,10 @@
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
 from collections import defaultdict, OrderedDict
-import sys
-import signal
 import os
+import signal
+import sys
 
-	
 if __name__ == '__main__':
 	import argparse
 	import time
@@ -33,13 +32,14 @@ if __name__ == '__main__':
 	parser.add_argument('-v', '--verbose', action='store_true', help='enable debug printouts', default=False)
 	#parser.add_argument('-n', '--no_validation', action='store_true', help='disable arxml content schema validation', default=False)
 	parser.add_argument('-e', '--stop_on_error', action='store_true', help='return on first script error instead of finish all scripts', default=False)
+	parser.add_argument('-p', '--extra_paths', nargs='*', help='directories to be appended to the path environment variable when scripts are executed', default=[])
 
 	#parser.add_argument('-j', '--processes', nargs='?', type=int, help='max number of processes used to parse the model', default=None)
 	parser.add_argument('-a', '--arxml', nargs='*', help='arxml files to load', default=[])
 	parser.add_argument('-l', '--dirs', nargs='*', help='dirs to search for arxmls', default=[])
 	parser.add_argument('-L', '--basedirs', nargs='*', help='dirs to search for arxmls recursively', default=[])
 
-	parser.add_argument('-R', '--autosar_release', choices=['AUTOSAR_4-2-2.xsd', 'AUTOSAR_00046.xsd', 'AUTOSAR_00048.xsd', 'AUTOSAR_00049.xsd'],default='AUTOSAR_4-2-2.xsd',help='AUTOSAR release schema version')
+	parser.add_argument('-R', '--autosar_release', choices=['AUTOSAR_4-2-2.xsd', 'AUTOSAR_00046.xsd', 'AUTOSAR_00048.xsd', 'AUTOSAR_00049.xsd'], default='AUTOSAR_00049.xsd', help='AUTOSAR release schema version')
 
 	args = parser.parse_args()
 	global vprint
@@ -55,32 +55,29 @@ if __name__ == '__main__':
 		faulthandler.enable()
 
 	for dir in args.dirs:
-		files = (os.path.join(dir, name)
-             for name in os.listdir(dir)
-             if name.endswith(".arxml"))
+		files = (os.path.join(dir, name) for name in os.listdir(dir) if name.endswith(".arxml"))
 		args.arxml.extend(files)
 	for dir in args.basedirs:
-		files = (os.path.join(root, name)
-             for root, dirs, files in os.walk(dir)
-             for name in files
-             if name.endswith(".arxml"))
+		files = (os.path.join(root, name) for root, dirs, files in os.walk(dir) for name in files if name.endswith(".arxml"))
 		args.arxml.extend(files)
 	
 	for arxml in args.arxml:
 		LoadFile(arxml)
 		
+	sys.path.append('')
+	# add the extra paths
+	for path in args.extra_paths:
+		assert os.path.isdir(path), f'The specified path {path} is not a valid path'
+		sys.path.append(path)
+		
 	from importlib.machinery import SourceFileLoader
 	import traceback
-	sys.path.append('')
 	numerrs=0
 	exitcode=0
 	try:
 		for script in args.scripts:
-			#import gc
-			#gc.collect()
 			vprint('execute :' + script)
 			script = script.split()
-			#loader.configureAutoMAT()
 			scriptname=os.path.abspath(script[0])
 			sys.path.append(os.path.dirname(scriptname))
 			mymodule = SourceFileLoader('script', scriptname).load_module()
