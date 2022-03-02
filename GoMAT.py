@@ -1075,7 +1075,7 @@ class ModelView(QTreeView):
 				ret.role = Qt.EditRole
 				if hasattr(binding, 'regex'):
 					rx = QRegularExpression(binding.regex())
-					validator = QRegularExpressionValidator(rx, parent)
+					validator = QRegularExpressionValidator(rx, ret)
 					ret.setValidator(validator)
 					ret.setToolTip(binding.regex())
 				elif hasattr(binding, 'valuetype'):
@@ -1087,7 +1087,7 @@ class ModelView(QTreeView):
 						validator.setLocale(lo)
 						ret.setValidator(validator)
 					elif valuetype == int:
-						validator = QIntValidator(ret)  # todo: min max
+						validator = QRegularExpressionValidator(QRegularExpression('[-+]?(0[xX][0-9a-fA-F]+|[0-9]+)'), ret)  # todo: min max
 						ret.setValidator(validator)
 			ret.binding = binding
 			ret.automat = automat
@@ -1116,10 +1116,10 @@ class ModelView(QTreeView):
 				val = editor.text()
 				if hasattr(editor.binding, 'valuetype'):
 					valuetype = editor.binding.valuetype()
-					# if valuetype is int:
-					# 	val = int(val, 0)
-					# else:
-					val = valuetype(val)
+					if valuetype is int:
+					 	val = int(val, 0)
+					else:
+						val = valuetype(val)
 			model.setData(index, val, editor.role)
 			self.parent().setExpanded(index, True)
 
