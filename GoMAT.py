@@ -1085,9 +1085,38 @@ class ModelView(QTreeView):
 						lo.setNumberOptions(QLocale.RejectGroupSeparator)
 						validator = QDoubleValidator(ret)  # todo: min max
 						validator.setLocale(lo)
+						try:
+							validator.setBottom(binding.definition().min.val())
+						except: pass
+						try:
+							validator.setTop(binding.definition().max.val())
+						except: pass
 						ret.setValidator(validator)
 					elif valuetype == int:
-						validator = QRegularExpressionValidator(QRegularExpression('[-+]?(0[xX][0-9a-fA-F]+|[0-9]+)'), ret)  # todo: min max
+						class IntValidator(QRegularExpressionValidator):
+							_binding = binding
+							def __init__(self, parent):
+								super().__init__(QRegularExpression('[-+]?(0[xX][0-9a-fA-F]+|[0-9]+)'), parent)
+							def validate(self, input, pos):
+								ret = super().validate(input, pos)
+								if ret[0] != QValidator.Acceptable or not isinstance(self._binding, support.complexbase.EcucAggregation):
+									return ret
+								val = int(input, 0)
+								if self._binding.definition().min:
+									minval = self._binding.definition().min.val()
+									if val < minval:
+										if minval <= 0:
+											return QValidator.Invalid
+										return QValidator.Intermediate
+								if self._binding.definition().max:
+									maxval = self._binding.definition().max.val()
+									if val > maxval:
+										if maxval >= 0:
+											return QValidator.Invalid
+										return QValidator.Intermediate
+								return ret
+						# validator = QRegularExpressionValidator(QRegularExpression('[-+]?(0[xX][0-9a-fA-F]+|[0-9]+)'), ret)  # todo: min max
+						validator = IntValidator(ret)
 						ret.setValidator(validator)
 			ret.binding = binding
 			ret.automat = automat
