@@ -1216,6 +1216,15 @@ class ModelView(QTreeView):
 			# self.selectionChanged(QItemSelection(idx, idx.siblingAtColumn(3)), QItemSelection())
 			self.scrollTo(idx)
 
+	def _saveSettings(self):
+		if self.columnWidth(0):
+			self.settings.setValue('column0 width', self.columnWidth(0))
+		if self.columnWidth(1):
+			self.settings.setValue('column1 width', self.columnWidth(1))
+		if self.columnWidth(2):
+			self.settings.setValue('column2 width', self.columnWidth(2))
+		self.settings.setValue('selection', ','.join(str(idx.internalPointer()) for idx in self.selectedIndexes()))
+		self.settings.sync()
 	def __init__(self, object, model, settings):
 		QTreeView.__init__(self, object)
 		self.setModel(model)
@@ -1242,14 +1251,7 @@ class ModelView(QTreeView):
 				self.setExpanded(idx, True)
 
 	def closeEvent(self, *args, **kwargs):
-		if self.columnWidth(0):
-			self.settings.setValue('column0 width', self.columnWidth(0))
-		if self.columnWidth(1):
-			self.settings.setValue('column1 width', self.columnWidth(1))
-		if self.columnWidth(2):
-			self.settings.setValue('column2 width', self.columnWidth(2))
-		self.settings.setValue('selection', ','.join(str(idx.internalPointer()) for idx in self.selectedIndexes()))
-		self.settings.sync()
+		self._saveSettings()
 		return QTreeView.closeEvent(self, *args, **kwargs)
 	def mouseDoubleClickEvent(self, event):
 		idx = self.indexAt(event.pos())
@@ -1511,17 +1513,20 @@ class MainWindow(QMainWindow):
 					return QSortFilterProxyModel.flags(self, index)
 
 				def setRoot(self, model, index):
+					self._view._saveSettings()
 					self.beginResetModel()
 					self._sourceRoot = index
 					self.setSourceModel(model)
 					# self.sourceModelChanged.emit()
 					self.endResetModel()
+					self._view._restoreSettings()
 
 			settings = QSettings()
 			settings.beginGroup('MainWindow')
 			settings.beginGroup('Property view')
 			self.propertyModel = PropertyFilterProxyModel(self)
 			view = ModelView(self, self.propertyModel, settings)
+			self.propertyModel._view = view;
 			self.propertyModelView = DockWidget('Property view', view)
 			self.addDockWidget(Qt.BottomDockWidgetArea, self.propertyModelView)
 			self._mergedview._refModel = self.propertyModel
