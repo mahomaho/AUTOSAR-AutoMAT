@@ -160,8 +160,12 @@ class Select:
 	def __init__(self,containerlist):
 		self._contList=containerlist
 	def findall(self, function, *args,**kwargs):
+		'''method that for every member in the list calls the function with the element as a parameter and returns a new list with all elements where the function returns true.
+		It is possible to append extra arguments that will be passed to the function.'''
 		return ModelList(list(cont for cont in self._contList if function(cont,*args,**kwargs)).__iter__)
 	def foreach(self,function, *args,**kwargs):
+		'''method that for every member in the list calls the function with the element as a parameter and returns a new list with elements returned from the function.
+		It is possible to append extra arguments that will be passed to the function.'''
 		ret=[]
 		for cont in self._contList:
 			res=function(cont,*args,**kwargs)
@@ -172,6 +176,9 @@ class Select:
 		return ModelList(ret.__iter__)
 		#return ModelList(list(function(cont,*args,**kwargs) for cont in self._contList).__iter__)
 	def findfirst(self, function,default=None, *args,**kwargs):
+		'''method that loops over the list members and returns the first argument where the function returns true.
+		It is possible to append extra arguments that will be passed to the function.
+		If no element matches the search criteria then an exeption will be raised if no default value is added to the function. If a default value is added, then that value will be returend instead.'''
 		for cont in self._contList:
 			try:
 				if function(cont,*args,**kwargs):
@@ -184,6 +191,7 @@ class Select:
 	def __dir__(self):
 		return list((e for e in object.__dir__(self) if e[0]!='_'))
 	def sorted(self, function):
+		'''Method that return a sorted version of the list. The sort function takes two list elements and returns true if first element should be sorted after second element, otherwise false'''
 		s=list(self._contList)
 		s.sort(key=function)
 		return ModelList(s.__iter__)
@@ -194,6 +202,7 @@ class ModelList:
 		return self._g.__doc__
 	@property
 	def select(self):
+		'''Select object contains filter functitons and function that can operate on every single list member'''
 		return Select(self)
 	def __dir__(self):
 		ret=set()
@@ -212,6 +221,8 @@ class ModelList:
 				yield res;
 		return ModelList(generator)
 	def val(self):
+		''' Method that will return a new list containing the result when calling val() of each individual element.
+		All elements that lead to an exection or returns an empty list or ModelNone will be sorted out'''
 		def getVal(arg):
 			try:
 				return arg.val()
@@ -306,6 +317,7 @@ class ModelList:
 		return not self==other
 
 class ModelNoneType:
+	'''Automat extended none type used to indicate that an element does not exist or has no value'''
 	_hash=hash(None)
 	def __dir__(self):
 		return []
