@@ -20,8 +20,11 @@ import csv
 import sys, os
 
 from AutoMAT import *
+from AutoMAT import _vprint as vprint
 from helpers.rtehelper import *
 import helpers.rtehelper
+
+_outdir=''
 
 sys.path.append(os.path.abspath('.'))
 
@@ -40,7 +43,7 @@ class CWriter():
 	def __init__(self, filename):
 		self._filename = filename
 		self._content=''
-		print('opened file ' + filename + ' for write')
+		vprint('opened file ' + filename + ' for write')
 	
 	def __lshift__(self, val):
 		lines=(x.strip() for x in val.split('\n'))
@@ -50,15 +53,16 @@ class CWriter():
 			if line.startswith('case') or line.startswith('}'):
 				indent-=1
 			line='\t'*indent + line
-			print(line)
+			#print(line)
 			self._content+=line + '\n'
 		return self
 	
 	def close(self):
-		os.makedirs('Rte', exist_ok=True)
-		with open('Rte/'+self._filename,'w') as f:
+		global _outdir
+		os.makedirs(_outdir, exist_ok=True)
+		with open(_outdir+'/'+self._filename,'w') as f:
 			f.write(self._content)
-		print(f'file {self._filename} closed')
+		vprint(f'file {self._filename} closed')
 
 class _Rte_type_h():
 	_handledtypes = None
@@ -166,8 +170,6 @@ class _Rte_type_h():
 #endif // RTE_TYPE_H
 '''
 		c.close()
-
-Rte_type_h = _Rte_type_h()
 
 class CSV():
 	class Instance():
@@ -1039,406 +1041,420 @@ extern "C" {{
 '''
 		c.close()
 
-csvs = {}
-# add all instances
-for instmap in extract.mapping.swImplMapping:
-	behavior = instmap.componentImplementation.ref().behavior.ref()
-	swc = behavior.parent()
-	for inst in instmap.component.select.findall(lambda e:e.contextComposition.ref() == rootcomposition).targetComponent.ref():
-		if swc not in csvs:
-			csvs[swc] = CSV(swc)
-		csvs[swc].add(inst,behavior)
+def GenRte():
+	Rte_type_h = _Rte_type_h()
 
-# map the ports
-for conn in rootcomposition.softwareComposition.ref().connector.AssemblySwConnector:
-	provider_port=conn.provider.targetPPort.ref()
-	requester_port=conn.requester.targetRPort.ref()
-	provider_instance=conn.provider.contextComponent.ref()
-	provider_csv=csvs[provider_instance.type.ref()]
-	provider_inst_obj=provider_csv._instances[provider_instance]
-	requester_instance=conn.requester.contextComponent.ref()
-	requester_csv=csvs[requester_instance.type.ref()]
-	requester_inst_obj=requester_csv._instances[requester_instance]
-	if isinstance(provider_port.providedInterface.ref(),autosar_r4p0.SenderReceiverInterface):
-		for dataelement in provider_port.providedInterface.ref().dataElement:
-			if (provider_port,dataelement) in provider_inst_obj._txdataelements:
+	csvs = {}
+	# add all instances
+	for instmap in extract.mapping.swImplMapping:
+		behavior = instmap.componentImplementation.ref().behavior.ref()
+		swc = behavior.parent()
+		for inst in instmap.component.select.findall(lambda e:e.contextComposition.ref() == rootcomposition).targetComponent.ref():
+			if swc not in csvs:
+				csvs[swc] = CSV(swc)
+			csvs[swc].add(inst,behavior)
+
+	# map the ports
+	for conn in rootcomposition.softwareComposition.ref().connector.AssemblySwConnector:
+		provider_port=conn.provider.targetPPort.ref()
+		requester_port=conn.requester.targetRPort.ref()
+		provider_instance=conn.provider.contextComponent.ref()
+		provider_csv=csvs[provider_instance.type.ref()]
+		provider_inst_obj=provider_csv._instances[provider_instance]
+		requester_instance=conn.requester.contextComponent.ref()
+		requester_csv=csvs[requester_instance.type.ref()]
+		requester_inst_obj=requester_csv._instances[requester_instance]
+		if isinstance(provider_port.providedInterface.ref(),autosar_r4p0.SenderReceiverInterface):
+			for dataelement in provider_port.providedInterface.ref().dataElement:
+				if (provider_port,dataelement) in provider_inst_obj._txdataelements:
+					# search for requester port
+					requester_dataelement=None
+					if dataelement in conn.mapping.ref().dataMapping.firstDataPrototype.ref():
+						requester_dataelement=conn.mapping.ref().dataMapping.select.findfirst(lambda self:self.firstDataPrototype.ref()==dataelement).secondDataPrototype.ref()
+					elif dataelement in conn.mapping.ref().dataMapping.secondDataPrototype.ref():
+						requester_dataelement=conn.mapping.ref().dataMapping.select.findfirst(lambda self:self.secondDataPrototype.ref()==dataelement).firstDataPrototype.ref()
+					else:
+						for (rport,relement) in requester_inst_obj._rxdataelements.keys():
+							if rport == requester_port and relement.shortName.val() == dataelement.shortName.val():
+								requester_dataelement=relement
+								break
+					if requester_dataelement is not None and (requester_port,requester_dataelement) in requester_inst_obj._rxdataelements:
+						rxdataelem=requester_inst_obj._rxdataelements[(requester_port,requester_dataelement)]
+						txdataelem=provider_inst_obj._txdataelements[(provider_port,dataelement)]
+						rxdataelem._dataelementref.append(txdataelem)
+						txdataelem._dataelementref.append(rxdataelem)
+		elif isinstance(provider_port.providedInterface.ref(),autosar_r4p0.ClientServerInterface):
+			for operation in provider_port.providedInterface.ref().operation:
+				if (provider_port,operation) in provider_inst_obj._servers:
+					# search for requester port
+					client_op=None
+					if operation in conn.mapping.ref().operationMapping.firstOperation.ref():
+						client_op=conn.mapping.ref().operationMapping.select.findfirst(lambda self:self.firstOperation.ref()==operation).secondOperation.ref()
+					elif operation in conn.mapping.ref().operationMapping.secondOperation.ref():
+						client_op=conn.mapping.ref().operationMapping.select.findfirst(lambda self:self.secondOperation.ref()==operation).firstOperation.ref()
+					else:
+						for (rport,rop) in requester_inst_obj._clients.keys():
+							if rport == requester_port and rop.shortName.val() == operation.shortName.val():
+								client_op=rop
+								break
+					if client_op is not None and (requester_port,client_op) in requester_inst_obj._clients:
+						rxdataelem=requester_inst_obj._clients[(requester_port,client_op)]
+						txdataelem=provider_inst_obj._servers[(provider_port,operation)]
+						rxdataelem._dataelementref=txdataelem
+						txdataelem._dataelementref.append(rxdataelem)
+						if txdataelem._mapping.RteMappedToTaskRef.ref()==None:
+							txdataelem._runnable._activatedByRunnables.update(rxdataelem._runnables)
+		elif isinstance(provider_port.providedInterface.ref(),autosar_r4p0.ModeSwitchInterface):
+			#for operation in provider_port.providedInterface.ref().operation:
+			modegroup=provider_port.providedInterface.ref().modeGroup
+			if (provider_port,modegroup) in provider_inst_obj._modes:
 				# search for requester port
-				requester_dataelement=None
-				if dataelement in conn.mapping.ref().dataMapping.firstDataPrototype.ref():
-					requester_dataelement=conn.mapping.ref().dataMapping.select.findfirst(lambda self:self.firstDataPrototype.ref()==dataelement).secondDataPrototype.ref()
-				elif dataelement in conn.mapping.ref().dataMapping.secondDataPrototype.ref():
-					requester_dataelement=conn.mapping.ref().dataMapping.select.findfirst(lambda self:self.secondDataPrototype.ref()==dataelement).firstDataPrototype.ref()
-				else:
-					for (rport,relement) in requester_inst_obj._rxdataelements.keys():
-						if rport == requester_port and relement.shortName.val() == dataelement.shortName.val():
-							requester_dataelement=relement
-							break
-				if requester_dataelement is not None and (requester_port,requester_dataelement) in requester_inst_obj._rxdataelements:
-					rxdataelem=requester_inst_obj._rxdataelements[(requester_port,requester_dataelement)]
-					txdataelem=provider_inst_obj._txdataelements[(provider_port,dataelement)]
+				modeclient=None
+				for (rport,rop) in requester_inst_obj._rxmodes.keys():
+					if rport == requester_port and rop.shortName.val() == modegroup.shortName.val():
+						modeclient=rop
+						break
+				if modeclient is not None and (requester_port,modeclient) in requester_inst_obj._rxmodes:
+					rxdataelem=requester_inst_obj._rxmodes[(requester_port,modeclient)]
+					txdataelem=provider_inst_obj._modes[(provider_port,modegroup)]
 					rxdataelem._dataelementref.append(txdataelem)
 					txdataelem._dataelementref.append(rxdataelem)
-	elif isinstance(provider_port.providedInterface.ref(),autosar_r4p0.ClientServerInterface):
-		for operation in provider_port.providedInterface.ref().operation:
-			if (provider_port,operation) in provider_inst_obj._servers:
-				# search for requester port
-				client_op=None
-				if operation in conn.mapping.ref().operationMapping.firstOperation.ref():
-					client_op=conn.mapping.ref().operationMapping.select.findfirst(lambda self:self.firstOperation.ref()==operation).secondOperation.ref()
-				elif operation in conn.mapping.ref().operationMapping.secondOperation.ref():
-					client_op=conn.mapping.ref().operationMapping.select.findfirst(lambda self:self.secondOperation.ref()==operation).firstOperation.ref()
-				else:
-					for (rport,rop) in requester_inst_obj._clients.keys():
-						if rport == requester_port and rop.shortName.val() == operation.shortName.val():
-							client_op=rop
-							break
-				if client_op is not None and (requester_port,client_op) in requester_inst_obj._clients:
-					rxdataelem=requester_inst_obj._clients[(requester_port,client_op)]
-					txdataelem=provider_inst_obj._servers[(provider_port,operation)]
-					rxdataelem._dataelementref=txdataelem
-					txdataelem._dataelementref.append(rxdataelem)
-					if txdataelem._mapping.RteMappedToTaskRef.ref()==None:
-						txdataelem._runnable._activatedByRunnables.update(rxdataelem._runnables)
-	elif isinstance(provider_port.providedInterface.ref(),autosar_r4p0.ModeSwitchInterface):
-		#for operation in provider_port.providedInterface.ref().operation:
-		modegroup=provider_port.providedInterface.ref().modeGroup
-		if (provider_port,modegroup) in provider_inst_obj._modes:
-			# search for requester port
-			modeclient=None
-			for (rport,rop) in requester_inst_obj._rxmodes.keys():
-				if rport == requester_port and rop.shortName.val() == modegroup.shortName.val():
-					modeclient=rop
-					break
-			if modeclient is not None and (requester_port,modeclient) in requester_inst_obj._rxmodes:
-				rxdataelem=requester_inst_obj._rxmodes[(requester_port,modeclient)]
-				txdataelem=provider_inst_obj._modes[(provider_port,modegroup)]
-				rxdataelem._dataelementref.append(txdataelem)
-				txdataelem._dataelementref.append(rxdataelem)
-				if rxdataelem._mapping.RteMappedToTaskRef.ref()==None:
-					RteList(rxdataelem._runnables.values())._activatedByRunnables.update(txdataelem._runnables['modeSwitchPoint'])
-		#provider_port.providedInterface.
-for mapping in extract.mapping.dataMapping:
-	port=mapping.dataElement.contextPort.ref()
-	instance=mapping.dataElement.contextComponent[0].ref()
-	csv=csvs[instance.type.ref()]
-	inst_obj=csv._instances[instance]
-	dataelement=mapping.dataElement.targetDataPrototype.ref()
-	i=(port,dataelement)
-	if i in inst_obj._txdataelements:
-		dataelement=inst_obj._txdataelements[i]
-		systemsig=mapping.systemSignal.ref()
-		isig=systemsig.references().parent().select.findall(lambda e:isinstance(e,autosar_r4p0.ISignal))
-		isigMapping=isig.select.foreach(lambda e:e.references()).parent().select.findall(lambda e:isinstance(e,autosar_r4p0.ISignalToIPduMapping))
-		comSig=isigMapping.select.foreach(lambda e:e.references()).parent().parent().select.findfirst(lambda e:e.parent().parent()==com,default=ModelNone)
-		if comSig==None:
-			print(f'Error 001: Cannot find Com signal for referenced system signal {mapping.systemSignal.val()}')
-			continue
-		isig=comSig.ComSystemTemplateSystemSignalRef.ref().iSignal.ref()
-		dataelement._comSignalRef.append((systemsig,isig,comSig))
-	elif i in inst_obj._rxdataelements:
-		dataelement=inst_obj._rxdataelements[i]
-		systemsig=mapping.systemSignal.ref()
-		isig=systemsig.references().parent().select.findall(lambda e:isinstance(e,autosar_r4p0.ISignal))
-		isigMapping=isig.select.foreach(lambda e:e.references()).parent().select.findall(lambda e:isinstance(e,autosar_r4p0.ISignalToIPduMapping))
-		comSig=isigMapping.select.foreach(lambda e:e.references()).parent().parent().select.findfirst(lambda e:e.parent().parent()==com,default=ModelNone)
-		if comSig==None:
-			print(f'Error 001: Cannot find Com signal for referenced system signal {mapping.systemSignal.val()}')
-			continue
-		isig=comSig.ComSystemTemplateSystemSignalRef.ref().iSignal.ref()
-		dataelement._comSignalRef.append((systemsig,isig,comSig))
-	else:
-		print(f'Error 002: Cannot find port mapped signal {i}')
+					if rxdataelem._mapping.RteMappedToTaskRef.ref()==None:
+						RteList(rxdataelem._runnables.values())._activatedByRunnables.update(txdataelem._runnables['modeSwitchPoint'])
+			#provider_port.providedInterface.
+	for mapping in extract.mapping.dataMapping:
+		port=mapping.dataElement.contextPort.ref()
+		instance=mapping.dataElement.contextComponent[0].ref()
+		csv=csvs[instance.type.ref()]
+		inst_obj=csv._instances[instance]
+		dataelement=mapping.dataElement.targetDataPrototype.ref()
+		i=(port,dataelement)
+		if i in inst_obj._txdataelements:
+			dataelement=inst_obj._txdataelements[i]
+			systemsig=mapping.systemSignal.ref()
+			isig=systemsig.references().parent().select.findall(lambda e:isinstance(e,autosar_r4p0.ISignal))
+			isigMapping=isig.select.foreach(lambda e:e.references()).parent().select.findall(lambda e:isinstance(e,autosar_r4p0.ISignalToIPduMapping))
+			comSig=isigMapping.select.foreach(lambda e:e.references()).parent().parent().select.findfirst(lambda e:e.parent().parent()==com,default=ModelNone)
+			if comSig==None:
+				print(f'Error 001: Cannot find Com signal for referenced system signal {mapping.systemSignal.val()}')
+				continue
+			isig=comSig.ComSystemTemplateSystemSignalRef.ref().iSignal.ref()
+			dataelement._comSignalRef.append((systemsig,isig,comSig))
+		elif i in inst_obj._rxdataelements:
+			dataelement=inst_obj._rxdataelements[i]
+			systemsig=mapping.systemSignal.ref()
+			isig=systemsig.references().parent().select.findall(lambda e:isinstance(e,autosar_r4p0.ISignal))
+			isigMapping=isig.select.foreach(lambda e:e.references()).parent().select.findall(lambda e:isinstance(e,autosar_r4p0.ISignalToIPduMapping))
+			comSig=isigMapping.select.foreach(lambda e:e.references()).parent().parent().select.findfirst(lambda e:e.parent().parent()==com,default=ModelNone)
+			if comSig==None:
+				print(f'Error 001: Cannot find Com signal for referenced system signal {mapping.systemSignal.val()}')
+				continue
+			isig=comSig.ComSystemTemplateSystemSignalRef.ref().iSignal.ref()
+			dataelement._comSignalRef.append((systemsig,isig,comSig))
+		else:
+			print(f'Error 002: Cannot find port mapped signal {i}')
 
-# start with runnable prio analysis
-for csv in csvs.values():
-	for instanceobj,instance in csv._instances.items():
-		for runnable in instance._runnables.values():
-			runnable.calcprio()
-# then act upon the prio analysis
-for csv in csvs.values():
-	for instanceobj,instance in csv._instances.items():
-		for exclarea in instance._exclusiveAreas.values():
-			exclarea.analyse()
-		for runnable in instance._runnables.values():
-			runnable.runsWithinExclArea()
-		for id,txdataelem in instance._txdataelements.items():
-			txstorage=False
-			if txdataelem._dataelementref.__len__() > 0:
-				for rxdataelem in txdataelem._dataelementref:
-					if rxdataelem._dataelementref.__len__() > 1:
-						rxdataelem._storeLocal=True
-					else:
-						txstorage=True
-			elif txdataelem._comSignalRef.__len__() == 0:
-				txstorage=True
-			txdataelem._storeLocal=txstorage
-			for runnable in txdataelem._runnables['dataWriteAccess']:
-				if txdataelem._comSignalRef.__len__() > 0 or runnable._minprio < max((*(runnable._maxprio for d in txdataelem._dataelementref for runnables in d._runnables.values() for runnable in runnables), runnable._maxprio)):
-					# protected variable
-					vartype=txdataelem._type
-					varname=f'Rte_Implicit_SR_{runnable._runnable.shortName.val()}_{runnable._runnable.parent().parent().shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'
-					runnable._implicits[varname]=vartype
-					runnable._post+=f'extern {vartype.impl_name()} {varname};\n'
-					runnable._post+=txdataelem.print_write(varname)
-		for id,dataelement in instance._rxdataelements.items():
-			for runnable in dataelement._runnables['dataReadAccess']:
-				if dataelement._dataelementref.__len__() == 0 and dataelement._comSignalRef.__len__() == 0:
-					#unconnected
-					pass
-				else:
-					if dataelement._comSignalRef.__len__() > 0 or runnable._minprio < max((*(runnable._maxprio for d in dataelement._dataelementref for runnables in d._runnables.values() for runnable in runnables),runnable._maxprio)) or dataelement._type.isArray():
+	# start with runnable prio analysis
+	for csv in csvs.values():
+		for instanceobj,instance in csv._instances.items():
+			for runnable in instance._runnables.values():
+				runnable.calcprio()
+	# then act upon the prio analysis
+	for csv in csvs.values():
+		for instanceobj,instance in csv._instances.items():
+			for exclarea in instance._exclusiveAreas.values():
+				exclarea.analyse()
+			for runnable in instance._runnables.values():
+				runnable.runsWithinExclArea()
+			for id,txdataelem in instance._txdataelements.items():
+				txstorage=False
+				if txdataelem._dataelementref.__len__() > 0:
+					for rxdataelem in txdataelem._dataelementref:
+						if rxdataelem._dataelementref.__len__() > 1:
+							rxdataelem._storeLocal=True
+						else:
+							txstorage=True
+				elif txdataelem._comSignalRef.__len__() == 0:
+					txstorage=True
+				txdataelem._storeLocal=txstorage
+				for runnable in txdataelem._runnables['dataWriteAccess']:
+					if txdataelem._comSignalRef.__len__() > 0 or runnable._minprio < max((*(runnable._maxprio for d in txdataelem._dataelementref for runnables in d._runnables.values() for runnable in runnables), runnable._maxprio)):
 						# protected variable
-						vartype=dataelement._type
+						vartype=txdataelem._type
 						varname=f'Rte_Implicit_SR_{runnable._runnable.shortName.val()}_{runnable._runnable.parent().parent().shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'
 						runnable._implicits[varname]=vartype
-						if not vartype.isArray():
-							varnameptr='&'+varname
-						else:
-							varnameptr=varname
-						runnable._pre+=f'''extern {vartype.impl_name()} {varname};
-						                   {dataelement.print_read(varnameptr)}'''
+						runnable._post+=f'extern {vartype.impl_name()} {varname};\n'
+						runnable._post+=txdataelem.print_write(varname)
+			for id,dataelement in instance._rxdataelements.items():
+				for runnable in dataelement._runnables['dataReadAccess']:
+					if dataelement._dataelementref.__len__() == 0 and dataelement._comSignalRef.__len__() == 0:
+						#unconnected
+						pass
+					else:
+						if dataelement._comSignalRef.__len__() > 0 or runnable._minprio < max((*(runnable._maxprio for d in dataelement._dataelementref for runnables in d._runnables.values() for runnable in runnables),runnable._maxprio)) or dataelement._type.isArray():
+							# protected variable
+							vartype=dataelement._type
+							varname=f'Rte_Implicit_SR_{runnable._runnable.shortName.val()}_{runnable._runnable.parent().parent().shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'
+							runnable._implicits[varname]=vartype
+							if not vartype.isArray():
+								varnameptr='&'+varname
+							else:
+								varnameptr=varname
+							runnable._pre+=f'''extern {vartype.impl_name()} {varname};
+											{dataelement.print_read(varnameptr)}'''
 
-for csv in csvs.values():
-	csv.Write_Rte_SWC_h()
-	csv.Write_Rte_SWC_type_h()
+	for csv in csvs.values():
+		csv.Write_Rte_SWC_h()
+		csv.Write_Rte_SWC_type_h()
 
-c = CWriter('Rte.c')
-c << '''#include <Rte.h>
-#include <Os.h>
-#include <Com.h>
+	c = CWriter('Rte.c')
+	c << '''#include <Rte.h>
+	#include <Os.h>
+	#include <Com.h>
 
-#define Rte_EnterExclusive()	SuspendAllInterrupts()
-#define Rte_ExitExclusive()		ResumeAllInterrupts()
-'''
-tasks=defaultdict(RteList)
-# identify sender receiver storage location
-for csv in csvs.values():
-	for instanceobj,instance in csv._instances.items():
-		c << f'\n// instance: {instanceobj.shortName.val()}'
-		c << '// IRV buffers'
-		for irv in instance._irvdataelements:
-			irvType=TYPE(irv.type.ref(),instance._behavior)
-			c << f'{irvType.impl_name()} Rte_Irv_{instanceobj.shortName.val()}_{irv.shortName.val()};'
-		c << '// SR buffers'
-		for txdataelem in instance._txdataelements.values():
-			if txdataelem._storeLocal == True:
-				c << f'{txdataelem._type.impl_name()} {txdataelem._buf_name};'
-		for rxdataelem in instance._rxdataelements.values():
-			if rxdataelem._storeLocal == True:
-				c << f'{rxdataelem._type.impl_name()} {rxdataelem._buf_name};'
-						
-		c << '// implicit buffers'
-		for runnable in instance._runnables.values():
-			for implicit,type in runnable._implicits.items():
-				c << f'{type.impl_name()} {implicit};'
-		c << '// pim buffers'
-		for pim in instance._behavior.perInstanceMemory:
-			if pim.initValue != None:
-				init=f' = {pim.initValue.val()}'
-			else:
-				init=''
-			c << f'Rte_PimType_{csv._csv.shortName.val()}_{pim.type.val()} Rte_Pim_{instance._behavior.shortName.val()}_{pim.shortName.val()}{init};'
-		for pim in instance._behavior.arTypedPerInstanceMemory:
-			_type=TYPE(pim.type.ref(),instance._behavior)
-			if pim.initValue!=None:
-				init=f' = {_type.VALUE2str(pim.initValue)}'
-			else:
-				init=''
-			# todo: save variable declaration once to be used on multiple places
-			postdecl=''
-			if pim.swDataDefProps.swAddrMethod:
-				# todo: don't think that VAR should be included here
-				c << f'''#define {csv._csv.shortName.val()}_START_SEC_VAR_{pim.swDataDefProps.swAddrMethod.ref().shortName.val()}
-					#include "{csv._csv.shortName.val()}_MemMap.h"'''
-				postdecl= f'''
-				#define {csv._csv.shortName.val()}_STOP_SEC_VAR_{pim.swDataDefProps.swAddrMethod.ref().shortName.val()}
-					#include "{csv._csv.shortName.val()}_MemMap.h"'''
-			c << f'{_type.impl_name()} Rte_Pim_{instance._behavior.shortName.val()}_{pim.shortName.val()}{init};{postdecl}'
-
-		# identify runnables to be scheduled
-		for timingEvent in instance._behavior.event.TimingEvent:
-			# all runnables triggered by a timing event should be scheduled
-			runnable=instance._runnables[timingEvent.startOnEvent.ref()]
-			mapping=runnable._taskMappings.select.findfirst(lambda e:e.RteEventRef.ref() == timingEvent)
-			tasks[mapping.RteMappedToTaskRef.ref()].append((mapping,'TIMING-EVENT',runnable))
-		for id,mode in instance._modes.items():
-			# all modes shall have a function to set the mode and the mode clients may be scheduled to a runnable
-			if mode._dataelementref.__len__() > 0:
-				onExit=defaultdict(RteList)
-				onTrans=defaultdict(RteList)
-				onEntry=defaultdict(RteList)
-				for modeswitchpoint in mode._dataelementref:
-					for (point,modeObj),runnable in modeswitchpoint._runnables.items():
-						if point == 'ON-EXIT':
-							onExit[modeObj.shortName.val()].extend(runnable)
-						elif point == 'ON-ENTRY':
-							onEntry[modeObj.shortName.val()].extend(runnable)
-						elif point == 'ON-TRANS':
-							onTrans[modeObj.shortName.val()].extend(runnable)
-				def PrintSwitch(c, mode, runnableDict):
-					for i,m in enumerate(mode._modeGroup.type.ref().modeDeclaration):
-						runnables=runnableDict[m.shortName.val()].sort(key=lambda e: default(0xffffffff).e._taskMappings[0].RtePositionInTask.val())
-						if runnables.__len__() > 0:
-							c << f'case {i}:'
-							for runnable in runnables:
-								c << runnable.print_call()
-					c << '}'
-				if onTrans.__len__() > 0:
-					c << f'static void Rte_OnTrans_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}({mode._type.impl_name()} mode) {{'
-					c << 'switch(mode) {'
-					PrintSwitch(c,mode,onTrans)
-				c << f'{mode._type.impl_name()} Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} = 0; // todo: set correct init value'
-				c << f'{mode._type.impl_name()} Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} = 0; // todo: set correct init value'
-				c << f'static void Rte_mode_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}(void) {{'
-				if onExit.__len__() > 0:
-					c << f'switch(Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}({mode._type.impl_name()}) {{'
-					PrintSwitch(c,mode,onExit)
-				if onTrans.__len__() > 0:
-					c << f'Rte_OnTrans_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}(Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()});'
-				c << f'Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} = Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()};'
-				if onTrans.__len__() > 0:
-					c << f'Rte_OnTrans_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}(Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()});'
-				if onEntry.__len__() > 0:
-					c << f'switch(Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}) {{'
-					PrintSwitch(c,mode,onEntry)
-				c << '}'
-				c << f'Std_ReturnType Rte_Switch_{csv._csv.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}({mode._type.impl_name()} mode) {{'
-				c << f'if(Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} != mode) {{\n'
-				c << f'Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} = mode;'
-				# use one task mapping, doesn't matter which since all modeswitches must be scheduled by the same task
-				mappedRunnable=next(runnable for runnables in mode._dataelementref[0]._runnables.values() for runnable in runnables)
-				taskMapping=mappedRunnable._taskMappings.select.findfirst(lambda e:e.RteEventRef.ref().startOnEvent.ref() == mappedRunnable._runnable)
-				task = taskMapping.RteMappedToTaskRef.ref()
-				if not task==None:
-					if not taskMapping.RteUsedOsEventRef.ref()==None:
-						c << f'SetEvent(TASK_ID_{task.shortName.val()},EVENT_MASK_{taskMapping.RteUsedOsEventRef.ref().shortName.val()});' 
-					elif not taskMapping.RteUsedOsAlarmRef.ref()==None:
-						c << f'ActivateTask(TASK_ID_{task.shortName.val()});'
-					tasks[task].append((taskMapping,'MODE-SWITCH-EVENT',f'{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'))
+	#define Rte_EnterExclusive()	SuspendAllInterrupts()
+	#define Rte_ExitExclusive()		ResumeAllInterrupts()
+	'''
+	tasks=defaultdict(RteList)
+	# identify sender receiver storage location
+	for csv in csvs.values():
+		for instanceobj,instance in csv._instances.items():
+			c << f'\n// instance: {instanceobj.shortName.val()}'
+			c << '// IRV buffers'
+			for irv in instance._irvdataelements:
+				irvType=TYPE(irv.type.ref(),instance._behavior)
+				c << f'{irvType.impl_name()} Rte_Irv_{instanceobj.shortName.val()}_{irv.shortName.val()};'
+			c << '// SR buffers'
+			for txdataelem in instance._txdataelements.values():
+				if txdataelem._storeLocal == True:
+					c << f'{txdataelem._type.impl_name()} {txdataelem._buf_name};'
+			for rxdataelem in instance._rxdataelements.values():
+				if rxdataelem._storeLocal == True:
+					c << f'{rxdataelem._type.impl_name()} {rxdataelem._buf_name};'
+							
+			c << '// implicit buffers'
+			for runnable in instance._runnables.values():
+				for implicit,type in runnable._implicits.items():
+					c << f'{type.impl_name()} {implicit};'
+			c << '// pim buffers'
+			for pim in instance._behavior.perInstanceMemory:
+				if pim.initValue != None:
+					init=f' = {pim.initValue.val()}'
 				else:
-					# no task reference
-					c << f'Rte_mode_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}();'
-				c << '}\nreturn RTE_E_OK;\n}'
+					init=''
+				c << f'Rte_PimType_{csv._csv.shortName.val()}_{pim.type.val()} Rte_Pim_{instance._behavior.shortName.val()}_{pim.shortName.val()}{init};'
+			for pim in instance._behavior.arTypedPerInstanceMemory:
+				_type=TYPE(pim.type.ref(),instance._behavior)
+				if pim.initValue!=None:
+					init=f' = {_type.VALUE2str(pim.initValue)}'
+				else:
+					init=''
+				# todo: save variable declaration once to be used on multiple places
+				postdecl=''
+				if pim.swDataDefProps.swAddrMethod:
+					# todo: don't think that VAR should be included here
+					c << f'''#define {csv._csv.shortName.val()}_START_SEC_VAR_{pim.swDataDefProps.swAddrMethod.ref().shortName.val()}
+						#include "{csv._csv.shortName.val()}_MemMap.h"'''
+					postdecl= f'''
+					#define {csv._csv.shortName.val()}_STOP_SEC_VAR_{pim.swDataDefProps.swAddrMethod.ref().shortName.val()}
+						#include "{csv._csv.shortName.val()}_MemMap.h"'''
+				c << f'{_type.impl_name()} Rte_Pim_{instance._behavior.shortName.val()}_{pim.shortName.val()}{init};{postdecl}'
 
-for task,events in tasks.items():
-	if not task==None:
-		events.sort(key=lambda e:default(0xFFFFFFFF).e[0].RtePositionInTask.val())
-		c << f'\nTASK({task.shortName.val()}) {{'
-		if not events[0][0].RteUsedOsEventRef.ref()==None:
-			osEvents=RteList(set(event[0].RteUsedOsEventRef.ref() for event in events))
-			c << f'''while(1) {{
-				EventMaskType event;
-				WaitEvent(EVENT_MASK_{" | EVENT_MASK_".join(osEvents.shortName.val())});
-				GetEvent(TASK_ID_{task.shortName.val()}, &event);
-				ClearEvent(event & (EVENT_MASK_{" | EVENT_MASK_".join(osEvents.shortName.val())}));'''
-			prevEvent = RteList()
-			for (mapping,type,obj) in events:
-				ev = mapping.RteUsedOsEventRef.ref()
-				if prevEvent != ev:
-					if prevEvent:
+			# identify runnables to be scheduled
+			for timingEvent in instance._behavior.event.TimingEvent:
+				# all runnables triggered by a timing event should be scheduled
+				runnable=instance._runnables[timingEvent.startOnEvent.ref()]
+				mapping=runnable._taskMappings.select.findfirst(lambda e:e.RteEventRef.ref() == timingEvent)
+				tasks[mapping.RteMappedToTaskRef.ref()].append((mapping,'TIMING-EVENT',runnable))
+			for id,mode in instance._modes.items():
+				# all modes shall have a function to set the mode and the mode clients may be scheduled to a runnable
+				if mode._dataelementref.__len__() > 0:
+					onExit=defaultdict(RteList)
+					onTrans=defaultdict(RteList)
+					onEntry=defaultdict(RteList)
+					for modeswitchpoint in mode._dataelementref:
+						for (point,modeObj),runnable in modeswitchpoint._runnables.items():
+							if point == 'ON-EXIT':
+								onExit[modeObj.shortName.val()].extend(runnable)
+							elif point == 'ON-ENTRY':
+								onEntry[modeObj.shortName.val()].extend(runnable)
+							elif point == 'ON-TRANS':
+								onTrans[modeObj.shortName.val()].extend(runnable)
+					def PrintSwitch(c, mode, runnableDict):
+						for i,m in enumerate(mode._modeGroup.type.ref().modeDeclaration):
+							runnables=runnableDict[m.shortName.val()].sort(key=lambda e: default(0xffffffff).e._taskMappings[0].RtePositionInTask.val())
+							if runnables.__len__() > 0:
+								c << f'case {i}:'
+								for runnable in runnables:
+									c << runnable.print_call()
 						c << '}'
-					c << f'if(event & EVENT_MASK_{ev.shortName.val()}) {{'
-					prevEvent=ev
-				if type == 'TIMING-EVENT':
-					c << obj.print_call()
-				elif type == 'MODE-SWITCH-EVENT':
-					c << f'Rte_mode_{obj}();'
-			c << '}\n}'
-		else:
-			for (mapping,type,obj) in events:
-				if type == 'TIMING-EVENT':
-					c << obj.print_call()
-				elif type == 'MODE-SWITCH-EVENT':
-					c << f'if(Rte_mode_next_{obj} != Rte_mode_current_{obj}) {{'
-					c << f'Rte_mode_{obj}();\n}}'
-		c << '}'
-c.close()
+					if onTrans.__len__() > 0:
+						c << f'static void Rte_OnTrans_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}({mode._type.impl_name()} mode) {{'
+						c << 'switch(mode) {'
+						PrintSwitch(c,mode,onTrans)
+					c << f'{mode._type.impl_name()} Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} = 0; // todo: set correct init value'
+					c << f'{mode._type.impl_name()} Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} = 0; // todo: set correct init value'
+					c << f'static void Rte_mode_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}(void) {{'
+					if onExit.__len__() > 0:
+						c << f'switch(Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}({mode._type.impl_name()}) {{'
+						PrintSwitch(c,mode,onExit)
+					if onTrans.__len__() > 0:
+						c << f'Rte_OnTrans_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}(Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()});'
+					c << f'Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} = Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()};'
+					if onTrans.__len__() > 0:
+						c << f'Rte_OnTrans_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}(Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()});'
+					if onEntry.__len__() > 0:
+						c << f'switch(Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}) {{'
+						PrintSwitch(c,mode,onEntry)
+					c << '}'
+					c << f'Std_ReturnType Rte_Switch_{csv._csv.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}({mode._type.impl_name()} mode) {{'
+					c << f'if(Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} != mode) {{\n'
+					c << f'Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} = mode;'
+					# use one task mapping, doesn't matter which since all modeswitches must be scheduled by the same task
+					mappedRunnable=next(runnable for runnables in mode._dataelementref[0]._runnables.values() for runnable in runnables)
+					taskMapping=mappedRunnable._taskMappings.select.findfirst(lambda e:e.RteEventRef.ref().startOnEvent.ref() == mappedRunnable._runnable)
+					task = taskMapping.RteMappedToTaskRef.ref()
+					if not task==None:
+						if not taskMapping.RteUsedOsEventRef.ref()==None:
+							c << f'SetEvent(TASK_ID_{task.shortName.val()},EVENT_MASK_{taskMapping.RteUsedOsEventRef.ref().shortName.val()});' 
+						elif not taskMapping.RteUsedOsAlarmRef.ref()==None:
+							c << f'ActivateTask(TASK_ID_{task.shortName.val()});'
+						tasks[task].append((taskMapping,'MODE-SWITCH-EVENT',f'{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'))
+					else:
+						# no task reference
+						c << f'Rte_mode_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}();'
+					c << '}\nreturn RTE_E_OK;\n}'
 
-c = CWriter('Rte_Param.c')
-c << '#include <Rte_Type.h>\n'
-for csv in csvs.values():
-	for instanceobj,instance in csv._instances.items():
-		for calparamobj,calparam in instance._calparams.items():
-			if calparamobj.binding().name() == 'sharedParameter':
-				name=f'Rte_CalPrm_Rom_{csv._csv.shortName.val()}_{calparamobj.shortName.val()}'
+	for task,events in tasks.items():
+		if not task==None:
+			events.sort(key=lambda e:default(0xFFFFFFFF).e[0].RtePositionInTask.val())
+			c << f'\nTASK({task.shortName.val()}) {{'
+			if not events[0][0].RteUsedOsEventRef.ref()==None:
+				osEvents=RteList(set(event[0].RteUsedOsEventRef.ref() for event in events))
+				c << f'''while(1) {{
+					EventMaskType event;
+					WaitEvent(EVENT_MASK_{" | EVENT_MASK_".join(osEvents.shortName.val())});
+					GetEvent(TASK_ID_{task.shortName.val()}, &event);
+					ClearEvent(event & (EVENT_MASK_{" | EVENT_MASK_".join(osEvents.shortName.val())}));'''
+				prevEvent = RteList()
+				for (mapping,type,obj) in events:
+					ev = mapping.RteUsedOsEventRef.ref()
+					if prevEvent != ev:
+						if prevEvent:
+							c << '}'
+						c << f'if(event & EVENT_MASK_{ev.shortName.val()}) {{'
+						prevEvent=ev
+					if type == 'TIMING-EVENT':
+						c << obj.print_call()
+					elif type == 'MODE-SWITCH-EVENT':
+						c << f'Rte_mode_{obj}();'
+				c << '}\n}'
 			else:
-				name=f'Rte_CalPrm_Rom_{instanceobj.shortName.val()}_{calparamobj.shortName.val()}'					
-			c << f'const {calparam._type.impl_name()} {name} = {calparam._type.VALUE2str(calparamobj.initValue[0])};'
+				for (mapping,type,obj) in events:
+					if type == 'TIMING-EVENT':
+						c << obj.print_call()
+					elif type == 'MODE-SWITCH-EVENT':
+						c << f'if(Rte_mode_next_{obj} != Rte_mode_current_{obj}) {{'
+						c << f'Rte_mode_{obj}();\n}}'
+			c << '}'
+	c.close()
 
-c.close()
+	c = CWriter('Rte_Param.c')
+	c << '#include <Rte_Type.h>\n'
+	for csv in csvs.values():
+		for instanceobj,instance in csv._instances.items():
+			for calparamobj,calparam in instance._calparams.items():
+				if calparamobj.binding().name() == 'sharedParameter':
+					name=f'Rte_CalPrm_Rom_{csv._csv.shortName.val()}_{calparamobj.shortName.val()}'
+				else:
+					name=f'Rte_CalPrm_Rom_{instanceobj.shortName.val()}_{calparamobj.shortName.val()}'					
+				c << f'const {calparam._type.impl_name()} {name} = {calparam._type.VALUE2str(calparamobj.initValue[0])};'
+
+	c.close()
 
 
-Rte_type_h.Write_Rte_type()
+	Rte_type_h.Write_Rte_type()
 
-c = CWriter('Rte.h')
-c << '''#ifndef RTE_H_
-#define RTE_H_
+	c = CWriter('Rte.h')
+	c << '''#ifndef RTE_H_
+	#define RTE_H_
 
-#include "Std_Types.h"
-#include "Rte_Type.h"
+	#include "Std_Types.h"
+	#include "Rte_Type.h"
 
-// error codes
-#define RTE_E_OK						0U
-#define RTE_E_NOK						1U
-#define RTE_E_INVALID					1U
-#define RTE_E_COM_STOPPED				128U
-#define RTE_E_TIMEOUT					129U
-#define RTE_E_LIMIT						130U
-#define RTE_E_NO_DATA					131U
-#define RTE_E_TRANSMIT_ACK				132U
-#define RTE_E_NEVER_RECEIVED			133U
-#define RTE_E_UNCONNECTED				134U
-#define RTE_E_IN_EXCLUSIVE_AREA			135U
-#define RTE_E_SEG_FAULT					136U
-#define RTE_E_OUT_OF_RANGE				137U
-#define RTE_E_SERIALIZATION_ERROR		138U
-#define RTE_E_HARD_TRANSFORMER_ERROR	138U
-#define RTE_E_SERIALIZATION_LIMIT		139U
-#define RTE_E_TRANSFORMER_LIMIT			139U
-#define RTE_E_SOFT_TRANSFORMER_ERROR	140U
-#define RTE_E_COM_BUSY					141U
-#define RTE_E_LOST_DATA                 64U
-#define RTE_E_MAX_AGE_EXCEEDED          64U
+	// error codes
+	#define RTE_E_OK						0U
+	#define RTE_E_NOK						1U
+	#define RTE_E_INVALID					1U
+	#define RTE_E_COM_STOPPED				128U
+	#define RTE_E_TIMEOUT					129U
+	#define RTE_E_LIMIT						130U
+	#define RTE_E_NO_DATA					131U
+	#define RTE_E_TRANSMIT_ACK				132U
+	#define RTE_E_NEVER_RECEIVED			133U
+	#define RTE_E_UNCONNECTED				134U
+	#define RTE_E_IN_EXCLUSIVE_AREA			135U
+	#define RTE_E_SEG_FAULT					136U
+	#define RTE_E_OUT_OF_RANGE				137U
+	#define RTE_E_SERIALIZATION_ERROR		138U
+	#define RTE_E_HARD_TRANSFORMER_ERROR	138U
+	#define RTE_E_SERIALIZATION_LIMIT		139U
+	#define RTE_E_TRANSFORMER_LIMIT			139U
+	#define RTE_E_SOFT_TRANSFORMER_ERROR	140U
+	#define RTE_E_COM_BUSY					141U
+	#define RTE_E_LOST_DATA                 64U
+	#define RTE_E_MAX_AGE_EXCEEDED          64U
 
-#endif // RTE_H_
-'''
+	#endif // RTE_H_
+	'''
 
-c.close()
+	c.close()
 
-c = CWriter('Rte_Main.h')
-c << '''#ifndef RTE_MAIN_H_
-#define RTE_MAIN_H_
+	c = CWriter('Rte_Main.h')
+	c << '''#ifndef RTE_MAIN_H_
+	#define RTE_MAIN_H_
 
-#include "Rte.h"
+	#include "Rte.h"
 
-Std_ReturnType Rte_Start(void);
-Std_ReturnType Rte_Stop(void);
-//void Rte_PartitionTerminated_<PID>(void)
-//void Rte_PartitionRestarting_<PID>(void)
-//Std_ReturnType Rte_RestartPartition_<PID>(void)
-//void Rte_Init_<InitContainer>(void)
-void Rte_StartTiming(void);
+	Std_ReturnType Rte_Start(void);
+	Std_ReturnType Rte_Stop(void);
+	//void Rte_PartitionTerminated_<PID>(void)
+	//void Rte_PartitionRestarting_<PID>(void)
+	//Std_ReturnType Rte_RestartPartition_<PID>(void)
+	//void Rte_Init_<InitContainer>(void)
+	void Rte_StartTiming(void);
 
-#endif // RTE_MAIN_H_
-'''
-c.close()
+	#endif // RTE_MAIN_H_
+	'''
+	c.close()
 
-c = CWriter('Rte_Main.c')
-c << '''#include "Rte_Main.h"
+	c = CWriter('Rte_Main.c')
+	c << '''#include "Rte_Main.h"
 
-Std_ReturnType Rte_Start(void) {
-	return E_OK;
-}
-Std_ReturnType Rte_Stop(void) {
-	return E_OK;
-}
-//void Rte_PartitionTerminated_<PID>(void)
-//void Rte_PartitionRestarting_<PID>(void)
-//Std_ReturnType Rte_RestartPartition_<PID>(void)
-//void Rte_Init_<InitContainer>(void)
-void Rte_StartTiming(void) {
-}
-'''
-c.close()
+	Std_ReturnType Rte_Start(void) {
+		return E_OK;
+	}
+	Std_ReturnType Rte_Stop(void) {
+		return E_OK;
+	}
+	//void Rte_PartitionTerminated_<PID>(void)
+	//void Rte_PartitionRestarting_<PID>(void)
+	//Std_ReturnType Rte_RestartPartition_<PID>(void)
+	//void Rte_Init_<InitContainer>(void)
+	void Rte_StartTiming(void) {
+	}
+	'''
+	c.close()
 
-print('done')
+def main(argv):
+	import argparse
+	_parser = argparse.ArgumentParser(description='Os generator')
+	_parser.add_argument('-o', '--outputDir', nargs='?', help='where to store the output files', default='./Rte')
+	#_parser.add_argument('-c', '--config', nargs='?', help='Absolute path to the module configuration', default='')
+	_args = _parser.parse_args(argv)
+	global _outdir
+	_outdir = _args.outputDir
+ 
+	GenRte()
+
+	vprint('done')
