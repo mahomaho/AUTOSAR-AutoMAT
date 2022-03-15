@@ -100,7 +100,7 @@ def _complement(cont,file):
 		fileH.modified(file)
 		return
 		
-	assert cont._binding._splitable, f'current action will result in creation of a container split at {cont.__repr__()} for a non splitable container'
+	assert cont._binding._splitable, f'current action will result in creation of a container split at {cont.__repr__()} for a non splitable container.\nContainer exists in file {cont.file()} and request is to create container in file {file}'
 
 	assert len(cont._xml) > 0, 'automat error'
 	newxml=_createxml(cont._parent,cont._binding,file,type(cont),setup=False)

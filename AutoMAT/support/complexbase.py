@@ -828,11 +828,13 @@ class EcucList(ElementList):
 		return ModelList.__getattr__(self,val)
 	def __getitem__(self,key):
 		vals=tuple(self.__iter__())
-		assert len(vals)>0,'Cannot get item from empty list'
+		if len(vals) == 0:
+			raise IndexError(f'Cannot get item from empty list at {self}')
 		if isinstance(key,int):
 			return vals[key]
 		elif isinstance(key,slice):
 			print('todo')
+			assert False, 'Currently no support for slices of EcucLists'
 		else:
 			from ..autosar_r4p0 import Group
 			return next((i for i in vals if isinstance(i,Group.Referrable) and i.shortName.val()==key),ModelNone)
