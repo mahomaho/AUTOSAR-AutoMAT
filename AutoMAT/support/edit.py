@@ -627,7 +627,7 @@ class Editor(object):
 			else:
 				key=1-key
 				if key>=length:
-					assert False,"currently no support for insert before"
+					raise IndexError("currently no support for insert before")
 			ret=self._instance[key]
 			return Editor(ret,self._file)
 		elif isinstance(key,str):
@@ -635,8 +635,9 @@ class Editor(object):
 				ret=self._instance[key]
 				if ret!=ModelNone:
 					return Editor(ret,self._file)				
-			except:
-				ret=ModelNone
+			except (KeyError, IndexError) as e:
+				# no such key/index, create it
+				pass
 			assert isinstance(self._instance,ElementList),'Cannot create named container on this list.'
 			#assert issubclass(self._instance._element._desttype.values().__iter__().__next__(),Group.Referrable), 'This element does not contain named containers'
 			return self.append(key)
