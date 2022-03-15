@@ -569,6 +569,7 @@
                                  </SW-DATA-DEF-PROPS-CONDITIONAL>
                               </SW-DATA-DEF-PROPS-VARIANTS>
                            </SW-DATA-DEF-PROPS>
+                           <TYPE-EMITTER>Platform_Types.h</TYPE-EMITTER>
                         </IMPLEMENTATION-DATA-TYPE>
                         <IMPLEMENTATION-DATA-TYPE>
                            <SHORT-NAME>VoidPtr</SHORT-NAME>
@@ -589,6 +590,7 @@
                                  </SW-DATA-DEF-PROPS-CONDITIONAL>
                               </SW-DATA-DEF-PROPS-VARIANTS>
                            </SW-DATA-DEF-PROPS>
+                           <TYPE-EMITTER>Platform_Types.h</TYPE-EMITTER>
                         </IMPLEMENTATION-DATA-TYPE>
                      </ELEMENTS>
                   </AR-PACKAGE>

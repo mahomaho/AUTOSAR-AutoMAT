@@ -25,6 +25,7 @@ from helpers.rtehelper import *
 import helpers.rtehelper
 
 _outdir=''
+_matlabTypeWorkaround=False
 
 sys.path.append(os.path.abspath('.'))
 
@@ -155,7 +156,8 @@ class _Rte_type_h():
 						numfailed+=1
 						self._typedefs[name] = (val,deps)
 						raise Exception('wait with type until deps generated')
-				c << f'#define _DEFINED_TYPEDEF_FOR_{name}_'
+				if _matlabTypeWorkaround:
+					c << f'#define _DEFINED_TYPEDEF_FOR_{name}_'
 				c << val
 				self._handledtypes.add(name)
 				numfailed=0
@@ -1450,10 +1452,13 @@ def main(argv):
 	import argparse
 	_parser = argparse.ArgumentParser(description='Os generator')
 	_parser.add_argument('-o', '--outputDir', nargs='?', help='where to store the output files', default='./Rte')
+	_parser.add_argument('-w', '--matlabWorkaround', action='store_true', help='Matlab have problems with Autosar types and a solution is to generate a _DEFINED_TYPEDEF_FOR_[typename]_', default=False)
 	#_parser.add_argument('-c', '--config', nargs='?', help='Absolute path to the module configuration', default='')
 	_args = _parser.parse_args(argv)
 	global _outdir
 	_outdir = _args.outputDir
+	global _matlabTypeWorkaround
+	_matlabTypeWorkaround = _args.matlabWorkaround
  
 	GenRte()
 
