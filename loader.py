@@ -75,8 +75,10 @@ if __name__ == '__main__':
 	import traceback
 	numerrs=0
 	exitcode=0
-	try:
-		for script in args.scripts:
+	for script in args.scripts:
+		if exitcode and args.stop_on_error:
+			break
+		try:
 			vprint('execute :' + script)
 			script = script.split()
 			scriptname=os.path.abspath(script[0])
@@ -84,27 +86,34 @@ if __name__ == '__main__':
 			mymodule = SourceFileLoader('script', scriptname).load_module()
 			if hasattr(mymodule,'main'):
 				ret=mymodule.main(script[1:])
-				if isinstance(ret,int) and ret > 0:
+				#if isinstance(ret,int) and ret > 0:
+				if ret:
 					numerrs+=1
-					if ret>exitcode:
-						exitcode=ret
-					if args.stop_on_error:
-						sys.exit(exitcode)
+					if exitcode == 0:
+						if isinstance(ret,int):
+							exitcode = ret
+						else:
+							exitcode = 1
+		except SystemExit as e:
+			if e.code:
+				print(f'Script {scriptname} exited with error code: {e.code}\n')
+				numerrs+=1
+				if exitcode == 0:
+					exitcode = e.code
+		except Exception as e:
+			print(f'Script {scriptname} exited with error:')
+			if args.verbose:
+				print(traceback.format_exc())
+			else:
+				print(str(e))
+			numerrs+=1
+			if exitcode==0:
+				exitcode=1
+		try:
 			sys.path.remove(os.path.dirname(scriptname))
 			del sys.modules['script']
-	except SystemExit as e:
-		raise
-	except Exception as e:
-		print(f'Script {scriptname} exited with error:')
-		if args.verbose:
-			print(traceback.format_exc())
-		else:
-			print(str(e))
-		numerrs+=1
-		if args.stop_on_error:
-			sys.exit(1)
-		elif exitcode==0:
-			exitcode=1
+		except: pass
+
 	if exitcode>0:
 		sys.exit(exitcode)
 		
