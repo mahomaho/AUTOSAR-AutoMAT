@@ -1226,7 +1226,7 @@ class ModelView(QTreeView):
 			self.settings.setValue('column1 width', self.columnWidth(1))
 		if self.columnWidth(2):
 			self.settings.setValue('column2 width', self.columnWidth(2))
-		self.settings.setValue('selection', ','.join(str(idx.internalPointer()) for idx in self.selectedIndexes()))
+		self.settings.setValue('selection', ','.join(str(idx.model().data(idx, Qt.AutoMATRole)) for idx in self.selectedIndexes() if idx.isValid() and idx.column() == 0))
 		self.settings.sync()
 	def __init__(self, object, model, settings):
 		QTreeView.__init__(self, object)
@@ -1317,7 +1317,8 @@ class ModelView(QTreeView):
 
 	def currentChanged(self, current, previous):
 		if self._refModel:
-			self._refModel.setRoot(self.model().sourceModel(), self.model().mapToSource(current))
+			if current != previous:
+				self._refModel.setRoot(self.model().sourceModel(), self.model().mapToSource(current))
 		return QTreeView.currentChanged(self, current, previous)
 
 	def focusInEvent(self, event):
@@ -1502,7 +1503,7 @@ class MainWindow(QMainWindow):
 
 				def mapToSource(self, proxyIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.QModelIndex:
 					if not proxyIndex.isValid():
-					 	return self._sourceRoot
+						return self._sourceRoot
 					return QSortFilterProxyModel.mapToSource(self, proxyIndex)
 
 				def data(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], role:int=...) -> Any:
