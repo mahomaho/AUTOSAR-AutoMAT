@@ -501,6 +501,9 @@ class ProxyModel(QAbstractProxyModel):
 			return automat
 		automat = Model.automat2model(automat)
 		parent = ProxyModel.automat2model(automat._modelparent)
+		if isinstance(automat, support.complexbase.Aggregation) and isinstance(parent, (autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.EcucModuleConfigurationValues)) and automat.name() != 'shortName':
+			# this is a container witin an BSW config, return None to ignore
+			return None
 		if parent is None:
 			return None
 		automat._proxyparent = parent
@@ -544,7 +547,7 @@ class ProxyModel(QAbstractProxyModel):
 				parent._proxychildren.remove(sibling)
 				parent._proxychildren.insert(row, sibling)
 				for i in range(row, sibling._proxyrow + 1):
-					parent[i]._proxyrow = i
+					parent._proxychildren[i]._proxyrow = i
 				self.endMoveRows()
 
 	def _modelRowsMoved(self,index,start,end,destination,row):
@@ -736,8 +739,8 @@ class ProxyModel(QAbstractProxyModel):
 					idx = self.createIndex(automatmodel._proxyrow, 1, automatmodel)
 					self.dataChanged.emit(idx, idx, roles)
 					self.dataChanged.emit(parentidx,parentidx.siblingAtColumn(3),roles)
-					if automat.upperMultiplicity() > 1:
-						self._renumberChildren(parentidx)
+					if parentmodel.ecucBinding().upperMultiplicity() > 1:
+						self._renumberChildren(parentidx.parent())
 				return
 			elif automat.name() == 'value':
 				self.dataChanged.emit(parentidx, parentidx.siblingAtColumn(3), roles)
