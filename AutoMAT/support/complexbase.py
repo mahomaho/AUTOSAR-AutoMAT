@@ -683,6 +683,9 @@ class EcucAggregation(Aggregation):
 					values=self._values_general
 				elif deftype is autosar_r4p0.EcucInstanceReferenceDef:
 					values=self._values_EcucInstanceReferenceDef
+				elif deftype is autosar_r4p0.EcucUriReferenceDef:
+    					print('todo')
+					values=[]
 				else:
 					raise AssertionError('Automat error')
 				self.values=values
