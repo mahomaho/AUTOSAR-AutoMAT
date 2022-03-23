@@ -19,7 +19,7 @@ import os
 import signal
 import sys
 
-if __name__ == '__main__':
+if __name__ == 'os.c__main__':
 	import argparse
 	import time
 	start_time = time.time()
@@ -27,7 +27,7 @@ if __name__ == '__main__':
 	parser = argparse.ArgumentParser(description='AutoMat arxml script tool')
 	parser.add_argument('-s', '--scripts', nargs='*', help='script files to be executed. It is also possible to pass arguments to the script. To do so, surround the script and arguments with quotations', default=[])
 
-	parser.add_argument('-d', '--debug', action='store_true', help='debug mode, rerun scrips forever', default=False)
+	parser.add_argument('-d', '--debug', action='store_true', help='debug mode, add more trace output e.g. call stack in case of segmentation fault', default=False)
 	#parser.add_argument('-D', '--enironment_debug', action='store_true', help='debug mode, reload environment on every debug rerun', default=False)
 	parser.add_argument('-v', '--verbose', action='store_true', help='enable debug printouts', default=False)
 	#parser.add_argument('-n', '--no_validation', action='store_true', help='disable arxml content schema validation', default=False)
@@ -35,9 +35,9 @@ if __name__ == '__main__':
 	parser.add_argument('-p', '--extra_paths', nargs='*', help='directories to be appended to the path environment variable when scripts are executed', default=[])
 
 	#parser.add_argument('-j', '--processes', nargs='?', type=int, help='max number of processes used to parse the model', default=None)
-	parser.add_argument('-a', '--arxml', nargs='*', help='arxml files to load', default=[])
-	parser.add_argument('-l', '--dirs', nargs='*', help='dirs to search for arxmls', default=[])
-	parser.add_argument('-L', '--basedirs', nargs='*', help='dirs to search for arxmls recursively', default=[])
+	parser.add_argument('-a', '--arxml', nargs='*', help='individual arxml files to load', default=[])
+	parser.add_argument('-l', '--dirs', nargs='*', help='dirs to search for arxmls to load', default=[])
+	parser.add_argument('-L', '--basedirs', nargs='*', help='dirs to search for arxmls recursively for files to load', default=[])
 
 	parser.add_argument('-R', '--autosar_release', choices=['AUTOSAR_4-2-2.xsd', 'AUTOSAR_00046.xsd', 'AUTOSAR_00048.xsd', 'AUTOSAR_00049.xsd'], default='AUTOSAR_00049.xsd', help='AUTOSAR release schema version')
 
