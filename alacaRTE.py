@@ -395,7 +395,9 @@ class CSV():
 			def print_def(self):
 				if self._csServer is not None:
 					return self._csServer.print_def()
-				return f'extern void {self._runnable.symbol.val()}(void);\n'
+				if self._activatedByRunnables or self._taskMappings:
+					return f'extern void {self._runnable.symbol.val()}(void);\n'
+				return ''
 			def print_call(self,command=None):
 				if command is None:
 					command=self._runnable.symbol.val()+'()'
