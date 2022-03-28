@@ -20,7 +20,7 @@ import signal
 import sys
 
 if __name__ == '__main__':
-    	import argparse
+	import argparse
 	import time
 	start_time = time.time()
 
