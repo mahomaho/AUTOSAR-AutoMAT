@@ -950,6 +950,8 @@ extern "C" {{
 				args=','.join(arglist)
 				res += f'static inline Std_ReturnType Rte_Call_{id[0].shortName.val()}_{id[1].shortName.val()}({args}) {{\n'
 				if operation._dataelementref is None:
+					for argtype,argname in callarglist:
+    						res += f'(void){argname}; // argument not used\n'
 					res += 'return RTE_E_UNCONNECTED;\n}\n'
 				elif not operation._dataelementref._mapping.RteMappedToTaskRef.ref()==None:
 					fname=f'Rte_Call_{self._csv.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'
