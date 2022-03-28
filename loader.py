@@ -19,8 +19,8 @@ import os
 import signal
 import sys
 
-if __name__ == 'os.c__main__':
-	import argparse
+if __name__ == '__main__':
+    	import argparse
 	import time
 	start_time = time.time()
 
