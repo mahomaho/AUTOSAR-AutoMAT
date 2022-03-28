@@ -17,6 +17,8 @@
 from AutoMAT import *
 import argparse
 
+result = 0
+
 def validate(val):
 	try:
 		val.validate()
@@ -33,6 +35,7 @@ def validate(val):
 			aggregation.validate()
 		except AssertionError as e:
 			print('Error in',str(val)+'.'+aggregation.name()+':',e)
+			result = 1
 		for child in aggregation:
 			validate(child)
 
@@ -44,4 +47,5 @@ def main(argv):
 	root=_args.validationroot.strip('/').split('/')
 	root=eval('autosar.'+'.'.join(root))
 	validate(root)
+	return result
 	
