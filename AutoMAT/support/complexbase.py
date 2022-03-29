@@ -740,7 +740,10 @@ class EcucAggregation(Aggregation):
 	def validate(self):
 		assert self._definition!=None,'missing or not loaded module definition'
 		mult=len(self)
-		assert self.lowerMultiplicity()<=mult or self.lowerMultiplicity() == 1 and hasattr(self._definition,'defaultValue') and self._definition.defaultValue, 'multiplicity low'
+		from ..autosar_r4p0 import Group
+		assert self.lowerMultiplicity()<=mult or \
+			self.lowerMultiplicity() == 1 and hasattr(self._definition,'defaultValue') and self._definition.defaultValue or \
+			isinstance(self._definition, Group.EcucParameterDef) and self._definition.withAuto.val(), 'multiplicity low'
 		assert mult<=self.upperMultiplicity(), 'multiplicity to high'
 
 
