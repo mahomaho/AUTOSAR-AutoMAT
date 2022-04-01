@@ -334,6 +334,7 @@ class CSV():
 			_type=None
 			_port=None
 			_runnables=None
+			_mapping=None
 			def __init__(self,modeGroup,port,instance):
 				self._dataelementref=RteList()
 				self._modeGroup=modeGroup
@@ -532,7 +533,7 @@ class CSV():
 					for error in operationObj.possibleError.ref():
 						if error.shortName.val() != 'RTE_E_INVALID':
 							self._csv._error_codes[f'RTE_E_{operationObj.parent().shortName.val()}_{error.shortName.val()}'] = error.errorCode.val()
-				for moderef in beh.event.SwcModeSwitchEvent.mode.select.findall(lambda self:self.parent().startOnEvent.ref() == runnable):
+				for moderef in beh.event.SwcModeSwitchEvent.mode.select.findall(lambda e:e.parent().startOnEvent.ref() == runnable):
 					id=(moderef.contextPort.ref(),moderef.contextModeDeclarationGroupPrototype.ref())
 					mode = self._rxmodes.setdefault(id,self.Mode(moderef.contextModeDeclarationGroupPrototype.ref(),moderef.contextPort.ref(),self))
 					mode._runnables[(moderef.parent().activation.val().value,moderef.targetModeDeclaration.ref())].append(runnableObj)
@@ -541,14 +542,15 @@ class CSV():
 					id=(modegroupref.contextPPort.ref(),modegroupref.targetModeGroup.ref())
 					mode = self._modes.setdefault(id,self.Mode(modegroupref.targetModeGroup.ref(),modegroupref.contextPPort.ref(),self))
 					mode._runnables['modeSwitchPoint'].append(runnableObj)
-				for modegroupref in runnable.modeAccessPoint.modeGroup.RModeGroupInAtomicSWCInstanceRef:
-					id=(modegroupref.contextRPort.ref(),modegroupref.targetModeGroup.ref())
-					mode = self._rxmodes.setdefault(id,self.Mode(modegroupref.targetModeGroup.ref(),modegroupref.contextRPort.ref(),self))
-					mode._runnables['modeAccessPoint'].append(runnableObj)
-				for modegroupref in runnable.modeAccessPoint.modeGroup.PModeGroupInAtomicSwcInstanceRef:
-					id=(modegroupref.contextPPort.ref(),modegroupref.targetModeGroup.ref())
-					mode = self._modes.setdefault(id,self.Mode(modegroupref.targetModeGroup.ref(),modegroupref.contextPPort.ref(),self))
-					mode._runnables['modeAccessPoint'].append(runnableObj)
+				for modeAccessPoint in runnable.modeAccessPoint:
+					for modegroupref in modeAccessPoint.modeGroup.RModeGroupInAtomicSWCInstanceRef:
+						id=(modegroupref.contextRPort.ref(),modegroupref.targetModeGroup.ref())
+						mode = self._rxmodes.setdefault(id,self.Mode(modegroupref.targetModeGroup.ref(),modegroupref.contextRPort.ref(),self))
+						mode._runnables['modeAccessPoint'].append(runnableObj)
+					for modegroupref in modeAccessPoint.modeGroup.PModeGroupInAtomicSwcInstanceRef:
+						id=(modegroupref.contextPPort.ref(),modegroupref.targetModeGroup.ref())
+						mode = self._modes.setdefault(id,self.Mode(modegroupref.targetModeGroup.ref(),modegroupref.contextPPort.ref(),self))
+						mode._runnables['modeAccessPoint'].append(runnableObj)
 	_csv = None
 	_instances=None
 	_internal_behavior=None
@@ -1019,11 +1021,9 @@ extern "C" {{
 					}}
 					'''
 				else:
-					res += f'''if() {{
-							return RTE_TRANSITION_{mode._modeGroup.shortName.val()};
-						}} else {{
-						
-						}}
+					varname = f'Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'
+					res += f'''extern {mode._dataelementref[0]._type.impl_name()} {varname};
+					return ({mode._type.impl_name()}){varname};
 					}}
 					'''
 				res+=RunnableApiClose()
@@ -1125,8 +1125,11 @@ def GenRte():
 					txdataelem=provider_inst_obj._modes[(provider_port,modegroup)]
 					rxdataelem._dataelementref.append(txdataelem)
 					txdataelem._dataelementref.append(rxdataelem)
-					if rxdataelem._mapping.RteMappedToTaskRef.ref()==None:
-						RteList(rxdataelem._runnables.values())._activatedByRunnables.update(txdataelem._runnables['modeSwitchPoint'])
+					if rxdataelem._mapping==None or rxdataelem._mapping.RteMappedToTaskRef.ref()==None:
+						for runnables in rxdataelem._runnables.values():
+							# is this correct for all types of mode receptions?
+							runnables.update+=txdataelem._runnables['modeSwitchPoint']
+						#RteList(rxdataelem._runnables.values())._activatedByRunnables.update(txdataelem._runnables['modeSwitchPoint'])
 			#provider_port.providedInterface.
 	for mapping in extract.mapping.dataMapping:
 		port=mapping.dataElement.contextPort.ref()
@@ -1279,7 +1282,11 @@ def GenRte():
 					onTrans=defaultdict(RteList)
 					onEntry=defaultdict(RteList)
 					for modeswitchpoint in mode._dataelementref:
-						for (point,modeObj),runnable in modeswitchpoint._runnables.items():
+						for key,runnable in modeswitchpoint._runnables.items():
+							if key=='modeAccessPoint':
+								# this is a mode access point, ignore
+								continue
+							(point,modeObj) = key
 							if point == 'ON-EXIT':
 								onExit[modeObj.shortName.val()].extend(runnable)
 							elif point == 'ON-ENTRY':
@@ -1318,7 +1325,7 @@ def GenRte():
 					c << f'Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} = mode;'
 					# use one task mapping, doesn't matter which since all modeswitches must be scheduled by the same task
 					mappedRunnable=next(runnable for runnables in mode._dataelementref[0]._runnables.values() for runnable in runnables)
-					taskMapping=mappedRunnable._taskMappings.select.findfirst(lambda e:e.RteEventRef.ref().startOnEvent.ref() == mappedRunnable._runnable)
+					taskMapping=mappedRunnable._taskMappings.select.findfirst(lambda e:e.RteEventRef.ref().startOnEvent.ref() == mappedRunnable._runnable,ModelNone)
 					task = taskMapping.RteMappedToTaskRef.ref()
 					if not task==None:
 						if not taskMapping.RteUsedOsEventRef.ref()==None:
