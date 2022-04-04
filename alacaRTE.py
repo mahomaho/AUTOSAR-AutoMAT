@@ -1021,7 +1021,7 @@ extern "C" {{
 					}}
 					'''
 				else:
-					varname = f'Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'
+					varname = f'Rte_mode_current_{mode._dataelementref[0]._port.parent().shortName.val()}_{mode._dataelementref[0]._port.shortName.val()}_{mode._dataelementref[0]._port.providedInterface.ref().modeGroup[0].shortName.val()}'
 					res += f'''extern {mode._dataelementref[0]._type.impl_name()} {varname};
 					return ({mode._type.impl_name()}){varname};
 					}}
