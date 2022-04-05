@@ -295,12 +295,25 @@ class Model(QAbstractItemModel):
 				if value is not None:
 					if isinstance(value, str):
 						if automat.upperMultiplicity() == 1:
-							assert not automat
-							child = getattr(getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()), value).model()
-							children = child.aggregations()
-							self.beginInsertRows(index.siblingAtColumn(0), 0, len(children) - 1)
-							automat._modelchildren.extend(children)
-							self.endInsertRows()
+							if not automat:
+								# is this code used? Not sure
+								child = getattr(getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()), value).model()
+								children = child.aggregations()
+								self.beginInsertRows(index.siblingAtColumn(0), 0, len(children) - 1)
+								automat._modelchildren.extend(children)
+								self.endInsertRows()
+							else:
+								assert not getattr(automat[0],value)
+								child = getattr(getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()), value).model()
+								children = child.aggregations()
+								aggregation=next((child for child in automat._modelchildren if child.name()==value))
+								newidx=self.automat2index(aggregation)
+								self.beginInsertRows(newidx, 0, len(children) - 1)
+								aggregation._modelchildren.extend(children)
+								for idx, c in enumerate(children):
+									self.automat2model(c)
+									c._modelrow = idx
+								self.endInsertRows()
 						else:
 							child = getattr(getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()), value).append().model()
 							row = automat.index(child)
