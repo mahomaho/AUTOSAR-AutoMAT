@@ -56,8 +56,11 @@ if __name__ == '__main__':
 	from AutoMAT import _vprint as vprint
 
 	for dir in args.dirs:
-		files = (os.path.join(dir, name) for name in os.listdir(dir) if name.endswith(".arxml"))
-		args.arxml.extend(files)
+		try:
+			files = (os.path.join(dir, name) for name in os.listdir(dir) if name.endswith(".arxml"))
+			args.arxml.extend(files)
+		except FileNotFoundError:
+			print(f'Specified path {dir} does not exist\n')
 	for dir in args.basedirs:
 		files = (os.path.join(root, name) for root, dirs, files in os.walk(dir) for name in files if name.endswith(".arxml"))
 		args.arxml.extend(files)

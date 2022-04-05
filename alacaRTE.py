@@ -1216,10 +1216,14 @@ def GenRte():
 		csv.Write_Rte_SWC_h()
 		csv.Write_Rte_SWC_type_h()
 
+	ci = CWriter('Rte_internal.h')
+	ci << '''//Dummy file used for external declarations of variables and functions used by Rte. This file shall only be included in Rte.c
+	'''
 	c = CWriter('Rte.c')
 	c << '''#include <Rte.h>
 	#include <Os.h>
 	#include <Com.h>
+	#include "Rte_internal.h"
 
 	#define Rte_EnterExclusive()	SuspendAllInterrupts()
 	#define Rte_ExitExclusive()		ResumeAllInterrupts()
@@ -1232,7 +1236,9 @@ def GenRte():
 			c << '// IRV buffers'
 			for irv in instance._irvdataelements:
 				irvType=TYPE(irv.type.ref(),instance._behavior)
-				c << f'{irvType.impl_name()} Rte_Irv_{instanceobj.shortName.val()}_{irv.shortName.val()};'
+				Rte_Irv = f'{irvType.impl_name()} Rte_Irv_{instanceobj.shortName.val()}_{irv.shortName.val()}'
+				ci << f'extern {Rte_Irv};'
+				c << f'{Rte_Irv};'
 			c << '// SR buffers'
 			for txdataelem in instance._txdataelements.values():
 				if txdataelem._storeLocal == True:
@@ -1305,8 +1311,12 @@ def GenRte():
 						c << f'static void Rte_OnTrans_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}({mode._type.impl_name()} mode) {{'
 						c << 'switch(mode) {'
 						PrintSwitch(c,mode,onTrans)
-					c << f'{mode._type.impl_name()} Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} = 0; // todo: set correct init value'
-					c << f'{mode._type.impl_name()} Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} = 0; // todo: set correct init value'
+					Rte_mode_current = f'{mode._type.impl_name()} Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'
+					Rte_mode_next = f'{mode._type.impl_name()} Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'
+					ci << f'extern {Rte_mode_current};'
+					c << f'{Rte_mode_current} = 0; // todo: set correct init value'
+					ci << f'extern {Rte_mode_next};'
+					c << f'{Rte_mode_next} = 0; // todo: set correct init value'
 					c << f'static void Rte_mode_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}(void) {{'
 					if onExit.__len__() > 0:
 						c << f'switch(Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}({mode._type.impl_name()}) {{'
@@ -1320,7 +1330,9 @@ def GenRte():
 						c << f'switch(Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}) {{'
 						PrintSwitch(c,mode,onEntry)
 					c << '}'
-					c << f'Std_ReturnType Rte_Switch_{csv._csv.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}({mode._type.impl_name()} mode) {{'
+					Rte_Switch = f'Std_ReturnType Rte_Switch_{csv._csv.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}({mode._type.impl_name()} mode)'
+					ci << f'extern {Rte_Switch};'
+					c << f'{Rte_Switch} {{'
 					c << f'if(Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} != mode) {{\n'
 					c << f'Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()} = mode;'
 					# use one task mapping, doesn't matter which since all modeswitches must be scheduled by the same task
@@ -1371,6 +1383,7 @@ def GenRte():
 						c << f'Rte_mode_{obj}();\n}}'
 			c << '}'
 	c.close()
+	ci.close()
 
 	c = CWriter('Rte_Param.c')
 	c << '#include <Rte_Type.h>\n'
