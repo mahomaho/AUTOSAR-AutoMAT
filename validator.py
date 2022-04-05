@@ -20,10 +20,12 @@ import argparse
 num_errors = 0
 
 def validate(val):
+	global num_errors
 	try:
 		val.validate()
 	except AssertionError as e:
 		print('Error in ',val,': ',e)
+		num_errors += 1
 	if isinstance(val,(autosar_r4p0.Group.EcucModuleConfigurationValues,autosar_r4p0.Group.EcucContainerValue)):
 		aggregations=val.ecucAggregations()
 	elif isinstance(val,support.complexbase.ComplexTypeBase):
@@ -35,7 +37,6 @@ def validate(val):
 			aggregation.validate()
 		except AssertionError as e:
 			print('Error in',str(val)+'.'+aggregation.name()+':',e)
-			global num_errors
 			num_errors += 1
 		for child in aggregation:
 			validate(child)
