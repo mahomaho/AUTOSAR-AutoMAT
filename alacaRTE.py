@@ -1013,10 +1013,10 @@ extern "C" {{
 				res+=f'static inline {mode._type.impl_name()} Rte_Mode_{id[0].shortName.val()}_{id[1].shortName.val()}(void) {{\n'
 				if mode._dataelementref.__len__() == 0:
 					#unconnected
-					if mode._modeGroup.type.ref().INITIAL_MODE_REF.val()==None:
+					if not mode._modeGroup.type.ref().initialMode.val():
 						initialMode = '0'
 					else:
-						initialMode=f'RTE_MODE_{mode._modeGroup.type.ref().shortName.val()}_{mode._modeGroup.type.ref().INITIAL_MODE_REF.val().split("/")[-1]}'
+						initialMode=f'RTE_MODE_{mode._modeGroup.type.ref().shortName.val()}_{mode._modeGroup.type.ref().initialMode.val().split("/")[-1]}'
 					res+=f'''return {initialMode};
 					}}
 					'''
@@ -1313,10 +1313,17 @@ def GenRte():
 						PrintSwitch(c,mode,onTrans)
 					Rte_mode_current = f'{mode._type.impl_name()} Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'
 					Rte_mode_next = f'{mode._type.impl_name()} Rte_mode_next_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}'
+					if mode._modeGroup.type.ref().initialMode:
+						# should use sorted index if category is ALPHABETIC_ORDER and specified value if EXPLICIT_ORDER
+						#if mode._modeGroup.type.ref().category.val() == 'ALPHABETIC_ORDER':
+						initialMode=mode._modeGroup.type.ref().modeDeclaration.select.sorted(lambda e:e.shortName.val()).index(mode._modeGroup.type.ref().initialMode.ref())
+					else:
+						# unclear what value to use for initial mode if no initialMode configured, use transition value instead
+						initialMode=len(mode._modeGroup.type.ref().modeDeclaration)
 					ci << f'extern {Rte_mode_current};'
-					c << f'{Rte_mode_current} = 0; // todo: set correct init value'
+					c << f'{Rte_mode_current} = {initialMode};'
 					ci << f'extern {Rte_mode_next};'
-					c << f'{Rte_mode_next} = 0; // todo: set correct init value'
+					c << f'{Rte_mode_next} = {initialMode};'
 					c << f'static void Rte_mode_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}(void) {{'
 					if onExit.__len__() > 0:
 						c << f'switch(Rte_mode_current_{instanceobj.shortName.val()}_{id[0].shortName.val()}_{id[1].shortName.val()}({mode._type.impl_name()}) {{'
