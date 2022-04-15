@@ -589,7 +589,11 @@ class ProxyModel(QAbstractProxyModel):
 			# parent is referrable, i.e. child is container or property
 			for idx in range(first, last + 1):
 				child = automat._modelchildren[idx]
-				binding = child.ecucBinding()
+				try:
+					binding = child.ecucBinding()
+				except:
+					# ignore new subcontainers to configuration that is not configuration
+					continue
 				binding = next(b for b in parent._proxychildren if b == binding)
 				if not hasattr(binding, '_proxychildren'):
 					continue
