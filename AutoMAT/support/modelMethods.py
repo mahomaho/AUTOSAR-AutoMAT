@@ -64,32 +64,33 @@ def __getattr__EcucModuleConfigurationValues_EcucContainerValue(self,name):
 	_def=self.definition.ref()
 	try:
 		pdef=getattr(_def,name)
-		if isinstance(pdef,autosar_r4p0.Group.EcucDefinitionElement):
-			if not (pdef.upperMultiplicityInfinite.val() is True or default(1).pdef.upperMultiplicity.val()>1):
-				try:
-					return next((child for child in self._children if isinstance(child,autosar_r4p0.Group.EcucIndexableValue) and child.definition.ref() is pdef))
-				except:
-					if pdef.lowerMultiplicity.val()==1:
+		if not isinstance(pdef,autosar_r4p0.Group.EcucDefinitionElement):
+			raise AttributeError(name)
+		if not (pdef.upperMultiplicityInfinite.val() is True or default(1).pdef.upperMultiplicity.val()>1):
+			try:
+				return next((child for child in self._children if isinstance(child,autosar_r4p0.Group.EcucIndexableValue) and child.definition.ref() is pdef))
+			except:
+				if pdef.lowerMultiplicity.val()==1:
+					try:
+						if pdef.defaultValue!=None:
+							return support.complexbase.DefaultValueType(self,pdef)
+					except:
+						pass
+				return ModelNone
+		else:
+			if pdef.requiresIndex.val():
+				ret=sorted((child for child in self._children if isinstance(child,autosar_r4p0.Group.EcucIndexableValue) and child.definition.ref() is pdef),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
+				return support.complexbase.EcucList(ret.__iter__,self,pdef)
+			def generator():
+				for child in self._children:
+					if isinstance(child,autosar_r4p0.Group.EcucIndexableValue):
 						try:
-							if pdef.defaultValue!=None:
-								return support.complexbase.DefaultValueType(self,pdef)
-						except:
-							pass
-					return ModelNone
-			else:
-				if pdef.requiresIndex.val():
-					ret=sorted((child for child in self._children if isinstance(child,autosar_r4p0.Group.EcucIndexableValue) and child.definition.ref() is pdef),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
-					return support.complexbase.EcucList(ret.__iter__,self,pdef)
-				def generator():
-					for child in self._children:
-						if isinstance(child,autosar_r4p0.Group.EcucIndexableValue):
-							try:
-								if child.definition.ref() is not  pdef:
-									continue
-							except:
+							if child.definition.ref() is not  pdef:
 								continue
-							yield child
-				return support.complexbase.EcucList(generator,self,pdef)
+						except:
+							continue
+						yield child
+			return support.complexbase.EcucList(generator,self,pdef)
 	except Exception as e:
 		raise AttributeError(str(e))
 	#return __getattr__Referrable(self,name)
