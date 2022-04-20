@@ -66,7 +66,7 @@ def __getattr__EcucModuleConfigurationValues_EcucContainerValue(self,name):
 		pdef=getattr(_def,name)
 		if not isinstance(pdef,autosar_r4p0.Group.EcucDefinitionElement):
 			raise AttributeError(name)
-		if not (pdef.upperMultiplicityInfinite.val() is True or default(1).pdef.upperMultiplicity.val()>1):
+		if not pdef.upperMultiplicityInfinite.val() and default(1).pdef.upperMultiplicity.val()==1:
 			try:
 				return next((child for child in self._children if isinstance(child,autosar_r4p0.Group.EcucIndexableValue) and child.definition.ref() is pdef))
 			except:
@@ -78,18 +78,20 @@ def __getattr__EcucModuleConfigurationValues_EcucContainerValue(self,name):
 						pass
 				return ModelNone
 		else:
-			if pdef.requiresIndex.val():
-				ret=sorted((child for child in self._children if isinstance(child,autosar_r4p0.Group.EcucIndexableValue) and child.definition.ref() is pdef),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
-				return support.complexbase.EcucList(ret.__iter__,self,pdef)
 			def generator():
-				for child in self._children:
-					if isinstance(child,autosar_r4p0.Group.EcucIndexableValue):
-						try:
-							if child.definition.ref() is not  pdef:
-								continue
-						except:
-							continue
+				if pdef.requiresIndex.val():
+					children=sorted((child for child in self._children if isinstance(child,autosar_r4p0.Group.EcucIndexableValue) and child.definition.ref() is pdef),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
+					for child in children:
 						yield child
+				else:
+					for child in self._children:
+						if isinstance(child,autosar_r4p0.Group.EcucIndexableValue):
+							try:
+								if child.definition.ref() is not  pdef:
+									continue
+							except:
+								continue
+							yield child
 			return support.complexbase.EcucList(generator,self,pdef)
 	except Exception as e:
 		raise AttributeError(str(e))

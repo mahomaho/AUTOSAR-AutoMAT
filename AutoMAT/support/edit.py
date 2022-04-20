@@ -464,8 +464,13 @@ def _createchild_ElementList(self,selectedFile,val=None):
 ElementList._createchild=_createchild_ElementList
 
 def _createchild_EcucList(self,selectedFile,val=None):
+	oldobjs=list(self)
+	_def=self._definition
+	if selectedFile and _def.requiresIndex.val():
+		for idx,e in enumerate(oldobjs):
+			if e.index.val() != idx:
+				assert selectedFile in e.file(), "Writing to a container that requires index with file specified, and old indexes needs to be updated that aren't located in specified file"
 	if isinstance(self._definition,Group.EcucContainerDef): #EcucParamConfContainerDef
-		_def=self._definition
 		if val is None:
 			val=_def.shortName.val()
 			if _def.upperMultiplicity.val() != 1:
@@ -482,16 +487,16 @@ def _createchild_EcucList(self,selectedFile,val=None):
 		ret.definition=_def
 		ret=ret._instance
 	elif isinstance(self._definition,Group.EcucAbstractReferenceDef): #EcucReferenceDef
-		_def=self._definition
 		assert len(self)<default(math.inf)._def.upperMultiplicity.val(),'upperMultiplicity already reached'
 		ret=self._instance._createchild(_def.shortName.val(),selectedFile,val)
 	else:
-		_def=self._definition
 		assert len(self)<default(math.inf)._def.upperMultiplicity.val(),'upperMultiplicity already reached'
 		ret=self._instance._createchild(_def.shortName.val(),selectedFile,val)
-	if _def.requiresIndex.val() is True:
-		siblings = getattr(self._instance, _def.shortName.val())
-		ret.editor(file=selectedFile).index = max(0, len(siblings) - 1, *(sibling.index.val() + 1 for sibling in siblings if sibling.index))
+	if _def.requiresIndex.val():
+		ret.editor(file=selectedFile).index = len(oldobjs)
+		for idx,e in enumerate(oldobjs):
+			if e.index.val() != idx:
+				e.editor(file=selectedFile).index = idx
 	return ret
 EcucList._createchild=_createchild_EcucList
 
