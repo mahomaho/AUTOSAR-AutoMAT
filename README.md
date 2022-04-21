@@ -27,8 +27,6 @@ Install lxml package (python -m pip install lxml)
 
 Install pyside6 package if you plan to use GoMAT (python -m pip install pyside6)
 
-Install rpyc package if you plan to use the remote access server (python -m pip install rpyc)
-
 Done!
 
 You execute the framework by calling the loader with suitable arguments: python AutoMAT/loader.py --help
