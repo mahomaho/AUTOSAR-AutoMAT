@@ -44,11 +44,15 @@ def validate(val):
 def main(argv):
 	_parser = argparse.ArgumentParser(description='Autosar model validator from AutoMAT')
 	#_parser.add_argument('-o', '--outputFile', nargs='?', help='file to save merged model to, default files with extension replaced to arxml are created', default=None)
-	_parser.add_argument('-r', '--validationroot', nargs='?', help='directory for saved files. Ignored if ouputFile set', default='')
+	_parser.add_argument('-r', '--validationroot', nargs='?', help='directory for saved files. Ignored if ouputFile set', default=None)
 	_args = _parser.parse_args(argv)
-	root=_args.validationroot.strip('/').split('/')
-	root=eval('autosar.'+'.'.join(root))
-	validate(root)
+	if _args.validationroot:
+		root=_args.validationroot.strip('/').split('/')
+		root=eval('autosar.'+'.'.join(root))
+		validate(root)
+	else:
+		for root in autosar_r4p0.EcucModuleConfigurationValues.instances():
+			validate(root)
 	global num_errors
 	if num_errors:
 		print(f'Validation failed with {num_errors} errors\n')
