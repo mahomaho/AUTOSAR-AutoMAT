@@ -17,7 +17,7 @@
 from AutoMAT import *
 import argparse
 from importlib.machinery import SourceFileLoader
-import os
+import os,sys
 
 num_errors = 0
 
@@ -51,6 +51,7 @@ def load_rules(root):
 			rulemodule = SourceFileLoader('rule', os.path.join(path,rulefile)).load_module()
 			if hasattr(rulemodule,'main'):
 				rulemodule.main('')
+			del sys.modules['rule']
 
 def main(argv):
 	_parser = argparse.ArgumentParser(description='Autosar model validator from AutoMAT')
