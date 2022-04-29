@@ -21,6 +21,8 @@ import os,sys
 
 num_errors = 0
 
+_rulefiles=[]
+
 def validate(val):
 	global num_errors
 	try:
@@ -48,12 +50,15 @@ def load_rules(root):
 		path = os.path.dirname(root.moduleDescription.ref().usedCodeGenerator.file()[0])
 		rules=[e[5:] for e in root.moduleDescription.ref().usedCodeGenerator.val().split(',') if e.startswith('RULE:')]
 		for rulefile in rules:
-			rulemodule = SourceFileLoader('rule', os.path.join(path,rulefile)).load_module()
-			if hasattr(rulemodule,'main'):
-				rulemodule.main('')
-			del sys.modules['rule']
+			if rulefile not in _rulefiles:
+				rulemodule = SourceFileLoader('rule', os.path.join(path,rulefile)).load_module()
+				if hasattr(rulemodule,'main'):
+					rulemodule.main('')
+				del sys.modules['rule']
+				_rulefiles.append(rulefile)
 
 def main(argv):
+	global num_errors
 	_parser = argparse.ArgumentParser(description='Autosar model validator from AutoMAT')
 	#_parser.add_argument('-o', '--outputFile', nargs='?', help='file to save merged model to, default files with extension replaced to arxml are created', default=None)
 	_parser.add_argument('-r', '--validationroot', nargs='?', help='directory for saved files. Ignored if ouputFile set', default=None)
@@ -67,12 +72,16 @@ def main(argv):
 		validate(root)
 	else:
 		for root in autosar_r4p0.EcucModuleConfigurationValues.instances():
-			print(f'Validation of module {root}')
+			prev_errors = num_errors
+			print(f'\nValidation of module {root}:')
 			if _args.load_rules:
 				load_rules(root)
 			validate(root)
-	global num_errors
+			if prev_errors != num_errors:
+				print(f'Validation of {root} failed with {num_errors - prev_errors} errors')
+			else:
+				print(f'Validation of {root} done')
 	if num_errors:
-		print(f'Validation failed with {num_errors} errors\n')
+		print(f'Validation failed with total {num_errors} errors\n')
 	return num_errors
 	
