@@ -122,12 +122,12 @@ def _setup_Referrable(self):
 		self._references.extend(missing)
 	except:
 		pass
-	try:
+	'''try:
 		relmissings=complexbase.ModelReference._missingReferences.get(path.rsplit('/',1)[-1],())
 		#for relmissing in relmissings[:]:
 			# test if this could be the missing path, then pop from relmissings, append to _references
 	except:
-		pass
+		pass'''
 autosar_r4p0.Group.Referrable._setup=_setup_Referrable
 
 def _unsetup_Referrable(self):
@@ -187,6 +187,7 @@ def val_LimitValueVariationPoint(self):
 	val=super(autosar_r4p0.Group.LimitValueVariationPoint,self).val()
 	intervalType=self.intervalType
 	binding=self.binding().name()
+	import sys, math
 	if intervalType=='infinite':
 		if binding in ('lowerLimit','min'):
 			return -math.inf
@@ -207,6 +208,7 @@ autosar_r4p0.Group.AtpInstanceRef.InstanceRef=InstanceRef()
 def validate_EcucIndexableValue(self):
 	definition=self.definition.ref()
 	assert definition!=None,'Definition is missing'
+	assert definition.parent() is self.parent().definition.ref(), 'Configuration definition is not a child of parents definition. Is the configuration modified manually?'
 	if isinstance(definition, autosar_r4p0.Group.EcucParameterDef) and definition.withAuto.val():
 		assert self.isAutoValue.val(), 'Value without isAutoValue for property with withAuto set'
 	definition._validate(self)
@@ -215,7 +217,9 @@ def validate_EcucIndexableValue(self):
 autosar_r4p0.Group.EcucIndexableValue.validate=validate_EcucIndexableValue
 def validate_EcucModuleConfigurationValues(self):
 	definition=self.definition.ref()
-	assert definition!=None,'Definition is missing'
+	assert definition,'Definition is missing'
+	assert self.moduleDescription.ref(), f'Module implementation ref is not {"loaded" if self.moduleDescription else "set"}'
+	assert definition in self.moduleDescription.ref().vendorSpecificModuleDef.ref(), 'The definition model is not a valid definition for the referenced implementation'
 	definition._validate(self)
 	for vc in definition._validationConds:
 		vc(self)
