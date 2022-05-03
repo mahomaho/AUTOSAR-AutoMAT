@@ -15,6 +15,7 @@
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
 from AutoMAT import *
+from AutoMAT.support import complexbase
 import argparse
 from importlib.machinery import SourceFileLoader
 import os,sys
@@ -32,7 +33,7 @@ def validate(val):
 		num_errors += 1
 	if isinstance(val,(autosar_r4p0.Group.EcucModuleConfigurationValues,autosar_r4p0.Group.EcucContainerValue)):
 		aggregations=val.ecucAggregations()
-	elif isinstance(val,support.complexbase.ComplexTypeBase):
+	elif isinstance(val,complexbase.ComplexTypeBase):
 		aggregations=val.aggregations()
 	else:
 		return

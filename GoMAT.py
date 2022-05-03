@@ -28,7 +28,7 @@ from PySide6.QtWidgets import *
 import PySide6
 
 from AutoMAT import *
-from AutoMAT.support.complexbase import Aggregation, ComplexTypeBase, ContainerBase
+from AutoMAT.support import complexbase
 
 undo = []
 redo = []
@@ -61,7 +61,7 @@ class Model(QAbstractItemModel):
 			# this automat is the model
 			return automat
 		parent = Model.automat2model(automat.parent())
-		if not isinstance(automat, ContainerBase):
+		if not isinstance(automat, complexbase.ContainerBase):
 			automat._modelparent = parent
 			automat._modelrow = parent._modelchildren.index(automat)
 			if automat and automat.upperMultiplicity() == 1:
@@ -122,7 +122,7 @@ class Model(QAbstractItemModel):
 	def status(self, automat):
 		try:
 			automat.validate()
-			if automat and isinstance(automat, support.complexbase.Aggregation) and automat.upperMultiplicity() == 1:
+			if automat and isinstance(automat, complexbase.Aggregation) and automat.upperMultiplicity() == 1:
 				automat[0].validate()
 			return ''
 		except AssertionError as e:
@@ -150,7 +150,7 @@ class Model(QAbstractItemModel):
 			if index.column()==0:
 				if self.status(automat):
 					return ErrorIcon
-				if (automat.editor().readonly() if isinstance(automat,ContainerBase) else automat.parent().editor().readonly()):
+				if (automat.editor().readonly() if isinstance(automat,complexbase.ContainerBase) else automat.parent().editor().readonly()):
 					return PadLockIcon
 			return None
 		if role==Qt.ForegroundRole:
@@ -161,7 +161,7 @@ class Model(QAbstractItemModel):
 			if index.column() == 0:
 				#if hasattr(e,'shortName'):
 				#	return f'{e.shortName}'
-				if isinstance(automat, ContainerBase):
+				if isinstance(automat, complexbase.ContainerBase):
 					binding = automat.binding()
 					if binding.sortable():
 						return f'{binding.name()}[{automat._modelrow}]'
@@ -176,7 +176,7 @@ class Model(QAbstractItemModel):
 						name = automat[0].shortName.val()
 					return name
 			if index.column() == 1:
-				if isinstance(automat,ContainerBase):
+				if isinstance(automat,complexbase.ContainerBase):
 					if automat.binding().isProperty():
 						return str(automat.val())
 				elif automat.isProperty():
@@ -185,7 +185,7 @@ class Model(QAbstractItemModel):
 					return '-'
 				return None
 			if index.column()==2:
-				if isinstance(automat, ContainerBase):
+				if isinstance(automat, complexbase.ContainerBase):
 					return type(automat).__name__
 				else:
 					if automat and automat.upperMultiplicity() == 1:
@@ -194,10 +194,10 @@ class Model(QAbstractItemModel):
 						desttype=automat.desttype()
 						return desttype.__name__ if not isinstance(desttype, list) else str(list(t.__name__ for t in desttype)) if len(desttype) > 1 else desttype[0].__name__
 			if index.column()==3:
-				files = automat.file() if isinstance(automat, ContainerBase) else automat.parent().file() if not automat or automat.upperMultiplicity() > 1 else automat[0].file()
+				files = automat.file() if isinstance(automat, complexbase.ContainerBase) else automat.parent().file() if not automat or automat.upperMultiplicity() > 1 else automat[0].file()
 				return str(files if len(files) > 1 else files[0])
 		if role==Qt.AddListRole:
-			if not isinstance(automat,ContainerBase):
+			if not isinstance(automat,complexbase.ContainerBase):
 				if automat.parent().editor().readonly() or automat.isProperty():
 					return None
 				if automat.upperMultiplicity() == 1:
@@ -243,14 +243,14 @@ class Model(QAbstractItemModel):
 			return Qt.NoItemFlags
 		ret=Qt.ItemIsSelectable|Qt.ItemIsEnabled|Qt.ItemIsDragEnabled|Qt.ItemIsDropEnabled
 		if index.column() == 1:
-			container = isinstance(automat, ContainerBase)
+			container = isinstance(automat, complexbase.ContainerBase)
 			if container and automat.binding().isProperty() or not container and (automat.isProperty() or automat.desttype().__class__ is list and len(automat.desttype()) > 1):
 				ret |= Qt.ItemIsEditable
 		return ret
 	def setData(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], value:Any, role:int=...)->bool:
 		automat=index.internalPointer()
 		if role==Qt.EditRole:
-			if isinstance(automat, ContainerBase):
+			if isinstance(automat, complexbase.ContainerBase):
 				automat.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None).set(value)
 				self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 			else:
@@ -281,7 +281,7 @@ class Model(QAbstractItemModel):
 									self.endMoveRows()
 			return True
 		if role==Qt.CreateChildRole:
-			if isinstance(automat, ContainerBase):
+			if isinstance(automat, complexbase.ContainerBase):
 				if value is None:
 					return False
 				elif isinstance(value, str):
@@ -306,10 +306,10 @@ class Model(QAbstractItemModel):
 								assert not getattr(automat[0],value)
 								child = getattr(getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()), value).model()
 								children = child.aggregations()
-								aggregation=next((child for child in automat._modelchildren if child.name()==value))
-								newidx=self.automat2index(aggregation)
+								complexbase.Aggregation=next((child for child in automat._modelchildren if child.name()==value))
+								newidx=self.automat2index(complexbase.Aggregation)
 								self.beginInsertRows(newidx, 0, len(children) - 1)
-								aggregation._modelchildren.extend(children)
+								complexbase.Aggregation._modelchildren.extend(children)
 								for idx, c in enumerate(children):
 									self.automat2model(c)
 									c._modelrow = idx
@@ -386,7 +386,7 @@ class Model(QAbstractItemModel):
 		automat=parent.internalPointer()
 		if automat is None:
 			return True
-		if isinstance(automat, ContainerBase):
+		if isinstance(automat, complexbase.ContainerBase):
 			automat = self.automat2model(automat)
 			return len(automat._modelchildren) > 0
 		else:
@@ -394,7 +394,7 @@ class Model(QAbstractItemModel):
 			# return not automat.isProperty()
 	def _delete(self,path):
 		model=eval('autosar'+'.'.join(path.split('/')))
-		if isinstance(model,ContainerBase):
+		if isinstance(model,complexbase.ContainerBase):
 			if model.binding().upperMultiplicity() > 1:
 				index=self.automat2index(model).parent()
 				row=model._modelrow
@@ -440,7 +440,7 @@ class ProxyModel(QAbstractProxyModel):
 		automat=sourceIndex.internalPointer()
 		if automat is None:
 			return QModelIndex()
-		elif isinstance(automat, support.complexbase.EcucAggregation):
+		elif isinstance(automat, complexbase.EcucAggregation):
 			return QModelIndex()
 			return sourceIndex
 		model=ProxyModel.automat2model(automat)
@@ -451,7 +451,7 @@ class ProxyModel(QAbstractProxyModel):
 		automat=proxyIndex.internalPointer()
 		if automat is None:
 			return QModelIndex()
-		elif isinstance(automat, support.complexbase.EcucAggregation):
+		elif isinstance(automat, complexbase.EcucAggregation):
 			return QModelIndex()
 			return proxyIndex
 		model = Model.automat2model(automat)
@@ -467,7 +467,7 @@ class ProxyModel(QAbstractProxyModel):
 		if hasattr(automat, '_proxychildren'):
 			# this automat is the model
 			return automat
-		if isinstance(automat, support.complexbase.EcucAggregation):
+		if isinstance(automat, complexbase.EcucAggregation):
 			parent = automat.parent()
 			parent = ProxyModel.automat2model(parent)
 			automat._proxyrow = parent._proxychildren.index(automat)
@@ -514,7 +514,7 @@ class ProxyModel(QAbstractProxyModel):
 			return automat
 		automat = Model.automat2model(automat)
 		parent = ProxyModel.automat2model(automat._modelparent)
-		if isinstance(automat, support.complexbase.Aggregation) and isinstance(parent, (autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.EcucModuleConfigurationValues)) and automat.name() != 'shortName':
+		if isinstance(automat, complexbase.Aggregation) and isinstance(parent, (autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.EcucModuleConfigurationValues)) and automat.name() != 'shortName':
 			# this is a container witin an BSW config, return None to ignore
 			return None
 		if parent is None:
@@ -578,7 +578,7 @@ class ProxyModel(QAbstractProxyModel):
 
 	def _rowsInserted(self, parent, first, last):
 		automat = parent.internalPointer()
-		if not isinstance(automat, ContainerBase) and isinstance(automat.parent(), (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)):
+		if not isinstance(automat, complexbase.ContainerBase) and isinstance(automat.parent(), (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)):
 			parent = automat.parent()
 			if hasattr(parent, '_proxyparent'):
 				pass
@@ -631,7 +631,7 @@ class ProxyModel(QAbstractProxyModel):
 
 	def _rowsRemoved(self, parent, first, last):
 		automat=parent.internalPointer()
-		if isinstance(automat, ContainerBase) or not isinstance(automat.parent(), (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)):
+		if isinstance(automat, complexbase.ContainerBase) or not isinstance(automat.parent(), (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)):
 			if hasattr(automat, '_proxychildren'):
 				self.beginRemoveRows(self.createIndex(automat._proxyrow, 0, automat), first, last)
 				del automat._proxychildren[first:last+1]
@@ -676,7 +676,7 @@ class ProxyModel(QAbstractProxyModel):
 			del parent._proxyrow
 			if hasattr(parent, '_proxychildren'):
 				for child in parent._proxychildren:
-					if isinstance(child, support.complexbase.EcucAggregation) and child and child.upperMultiplicity() == 1:
+					if isinstance(child, complexbase.EcucAggregation) and child and child.upperMultiplicity() == 1:
 						try:
 							del child[0]._proxy
 						except:
@@ -688,7 +688,7 @@ class ProxyModel(QAbstractProxyModel):
 		assert topLeft.row() == bottomRight.row()
 		automat=topLeft.internalPointer()
 		parent=automat.parent()
-		if isinstance(parent, (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)) and isinstance(automat, support.complexbase.Aggregation):
+		if isinstance(parent, (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)) and isinstance(automat, complexbase.Aggregation):
 			if automat.name() == 'definition':
 				# check if wrong
 				if hasattr(parent, '_proxy'):
@@ -799,7 +799,7 @@ class ProxyModel(QAbstractProxyModel):
 		dest=parent.internalPointer()
 		if not dest:
 			return False
-		if not isinstance(dest, support.complexbase.EcucAggregation):
+		if not isinstance(dest, complexbase.EcucAggregation):
 			return False
 		if dest.parent() is not model.parent():
 			return False
@@ -823,7 +823,7 @@ class ProxyModel(QAbstractProxyModel):
 		return False
 	def mimeData(self, indexes)->PySide6.QtCore.QMimeData:
 		automat=indexes[0].internalPointer()
-		if isinstance(automat,support.complexbase.EcucAggregation):
+		if isinstance(automat,complexbase.EcucAggregation):
 			data='\n'.join((idx.internalPointer().__repr__() for idx in indexes if idx.column() == 0))
 		elif isinstance(automat, (autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)):
 			data='\n'.join((idx.internalPointer().__repr__() for idx in indexes if idx.column() == 0))
@@ -840,7 +840,7 @@ class ProxyModel(QAbstractProxyModel):
 		return 4
 	def flags(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex])->PySide6.QtCore.Qt.ItemFlags:
 		automat = index.internalPointer()
-		if isinstance(automat, support.complexbase.EcucAggregation):
+		if isinstance(automat, complexbase.EcucAggregation):
 			try:
 				if isinstance(automat.definition(), autosar_r4p0.Group.EcucParameterDef) and automat.definition().withAuto.val():
 					return Qt.NoItemFlags
@@ -861,7 +861,7 @@ class ProxyModel(QAbstractProxyModel):
 	def status(self, automat):
 		try:
 			automat.validate()
-			if isinstance(automat, support.complexbase.Aggregation) and automat and automat.upperMultiplicity() == 1:
+			if isinstance(automat, complexbase.Aggregation) and automat and automat.upperMultiplicity() == 1:
 				automat[0].validate()
 			return ''
 		except AssertionError as e:
@@ -870,7 +870,7 @@ class ProxyModel(QAbstractProxyModel):
 		automat=index.internalPointer()
 		if role == Qt.AutoMATRole:
 			return automat
-		if isinstance(automat,support.complexbase.EcucAggregation):
+		if isinstance(automat,complexbase.EcucAggregation):
 			if automat and automat.upperMultiplicity() == 1:
 				automat = automat[0]
 			else:
@@ -983,7 +983,7 @@ class ProxyModel(QAbstractProxyModel):
 						return automat.shortName.val()
 					return binding.name()
 				if index.column() == 1:
-					if isinstance(automat, support.complexbase.ValueTypeBase):
+					if isinstance(automat, complexbase.ValueTypeBase):
 						return str(automat.val())
 					return None
 				if index.column()==2:
@@ -999,7 +999,7 @@ class ProxyModel(QAbstractProxyModel):
 			self._delete(value)
 			return False
 		automat=index.internalPointer()
-		if isinstance(automat,support.complexbase.EcucAggregation):
+		if isinstance(automat,complexbase.EcucAggregation):
 			if automat and automat.upperMultiplicity() == 1:
 				automat = automat[0]
 			else:
@@ -1025,7 +1025,7 @@ class ProxyModel(QAbstractProxyModel):
 				return False
 		if role == Qt.CreateChildRole and isinstance(automat, (autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)):
 			child = getattr(automat.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), value)
-			if isinstance(child, support.complexbase.EcucList):
+			if isinstance(child, complexbase.EcucList):
 				child = child.append()
 			child = child.model()
 			self.sourceModel()._addedModel(child)
@@ -1045,7 +1045,7 @@ class ProxyModel(QAbstractProxyModel):
 		automat = parent.internalPointer()
 		if automat is None:
 			return True
-		if isinstance(automat, ContainerBase):
+		if isinstance(automat, complexbase.ContainerBase):
 			automat = ProxyModel.automat2model(automat)
 			if automat is None:
 				return False
@@ -1057,13 +1057,13 @@ class ProxyModel(QAbstractProxyModel):
 
 	def _delete(self,path):
 		model=eval('autosar'+'.'.join(path.split('/')))
-		if isinstance(model, ContainerBase):
+		if isinstance(model, complexbase.ContainerBase):
 			if model.binding().name() == 'shortName':
 				# we do not allow delettion of shortNames
 				print("Not allowed to delete a shortName")
 				return
 			self.sourceModel()._delete(path)
-		elif isinstance(model, support.complexbase.DefaultValueType):
+		elif isinstance(model, complexbase.DefaultValueType):
 			return
 		else:
 			for child in model:
@@ -1084,7 +1084,7 @@ class ModelView(QTreeView):
 			automat = index.model().data(index, Qt.AutoMATRole)
 			if isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
 				binding = automat.ecucBinding()
-			elif isinstance(automat, ContainerBase):
+			elif isinstance(automat, complexbase.ContainerBase):
 				binding = automat.binding()
 			else:
 				binding = automat
@@ -1092,7 +1092,7 @@ class ModelView(QTreeView):
 					automat = automat[0]
 			if not binding.isProperty():
 				ret = QComboBox(parent)
-				if isinstance(automat, support.complexbase.EcucAggregation):
+				if isinstance(automat, complexbase.EcucAggregation):
 					vals = automat.desttype()
 				else:
 					vals = list(t.__name__ for t in automat.desttype())
@@ -1136,7 +1136,7 @@ class ModelView(QTreeView):
 								super().__init__(QRegularExpression('[-+]?(0[xX][0-9a-fA-F]+|[0-9]+)'), parent)
 							def validate(self, input, pos):
 								ret = super().validate(input, pos)
-								if ret[0] != QValidator.Acceptable or not isinstance(self._binding, support.complexbase.EcucAggregation):
+								if ret[0] != QValidator.Acceptable or not isinstance(self._binding, complexbase.EcucAggregation):
 									return ret
 								val = int(input, 0)
 								if self._binding.definition().min:
@@ -1161,7 +1161,7 @@ class ModelView(QTreeView):
 
 		def setEditorData(self, editor, index):
 			val = None
-			if not isinstance(editor.automat, ContainerBase):
+			if not isinstance(editor.automat, complexbase.ContainerBase):
 				# non existent
 				if hasattr(editor.automat, 'defaultValue'):
 					val = editor.automat.defaultValue()
@@ -1222,15 +1222,15 @@ class ModelView(QTreeView):
 				if not automat:
 					continue
 				equal=False
-				if isinstance(automat,ContainerBase):
-					if isinstance(refnode,ContainerBase):
+				if isinstance(automat,complexbase.ContainerBase):
+					if isinstance(refnode,complexbase.ContainerBase):
 						if automat.binding().desttype() == refnode.binding().desttype():
 							if isinstance(automat,autosar_r4p0.Group.EcucIndexableValue) and isinstance(refnode,autosar_r4p0.Group.EcucIndexableValue):
 								if automat.ecucBinding().desttype() == refnode.ecucBinding().desttype():
 									equal=True
 							else:
 								equal=True
-				elif not isinstance(refnode, ContainerBase) and automat.desttype() == refnode.desttype():
+				elif not isinstance(refnode, complexbase.ContainerBase) and automat.desttype() == refnode.desttype():
 					equal=True						
 				if equal:
 					QItemSelectionModel.select(self, QItemSelection(idx, idx), command)
@@ -1293,7 +1293,7 @@ class ModelView(QTreeView):
 	def mouseDoubleClickEvent(self, event):
 		idx = self.indexAt(event.pos())
 		automat = self.model().data(idx, Qt.AutoMATRole)
-		if idx.column() == 1 and not isinstance(automat, ContainerBase) and not automat.isProperty() and not (automat and automat.upperMultiplicity() == 1) and (not isinstance(automat.desttype(), list) or len(automat.desttype()) == 1):
+		if idx.column() == 1 and not isinstance(automat, complexbase.ContainerBase) and not automat.isProperty() and not (automat and automat.upperMultiplicity() == 1) and (not isinstance(automat.desttype(), list) or len(automat.desttype()) == 1):
 			self.model().setData(idx, None, Qt.CreateChildRole)
 			self.setExpanded(idx, True)
 		else:

@@ -19,6 +19,7 @@ import re
 from AutoMAT import *
 
 from .support import *
+from . import complexbase
 
 
 def __repr__EcucParameterValue_EcucAbstractReferenceValue(self):
@@ -73,7 +74,7 @@ def __getattr__EcucModuleConfigurationValues_EcucContainerValue(self,name):
 				if pdef.lowerMultiplicity.val()==1:
 					try:
 						if pdef.defaultValue!=None:
-							return support.complexbase.DefaultValueType(self,pdef)
+							return complexbase.DefaultValueType(self,pdef)
 					except:
 						pass
 				return ModelNone
@@ -92,7 +93,7 @@ def __getattr__EcucModuleConfigurationValues_EcucContainerValue(self,name):
 							except:
 								continue
 							yield child
-			return support.complexbase.EcucList(generator,self,pdef)
+			return complexbase.EcucList(generator,self,pdef)
 	except Exception as e:
 		raise AttributeError(str(e))
 	#return __getattr__Referrable(self,name)
@@ -115,14 +116,14 @@ def _setup_Referrable(self):
 	super(autosar_r4p0.Group.Referrable, self)._setup()
 	path=str(self)
 	try:
-		missing=support.complexbase.ModelReference._missingReferences.pop(path)
+		missing=complexbase.ModelReference._missingReferences.pop(path)
 		for m in missing:
 			m._ref=self
 		self._references.extend(missing)
 	except:
 		pass
 	try:
-		relmissings=support.complexbase.ModelReference._missingReferences.get(path.rsplit('/',1)[-1],())
+		relmissings=complexbase.ModelReference._missingReferences.get(path.rsplit('/',1)[-1],())
 		#for relmissing in relmissings[:]:
 			# test if this could be the missing path, then pop from relmissings, append to _references
 	except:
@@ -136,10 +137,10 @@ def _unsetup_Referrable(self):
 		refval=ref.val()
 		if refval[0]=='/':
 			# absolute ref:
-			support.complexbase.ModelReference._missingReferences[refval].append(ref)
+			complexbase.ModelReference._missingReferences[refval].append(ref)
 		else:
 			# relative ref
-			support.complexbase.ModelReference._missingReferences[refval.rsplit('/',1)[-1]].append(ref)
+			complexbase.ModelReference._missingReferences[refval.rsplit('/',1)[-1]].append(ref)
 	self._references.clear()
 	name=self.shortName.val()
 	if name:
@@ -149,18 +150,18 @@ autosar_r4p0.Group.Referrable._unsetup=_unsetup_Referrable
 def ecucAggregations_EcucContainerValue(self):
 	definition=self.definition.ref()
 	if hasattr(definition,'choice'):
-		ret=[support.complexbase.EcucAggregation(self,d) for d in definition.choice]
+		ret=[complexbase.EcucAggregation(self,d) for d in definition.choice]
 	else:
-		ret=[support.complexbase.EcucAggregation(self,d) for d in definition.subContainer]
-		ret.extend([support.complexbase.EcucAggregation(self,d) for d in definition.parameter])
-		ret.extend([support.complexbase.EcucAggregation(self,d) for d in definition.reference])
+		ret=[complexbase.EcucAggregation(self,d) for d in definition.subContainer]
+		ret.extend([complexbase.EcucAggregation(self,d) for d in definition.parameter])
+		ret.extend([complexbase.EcucAggregation(self,d) for d in definition.reference])
 	ret.sort(key=lambda e:e.name())
 	return ret
 autosar_r4p0.Group.EcucContainerValue.ecucAggregations=ecucAggregations_EcucContainerValue
 
 def ecucAggregations_EcucModuleConfigurationValues(self):
 	definition=self.definition.ref()
-	ret=[support.complexbase.EcucAggregation(self,d) for d in definition.container]
+	ret=[complexbase.EcucAggregation(self,d) for d in definition.container]
 	ret.sort(key=lambda e:e.name())
 	return ret
 autosar_r4p0.Group.EcucModuleConfigurationValues.ecucAggregations=ecucAggregations_EcucModuleConfigurationValues
@@ -171,7 +172,7 @@ autosar_r4p0.Group.EcucAbstractReferenceValue.ecucAggregations = ecucAggregation
 autosar_r4p0.Group.EcucParameterValue.ecucAggregations = ecucAggregations_EcucParameterValue_EcucAbstractReferenceValue
 
 def ecucBinding_EcucIndexableValue(self):
-	return support.complexbase.EcucAggregation(self.parent(),self.definition.ref())
+	return complexbase.EcucAggregation(self.parent(),self.definition.ref())
 autosar_r4p0.Group.EcucIndexableValue.ecucBinding=ecucBinding_EcucIndexableValue
 
 def module_EcucIndexableValue_EcucContainerValue(self):
@@ -266,7 +267,7 @@ autosar_r4p0.Group.EcucMultilineStringParamDef._validate=_validate_EcucStringPar
 def _validate_EcucAbstractReferenceDef(self,instance):
 	val=instance.ref()
 	assert val!=None,f'referred object {instance.val()} not in loaded model'
-	values=support.complexbase.EcucAggregation(instance.parent(),self).values()
+	values=complexbase.EcucAggregation(instance.parent(),self).values()
 	assert val in values, f'referred object not in valid list {[str(e) for e in values]}'
 autosar_r4p0.Group.EcucAbstractReferenceDef._validate=_validate_EcucAbstractReferenceDef
 def _validate_EcucChoiceContainerDef(self,instance):
@@ -289,7 +290,7 @@ class _AUTOSAR_Aggregation(ModelList):
 	def name(self):
 		return 'autosar'
 	def parent(self):
-		return support.ModelNone
+		return ModelNone
 	def sortable(self):
 		return False
 	def isProperty(self):

@@ -17,16 +17,17 @@
 from .support.support import *
 import lxml.etree as _ET
 import os as _os
+
+# this list is the list of all objects to be imported when importing * of AutoMAT
+__all__ = ['autosar','autosar_r4p0','LoadFile','default','ModelNone','validator']
 # set import path to import correct version schema version
 if not 'AUTOSAR_RELEASE' in _os.environ:
 	_autosar_release = 'AUTOSAR_00049'
 else:
 	_autosar_release=_os.environ['AUTOSAR_RELEASE']
-__path__.append(_os.path.join(_os.path.dirname(__file__), './'+_autosar_release))
+__path__.append(_os.path.join(_os.path.dirname(__file__), _autosar_release))
 #import relevant objects
-from . import autosar_r4p0,files
-# clear path to inhibit import of more files
-__path__=[]
+from . import autosar_r4p0
 # init the loaded modules
 #autosar_r4p0.Group._init()
 autosar_r4p0._init()
@@ -77,4 +78,5 @@ def LoadFile(file):
 	fileH._root=tree
 	return fileH
 
-from .support import modelMethods as _modelMethods
+# make sure that the file gets loaded
+from .support import modelMethods as __modelMethods

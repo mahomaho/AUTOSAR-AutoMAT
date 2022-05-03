@@ -26,6 +26,7 @@ from .. import files as fileH
 from ..autosar_r4p0 import Group
 from .complexbase import *
 from .support import *
+from . import simplebase
 
 
 def _createxml(cont,element,file,newtype,setup):
@@ -166,7 +167,7 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 				newxml.attrib['DEST']=xmlname
 		else:
 			val=newtype._valueType(val)
-			val=val.__str__() if not isinstance(val,support.simplebase.Enum) else val.value
+			val=val.__str__() if not isinstance(val,simplebase.Enum) else val.value
 			newxml.text=val
 	e=newtype()
 	childref=parent.__dict__[element._childname]
@@ -292,7 +293,7 @@ def _set_ValueTypeBase(self,selectedFile,value):
 	self._unsetup()
 	for xml in self._xml:
 		fileH.modified(xml.base)
-		toval=toval.__str__() if not isinstance(toval,support.simplebase.Enum) else toval.value
+		toval=toval.__str__() if not isinstance(toval,simplebase.Enum) else toval.value
 		xml.text=toval
 	self._setup()
 	#self._setup()
@@ -607,7 +608,7 @@ class Editor(object):
 		binding=getattr(type(self._instance),name,None)
 		if isinstance(binding,Attribute):
 			valuetypevalue=binding._valueType(value)
-			value=valuetypevalue.__str__() if not isinstance(valuetypevalue,support.simplebase.Enum) else valuetypevalue.value
+			value=valuetypevalue.__str__() if not isinstance(valuetypevalue,simplebase.Enum) else valuetypevalue.value
 			assert self._file is None or len(self._xml)==1 and self._file==self._xml[0].base,'Cannot update attribute when file specified on splitted model'			
 			for xml in self._xml:
 				xml.attrib[binding._xmlname]=value
