@@ -709,7 +709,7 @@ for element in tree.getroot():#.iter('{*}group'):
 #			c.baseclasses.remove(xmlname)
 #			del Group.types[xmlname]
 simpleprinter << '''
-from  ..support import simplebase
+from  .. import simplebase
 
 class AnyNumerical(simplebase.SimpleNumericalElement):
 	"""This primitive specifies a numerical value. It can be denoted in different formats such as Binary, Decimal, Octal, Hexadecimal, Float.
@@ -720,18 +720,17 @@ The value can be expressed in octal, hexadecimal, binary representation. Negativ
 '''
 
 groupprinter << '''
-from ..support.support import *
+from ..support import *
 from . import SimpleTypes
-from ..support.groupbase import *
-from ..support import complexbase
+from .. import complexbase
 from collections import defaultdict
 '''
 
 printer << f'''
-from ..support.support import *
+from ..support import *
 from . import Group
 from . import SimpleTypes
-from ..support import complexbase
+from ..import complexbase
 __path__=[]
 
 AR_NS='http://autosar.org/schema/r4.0'

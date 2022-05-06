@@ -15,7 +15,7 @@
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
 from AutoMAT import *
-from AutoMAT.support import complexbase
+from AutoMAT import complexbase
 import argparse
 from importlib.machinery import SourceFileLoader
 import os,sys

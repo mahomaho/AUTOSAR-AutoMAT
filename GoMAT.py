@@ -28,7 +28,7 @@ from PySide6.QtWidgets import *
 import PySide6
 
 from AutoMAT import *
-from AutoMAT.support import complexbase
+from AutoMAT import complexbase
 
 undo = []
 redo = []

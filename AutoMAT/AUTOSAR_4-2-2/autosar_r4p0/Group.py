@@ -16,10 +16,9 @@
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
 
-from ..support.support import *
+from ..support import *
 from . import SimpleTypes
-from ..support.groupbase import *
-from ..support import complexbase
+from .. import complexbase
 from collections import defaultdict
 
 

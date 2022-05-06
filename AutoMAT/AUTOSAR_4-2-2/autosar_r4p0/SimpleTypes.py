@@ -16,7 +16,7 @@
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
 
-from  ..support import simplebase
+from  .. import simplebase
 
 class AnyNumerical(simplebase.SimpleNumericalElement):
 	"""This primitive specifies a numerical value. It can be denoted in different formats such as Binary, Decimal, Octal, Hexadecimal, Float.

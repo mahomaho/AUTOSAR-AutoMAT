@@ -16,8 +16,8 @@ with open('test_artext/artexttest.swcd') as o:
 
 parsetime=time.perf_counter() - starttime
 from AutoMAT import *
-from AutoMAT.support import simplebase
-#from AutoMAT.support.support import *
+from AutoMAT import simplebase
+#from AutoMAT.support import *
 import itertools
 import sys
 

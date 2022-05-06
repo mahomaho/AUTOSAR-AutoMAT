@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU General Public License
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
-from .support.support import *
+from .support import *
 import lxml.etree as _ET
 import os as _os
 
@@ -79,4 +79,4 @@ def LoadFile(file):
 	return fileH
 
 # make sure that the file gets loaded
-from .support import modelMethods as __modelMethods
+from . import modelMethods as __modelMethods

@@ -16,10 +16,10 @@
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
 
-from ..support.support import *
+from ..support import *
 from . import Group
 from . import SimpleTypes
-from ..support import complexbase
+from .. import complexbase
 __path__=[]
 
 AR_NS='http://autosar.org/schema/r4.0'

@@ -20,10 +20,10 @@ import math
 
 from lxml import etree as _ET
 
-from .. import *
-from .. import autosar_r4p0
-from .. import files as fileH
-from ..autosar_r4p0 import Group
+from . import *
+from . import autosar_r4p0
+from . import files as fileH
+from .autosar_r4p0 import Group
 from .complexbase import *
 from .support import *
 from . import simplebase

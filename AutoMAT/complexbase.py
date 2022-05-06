@@ -61,7 +61,7 @@ class ContainerBase(object):
 	def __iter__(self):
 		return singleiterator(self)
 	def __getitem__(self,key):
-		from ..autosar_r4p0 import Group
+		from .autosar_r4p0 import Group
 		if isinstance(key,int):
 			assert key==0 or key==-1,f'{self.__repr__()} is not an array'
 			return self
@@ -74,7 +74,7 @@ class ContainerBase(object):
 		return True
 	def editor(self,file=None):
 		from . import edit
-		from .. import files
+		from . import files
 		if file:
 			file=files.get(file)
 		return edit.Editor(self,file)
@@ -85,7 +85,7 @@ class ContainerBase(object):
 	def __repr__(self):
 		names=[]
 		cont=self
-		from ..autosar_r4p0 import Group
+		from .autosar_r4p0 import Group
 		while cont._parent is not None:
 			if isinstance(cont,Group.Referrable):
 				shortname=cont._xml[0].find('{http://autosar.org/schema/r4.0}SHORT-NAME')
@@ -154,14 +154,14 @@ class ModelReference(ValueTypeBase):
 * a sequence of slashes and Identifiers [optional]
 
 This primitive is used by the meta-model tools to create the references."""
-	from ..autosar_r4p0 import SimpleTypes as _SimpleTypes
+	from .autosar_r4p0 import SimpleTypes as _SimpleTypes
 	_valueType=_SimpleTypes.Ref
 	_basetype=str
 	_ref=ModelNone
 	_missingReferences=defaultdict(list)
 	def _setup(self):
 		super()._setup()
-		from .. import autosar
+		from . import autosar
 		ref=self.val()
 		try:
 			if ref[0]=='/':
@@ -192,7 +192,7 @@ This primitive is used by the meta-model tools to create the references."""
 			return cont.rsplit('.',1)[-1]
 		return 'autosar'+cont.replace('/','.')
 	def validate(self):
-		from .. import autosar_r4p0
+		from . import autosar_r4p0
 		assert self._ref is not ModelNone,'Referred model not loaded'
 		assert self.DEST.value in self._dests,f'Specified DEST {self.DEST.value} not valid'
 		assert isinstance(self._ref, self._dests[self.DEST.value]), f'referred model not of specified type {self.DEST.value}'
@@ -395,7 +395,7 @@ class EcucValueTypeBase(ComplexTypeBase):
 			return self.definition.ref().defaultValue.val()
 	@property
 	def _valueType(self):
-		from .. import autosar_r4p0
+		from . import autosar_r4p0
 		#try:
 		deftype=type(self.definition.ref())
 		#except:
@@ -415,7 +415,7 @@ class EcucValueTypeBase(ComplexTypeBase):
 
 	@property
 	def _basetype(self):
-		from .. import autosar_r4p0
+		from . import autosar_r4p0
 		try:
 			deftype=type(self.definition.ref())
 		except:
@@ -468,7 +468,7 @@ class InstanceRef():
 			ref=context
 		return ret
 	def __getattr__(self,name):
-		from .. import autosar_r4p0
+		from . import autosar_r4p0
 		ret=getattr(self._target,name)
 		if isinstance(ret,autosar_r4p0.Group.ARObject):
 			return InstanceRef(self._contexts[:],ret)
@@ -585,7 +585,7 @@ class EcucAggregation(Aggregation):
 	def sortable(self):
 		return self._definition.requiresIndex.val()
 	def isProperty(self):
-		from .. import autosar_r4p0
+		from . import autosar_r4p0
 		return isinstance(self._definition,(autosar_r4p0.Group.EcucParameterDef,autosar_r4p0.Group.EcucAbstractReferenceDef))
 	def desttype(self):
 		return self._definition.shortName.val()
@@ -595,7 +595,7 @@ class EcucAggregation(Aggregation):
 		except:
 			return False
 	def _values_general(self):
-		from .. import autosar_r4p0
+		from . import autosar_r4p0
 		ret=[]
 		#fixa: finns redan metod, och returnerqa objekt istallet for strangar
 		try:
@@ -626,12 +626,12 @@ class EcucAggregation(Aggregation):
 	def _values_EcucSymbolicNameReferenceDef(self):
 		return [e for e in self._values_general() if e.definition.ref().symbolicNameValue.val()==True]
 	def _values_EcucForeignReferenceDef(self):
-		from .. import autosar_r4p0
+		from . import autosar_r4p0
 		desttypexml=self._definition.destinationType.val()
 		group=autosar_r4p0.EcucReferenceValue.value._desttype._dests.get(desttypexml,None)
 		return list(group.instances())
 	def _values_EcucInstanceReferenceDef(self):
-		from .. import autosar_r4p0
+		from . import autosar_r4p0
 		#InstanceRef()
 		desttypexml=self._definition.destinationType.val()
 		group=autosar_r4p0.EcucInstanceReferenceValue.value._desttype.target._desttype._dests.get(desttypexml,None)
@@ -649,7 +649,7 @@ class EcucAggregation(Aggregation):
 					ret.append(InstanceRef([context,],dest))
 		return ret
 	def __init__(self,instance,definition):
-		from .. import autosar_r4p0
+		from . import autosar_r4p0
 		self._instance=instance
 		if isinstance(definition,autosar_r4p0.Group.EcucContainerDef):
 			self._element=instance.__class__.container if isinstance(instance,autosar_r4p0.EcucModuleConfigurationValues) else instance.__class__.subContainer
@@ -740,7 +740,7 @@ class EcucAggregation(Aggregation):
 	def validate(self):
 		assert self._definition!=None,'missing or not loaded module definition'
 		mult=len(self)
-		from ..autosar_r4p0 import Group
+		from .autosar_r4p0 import Group
 		assert self.lowerMultiplicity()<=mult or \
 			self.lowerMultiplicity() == 1 and hasattr(self._definition,'defaultValue') and self._definition.defaultValue or \
 			isinstance(self._definition, Group.EcucParameterDef) and self._definition.withAuto.val(), 'multiplicity low'
@@ -842,7 +842,7 @@ class EcucList(ElementList):
 			print('todo')
 			assert False, 'Currently no support for slices of EcucLists'
 		else:
-			from ..autosar_r4p0 import Group
+			from .autosar_r4p0 import Group
 			return next((i for i in vals if isinstance(i,Group.Referrable) and i.shortName.val()==key),ModelNone)
 	def binding(self):
 		return EcucAggregation(self._instance,self._definition)
