@@ -606,6 +606,8 @@ class ProxyModel(QAbstractProxyModel):
 						ProxyModel.automat2model(m)
 						m._proxyrow = idx
 					self.endInsertRows()
+					self.dataChanged.emit(parentidx, parentidx.siblingAtColumn(3), Qt.EditRole)
+					continue
 				elif isinstance(child, autosar_r4p0.Group.Referrable):
 					aggregations = list(binding[0].ecucAggregations())
 					aggregations.insert(0, Model.automat2model(child.shortName))
