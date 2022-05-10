@@ -21,6 +21,7 @@ import itertools
 import os
 import argparse
 import sys
+import glob
 
 
 class WordIterator():
@@ -1546,7 +1547,7 @@ class ArPackage():
 			component.complete(self.bases)
 
 def LoadArtext(packagelist,filename,outfile):
-	editor=autosar.editor(file=outfile)
+	editor=autosar.editor(file=outfile if outfile else 'artext')
 	with open(filename) as file:
 		keyiter=WordIterator(file)
 		keyiter.file=filename
@@ -1606,7 +1607,7 @@ def FinishArtext(packagelist):
 def main(argv):
 	_parser = argparse.ArgumentParser(description='ARTEXT compiler from AutoMAT')
 	_parser.add_argument('-o', '--outputFile', nargs='?', help='file to save merged model to, default files with extension replaced to arxml are created', default=None)
-	_parser.add_argument('-d', '--outputDir', nargs='?', help='directory for saved files. Ignored if ouputFile set', default=None)
+	_parser.add_argument('-d', '--outputDir', nargs='?', help='if set, then one arxml per artext will be created in the specified directory. Ignored if ouputFile set', default=None)
 	_parser.add_argument('files', nargs=argparse.REMAINDER, help='artext files to load', default=[]) # , type=argparse.FileType('r')
 	_args = _parser.parse_args(argv)
 
@@ -1618,17 +1619,18 @@ def main(argv):
 		except OSError:
 			pass
 	try:
-		for file in _args.files:
-			if _args.outputFile is None:
-				if _args.outputDir is not None:
-					outfile=_args.outputDir+'/'+os.path.basename(file).rsplit('.',1)[0]+'.arxml'
-				else:
-					outfile=file.rsplit('.',1)[0]+'.arxml'
-				try:
-					os.remove(outfile)
-				except OSError:
-					pass			
-			LoadArtext(packagelist,file,outfile)
+		for file_arg in _args.files:
+			for file in glob.glob(file_arg):
+				if _args.outputFile is None:
+					if _args.outputDir is not None:
+						outfile=_args.outputDir+'/'+os.path.basename(file).rsplit('.',1)[0]+'.arxml'
+						try:
+							os.remove(outfile)
+						except OSError:
+							pass			
+					else:
+						outfile=None
+				LoadArtext(packagelist,file,outfile)
 		FinishArtext(packagelist)
 	except AssertionError as e:
 		import traceback
@@ -1636,5 +1638,6 @@ def main(argv):
 		sys.stderr.write('\n'+e.args[0]+'\n')
 		return 1
 
-	autosar.editor().save()
+	if outfile:
+		autosar.editor().save()
 	vprint('done')
