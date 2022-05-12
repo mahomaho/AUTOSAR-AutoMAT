@@ -1384,8 +1384,13 @@ class MainWindow(QMainWindow):
 		QMainWindow.__init__(self)
 		settings=QSettings()
 		settings.beginGroup('MainWindow')
-		self.resize(settings.value('size',QScreen().availableGeometry().size() * 0.7))
-		self.move(settings.value('position',QPoint(200, 200)))
+		if settings.contains("geometry"):
+			self.restoreGeometry(settings.value("geometry"))
+		else:
+			self.resize(QScreen().availableGeometry().size() * 0.7)
+			self.move(QPoint(200, 200))
+		if settings.contains("windowState"):
+			self.restoreState(settings.value("windowState"))
 		self.setWindowTitle('GoMAT')
 		
 		#QMenuBar()
@@ -1583,8 +1588,6 @@ class MainWindow(QMainWindow):
 	def closeEvent(self, *args, **kwargs):
 		settings=QSettings()
 		settings.beginGroup('MainWindow')
-		settings.setValue('size',self.size())
-		settings.setValue('position',self.pos())
 		settings.setValue("geometry",self.saveGeometry())
 		settings.setValue("windowState",self.saveState())
 		settings.setValue('show non-existing', self.action_showNonExisting.isChecked())
