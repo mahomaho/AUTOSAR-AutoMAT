@@ -943,7 +943,7 @@ class Elements(object):
 		def generator():
 			elist=instance.__dict__[self._childname]
 			if self._splitkey:
-				elist=sorted(elist,key=lambda e:self._key(e))
+				elist=sorted(elist,key=lambda e:self._sortkey(e))
 			for i in elist:
 				yield i
 		generator.__doc__=self.__doc__
@@ -965,20 +965,30 @@ class Elements(object):
 			return
 		assert 0,f'Trying to merge unmergeable content'
 	def _key(self,cont):
+		# implement splitkey according to TPS_ASR_00014
 		def generator(cont,splitkey):
 			for key in splitkey:
 				ret=cont
 				for spl in key.split('.'):
-					ret=getattr(ret,spl,ModelNone)
-				yield str(ret.val()).lower()
+					ret=getattr(ret,spl)
+					if not ret:
+						# container does not exist
+						yield ''
+						break
+				else:
+					yield str(ret.val())
 			yield type(cont).__name__
 		return ','.join(generator(cont,self._splitkey))
+	def _sortkey(self,cont):
+		# sort containers based alphabetically on split key
+		key=self._key(cont)
+		return key.lower()+key
 	def _sortxml(self,instance):
 		if isinstance(self._desttype,dict):
 			children=instance.__dict__[self._childname]
 			if len(children)>1:
 				xml=children[0]._xml[0].getparent()
-				children.sort(key=lambda e:e._binding._key(e))
+				children.sort(key=lambda e:e._binding._sortkey(e))
 				sortedxml=tuple(child._xml[0] for child in children)
 				def index(xml):
 					try:
