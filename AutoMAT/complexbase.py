@@ -970,7 +970,12 @@ class Elements(object):
 			for key in splitkey:
 				ret=cont
 				for spl in key.split('.'):
-					ret=getattr(ret,spl)
+					try:
+						ret=getattr(ret,spl)
+					except:
+						# container does not exist, error in AutoMAT, or autosar meta model??
+						yield ''
+						break
 					if not ret:
 						# container does not exist
 						yield ''
