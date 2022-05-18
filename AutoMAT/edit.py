@@ -240,6 +240,15 @@ Group.EcucIndexableValue._move=_move_EcucIndexableValue
 
 
 def _set_ModelReference(self,selectedFile,value):
+	if isinstance(value, str):
+		assert value[0]=='/', 'currently only support for setting absolute paths, no relative ones'
+		try:
+			obj = eval('autosar'+value.replace('/','.'))
+			if obj:
+				# use the object instead of the reference to make sure that the DEST attribute is updated
+				value = obj
+		except:
+			pass
 	if isinstance(value,autosar_r4p0.Group.Referrable):
 		if type(value) is Editor:
 			value=value._instance
