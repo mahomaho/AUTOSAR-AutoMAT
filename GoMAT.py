@@ -713,6 +713,8 @@ class ProxyModel(QAbstractProxyModel):
 					for idx, child in enumerate(children[row:], row):
 						child._proxyrow = idx
 					self.endRemoveRows()
+				else:
+					return
 				if isinstance(parent, autosar_r4p0.Group.EcucModuleConfigurationValues):
 					binding = parent.binding()
 				else:
