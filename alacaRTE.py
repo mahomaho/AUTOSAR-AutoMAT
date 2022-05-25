@@ -537,7 +537,7 @@ class CSV():
 					id=(moderef.contextPort.ref(),moderef.contextModeDeclarationGroupPrototype.ref())
 					mode = self._rxmodes.setdefault(id,self.Mode(moderef.contextModeDeclarationGroupPrototype.ref(),moderef.contextPort.ref(),self))
 					mode._runnables[(moderef.parent().activation.val().value,moderef.targetModeDeclaration.ref())].append(runnableObj)
-					mode._mapping=mappings.select.findfirst(lambda e:e.RteEventRef.ref()==moderef.parent())
+					mode._mapping=mappings.select.findfirst(lambda e:e.RteEventRef.ref()==moderef.parent(), ModelNone)
 				for modegroupref in runnable.modeSwitchPoint.modeGroup:
 					id=(modegroupref.contextPPort.ref(),modegroupref.targetModeGroup.ref())
 					mode = self._modes.setdefault(id,self.Mode(modegroupref.targetModeGroup.ref(),modegroupref.contextPPort.ref(),self))
@@ -1128,7 +1128,9 @@ def GenRte():
 					if rxdataelem._mapping==None or rxdataelem._mapping.RteMappedToTaskRef.ref()==None:
 						for runnables in rxdataelem._runnables.values():
 							# is this correct for all types of mode receptions?
-							runnables.update+=txdataelem._runnables['modeSwitchPoint']
+							#runnables.update+=txdataelem._runnables['modeSwitchPoint']
+							for r in runnables:
+								r._activatedByRunnables.update(txdataelem._runnables['modeSwitchPoint'])
 						#RteList(rxdataelem._runnables.values())._activatedByRunnables.update(txdataelem._runnables['modeSwitchPoint'])
 			#provider_port.providedInterface.
 	for mapping in extract.mapping.dataMapping:
@@ -1481,7 +1483,7 @@ def GenRte():
 
 def main(argv):
 	import argparse
-	_parser = argparse.ArgumentParser(description='Os generator')
+	_parser = argparse.ArgumentParser(description='Rte generator')
 	_parser.add_argument('-o', '--outputDir', nargs='?', help='where to store the output files', default='./Rte')
 	_parser.add_argument('-w', '--matlabWorkaround', action='store_true', help='Matlab have problems with Autosar types and a solution is to generate a _DEFINED_TYPEDEF_FOR_[typename]_', default=False)
 	#_parser.add_argument('-c', '--config', nargs='?', help='Absolute path to the module configuration', default='')
