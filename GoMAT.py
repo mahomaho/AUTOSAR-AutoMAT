@@ -372,11 +372,12 @@ class Model(QAbstractItemModel):
 		return False			
 	def _addedModel(self,automat):
 		parent = next(binding for binding in automat.parent()._modelchildren if binding == automat.binding())
+		assert parent.upperMultiplicity() > 1, 'GoMAT error, this function shall only be used for containers with mult > 1'
 		Model.automat2model(parent)
 		parentidx=self.createIndex(parent._modelrow, 0, parent)
 		row = list(parent).index(automat)
 		self.beginInsertRows(parentidx, row, row)
-		parent._modelchildren.insert(row, Model.automat2model(automat))
+		parent._modelchildren.insert(row, automat)
 		for idx, child in enumerate(parent._modelchildren[row:], row):
 			Model.automat2model(child)
 			child._modelrow = idx
