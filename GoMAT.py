@@ -376,7 +376,7 @@ class Model(QAbstractItemModel):
 		parentidx=self.createIndex(parent._modelrow, 0, parent)
 		row = list(parent).index(automat)
 		self.beginInsertRows(parentidx, row, row)
-		parent._modelchildren.insert(row, automat)
+		parent._modelchildren.insert(row, Model.automat2model(automat))
 		for idx, child in enumerate(parent._modelchildren[row:], row):
 			Model.automat2model(child)
 			child._modelrow = idx
@@ -609,6 +609,7 @@ class ProxyModel(QAbstractProxyModel):
 					self.dataChanged.emit(parentidx, parentidx.siblingAtColumn(3), Qt.EditRole)
 					continue
 				elif isinstance(child, autosar_r4p0.Group.Referrable):
+					# added a single instance
 					aggregations = list(binding[0].ecucAggregations())
 					aggregations.insert(0, Model.automat2model(child.shortName))
 					if len(binding._proxychildren) == 0:
@@ -618,6 +619,7 @@ class ProxyModel(QAbstractProxyModel):
 							ProxyModel.automat2model(m)
 							m._proxyrow = idx
 						self.endInsertRows()
+					self.dataChanged.emit(parentidx, parentidx.siblingAtColumn(3), Qt.EditRole)					
 				self.dataChanged.emit(parentidx.parent(), parentidx.parent().siblingAtColumn(3), Qt.EditRole)
 			return
 		if hasattr(automat, '_proxychildren'):
