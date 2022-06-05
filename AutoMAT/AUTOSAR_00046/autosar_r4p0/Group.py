@@ -5100,6 +5100,7 @@ If not stated otherwise the default multiplicity is exactly one mandatory occurr
 		self._upperMultiplicityInfinite_child=ModelNone
 		self._scope_child=ModelNone
 		self._validationConds=[]
+		self._validationCondGrouped=None
 
 class EcucDerivationSpecification(complexbase.GroupBase):
 	"""Allows to define configuration items that are calculated based on the value of

@@ -663,7 +663,8 @@ class Group:
 	def generate(self):
 		if self.annotation.name=='EcucDefinitionElement':
 			self.initstr << f'''
-		self._validationConds=[]'''
+		self._validationConds=[]
+		self._validationCondGrouped=None'''
 		elif self.annotation.name=='Referrable':
 			self.initstr << f'''
 		self._references=[]'''
