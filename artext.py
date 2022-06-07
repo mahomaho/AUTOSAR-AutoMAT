@@ -1547,7 +1547,7 @@ class ArPackage():
 			component.complete(self.bases)
 
 def LoadArtext(packagelist,filename,outfile):
-	editor=autosar.editor(file=outfile if outfile else 'artext')
+	editor=autosar.editor(file=outfile if outfile else '')
 	with open(filename) as file:
 		keyiter=WordIterator(file)
 		keyiter.file=filename

@@ -75,7 +75,7 @@ class ContainerBase(object):
 	def editor(self,file=None):
 		from . import edit
 		from . import files
-		if file:
+		if file is not None:
 			file=files.get(file)
 		return edit.Editor(self,file)
 	def aggregations(self):
