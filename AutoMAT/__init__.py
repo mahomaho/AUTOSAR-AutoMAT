@@ -19,7 +19,7 @@ import lxml.etree as _ET
 import os as _os
 
 # this list is the list of all objects to be imported when importing * of AutoMAT
-__all__ = ['autosar','autosar_r4p0','LoadFile','default','ModelNone','validator','group_validator']
+__all__ = ['autosar','autosar_r4p0','LoadFile','default','ModelNone','validator','list_validator']
 # set import path to import correct version schema version
 if not 'AUTOSAR_RELEASE' in _os.environ:
 	_autosar_release = 'AUTOSAR_00049'
