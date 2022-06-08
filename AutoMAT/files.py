@@ -54,7 +54,10 @@ def modified(file):
 
 def get(file):
 	file=str(file)
-	abspath = _os.path.abspath(_os.path.realpath(file)).replace('\\', '/')
+	if file != '':
+		abspath = _os.path.abspath(_os.path.realpath(file)).replace('\\', '/')
+	else:
+		abspath = ''
 	ret = _loaded.get(abspath, None)
 	if ret is not None:
 		return ret
