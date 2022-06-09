@@ -38,13 +38,18 @@ def validate(val):
 	else:
 		return
 	for aggregation in aggregations:
-		try:
-			aggregation.validate()
-		except AssertionError as e:
-			print('Error in',str(val)+'.'+aggregation.name()+':',e)
-			num_errors += 1
-		for child in aggregation:
-			validate(child)
+		if aggregation.upperMultiplicity() > 1:
+			try:
+				aggregation.validate()
+			except AssertionError as e:
+				print('Error in',str(val)+'.'+aggregation.name()+':',e)
+				num_errors += 1
+			for child in aggregation:
+				validate(child)
+		else:
+			child = getattr(val, aggregation.name())
+			if child:
+				validate(child)				
 
 def load_rules(root):
 	if root.moduleDescription.ref().usedCodeGenerator:

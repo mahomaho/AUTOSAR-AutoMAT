@@ -775,7 +775,10 @@ class DefaultValueType():
 	def definition(self):
 		return DefaultValueDefinition(self, self._def)
 	def validate(self):
-		pass
+		assert self._def,'Definition is missing'
+		self._def._validate(self)
+		for vc in self._def._validationConds:
+			vc(self)
 	def editor(self,*args,**kwargs):
 		name=self._def.shortName.val()
 		setattr(self._parent.editor(*args,**kwargs),name,self.val())
@@ -786,6 +789,9 @@ class DefaultValueType():
 		return repr(self._parent)+'.'+self._def.shortName.val()
 	def __str__(self):
 		return repr(self._parent)+'/'+self._def.shortName.val()
+	@property
+	def __doc__(self):
+		return str(self._def.desc.l2[0].val())
 
 class ElementList(ModelList):
 	_selected=None

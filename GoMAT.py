@@ -881,7 +881,12 @@ class ProxyModel(QAbstractProxyModel):
 			if automat and automat.upperMultiplicity() == 1:
 				automat = automat[0]
 			else:
+				try:
+					getattr(automat.parent(), automat.name())
+				except Exception as e:
+					pass
 				if automat.upperMultiplicity() == 1 and (defaultval := getattr(automat.parent(), automat.name())):
+					# this is the default value of a property
 					if role == Qt.FontRole:
 						if index.column() == 1:
 							font = QFont()
@@ -889,12 +894,26 @@ class ProxyModel(QAbstractProxyModel):
 							font.setWeight(QFont.Weight.Thin)
 							return font
 					elif role == Qt.DecorationRole:
-						return None
+						if index.column() == 0 and self.status(defaultval):
+							return ErrorIcon
+						return None				
 					elif role == Qt.DisplayRole:
 						if index.column() == 1:
 							return '<DEFAULT> ' + str(defaultval.val())
 					elif role == Qt.ForegroundRole:
 						return None
+					elif role in (Qt.WhatsThisRole,Qt.ToolTipRole):
+						ret=''
+						if index.column() <= 1:
+							ret=defaultval.__doc__
+						else:
+							return None
+						status=self.status(defaultval)
+						if status:
+							if ret:
+								ret+='\n'
+							ret+='Error: '+status
+						return ret
 				if role in (Qt.WhatsThisRole,Qt.ToolTipRole):
 					ret=''
 					if index.column() <= 1:
