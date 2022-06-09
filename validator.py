@@ -54,7 +54,7 @@ def validate(val):
 def load_rules(root):
 	if root.moduleDescription.ref().usedCodeGenerator:
 		path = os.path.dirname(root.moduleDescription.ref().usedCodeGenerator.file()[0])
-		rules=[e[5:] for e in root.moduleDescription.ref().usedCodeGenerator.val().split(',') if e.startswith('RULE:')]
+		rules=[e.strip()[5:].strip() for e in root.moduleDescription.ref().usedCodeGenerator.val().split(',') if e.strip().startswith('RULE:')]
 		for rulefile in rules:
 			if rulefile not in _rulefiles:
 				rulemodule = SourceFileLoader('rule', os.path.join(path,rulefile)).load_module()
