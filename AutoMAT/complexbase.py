@@ -43,8 +43,6 @@ class ContainerBase(object):
 		self._valueType._validate(xml.text)
 		self._xml=(xml,)
 		self._binding=binding
-		if parent is not None:
-			parent._children.append(self)
 	def _appendxml(self,other):
 		if self._xml[0].text!=other._xml[0].text:
 			print(f'Error: Merging simple content at {self.__repr__()} where value differs {self._xml[0].text}:{self._xml[0].base} != {other._xml[0].text}:{other._xml[0].base}')
@@ -251,12 +249,15 @@ class GroupBase(object):
 		return ret
 
 class ComplexTypeBase(ContainerBase):
-	def __init__(self):
-		self._children=[]
 	def children(self):
 		def generator():
-			for c in self._children:
-				yield c
+			for a in self._aggregations:
+				elist=getattr(self,a._name)
+				if isinstance(elist, ModelList):
+					for e in elist:
+						yield e
+				elif elist:
+					yield elist
 		return ModelList(generator)
 	def _setup(self):
 		self._instances.append(self)
@@ -304,9 +305,6 @@ class ComplexTypeBase(ContainerBase):
 			while not isinstance(me,element._parenttype):
 				me=me._parent
 			element._setxml(me,child,sort)
-		if parent:
-			# replace with special solution for root element
-			parent._children.append(self)
 	def _appendxml(self,other):
 		self._xml=(*self._xml,other._xml[0])
 		for element in self._xmlchildren.values():
@@ -847,8 +845,11 @@ class EcucList(ElementList):
 		if isinstance(key,int):
 			return vals[key]
 		elif isinstance(key,slice):
-			print('todo')
-			assert False, 'Currently no support for slices of EcucLists'
+			vals=vals[key]
+			def generator():
+				for val in vals:
+					yield val
+			return EcucList(generator, self._instance, self._definition)
 		else:
 			from .autosar_r4p0 import Group
 			return next((i for i in vals if isinstance(i,Group.Referrable) and i.shortName.val()==key),ModelNone)
@@ -897,7 +898,6 @@ class Element(object):
 		toval=to.__dict__[self._childname]
 		if toval==ModelNone:
 			to.__dict__[self._childname]=otherval
-			to._children.append(otherval)
 			otherval._setup()
 			return
 		toval._appendxml(otherval)
@@ -909,7 +909,6 @@ class Element(object):
 		toval=to.__dict__[self._childname]
 		if toval==ModelNone:
 			to.__dict__[self._childname]=otherval
-			to._children.append(otherval)
 			otherval._setup()
 			return
 		if not self._splitable:
@@ -967,7 +966,6 @@ class Elements(object):
 		toval=to.__dict__[self._childname]
 		if len(toval)==0:
 			to.__dict__[self._childname]=otherval
-			to._children.extend(otherval)
 			for v in otherval:
 				v._setup()
 			return
@@ -1023,7 +1021,6 @@ class Elements(object):
 		toval=to.__dict__[self._childname]
 		if len(toval)==0:
 			to.__dict__[self._childname]=otherval
-			to._children.extend(otherval)
 			for v in otherval:
 				v._setup()
 			return
@@ -1039,7 +1036,6 @@ class Elements(object):
 			if key in merge:
 				merge[key]._merge(o,self._splitkey)
 			else:
-				to._children.append(o)
 				o._setup()
 				merge[key]=o
 		children=list(merge.values())

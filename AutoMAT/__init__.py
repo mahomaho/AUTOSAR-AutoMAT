@@ -36,7 +36,6 @@ autosar_r4p0._init()
 autosar=autosar_r4p0.AUTOSAR()
 autosar._parent=None
 autosar._xml=[]
-autosar._children=[]
 
 
 _ET.register_namespace('AR',"http://autosar.org/schema/r4.0")

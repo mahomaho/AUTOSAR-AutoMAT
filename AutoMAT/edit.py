@@ -489,7 +489,7 @@ def _createchild_EcucList(self,selectedFile,val=None):
 					idx += 1
 				val = f'{val}_{idx}'
 		else:
-			assert val not in (child.shortName.val() for child in self._instance._children if isinstance(child, Group.Referrable))
+			assert val not in (child.shortName.val() for child in self._instance.subContainer)
 		if isinstance(self._instance,Group.EcucModuleConfigurationValues):
 			ret=self._instance.editor(file=selectedFile).container[val]
 		else:
@@ -702,7 +702,7 @@ class Editor(object):
 				if isinstance(c,list):
 					c.remove(cont)
 				else:
-					parent.__dict__[element._childname]=ModelNone				
+					parent.__dict__[element._childname]=ModelNone
 		def _updatemodel(cont):
 			xmls=tuple(xml for xml in cont._xml if xml.base!=self._file)
 			if len(xmls)==0:

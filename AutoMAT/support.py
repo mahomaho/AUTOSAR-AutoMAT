@@ -248,10 +248,18 @@ class ModelList:
 		return self._g()# todo*self._args,**self._kwargs)
 	def __getitem__(self,key):
 		if isinstance(key,int):
+			if key < 0:
+				l = list(self)
+				key=len(l)+key
+				if key < 0:
+					return ModelNone
+				return l[key]
 			return next(itertools.islice(self.__iter__(), key, None), ModelNone)
 		elif isinstance(key,slice):
-			# for now use the list implementation of slice
-			return list(itertools.islice(self.__iter__(), key.start, key.stop, key.step))
+			def generator():
+				for i in list(self)[key]:
+					yield i
+			return ModelList(generator)
 		else:
 			try:
 				return next((i for i in self._g() if i.shortName.val() == key))

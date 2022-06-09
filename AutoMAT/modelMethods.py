@@ -44,61 +44,78 @@ autosar_r4p0.Group.EcucAbstractReferenceValue.ref=ref_EcucAbstractReferenceValue
 #autosar_r4p0.Group.EcucAbstractReferenceValue #refar
 #autosar_r4p0.Group.EcucParameterValue #values
 
-def __dir__EcucModuleConfigurationValues_EcucContainerValue(self,ret):
-	try:
-		_def=self.definition.ref()
-		for dchild in _def._children:
-			if isinstance(dchild,autosar_r4p0.Group.Referrable) and getattr(self,dchild.shortName.val()):
-				ret.append(dchild.shortName.val())
-	except:pass
-	return list(set(ret))
 def __dir__EcucModuleConfigurationValues(self):
 	ret=super(autosar_r4p0.Group.EcucModuleConfigurationValues,self).__dir__()
-	return __dir__EcucModuleConfigurationValues_EcucContainerValue(self,ret)
+	for dchild in self.definition.ref().container:
+		name = dchild.shortName.val()
+		if getattr(self,name): # filter out subcontainers with value set
+			ret.append(name)
+	return ret
 autosar_r4p0.Group.EcucModuleConfigurationValues.__dir__=__dir__EcucModuleConfigurationValues
 def __dir__EcucContainerValue(self):
 	ret=super(autosar_r4p0.Group.EcucContainerValue,self).__dir__()
-	return __dir__EcucModuleConfigurationValues_EcucContainerValue(self,ret)
+	_def=self.definition.ref()
+	for dchild in _def.subContainer + _def.parameter + _def.reference:
+		name = dchild.shortName.val()
+		if getattr(self,name): # filter out subcontainers with value set
+			ret.append(name)
+	return ret
 autosar_r4p0.Group.EcucContainerValue.__dir__=__dir__EcucContainerValue
 
-def __getattr__EcucModuleConfigurationValues_EcucContainerValue(self,name):
+def __getattr__EcucModuleConfigurationValues(self,name):
 	_def=self.definition.ref()
-	try:
-		pdef=getattr(_def,name)
-		if not isinstance(pdef,autosar_r4p0.Group.EcucDefinitionElement):
-			raise AttributeError(name)
-		if not pdef.upperMultiplicityInfinite.val() and default(1).pdef.upperMultiplicity.val()==1:
-			try:
-				return next((child for child in self._children if isinstance(child,autosar_r4p0.Group.EcucIndexableValue) and child.definition.ref() is pdef))
-			except:
-				if pdef.lowerMultiplicity.val()==1:
-					try:
-						if pdef.defaultValue!=None:
-							return complexbase.DefaultValueType(self,pdef)
-					except:
-						pass
-				return ModelNone
+	pdef=getattr(_def,name,None)
+	if not isinstance(pdef,autosar_r4p0.Group.EcucDefinitionElement):
+		raise AttributeError(name)
+	if not pdef.upperMultiplicityInfinite.val() and default(1).pdef.upperMultiplicity.val()==1:
+		return next((child for child in self.container if child.definition.ref() is pdef),ModelNone)
+	else:
+		def generator():
+			if pdef.requiresIndex.val():
+				children=sorted((child for child in self.container if child.definition.ref() is pdef),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
+			else:
+				children=sorted((child for child in self.container if child.definition.ref() is pdef),key=lambda e:e.shortName.val())
+			for child in children:
+				yield child
+		return complexbase.EcucList(generator,self,pdef)		
+autosar_r4p0.Group.EcucModuleConfigurationValues.__getattr__=__getattr__EcucModuleConfigurationValues
+
+def __getattr__EcucContainerValue(self,name):
+	_def=self.definition.ref()
+	pdef=getattr(_def,name,None)
+	if not isinstance(pdef,autosar_r4p0.Group.EcucDefinitionElement):
+		raise AttributeError(name)
+	if not pdef.upperMultiplicityInfinite.val() and default(1).pdef.upperMultiplicity.val()==1:
+		if isinstance(pdef,autosar_r4p0.Group.EcucContainerDef):
+			children = self.subContainer
+		elif isinstance(pdef,autosar_r4p0.Group.EcucParameterDef):
+			children = self.parameterValue
 		else:
-			def generator():
-				if pdef.requiresIndex.val():
-					children=sorted((child for child in self._children if isinstance(child,autosar_r4p0.Group.EcucIndexableValue) and child.definition.ref() is pdef),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
-					for child in children:
-						yield child
-				else:
-					for child in self._children:
-						if isinstance(child,autosar_r4p0.Group.EcucIndexableValue):
-							try:
-								if child.definition.ref() is not  pdef:
-									continue
-							except:
-								continue
-							yield child
-			return complexbase.EcucList(generator,self,pdef)
-	except Exception as e:
-		raise AttributeError(str(e))
-	#return __getattr__Referrable(self,name)
-autosar_r4p0.Group.EcucModuleConfigurationValues.__getattr__=__getattr__EcucModuleConfigurationValues_EcucContainerValue
-autosar_r4p0.Group.EcucContainerValue.__getattr__=__getattr__EcucModuleConfigurationValues_EcucContainerValue
+			children = self.referenceValue
+		try:
+			return next((child for child in children if child.definition.ref() is pdef))
+		except:
+			if isinstance(pdef,autosar_r4p0.Group.EcucParameterValue) and pdef.defaultValue:
+				return complexbase.DefaultValueType(self,pdef)
+		return ModelNone
+	else:
+		def generator():
+			if isinstance(pdef,autosar_r4p0.Group.EcucContainerDef):
+				children = self.subContainer
+			elif isinstance(pdef,autosar_r4p0.Group.EcucParameterDef):
+				children = self.parameterValue
+			else:
+				children = self.referenceValue
+			if pdef.requiresIndex.val():
+				children=sorted((child for child in children if child.definition.ref() is pdef),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
+			elif isinstance(pdef,autosar_r4p0.Group.EcucContainerDef):
+				children=sorted((child for child in children if child.definition.ref() is pdef),key=lambda e:e.shortName.val())
+			else:
+				children=sorted((child for child in children if child.definition.ref() is pdef),key=lambda e:e.val())
+			for child in children:
+				yield child
+		return complexbase.EcucList(generator,self,pdef)
+autosar_r4p0.Group.EcucContainerValue.__getattr__=__getattr__EcucContainerValue
 
 def references_Referrable(self):
 	return ModelList(self._references.__iter__)
@@ -110,7 +127,6 @@ def _setup_Referrable(self):
 		if name in self._parent.__dict__:
 			print(f"Warning: two containers with same path {str(self)} is not supported by automat since variation points not supported. Last loaded will be ignored")
 			self._parent.__dict__[self._binding._childname]=list((c for c in self._parent.__dict__[self._binding._childname] if c is not self)) # cannot just pop becaue calling function accesses the list and then there will be an error due to modified list while looping through it
-			self._parent._children.remove(self)
 			return
 		self._parent.__dict__[name]=self
 	super(autosar_r4p0.Group.Referrable, self)._setup()
