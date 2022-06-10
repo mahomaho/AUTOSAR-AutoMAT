@@ -769,6 +769,8 @@ class DefaultValueType():
 		return self._def.defaultValue.val()
 	def parent(self):
 		return self._parent
+	def module(self):
+		return self._parent.module()
 	@property
 	def definition(self):
 		return DefaultValueDefinition(self, self._def)

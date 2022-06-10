@@ -95,7 +95,7 @@ def __getattr__EcucContainerValue(self,name):
 		try:
 			return next((child for child in children if child.definition.ref() is pdef))
 		except:
-			if isinstance(pdef,autosar_r4p0.Group.EcucParameterValue) and pdef.defaultValue:
+			if isinstance(pdef,autosar_r4p0.Group.EcucParameterDef) and pdef.defaultValue:
 				return complexbase.DefaultValueType(self,pdef)
 		return ModelNone
 	else:
