@@ -481,6 +481,10 @@ def _createchild_EcucList(self,selectedFile,val=None):
 			if e.index.val() != idx:
 				assert selectedFile in e.file(), "Writing to a container that requires index with file specified, and old indexes needs to be updated that aren't located in specified file"
 	if isinstance(self._definition,Group.EcucContainerDef): #EcucParamConfContainerDef
+		if isinstance(self._instance,Group.EcucModuleConfigurationValues):
+			subContainer=self._instance.editor(file=selectedFile).container
+		else:
+			subContainer=self._instance.editor(file=selectedFile).subContainer
 		if val is None:
 			val=_def.shortName.val()
 			if _def.upperMultiplicity.val() != 1:
@@ -489,7 +493,7 @@ def _createchild_EcucList(self,selectedFile,val=None):
 					idx += 1
 				val = f'{val}_{idx}'
 		else:
-			assert val not in (child.shortName.val() for child in self._instance.subContainer)
+			assert val not in (child.shortName.val() for child in subContainer)
 		if isinstance(self._instance,Group.EcucModuleConfigurationValues):
 			ret=self._instance.editor(file=selectedFile).container[val]
 		else:
