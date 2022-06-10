@@ -57,10 +57,17 @@ def load_rules(root):
 		rules=[e.strip()[5:].strip() for e in root.moduleDescription.ref().usedCodeGenerator.val().split(',') if e.strip().startswith('RULE:')]
 		for rulefile in rules:
 			if rulefile not in _rulefiles:
-				rulemodule = SourceFileLoader('rule', os.path.join(path,rulefile)).load_module()
+				rulefile = os.path.join(path,rulefile)
+				ruledir = os.path.dirname(rulefile)
+				ruledir_in_path = ruledir in sys.path
+				if not ruledir_in_path:
+					sys.path.append(ruledir)
+				rulemodule = SourceFileLoader('rule', rulefile).load_module()
 				if hasattr(rulemodule,'main'):
 					rulemodule.main('')
 				del sys.modules['rule']
+				if not ruledir_in_path:
+					sys.path.remove(ruledir)
 				_rulefiles.append(rulefile)
 
 def main(argv):
