@@ -1625,8 +1625,8 @@ def main(argv):
 	_args = _parser.parse_args(argv)
 
 	packagelist=[]
-	if _args.outputFile is not None:
-		outfile=_args.outputFile
+	outfile=_args.outputFile
+	if outfile is not None:
 		try:
 			os.remove(outfile)
 		except OSError:
@@ -1641,8 +1641,6 @@ def main(argv):
 							os.remove(outfile)
 						except OSError:
 							pass			
-					else:
-						outfile=None
 				LoadArtext(packagelist,file,outfile)
 		FinishArtext(packagelist)
 	except AssertionError as e:
