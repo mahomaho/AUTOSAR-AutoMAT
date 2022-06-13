@@ -535,6 +535,13 @@ class Runnable():
 					if nextkey=='synchronous':
 						nextkey=next(keyiter)
 					accesstype='SynchronousServerCallPoint'
+				returnValue=None
+				if nextkey=='noReturnValueProvided':
+					returnValue = autosar_r4p0.SimpleTypes.RteApiReturnValueProvisionEnum.noReturnValueProvided
+					nextkey=next(keyiter)
+				elif nextkey=='returnValueProvided':
+					returnValue = autosar_r4p0.SimpleTypes.RteApiReturnValueProvisionEnum.returnValueProvided
+					nextkey=next(keyiter)
 				access=ref(nextkey)
 				nextkey=next(keyiter)
 				if access.endswith('.*'):
@@ -544,9 +551,12 @@ class Runnable():
 					if operations==ModelNone:
 						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
 					for opref in operations:
-						acc=getattr(self.path.serverCallPoint,accesstype)[access[:-2]+'_'+opref.shortName.val()].operation
+						callPoint=getattr(self.path.serverCallPoint,accesstype)[access[:-2]+'_'+opref.shortName.val()]
+						acc = callPoint.operation
 						acc.contextRPort=port
 						acc.targetRequiredOperation=opref
+						if returnValue:
+							callPoint.returnValueProvision = returnValue
 				else:
 					access=access.split('.',1)
 					port=getattr(swc,access[0])
@@ -556,9 +566,12 @@ class Runnable():
 						nextkey=next(keyiter)
 					else:
 						name=access[0]+'_'+access[1]
-					acc=getattr(self.path.serverCallPoint,accesstype)[name].operation
+					callPoint=getattr(self.path.serverCallPoint,accesstype)[name]
+					acc = callPoint.operation
 					acc.contextRPort=port
 					acc.targetRequiredOperation=opref
+					if returnValue:
+						callPoint.returnValueProvision = returnValue
 			elif nextkey=='asynchronousServerCallReturnsEvent':
 				shortName(next(keyiter)) # on event
 				nextkey=next(keyiter)
