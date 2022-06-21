@@ -1522,22 +1522,30 @@ class ArPackage():
 				if nextkey=='initial':
 					initial=shortName(next(keyiter))
 					nextkey=next(keyiter)
-				modeGroup.category='ALPHABETIC_ORDER'
 				ASSERT_EQ(nextkey,'{')
 				nextkey=next(keyiter)
+				alpabetic = None
 				while True:
 					mode=modeGroup.modeDeclaration[shortName(nextkey)]
 					nextkey=next(keyiter)
 					if nextkey=='=':
+						if alpabetic is None:
+							alpabetic = False
+						assert alpabetic is False, 'A modeGroup must be specified either with values for all modes ("EXPLICIT_ORDER") or for none ("ALPABETIC_ORDER")'
 						mode.value=intval(next(keyiter))
 						nextkey=next(keyiter)
+					else:
+						if alpabetic is None:
+							alpabetic = True
+						assert alpabetic is True, 'A modeGroup must be specified either with values for all modes ("EXPLICIT_ORDER") or for none ("ALPABETIC_ORDER")'
 					if nextkey!=',':
 						break
 					nextkey=next(keyiter)
 				ASSERT_EQ(nextkey,'}')
+				modeGroup.category='ALPHABETIC_ORDER' if alpabetic else 'EXPLICIT_ORDER'
 				if initial is not None:
 					modeGroup.initialMode=getattr(modeGroup,initial)
-				nextkey=next(keyiter)
+				nextkey=next(keyiter,None)
 			elif nextkey == 'dataConstraint':
 				dataConstraint=DataConstraint()
 				nextkey=dataConstraint.interpret(self.path, keyiter)
