@@ -78,6 +78,11 @@ modeGroup testmodegroup initial mode1 {
 	mode2
 }
 
+modeGroup testmodegroup2 initial mode1 onTransitionValue 52 {
+	mode1 =5,
+	mode2 = 72
+}
+
 interface modeSwitch modeif {
 	mode testmodegroup modeingroup
 }

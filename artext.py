@@ -411,7 +411,7 @@ class Runnable():
 					if dataelements.__len__()==0:
 						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
 					for pref in dataelements:
-						iref=getattr(self.path,accesstype)[access[:-2]+'_'+pref.shortName.val()].accessedVariable.autosarVariable
+						iref=getattr(self.path,accesstype)[accesstype+access[:-2]+'_'+pref.shortName.val()].accessedVariable.autosarVariable
 						iref.portPrototype=port
 						iref.targetDataPrototype=pref
 				else:
@@ -422,7 +422,7 @@ class Runnable():
 						name=shortName(next(keyiter))
 						nextkey=next(keyiter)
 					else:
-						name=access[0]+'_'+access[1]
+						name=accesstype+access[0]+'_'+access[1]
 					iref=getattr(self.path,accesstype)[name].accessedVariable.autosarVariable
 					iref.portPrototype=port
 					iref.targetDataPrototype=pref
@@ -1519,32 +1519,46 @@ class ArPackage():
 				modeGroup=self.path.element.ModeDeclarationGroup[shortName(next(keyiter))]
 				nextkey=next(keyiter)
 				initial=None
-				if nextkey=='initial':
-					initial=shortName(next(keyiter))
-					nextkey=next(keyiter)
-				ASSERT_EQ(nextkey,'{')
-				nextkey=next(keyiter)
 				alpabetic = None
+				values=set()
+				while nextkey != '{':
+					if nextkey=='initial':
+						assert initial is None, 'Initial value specified twice'
+						initial=shortName(next(keyiter))
+						nextkey=next(keyiter)
+					elif nextkey=='onTransitionValue':
+						assert alpabetic is None, 'OnTransition value specified twice'
+						alpabetic = False
+						val=intval(next(keyiter))
+						values.add(val)						
+						modeGroup.onTransitionValue=val
+						nextkey=next(keyiter)
+					else:
+						raise AssertionError(f'Unsupported string {nextkey}')
+				assert initial is not None, 'initval must be specified for all modeGroups, see constr_1973'
+				if alpabetic is None:
+					alpabetic = True
+				nextkey=next(keyiter)
 				while True:
 					mode=modeGroup.modeDeclaration[shortName(nextkey)]
 					nextkey=next(keyiter)
 					if nextkey=='=':
-						if alpabetic is None:
-							alpabetic = False
-						assert alpabetic is False, 'A modeGroup must be specified either with values for all modes ("EXPLICIT_ORDER") or for none ("ALPABETIC_ORDER")'
-						mode.value=intval(next(keyiter))
+						assert alpabetic is False, 'A modeGroup must be specified either with values for all modes and with onTransitionValue ("EXPLICIT_ORDER") or for none ("ALPABETIC_ORDER")'
+						val=intval(next(keyiter))
+						assert val not in values, 'The value must be unique within a modeGroup, including the onTransitionValue'
+						values.add(val)
+						mode.value=val
 						nextkey=next(keyiter)
 					else:
-						if alpabetic is None:
-							alpabetic = True
-						assert alpabetic is True, 'A modeGroup must be specified either with values for all modes ("EXPLICIT_ORDER") or for none ("ALPABETIC_ORDER")'
+						assert alpabetic is True, 'A modeGroup must be specified either with values for all modes and with onTransitionValue ("EXPLICIT_ORDER")or for none ("ALPABETIC_ORDER")'
 					if nextkey!=',':
 						break
 					nextkey=next(keyiter)
 				ASSERT_EQ(nextkey,'}')
+				assert modeGroup.modeDeclaration, 'A modeGroup must at least contain one mode, see constr_1974'
+				
 				modeGroup.category='ALPHABETIC_ORDER' if alpabetic else 'EXPLICIT_ORDER'
-				if initial is not None:
-					modeGroup.initialMode=getattr(modeGroup,initial)
+				modeGroup.initialMode=getattr(modeGroup,initial)
 				nextkey=next(keyiter,None)
 			elif nextkey == 'dataConstraint':
 				dataConstraint=DataConstraint()

@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<AUTOSAR xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://autosar.org/schema/r4.0" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_4-2-2.xsd">
+<?xml version="1.0" encoding="UTF-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00049.xsd" >
   <AR-PACKAGES>
     <AR-PACKAGE>
       <SHORT-NAME>root</SHORT-NAME>
@@ -85,94 +85,6 @@
               </COMPU-INTERNAL-TO-PHYS>
             </COMPU-METHOD>
             <DATA-CONSTR>
-              <SHORT-NAME>DC_type10</SHORT-NAME>
-              <DATA-CONSTR-RULES>
-                <DATA-CONSTR-RULE>
-                  <PHYS-CONSTRS>
-                    <LOWER-LIMIT INTERVAL-TYPE="CLOSED">3.23</LOWER-LIMIT>
-                    <UPPER-LIMIT INTERVAL-TYPE="CLOSED">5.66</UPPER-LIMIT>
-                    <UNIT-REF DEST="UNIT">/root/artexttestpkg/myUnit</UNIT-REF>
-                  </PHYS-CONSTRS>
-                </DATA-CONSTR-RULE>
-              </DATA-CONSTR-RULES>
-            </DATA-CONSTR>
-            <DATA-CONSTR>
-              <SHORT-NAME>DC_type12</SHORT-NAME>
-              <DATA-CONSTR-RULES>
-                <DATA-CONSTR-RULE>
-                  <PHYS-CONSTRS>
-                    <LOWER-LIMIT INTERVAL-TYPE="CLOSED">9.0</LOWER-LIMIT>
-                    <UPPER-LIMIT INTERVAL-TYPE="CLOSED">11.0</UPPER-LIMIT>
-                    <UNIT-REF DEST="UNIT">/root/artexttestpkg/myUnit</UNIT-REF>
-                  </PHYS-CONSTRS>
-                </DATA-CONSTR-RULE>
-              </DATA-CONSTR-RULES>
-            </DATA-CONSTR>
-            <DATA-CONSTR>
-              <SHORT-NAME>DC_type4</SHORT-NAME>
-              <DATA-CONSTR-RULES>
-                <DATA-CONSTR-RULE>
-                  <INTERNAL-CONSTRS>
-                    <LOWER-LIMIT INTERVAL-TYPE="CLOSED">3.0</LOWER-LIMIT>
-                    <UPPER-LIMIT INTERVAL-TYPE="CLOSED">4.0</UPPER-LIMIT>
-                  </INTERNAL-CONSTRS>
-                </DATA-CONSTR-RULE>
-              </DATA-CONSTR-RULES>
-            </DATA-CONSTR>
-            <IMPLEMENTATION-DATA-TYPE>
-              <SHORT-NAME>ImplBoolean</SHORT-NAME>
-              <CATEGORY>VALUE</CATEGORY>
-              <SW-DATA-DEF-PROPS>
-                <SW-DATA-DEF-PROPS-VARIANTS>
-                  <SW-DATA-DEF-PROPS-CONDITIONAL>
-                    <BASE-TYPE-REF DEST="SW-BASE-TYPE">/AUTOSAR/Platform/BaseTypes/uint16</BASE-TYPE-REF>
-                  </SW-DATA-DEF-PROPS-CONDITIONAL>
-                </SW-DATA-DEF-PROPS-VARIANTS>
-              </SW-DATA-DEF-PROPS>
-            </IMPLEMENTATION-DATA-TYPE>
-            <APPLICATION-PRIMITIVE-DATA-TYPE>
-              <SHORT-NAME>T_BOOLEAN</SHORT-NAME>
-              <CATEGORY>BOOLEAN</CATEGORY>
-              <SW-DATA-DEF-PROPS>
-                <SW-DATA-DEF-PROPS-VARIANTS>
-                  <SW-DATA-DEF-PROPS-CONDITIONAL>
-                    <SW-CALIBRATION-ACCESS>READ-ONLY</SW-CALIBRATION-ACCESS>
-                  </SW-DATA-DEF-PROPS-CONDITIONAL>
-                </SW-DATA-DEF-PROPS-VARIANTS>
-              </SW-DATA-DEF-PROPS>
-            </APPLICATION-PRIMITIVE-DATA-TYPE>
-            <APPLICATION-ARRAY-DATA-TYPE>
-              <SHORT-NAME>T_BOOLEAN_5</SHORT-NAME>
-              <CATEGORY>ARRAY</CATEGORY>
-              <SW-DATA-DEF-PROPS>
-                <SW-DATA-DEF-PROPS-VARIANTS>
-                  <SW-DATA-DEF-PROPS-CONDITIONAL>
-                    <SW-CALIBRATION-ACCESS>READ-ONLY</SW-CALIBRATION-ACCESS>
-                  </SW-DATA-DEF-PROPS-CONDITIONAL>
-                </SW-DATA-DEF-PROPS-VARIANTS>
-              </SW-DATA-DEF-PROPS>
-              <ELEMENT>
-                <SHORT-NAME>T_BOOLEAN_5</SHORT-NAME>
-                <CATEGORY>BOOLEAN</CATEGORY>
-                <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/T_BOOLEAN</TYPE-TREF>
-                <ARRAY-SIZE-SEMANTICS>FIXED-SIZE</ARRAY-SIZE-SEMANTICS>
-                <MAX-NUMBER-OF-ELEMENTS>5</MAX-NUMBER-OF-ELEMENTS>
-              </ELEMENT>
-            </APPLICATION-ARRAY-DATA-TYPE>
-            <DATA-TYPE-MAPPING-SET>
-              <SHORT-NAME>TestMappingSet1</SHORT-NAME>
-              <DATA-TYPE-MAPS>
-                <DATA-TYPE-MAP>
-                  <APPLICATION-DATA-TYPE-REF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/AppBoolean</APPLICATION-DATA-TYPE-REF>
-                  <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/root/artexttestpkg/ImplBoolean</IMPLEMENTATION-DATA-TYPE-REF>
-                </DATA-TYPE-MAP>
-                <DATA-TYPE-MAP>
-                  <APPLICATION-DATA-TYPE-REF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/T_BOOLEAN</APPLICATION-DATA-TYPE-REF>
-                  <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/root/artexttestpkg/ImplementationDataTypes/T_BOOLEAN</IMPLEMENTATION-DATA-TYPE-REF>
-                </DATA-TYPE-MAP>
-              </DATA-TYPE-MAPS>
-            </DATA-TYPE-MAPPING-SET>
-            <DATA-CONSTR>
               <SHORT-NAME>constr1</SHORT-NAME>
               <DATA-CONSTR-RULES>
                 <DATA-CONSTR-RULE>
@@ -232,6 +144,41 @@
                 </DATA-TYPE-MAP>
               </DATA-TYPE-MAPS>
             </DATA-TYPE-MAPPING-SET>
+            <DATA-CONSTR>
+              <SHORT-NAME>DC_type10</SHORT-NAME>
+              <DATA-CONSTR-RULES>
+                <DATA-CONSTR-RULE>
+                  <PHYS-CONSTRS>
+                    <LOWER-LIMIT INTERVAL-TYPE="CLOSED">3.23</LOWER-LIMIT>
+                    <UPPER-LIMIT INTERVAL-TYPE="CLOSED">5.66</UPPER-LIMIT>
+                    <UNIT-REF DEST="UNIT">/root/artexttestpkg/myUnit</UNIT-REF>
+                  </PHYS-CONSTRS>
+                </DATA-CONSTR-RULE>
+              </DATA-CONSTR-RULES>
+            </DATA-CONSTR>
+            <DATA-CONSTR>
+              <SHORT-NAME>DC_type12</SHORT-NAME>
+              <DATA-CONSTR-RULES>
+                <DATA-CONSTR-RULE>
+                  <PHYS-CONSTRS>
+                    <LOWER-LIMIT INTERVAL-TYPE="CLOSED">9.0</LOWER-LIMIT>
+                    <UPPER-LIMIT INTERVAL-TYPE="CLOSED">11.0</UPPER-LIMIT>
+                    <UNIT-REF DEST="UNIT">/root/artexttestpkg/myUnit</UNIT-REF>
+                  </PHYS-CONSTRS>
+                </DATA-CONSTR-RULE>
+              </DATA-CONSTR-RULES>
+            </DATA-CONSTR>
+            <DATA-CONSTR>
+              <SHORT-NAME>DC_type4</SHORT-NAME>
+              <DATA-CONSTR-RULES>
+                <DATA-CONSTR-RULE>
+                  <INTERNAL-CONSTRS>
+                    <LOWER-LIMIT INTERVAL-TYPE="CLOSED">3.0</LOWER-LIMIT>
+                    <UPPER-LIMIT INTERVAL-TYPE="CLOSED">4.0</UPPER-LIMIT>
+                  </INTERNAL-CONSTRS>
+                </DATA-CONSTR-RULE>
+              </DATA-CONSTR-RULES>
+            </DATA-CONSTR>
             <SWC-IMPLEMENTATION>
               <SHORT-NAME>impl1</SHORT-NAME>
               <CODE-DESCRIPTORS>
@@ -249,6 +196,17 @@
               <USED-CODE-GENERATOR>codeGenerator</USED-CODE-GENERATOR>
               <BEHAVIOR-REF DEST="SWC-INTERNAL-BEHAVIOR">/root/artexttestpkg/swc1/beh1</BEHAVIOR-REF>
             </SWC-IMPLEMENTATION>
+            <IMPLEMENTATION-DATA-TYPE>
+              <SHORT-NAME>ImplBoolean</SHORT-NAME>
+              <CATEGORY>VALUE</CATEGORY>
+              <SW-DATA-DEF-PROPS>
+                <SW-DATA-DEF-PROPS-VARIANTS>
+                  <SW-DATA-DEF-PROPS-CONDITIONAL>
+                    <BASE-TYPE-REF DEST="SW-BASE-TYPE">/AUTOSAR/Platform/BaseTypes/uint16</BASE-TYPE-REF>
+                  </SW-DATA-DEF-PROPS-CONDITIONAL>
+                </SW-DATA-DEF-PROPS-VARIANTS>
+              </SW-DATA-DEF-PROPS>
+            </IMPLEMENTATION-DATA-TYPE>
             <CLIENT-SERVER-INTERFACE>
               <SHORT-NAME>interface1</SHORT-NAME>
               <IS-SERVICE>true</IS-SERVICE>
@@ -478,7 +436,7 @@
                       <CAN-BE-INVOKED-CONCURRENTLY>true</CAN-BE-INVOKED-CONCURRENTLY>
                       <DATA-READ-ACCESSS>
                         <VARIABLE-ACCESS>
-                          <SHORT-NAME>port4_dataElement2</SHORT-NAME>
+                          <SHORT-NAME>dataReadAccessport4_dataElement2</SHORT-NAME>
                           <ACCESSED-VARIABLE>
                             <AUTOSAR-VARIABLE-IREF>
                               <PORT-PROTOTYPE-REF DEST="R-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port4</PORT-PROTOTYPE-REF>
@@ -489,7 +447,7 @@
                       </DATA-READ-ACCESSS>
                       <DATA-RECEIVE-POINT-BY-ARGUMENTS>
                         <VARIABLE-ACCESS>
-                          <SHORT-NAME>port4_dataElement1</SHORT-NAME>
+                          <SHORT-NAME>dataReceivePointByArgumentport4_dataElement1</SHORT-NAME>
                           <ACCESSED-VARIABLE>
                             <AUTOSAR-VARIABLE-IREF>
                               <PORT-PROTOTYPE-REF DEST="R-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port4</PORT-PROTOTYPE-REF>
@@ -500,7 +458,7 @@
                       </DATA-RECEIVE-POINT-BY-ARGUMENTS>
                       <DATA-SEND-POINTS>
                         <VARIABLE-ACCESS>
-                          <SHORT-NAME>port5_dataElement3</SHORT-NAME>
+                          <SHORT-NAME>dataSendPointport5_dataElement3</SHORT-NAME>
                           <ACCESSED-VARIABLE>
                             <AUTOSAR-VARIABLE-IREF>
                               <PORT-PROTOTYPE-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port5</PORT-PROTOTYPE-REF>
@@ -511,7 +469,7 @@
                       </DATA-SEND-POINTS>
                       <DATA-WRITE-ACCESSS>
                         <VARIABLE-ACCESS>
-                          <SHORT-NAME>port5_dataElement1</SHORT-NAME>
+                          <SHORT-NAME>dataWriteAccessport5_dataElement1</SHORT-NAME>
                           <ACCESSED-VARIABLE>
                             <AUTOSAR-VARIABLE-IREF>
                               <PORT-PROTOTYPE-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port5</PORT-PROTOTYPE-REF>
@@ -520,7 +478,7 @@
                           </ACCESSED-VARIABLE>
                         </VARIABLE-ACCESS>
                         <VARIABLE-ACCESS>
-                          <SHORT-NAME>port5_dataElement2</SHORT-NAME>
+                          <SHORT-NAME>dataWriteAccessport5_dataElement2</SHORT-NAME>
                           <ACCESSED-VARIABLE>
                             <AUTOSAR-VARIABLE-IREF>
                               <PORT-PROTOTYPE-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port5</PORT-PROTOTYPE-REF>
@@ -529,7 +487,7 @@
                           </ACCESSED-VARIABLE>
                         </VARIABLE-ACCESS>
                         <VARIABLE-ACCESS>
-                          <SHORT-NAME>port5_dataElement3</SHORT-NAME>
+                          <SHORT-NAME>dataWriteAccessport5_dataElement3</SHORT-NAME>
                           <ACCESSED-VARIABLE>
                             <AUTOSAR-VARIABLE-IREF>
                               <PORT-PROTOTYPE-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port5</PORT-PROTOTYPE-REF>
@@ -626,6 +584,48 @@
                 </SWC-INTERNAL-BEHAVIOR>
               </INTERNAL-BEHAVIORS>
             </APPLICATION-SW-COMPONENT-TYPE>
+            <APPLICATION-PRIMITIVE-DATA-TYPE>
+              <SHORT-NAME>T_BOOLEAN</SHORT-NAME>
+              <CATEGORY>BOOLEAN</CATEGORY>
+              <SW-DATA-DEF-PROPS>
+                <SW-DATA-DEF-PROPS-VARIANTS>
+                  <SW-DATA-DEF-PROPS-CONDITIONAL>
+                    <SW-CALIBRATION-ACCESS>READ-ONLY</SW-CALIBRATION-ACCESS>
+                  </SW-DATA-DEF-PROPS-CONDITIONAL>
+                </SW-DATA-DEF-PROPS-VARIANTS>
+              </SW-DATA-DEF-PROPS>
+            </APPLICATION-PRIMITIVE-DATA-TYPE>
+            <APPLICATION-ARRAY-DATA-TYPE>
+              <SHORT-NAME>T_BOOLEAN_5</SHORT-NAME>
+              <CATEGORY>ARRAY</CATEGORY>
+              <SW-DATA-DEF-PROPS>
+                <SW-DATA-DEF-PROPS-VARIANTS>
+                  <SW-DATA-DEF-PROPS-CONDITIONAL>
+                    <SW-CALIBRATION-ACCESS>READ-ONLY</SW-CALIBRATION-ACCESS>
+                  </SW-DATA-DEF-PROPS-CONDITIONAL>
+                </SW-DATA-DEF-PROPS-VARIANTS>
+              </SW-DATA-DEF-PROPS>
+              <ELEMENT>
+                <SHORT-NAME>T_BOOLEAN_5</SHORT-NAME>
+                <CATEGORY>BOOLEAN</CATEGORY>
+                <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/T_BOOLEAN</TYPE-TREF>
+                <ARRAY-SIZE-SEMANTICS>FIXED-SIZE</ARRAY-SIZE-SEMANTICS>
+                <MAX-NUMBER-OF-ELEMENTS>5</MAX-NUMBER-OF-ELEMENTS>
+              </ELEMENT>
+            </APPLICATION-ARRAY-DATA-TYPE>
+            <DATA-TYPE-MAPPING-SET>
+              <SHORT-NAME>TestMappingSet1</SHORT-NAME>
+              <DATA-TYPE-MAPS>
+                <DATA-TYPE-MAP>
+                  <APPLICATION-DATA-TYPE-REF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/AppBoolean</APPLICATION-DATA-TYPE-REF>
+                  <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/root/artexttestpkg/ImplBoolean</IMPLEMENTATION-DATA-TYPE-REF>
+                </DATA-TYPE-MAP>
+                <DATA-TYPE-MAP>
+                  <APPLICATION-DATA-TYPE-REF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/T_BOOLEAN</APPLICATION-DATA-TYPE-REF>
+                  <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/root/artexttestpkg/ImplementationDataTypes/T_BOOLEAN</IMPLEMENTATION-DATA-TYPE-REF>
+                </DATA-TYPE-MAP>
+              </DATA-TYPE-MAPS>
+            </DATA-TYPE-MAPPING-SET>
             <MODE-DECLARATION-GROUP>
               <SHORT-NAME>testmodegroup</SHORT-NAME>
               <CATEGORY>ALPHABETIC_ORDER</CATEGORY>
@@ -638,6 +638,22 @@
                   <SHORT-NAME>mode2</SHORT-NAME>
                 </MODE-DECLARATION>
               </MODE-DECLARATIONS>
+            </MODE-DECLARATION-GROUP>
+            <MODE-DECLARATION-GROUP>
+              <SHORT-NAME>testmodegroup2</SHORT-NAME>
+              <CATEGORY>EXPLICIT_ORDER</CATEGORY>
+              <INITIAL-MODE-REF DEST="MODE-DECLARATION">/root/artexttestpkg/testmodegroup2/mode1</INITIAL-MODE-REF>
+              <MODE-DECLARATIONS>
+                <MODE-DECLARATION>
+                  <SHORT-NAME>mode1</SHORT-NAME>
+                  <VALUE>5</VALUE>
+                </MODE-DECLARATION>
+                <MODE-DECLARATION>
+                  <SHORT-NAME>mode2</SHORT-NAME>
+                  <VALUE>72</VALUE>
+                </MODE-DECLARATION>
+              </MODE-DECLARATIONS>
+              <ON-TRANSITION-VALUE>52</ON-TRANSITION-VALUE>
             </MODE-DECLARATION-GROUP>
             <APPLICATION-PRIMITIVE-DATA-TYPE>
               <SHORT-NAME>type1</SHORT-NAME>
