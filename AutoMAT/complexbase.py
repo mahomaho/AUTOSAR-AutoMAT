@@ -248,6 +248,23 @@ class GroupBase(object):
 				ret.extend(subclass._instances)
 		return ret
 
+class Aggregations(ModelList):
+	def __init__(self,parent):
+		self._parent=parent
+		def generator():
+			for e in self._parent._aggregations:
+				yield Aggregation(self._parent,e)
+		super().__init__(generator)
+	def __getattr__(self, val):
+		for e in self._parent._aggregations:
+			if e._name==val:
+				return Aggregation(self._parent,e)
+		raise AttributeError(f'{val} is not an aggregation of {self._parent.__class__}')
+	def __dir__(self):
+		return [e._name for e in self._parent._aggregations]
+	def __repr__(self):
+		return repr(self._parent)+'.aggregations()'
+
 class ComplexTypeBase(ContainerBase):
 	def children(self):
 		def generator():
@@ -345,7 +362,7 @@ class ComplexTypeBase(ContainerBase):
 			raise AssertionError('Trying to index array with more arguments than splitkeys available')
 		
 	def aggregations(self):
-		return tuple((Aggregation(self,e) for e in self._aggregations))
+		return Aggregations(self)
 
 class MixedStringBase(ComplexTypeBase):
 	def mixedstring(self):
@@ -497,8 +514,8 @@ class Aggregation(ModelList):
 		return self._element._desttype if not isinstance(self._element._desttype,dict) else list(self._element._desttype.values())
 	def __dir__(self):
 		ret=list(e for e in object.__dir__(self) if e[0]!='_')
-		if self._selected is None and self._element._numInstancesMax>1:
-			ret.extend(e.__name__ for e in self._element._desttype.values())
+		#if self._selected is None and isinstance(self._element._desttype,dict):
+		#	ret.extend(e.__name__ for e in self._element._desttype.values())
 		return ret
 	def __repr__(self):
 		ret=self._instance.__repr__()+'.'+self.name()
@@ -553,7 +570,7 @@ class Aggregation(ModelList):
 			self.valuetype = types.MethodType(valuetype, self)
 	def __getattr__(self,val):
 		raise AttributeError()
-		#if self._selected is None and self._element._numInstancesMax>1 and val in (e.__name__ for e in self._element._desttype.values()):
+		#if self._selected is None and isinstance(self._element._desttype,dict) and val in (e.__name__ for e in self._element._desttype.values()):
 		#	ret=Aggregation(self._instance,self._element)
 		#	ret._selected=val
 		#	return ret
@@ -563,6 +580,9 @@ class Aggregation(ModelList):
 			mult=len(self)
 			assert self.lowerMultiplicity()<=mult, 'multiplicity low'
 			assert mult<=self.upperMultiplicity(), 'multiplicity to high'
+		rule=getattr(self._instance, '_validate_'+self.name(),None)
+		if rule:
+			rule(self)
 
 class EcucAggregation(Aggregation):
 	@property
