@@ -149,6 +149,7 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 			else:
 				value=val
 				try:
+					assert value[0]=='/','Currently only support for setting reference by string if reference is absolute and loaded'
 					val=functools.reduce(getattr,value.split('/')[1:],autosar)
 				except:
 					#raise AssertionError('Referrences must either be set with a valid referece or a string with the referece to a loaded object')

@@ -1328,13 +1328,27 @@ class ModelView(QTreeView):
 	def contextMenuEvent(self, event):
 		idx = self.indexAt(event.pos())
 		if idx.column()==0:
+			def selector(parent, first, last):
+				newindex=self.model().index(first,0, parent)
+				self.setExpanded(parent, True)
+				self.setExpanded(newindex, True)
+				self.selectionModel().clear()
+				self.selectionModel().select(newindex, QItemSelectionModel.SelectCurrent)
+				self.setCurrentIndex(newindex)
+				self.scrollTo(newindex)
 			selectedrows = self.selectionModel().selectedRows()
 			menu = QMenu(self)
-			if len(selectedrows) == 1:
+			if idx.siblingAtColumn(0) not in selectedrows:
+				self.clearSelection()
+				selectedrows=[]
+			disconnectWhenDone=False
+			if len(selectedrows) <= 1:
 				addlist = self.model().data(idx, Qt.AddListRole)
 				if addlist:
+					self.model().rowsInserted.connect(selector)
 					if addlist is True:
 						menu.addAction('add').triggered.connect(lambda:self.model().setData(idx, None, Qt.CreateChildRole))
+						disconnectWhenDone=True
 					else:
 						addmenu = menu.addMenu('add')
 						groupedAddList = len(addlist) > 30
@@ -1358,8 +1372,11 @@ class ModelView(QTreeView):
 									cmenu.addAction(sub).triggered.connect(lambda *, val=(menuitem, sub),:self.model().setData(idx, val, Qt.CreateChildRole))
 							else:
 								addmenu.addAction(menuitem).triggered.connect(lambda *, menuitem=menuitem:self.model().setData(idx, menuitem, Qt.CreateChildRole))
-			menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
+			if selectedrows:
+				menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
 			menu.exec_(event.globalPos())
+			if disconnectWhenDone:
+				self.model().rowsInserted.disconnect(selector)
 
 	def _delete(self,indexes):
 		if self._refModel:

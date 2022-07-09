@@ -256,10 +256,8 @@ class Aggregations(ModelList):
 				yield Aggregation(self._parent,e)
 		super().__init__(generator)
 	def __getattr__(self, val):
-		for e in self._parent._aggregations:
-			if e._name==val:
-				return Aggregation(self._parent,e)
-		raise AttributeError(f'{val} is not an aggregation of {self._parent.__class__}')
+		e=getattr(self._parent.__class__,val)
+		return Aggregation(self._parent,e)
 	def __dir__(self):
 		return [e._name for e in self._parent._aggregations]
 	def __repr__(self):
