@@ -708,46 +708,53 @@ class EcucAggregation(Aggregation):
 				def valuetype():
 					return str
 			else:
-				#if definition.defaultValue != None:
-				def defaultValue(self):
-					return self._definition.defaultValue.val()
-				self.defaultValue=types.MethodType(defaultValue, self)
-				if deftype is autosar_r4p0.EcucBooleanParamDef:
-					def valuetype():
-						return bool
-					def values():
-						return ['true','false']
-					self.values=values
-				elif deftype is autosar_r4p0.EcucIntegerParamDef:
-					def valuetype():
-						return int
-				elif deftype is autosar_r4p0.EcucFloatParamDef:
-					def valuetype():
-						return float
-				elif deftype in (autosar_r4p0.EcucEnumerationParamDef,autosar_r4p0.EcucFunctionNameDef,autosar_r4p0.EcucLinkerSymbolDef,autosar_r4p0.EcucMultilineStringParamDef,autosar_r4p0.EcucStringParamDef):
+				if deftype is autosar_r4p0.EcucAddInfoParamDef:
+					# special case, does not have a default value property, should be treated like a numeric value
 					def valuetype():
 						return str
-					if deftype is autosar_r4p0.EcucEnumerationParamDef:
-						def values(self):
-							return list((name.val() for name in self._definition.literal.shortName))
-						self.values=types.MethodType(values, self)
-					else:
-						if deftype is autosar_r4p0.EcucLinkerSymbolDef:
-							# see TPS_ECUC_02030
-							def regex():
-								return '[a-zA-Z][a-zA-Z0-9_.$%]{0,254}'
-							self.regex=regex
-						elif deftype is autosar_r4p0.EcucFunctionNameDef:
-							# see TPS_ECUC_06075
-							def regex():
-								return '[a-zA-Z_][a-zA-Z0-9_]*'
-							self.regex=regex
-						elif self._definition.regularExpression!=None:
-							def regex(self):
-								return self._definition.regularExpression.val()
-							self.regex=types.MethodType(regex, self)
+					def defaultValue(self):
+						return ''
 				else:
-					raise AssertionError('Automat error')
+					#if definition.defaultValue != None:
+					def defaultValue(self):
+						return self._definition.defaultValue.val()
+					if deftype is autosar_r4p0.EcucBooleanParamDef:
+						def valuetype():
+							return bool
+						def values():
+							return ['true','false']
+						self.values=values
+					elif deftype is autosar_r4p0.EcucIntegerParamDef:
+						def valuetype():
+							return int
+					elif deftype is autosar_r4p0.EcucFloatParamDef:
+						def valuetype():
+							return float
+					elif deftype in (autosar_r4p0.EcucEnumerationParamDef,autosar_r4p0.EcucFunctionNameDef,autosar_r4p0.EcucLinkerSymbolDef,autosar_r4p0.EcucMultilineStringParamDef,autosar_r4p0.EcucStringParamDef):
+						def valuetype():
+							return str
+						if deftype is autosar_r4p0.EcucEnumerationParamDef:
+							def values(self):
+								return list((name.val() for name in self._definition.literal.shortName))
+							self.values=types.MethodType(values, self)
+						else:
+							if deftype is autosar_r4p0.EcucLinkerSymbolDef:
+								# see TPS_ECUC_02030
+								def regex():
+									return '[a-zA-Z][a-zA-Z0-9_.$%]{0,254}'
+								self.regex=regex
+							elif deftype is autosar_r4p0.EcucFunctionNameDef:
+								# see TPS_ECUC_06075
+								def regex():
+									return '[a-zA-Z_][a-zA-Z0-9_]*'
+								self.regex=regex
+							elif self._definition.regularExpression!=None:
+								def regex(self):
+									return self._definition.regularExpression.val()
+								self.regex=types.MethodType(regex, self)
+					else:
+						raise AssertionError('Automat error')
+				self.defaultValue=types.MethodType(defaultValue, self)
 			self.valuetype=valuetype
 	def __dir__(self):
 		return list(e for e in object.__dir__(self) if e[0]!='_')
