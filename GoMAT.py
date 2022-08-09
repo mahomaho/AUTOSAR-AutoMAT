@@ -1606,6 +1606,8 @@ class MainWindow(QMainWindow):
 					# self.sourceModelChanged.emit()
 					self.endResetModel()
 					self._view._restoreSettings()
+					if model:
+						self._view.setWindowTitle('property of '+model.data(index, Qt.AutoMATRole).__str__())
 
 			settings = QSettings()
 			settings.beginGroup('MainWindow')
