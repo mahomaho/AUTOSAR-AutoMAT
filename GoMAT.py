@@ -1395,25 +1395,31 @@ class ModelView(QTreeView):
 	def currentChanged(self, current, previous):
 		if self._refModel:
 			if current != previous:
-				self._refModel.setRoot(self.model().sourceModel(), self.model().mapToSource(current))
+				if self.model().data(current, Qt.AutoMATRole):
+					self._refModel.setRoot(self.model().sourceModel(), self.model().mapToSource(current))
+				else:
+					self._refModel.setRoot(None, QModelIndex())
 		return QTreeView.currentChanged(self, current, previous)
 
 	def focusInEvent(self, event):
 		if event.gotFocus() and self._refModel:
-			for idx in self.selectedIndexes():
-				if idx.column() == 0:
-					self.currentChanged(idx, idx)
-					return
+			idx = self.currentIndex()
+			if idx:
+				self._refModel.setRoot(self.model().sourceModel(), self.model().mapToSource(idx))
+			else:
+				self._refModel.setRoot(None, QModelIndex())
 	
 class DockWidget(QDockWidget):
 	def __init__(self, name, widget):
 		super().__init__(name)
 		self.setFeatures(self.DockWidgetMovable)
 		self.setObjectName(name)
+		# make it possible to set widget title and change dockwidget name
+		widget.windowTitleChanged.connect(lambda e:self.setWindowTitle(e))
 		self.widget=widget
 		self.setWidget(widget)
 		self.setAllowedAreas(Qt.AllDockWidgetAreas)
-		self.topLevelChanged.connect(lambda e:print(e))
+		#self.topLevelChanged.connect(lambda e:print(e))
 
 	def closeEvent(self, *args, **kwargs):
 		self.widget.close()
@@ -1607,7 +1613,9 @@ class MainWindow(QMainWindow):
 					self.endResetModel()
 					self._view._restoreSettings()
 					if model:
-						self._view.setWindowTitle('property of '+model.data(index, Qt.AutoMATRole).__str__())
+						self._view.setWindowTitle('Property view: '+model.data(index, Qt.AutoMATRole).__str__())
+					else:
+						self._view.setWindowTitle('Property view')
 
 			settings = QSettings()
 			settings.beginGroup('MainWindow')
