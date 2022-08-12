@@ -918,6 +918,8 @@ class ProxyModel(QAbstractProxyModel):
 					ret=''
 					if index.column() <= 1:
 						ret=automat.__doc__
+						if not ret:
+							ret=''
 					else:
 						return None
 					status=self.status(automat)
@@ -991,6 +993,8 @@ class ProxyModel(QAbstractProxyModel):
 				if status:
 					if ret:
 						ret+='\n'
+					else:
+						ret = ''
 					ret+='Error: '+status
 				return ret
 			elif role == Qt.DecorationRole:

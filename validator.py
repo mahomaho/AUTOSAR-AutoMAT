@@ -38,12 +38,12 @@ def validate(val):
 	else:
 		return
 	for aggregation in aggregations:
+		try:
+			aggregation.validate()
+		except AssertionError as e:
+			print('Error in',str(val)+'.'+aggregation.name()+':',e)
+			num_errors += 1
 		if aggregation.upperMultiplicity() > 1:
-			try:
-				aggregation.validate()
-			except AssertionError as e:
-				print('Error in',str(val)+'.'+aggregation.name()+':',e)
-				num_errors += 1
 			for child in aggregation:
 				validate(child)
 		else:

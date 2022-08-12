@@ -281,10 +281,10 @@ def _validate_EcucStringParamDef_EcucMultilineStringParamDef(self,instance):
 	val=instance.val()
 	assert isinstance(val,str),f'Value {val} is not a valid string'
 	pattern=self.regularExpression.val()
-	if pattern!=None:
+	if pattern:
 		assert re.fullmatch(pattern, val), f'Value {val} does not fulfill regex {pattern}'
-	assert self.minLength==None or len(val) >= self.minLength.val(), f'String shorter than min length {self.minLength.val()}'
-	assert self.maxLength==None or len(val) <= self.maxLength.val(), f'String longer than max length {self.maxLength.val()}'
+	assert not self.minLength or len(val) >= self.minLength.val(), f'String shorter than min length {self.minLength.val()}'
+	assert not self.maxLength or len(val) <= self.maxLength.val(), f'String longer than max length {self.maxLength.val()}'
 autosar_r4p0.Group.EcucStringParamDef._validate=_validate_EcucStringParamDef_EcucMultilineStringParamDef
 autosar_r4p0.Group.EcucMultilineStringParamDef._validate=_validate_EcucStringParamDef_EcucMultilineStringParamDef
 def _validate_EcucAbstractReferenceDef(self,instance):
