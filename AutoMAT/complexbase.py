@@ -405,7 +405,11 @@ class EcucValueTypeBase(ComplexTypeBase):
 		try:
 			return self._valueType(self.value._xml[0].text)
 		except:
-			return self.definition.ref().defaultValue.val()
+			#todo, should never get here, container should not exist if value is invalid
+			try:
+				return self.definition.ref().defaultValue.val()
+			except:
+				return ModelNone
 	@property
 	def _valueType(self):
 		from . import autosar_r4p0

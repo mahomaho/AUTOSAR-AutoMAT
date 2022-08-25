@@ -1610,11 +1610,16 @@ class MainWindow(QMainWindow):
 
 				def setRoot(self, model, index):
 					self._view._saveSettings()
-					self.beginResetModel()
+					#self.beginResetModel()
+					if model == self.sourceModel():
+						if index == self._sourceRoot:
+							return
+						# call setSourceModel with dummy, otherwise will the update call be ignored
+						self.setSourceModel(None)
 					self._sourceRoot = index
 					self.setSourceModel(model)
 					# self.sourceModelChanged.emit()
-					self.endResetModel()
+					#self.endResetModel()
 					self._view._restoreSettings()
 					if model:
 						self._view.setWindowTitle('Property view: '+model.data(index, Qt.AutoMATRole).__str__())
