@@ -396,6 +396,8 @@ class PrototypeBase(ComplexTypeBase):
 		return InstanceRef([self,],self.__dict__[self._isOfType].ref())
 
 class EcucValueTypeBase(ComplexTypeBase):
+	def __bool__(self):
+		return self.value.__bool__()
 	def _xmlstr(self):
 		try:
 			return str(self.value._xml[0].text)
@@ -680,14 +682,14 @@ class EcucAggregation(Aggregation):
 		self._definition=definition
 		if definition.requiresIndex.val():
 			def generator():
-				ret=sorted((child for child in getattr(self._instance,self._element._name) if child.definition.ref() is self._definition),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
+				ret=sorted((child for child in getattr(self._instance,self._element._name) if child.definition.ref() is self._definition and child),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
 				for e in ret:
 					yield e
 		else:
 			def generator():
 				elist=getattr(self._instance,self._element._name)
 				for e in elist:
-					if e.definition.ref() is self._definition:
+					if e.definition.ref() is self._definition and e:
 						yield e			
 		ModelList.__init__(self,generator)
 		if self.isProperty():
