@@ -73,7 +73,6 @@ for path in args.extra_paths:
 	assert os.path.isdir(path), f'The specified path {path} is not a valid path'
 	sys.path.append(path)
 	
-from importlib.machinery import SourceFileLoader
 import traceback
 numerrs=0
 exitcode=0
@@ -83,9 +82,22 @@ for script in args.scripts:
 	try:
 		vprint('execute :' + script)
 		script = script.split()
-		scriptname=os.path.abspath(script[0])
-		sys.path.append(os.path.dirname(scriptname))
-		mymodule = SourceFileLoader('script', scriptname).load_module()
+		scriptpath=os.path.abspath(script[0])
+		scriptname=os.path.basename(os.path.splitext(scriptpath)[0])
+		sys.path.append(os.path.dirname(scriptpath))
+		if scriptpath.endswith('.py'):
+			from importlib.machinery import EXTENSION_SUFFIXES
+			for suffix in EXTENSION_SUFFIXES:
+				if os.path.exists(scriptpath[:-3]+suffix):
+					scriptpath = scriptpath[:-3]+suffix
+					from importlib.machinery import ExtensionFileLoader
+					fileLoader = ExtensionFileLoader
+					break
+			else:
+				from importlib.machinery import SourceFileLoader
+				fileLoader = SourceFileLoader
+			
+		mymodule = fileLoader(scriptname, scriptpath).load_module()
 		if hasattr(mymodule,'main'):
 			ret=mymodule.main(script[1:])
 			#if isinstance(ret,int) and ret > 0:
@@ -112,8 +124,8 @@ for script in args.scripts:
 		if exitcode==0:
 			exitcode=1
 	try:
-		sys.path.remove(os.path.dirname(scriptname))
-		del sys.modules['script']
+		sys.path.remove(os.path.dirname(scriptpath))
+		del sys.modules[scriptname]
 	except: pass
 
 if exitcode>0:

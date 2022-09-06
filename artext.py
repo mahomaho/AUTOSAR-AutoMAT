@@ -1656,6 +1656,7 @@ def main(argv):
 	try:
 		for file_arg in _args.files:
 			for file in glob.glob(file_arg):
+				outfile=_args.outputFile
 				if _args.outputFile is None:
 					if _args.outputDir is not None:
 						outfile=_args.outputDir+'/'+os.path.basename(file).rsplit('.',1)[0]+'.arxml'
@@ -1664,6 +1665,8 @@ def main(argv):
 						except OSError:
 							pass			
 				LoadArtext(packagelist,file,outfile)
+				if _args.outputFile is None and outfile:
+					autosar.editor(file=outfile).save()
 		FinishArtext(packagelist)
 	except AssertionError as e:
 		import traceback
@@ -1671,6 +1674,6 @@ def main(argv):
 		sys.stderr.write('\n'+e.args[0]+'\n')
 		return 1
 
-	if outfile:
-		autosar.editor().save()
+	if _args.outputFile:
+		autosar.editor(file=_args.outputFile).save()
 	vprint('done')

@@ -74,7 +74,6 @@ if __name__ == "__main__":
 		assert os.path.isdir(path), f'The specified path {path} is not a valid path'
 		sys.path.append(path)
 		
-	from importlib.machinery import SourceFileLoader
 	import traceback
 	numerrs=0
 	exitcode=0
@@ -84,8 +83,20 @@ if __name__ == "__main__":
 		try:
 			vprint('execute :' + script)
 			script = script.split()
-			scriptname=os.path.abspath(script[0])
-			sys.path.append(os.path.dirname(scriptname))
+			scriptpath=os.path.abspath(script[0])
+			scriptname=os.path.basename(os.path.splitext(scriptpath)[0])
+			sys.path.append(os.path.dirname(scriptpath))
+			if scriptpath.endswith('.py'):
+				from importlib.machinery import EXTENSION_SUFFIXES
+				for suffix in EXTENSION_SUFFIXES:
+					if os.path.exists(scriptpath[:-3]+suffix):
+						scriptpath = scriptpath[:-3]+suffix
+						from importlib.machinery import ExtensionFileLoader
+						fileLoader = ExtensionFileLoader
+						break
+				else:
+					from importlib.machinery import SourceFileLoader
+					fileLoader = SourceFileLoader
 			mymodule = SourceFileLoader('script', scriptname).load_module()
 			if hasattr(mymodule,'main'):
 				ret=mymodule.main(script[1:])
