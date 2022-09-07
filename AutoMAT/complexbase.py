@@ -685,12 +685,17 @@ class EcucAggregation(Aggregation):
 				ret=sorted((child for child in getattr(self._instance,self._element._name) if child.definition.ref() is self._definition and child),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
 				for e in ret:
 					yield e
+		elif isinstance(definition,autosar_r4p0.Group.EcucContainerDef):
+			def generator():
+				ret=sorted((child for child in getattr(self._instance,self._element._name) if child.definition.ref() is definition),key=lambda e:e.shortName.val())
+				for e in ret:
+					yield e
 		else:
 			def generator():
-				elist=getattr(self._instance,self._element._name)
-				for e in elist:
-					if e.definition.ref() is self._definition and e:
-						yield e			
+				ret=sorted((child for child in getattr(self._instance,self._element._name) if child.definition.ref() is definition),key=lambda e:e.val())
+				for e in ret:
+					yield e
+
 		ModelList.__init__(self,generator)
 		if self.isProperty():
 			deftype=type(self._definition)
