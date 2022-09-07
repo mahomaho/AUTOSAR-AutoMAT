@@ -1423,6 +1423,7 @@ class DockWidget(QDockWidget):
 		self.widget=widget
 		self.setWidget(widget)
 		self.setAllowedAreas(Qt.AllDockWidgetAreas)
+		self._emptyTitleBar = QWidget()
 		#self.topLevelChanged.connect(lambda e:print(e))
 
 	def closeEvent(self, *args, **kwargs):
@@ -1443,6 +1444,7 @@ class MainWindow(QMainWindow):
 		if settings.contains("windowState"):
 			self.restoreState(settings.value("windowState"))
 		self.setWindowTitle('GoMAT')
+		self._docked=[]
 		
 		#QMenuBar()
 		#filemenu=self.menuBar().addMenu('File')
@@ -1496,7 +1498,7 @@ class MainWindow(QMainWindow):
 
 		self.addToolBar(toolbar)
 		
-		#self.setTabPosition( Qt.TopDockWidgetArea , QTabWidget.North )
+		self.setTabPosition( Qt.AllDockWidgetAreas , QTabWidget.North )
 		self.setDockOptions( QMainWindow.AllowNestedDocks | QMainWindow.AllowTabbedDocks | QMainWindow.GroupedDragging)
 		
 		model = Model(self)
@@ -1526,6 +1528,8 @@ class MainWindow(QMainWindow):
 			self.action_showNonExisting.changed.connect(lambda: filterModel.invalidateFilter())
 			self.action_properties.changed.connect(lambda: filterModel.invalidateFilter() or self._mergedview.setColumnHidden(1, not self.action_properties.isChecked()))
 			self.fileselector.currentTextChanged.connect(lambda: filterModel.invalidateFilter())
+			self._docked.append(self.mergedModelView)
+			self.mergedModelView.dockLocationChanged.connect(self.dockWidgetChanged)
 
 		addmerged()
 
@@ -1578,6 +1582,8 @@ class MainWindow(QMainWindow):
 			self.action_showNonExisting.changed.connect(lambda: basmatModel.invalidateFilter())
 			self.action_properties.changed.connect(lambda: basmatModel.invalidateFilter() or self.basmatView.setColumnHidden(1, not self.action_properties.isChecked()))
 			self.fileselector.currentTextChanged.connect(lambda: basmatModel.invalidateFilter())
+			self._docked.append(self.basmatModelView)
+			self.basmatModelView.dockLocationChanged.connect(self.dockWidgetChanged)
 
 		addBasMAT()
 
@@ -1636,6 +1642,8 @@ class MainWindow(QMainWindow):
 			self.addDockWidget(Qt.BottomDockWidgetArea, self.propertyModelView)
 			self._mergedview._refModel = self.propertyModel
 			self.basmatView._refModel = self.propertyModel
+			self._docked.append(self.propertyModelView)
+			self.propertyModelView.dockLocationChanged.connect(self.dockWidgetChanged)
 			self.action_properties.changed.connect(lambda: self.propertyModelView.setVisible(not self.action_properties.isChecked()))
 
 			self.bswselector.currentTextChanged.connect(lambda: self.propertyModel.setRoot(None, QModelIndex()))
@@ -1644,6 +1652,13 @@ class MainWindow(QMainWindow):
 
 		addProperty()
 		self.action_properties.changed.emit()
+	
+	def dockWidgetChanged(self):
+		for d in self._docked:
+			if self.tabifiedDockWidgets(d):
+				d.setTitleBarWidget(d._emptyTitleBar)
+			else:
+				d.setTitleBarWidget(None)
 				
 	def closeEvent(self, *args, **kwargs):
 		settings=QSettings()
