@@ -231,7 +231,7 @@ def _createchild_ContainerBase(self,name,selectedFile,val=None):
 	else:
 		newtype=binding._desttype
 		if binding._property:
-			if val is None:
+			if val is None and not newtype._atpMixed:
 				return ModelNone
 	files=iter((xml.base for xml in self._xml) if selectedFile is None else (selectedFile,))
 	newcont=newtype._create(self,binding,next(files),val)

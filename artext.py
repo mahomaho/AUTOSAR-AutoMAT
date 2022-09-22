@@ -750,9 +750,9 @@ class Value():
 				elif default(ModelNone).swDataDefProps.unit!=ModelNone:
 					val.swValueCont.unit=swDataDefProps.unit.model().ref()
 				if nextkey[0]==':':
-					val.swValueCont.swValuesPhys.vt[0]=nextkey[1:]
+					val.swValueCont.swValuesPhys=[nextkey[1:],]
 				else:
-					val.swValueCont.swValuesPhys.v[0]=nextkey
+					val.swValueCont.swValuesPhys=[float(nextkey),]
 				val.category=_type.category.val()
 			else:
 				ASSERT_EQ(nextkey, '{')
@@ -769,16 +769,16 @@ class Value():
 				if idx is not None:
 					val=val[idx]
 				val.category=_type.category.val()
-				val=val.swValueCont.swValuesPhys
 				idx=0
 				numEnumVals=0
 				numIntVals=0
+				vals=[]
 				while True:
 					if nextkey[0]==':':
-						val.vt.append(nextkey[1:])
+						vals.append(nextkey[1:])
 						numEnumVals+=1
 					else:
-						val.v.append(nextkey)
+						vals.append(float(nextkey))
 						numIntVals+=1
 					idx+=1
 					nextkey=next(self._keyiter)
@@ -789,7 +789,8 @@ class Value():
 					break
 					if numIntVals!=0 and numEnumVals!=0:
 						raise AssertionError('Cannot mix initialization with enum vals and value vals')
-				path.ApplicationValueSpecification[0].swValueCont.swArraysize.v[0]=str(idx)
+				val.swValueCont.swValuesPhys = vals
+				path.ApplicationValueSpecification[0].swValueCont.swArraysize=(idx,)
 		elif _type.__class__ is autosar_r4p0.ApplicationArrayDataType:
 			ASSERT_EQ(nextkey, '{')
 			nextkey=next(self._keyiter)
@@ -1295,10 +1296,8 @@ class Type():
 			coeffs=compu.compuInternalToPhys.compuScale.append().compuRationalCoeffs
 			from fractions import Fraction
 			f=Fraction.from_float(slope)
-			num=coeffs.compuNumerator
-			num.v[0]=bias
-			num.v[1]=slope
-			coeffs.compuDenominator.v[0]=1
+			coeffs.compuNumerator=[bias,slope]
+			coeffs.compuDenominator=[1,]
 		if compu is not None:
 			self.path.swDataDefProps.compuMethod=compu
 		if dc is not None:

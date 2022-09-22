@@ -300,9 +300,10 @@ class ValArrayTypeBase(ValueTypeBase):
 					setter(vg,subval)
 		setter(self.editor(selectedFile), val)
 	@classmethod
-	def _create(cls, parent,element,file,val,setup=True):
+	def _create(cls, parent,element,file,val=None,setup=True):
 		obj = super()._create(parent,element,file,None,setup)
-		obj._set(file,val)
+		if val is not None:
+			obj._set(file,val)
 		return obj
 
 		

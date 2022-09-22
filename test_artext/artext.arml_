@@ -377,7 +377,7 @@
                           <CATEGORY>VALUE</CATEGORY>
                           <SW-VALUE-CONT>
                             <SW-VALUES-PHYS>
-                              <V>7</V>
+                              <V>7.0</V>
                             </SW-VALUES-PHYS>
                           </SW-VALUE-CONT>
                         </APPLICATION-VALUE-SPECIFICATION>

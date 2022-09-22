@@ -1308,6 +1308,7 @@ Note that this is still independent of the technical implementation in data type
 class CompuNominatorDenominator(Group.CompuNominatorDenominator,Group.ARObject,complexbase.ValArrayTypeBase,complexbase.MixedBase):
 	"""This class represents the ability to express a polynomial either as Nominator or as Denominator."""
 	_instances=[]
+	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.ValArray
 
