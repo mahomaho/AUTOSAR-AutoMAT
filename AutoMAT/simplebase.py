@@ -18,6 +18,65 @@ import enum
 import math
 import re
 
+class SimpleArrayElement(tuple):
+	_multidim = True
+	_text = True
+	def __new__(cls, val = ()):
+		if isinstance(val,str):
+			val = eval(val)
+		dims = []
+		datatype = []
+		v = cls._vals(val, dims, datatype)
+		if not datatype:
+			ret = tuple.__new__(cls)
+			ret._dims = tuple()
+			ret._datatype = None
+		else:
+			ret = tuple.__new__(cls, v)
+			ret._dims = tuple(dims)
+			ret._datatype = datatype[0]
+		return ret
+	@classmethod
+	def _vals(cls, val, dims, datatype):
+		subdims = []
+		if isinstance(val, (int, float, str)):
+			if isinstance(val, int):
+				if datatype:
+					if not datatype[0] in (int, float):
+						raise ValueError('Mixed datatypes not accepted')
+				else:
+					datatype.append(int)
+			elif isinstance(val, float):
+				if datatype:
+					if datatype[0] is int:
+						datatype[0] = float
+					elif not datatype[0] is float:
+						raise ValueError('Mixed datatypes not accepted')
+				else:
+					datatype.append(float)
+			elif isinstance(val, str):
+				if not cls._text:
+					raise ValueError('text content not allowed')
+				if datatype:
+					if not datatype[0] is  str:
+						raise ValueError('Mixed datatypes not accepted')
+				else:
+					datatype.append(str)
+			v = val
+		else:
+			try:
+				v = tuple(cls._vals(element, subdims, datatype) for element in val)
+			except TypeError as e:
+				raise ValueError('Value cannot be converted')
+			subdims.append(len(v))
+		if dims:
+			if not cls._multidim:
+				raise ValueError('Multidim not allowed')
+			if subdims != dims:
+				raise ValueError('Dimensions not consistent')
+		else:
+			dims.extend(subdims)
+		return v
 
 class SimpleStringSelectionElement(str):
 	__slots__=()

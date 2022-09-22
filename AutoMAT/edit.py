@@ -56,7 +56,7 @@ def _createxml(cont,element,file,newtype,setup):
 	for p,desttype in path:
 		ret=getattr(xmlparent,p)
 		if ret==ModelNone:
-			xmlparent=_create(xmlparent,getattr(type(xmlparent),p),file,newtype=desttype,setup=setup)
+			xmlparent=desttype._create(xmlparent,getattr(type(xmlparent),p),file,setup=setup)
 		else:
 			if isinstance(ret,ModelList):
 				xmlparent=ret[0]
@@ -124,7 +124,8 @@ def _complement(cont,file):
 	e._setxml(newxml,cont._binding,cont._parent)
 	cont._appendxml(e)
 	
-def _create(parent,element,file,val=None,newtype=None,setup=True):
+@classmethod
+def _create_ComplexTypeBase(newtype, parent,element,file,val=None,setup=True):
 	newxml=_createxml(parent,element,file,newtype,setup=setup)
 	if issubclass(newtype, Group.Referrable):
 		if val is not None:
@@ -141,35 +142,53 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 		shortName = ET.SubElement(newxml, AR_NS + 'SHORT-NAME')
 		shortName.text = str(val)
 	elif val is not None:
-		if issubclass(newtype, ModelReference):
-			if type(val) is Editor:
-				val=val._instance
-			if isinstance(val,Group.Referrable):
-				value='/'+'/'.join(val.__repr__().split('.')[1:])
-			else:
-				value=val
-				try:
-					assert value[0]=='/','Currently only support for setting reference by string if reference is absolute and loaded'
-					val=functools.reduce(getattr,value.split('/')[1:],autosar)
-				except:
-					#raise AssertionError('Referrences must either be set with a valid referece or a string with the referece to a loaded object')
-					val=None
-					# cannot set DEST if referenced model not loaded
-			newxml.text=value
-			if val!=None:
-				xmlname=None
-				for subtype in val.__class__.__mro__[1:]:
-					try:
-						xmlname=next((xmlname for xmlname,group in newtype._dests.items() if group is subtype))
-						break
-					except:
-						pass
-				assert xmlname is not None, f'{val} is not a valid destination for property'
-				newxml.attrib['DEST']=xmlname
+		val=newtype._valueType(val)
+		val=val.__str__() if not isinstance(val,simplebase.Enum) else val.value
+		newxml.text=val
+	e=newtype()
+	childref=parent.__dict__[element._childname]
+	if type(childref) is list:
+		childref.append(e)
+	else:
+		parent.__dict__[element._childname]=e
+	e._setxml(newxml,element,parent)
+	if setup:
+		e._setup()
+	return e
+
+@classmethod
+def _create_ContainerBase(newtype, parent,element,file,val=None,setup=True):
+	newxml=_createxml(parent,element,file,newtype,setup=setup)
+	assert val is not None
+	if issubclass(newtype, ModelReference):
+		if type(val) is Editor:
+			val=val._instance
+		if isinstance(val,Group.Referrable):
+			value='/'+'/'.join(val.__repr__().split('.')[1:])
 		else:
-			val=newtype._valueType(val)
-			val=val.__str__() if not isinstance(val,simplebase.Enum) else val.value
-			newxml.text=val
+			value=val
+			try:
+				assert value[0]=='/','Currently only support for setting reference by string if reference is absolute and loaded'
+				val=functools.reduce(getattr,value.split('/')[1:],autosar)
+			except:
+				#raise AssertionError('Referrences must either be set with a valid referece or a string with the referece to a loaded object')
+				val=None
+				# cannot set DEST if referenced model not loaded
+		newxml.text=value
+		if val!=None:
+			xmlname=None
+			for subtype in val.__class__.__mro__[1:]:
+				try:
+					xmlname=next((xmlname for xmlname,group in newtype._dests.items() if group is subtype))
+					break
+				except:
+					pass
+			assert xmlname is not None, f'{val} is not a valid destination for property'
+			newxml.attrib['DEST']=xmlname
+	else:
+		val=newtype._valueType(val)
+		val=val.__str__() if not isinstance(val,simplebase.Enum) else val.value
+		newxml.text=val
 	e=newtype()
 	childref=parent.__dict__[element._childname]
 	if setup and element._name=='shortName':
@@ -186,7 +205,10 @@ def _create(parent,element,file,val=None,newtype=None,setup=True):
 		if setup:
 			e._setup()
 	return e
-		
+
+ContainerBase._create = _create_ContainerBase
+ComplexTypeBase._create = _create_ComplexTypeBase
+
 def _createchild_ContainerBase(self,name,selectedFile,val=None):
 	binding=getattr(type(self),name,None)
 	assert binding is not None,f'No child named {name} in {self.__repr__()}'
@@ -212,7 +234,7 @@ def _createchild_ContainerBase(self,name,selectedFile,val=None):
 			if val is None:
 				return ModelNone
 	files=iter((xml.base for xml in self._xml) if selectedFile is None else (selectedFile,))
-	newcont=_create(self,binding,next(files),val,newtype)
+	newcont=newtype._create(self,binding,next(files),val)
 	for file in files:
 		_complement(newcont,file)
 	return newcont
@@ -468,7 +490,7 @@ def _createchild_ElementList(self,selectedFile,val=None):
 	else:
 		assert val is None or issubclass(newtype,Group.Referrable),'Currenlty no support for setting non property array members'
 	files=iter((xml.base for xml in self._instance._xml) if selectedFile is None else (selectedFile,))
-	newcont=_create(self._instance,self._element,next(files),val,newtype)
+	newcont=newtype._create(self._instance,self._element,next(files),val)
 	for file in files:
 		_complement(newcont,file)
 	return newcont
@@ -530,7 +552,7 @@ class Editor(object):
 		else:
 			newtype=binding._desttype
 		files=iter((xml.base for xml in parent._xml) if self._file is None else (self._file,))
-		newcont=_create(parent,binding,next(files),val,newtype)
+		newcont=newtype._create(parent,binding,next(files),val)
 		for file in files:
 			_complement(newcont,file)
 		#newcont._setup()

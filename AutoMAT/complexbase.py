@@ -237,6 +237,76 @@ class NumericalTypeBase(ValueTypeBase):
 		except:
 			return float
 
+class ValArrayTypeBase(ValueTypeBase):
+	from . import simplebase as _simplebase
+	_basetype = _simplebase.SimpleArrayElement
+	def val(self):
+		x=self._xml[0]
+		def generator(xml):
+			for child in xml:
+				if child.tag == '{http://autosar.org/schema/r4.0}VG':
+					yield [x for x in generator(child)]
+				elif child.tag == '{http://autosar.org/schema/r4.0}VT':
+					yield "".join(child.itertext())
+				elif child.tag == '{http://autosar.org/schema/r4.0}VF':
+					t = "".join(child.itertext())
+					try:
+						yield int(t,0)
+					except ValueError as e:
+						yield float(t)
+				elif child.tag == '{http://autosar.org/schema/r4.0}V':
+					try:
+						yield int(child.text,0)
+					except ValueError as e:
+						yield float(child.text)
+				elif child.tag == '{http://autosar.org/schema/r4.0}VTF':
+					vf = list(xml.iterchildren('{http://autosar.org/schema/r4.0}VF'))
+					vt = list(xml.iterchildren('{http://autosar.org/schema/r4.0}VT'))
+					if vf:
+						if len(vf) > 1:
+							raise AssertionError('Invalid data content')
+						if vt:
+							raise AssertionError('Invalid data content')
+						t = "".join(vf[0].itertext())
+						try:
+							yield int(t,0)
+						except ValueError as e:
+							yield float(t)
+					elif vt:
+						if len(vt) > 1:
+							raise AssertionError('Invalid data content')
+						yield "".join(vt[0].itertext())
+					else: 
+						pass
+						raise AssertionError('Invalid data content')
+		vals = [child for child in generator(x)]
+		return self._basetype(vals)
+		
+	def _setxml(self,xml,binding,parent,sort=False):
+		super()._setxml(xml,binding,parent,sort)
+		self.val()
+	def _set(self,selectedFile,value):
+		val = self._valueType(value)
+		for child in self.children()[:]:
+			child.editor(selectedFile).delete()
+		def setter(model, val):
+			for subval in val:
+				if isinstance(subval, (float,int)):
+					model.v.append(subval)
+				elif isinstance(subval, str):
+					model.vt.append(subval)
+				else:
+					vg = getattr(model,'vg').append()
+					setter(vg,subval)
+		setter(self.editor(selectedFile), val)
+	@classmethod
+	def _create(cls, parent,element,file,val,setup=True):
+		obj = super()._create(parent,element,file,None,setup)
+		obj._set(file,val)
+		return obj
+
+		
+
 class GroupBase(object):
 	@classmethod
 	def instances(cls):

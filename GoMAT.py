@@ -204,11 +204,16 @@ class Model(QAbstractItemModel):
 					if automat:
 						automat = automat[0]
 					else:
+						# truw means "add" possible
 						return True
 				else:
 					desttype=automat.desttype()
 					if isinstance(desttype,list):
-						return {t.__name__:None for t in desttype}
+						if len(desttype) > 1:
+							return {t.__name__:None for t in desttype}
+						else:
+							# only one option is valid, no need to specify type
+							return True
 					return {desttype.__name__:None}
 			ret={}
 			for child in automat.aggregations():
@@ -287,48 +292,54 @@ class Model(QAbstractItemModel):
 				elif isinstance(value, str):
 					automat = next(child for child in automat._modelchildren if child.name() == value)
 					index = self.automat2index(automat)
+					return self.setData(index, None, Qt.CreateChildRole)
 				else:
 					automat = next(child for child in automat._modelchildren if child.name() == value[0])
 					index = self.automat2index(automat)
 					return self.setData(index, value[1], Qt.CreateChildRole)
 			else:
-				if value is not None:
-					if isinstance(value, str):
-						if automat.upperMultiplicity() == 1:
-							if not automat:
-								# is this code used? Not sure
-								child = getattr(getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()), value).model()
-								children = child.aggregations()
-								self.beginInsertRows(index.siblingAtColumn(0), 0, len(children) - 1)
-								automat._modelchildren.extend(children)
-								self.endInsertRows()
-							else:
-								assert not getattr(automat[0],value)
-								child = getattr(getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()), value).model()
-								children = child.aggregations()
-								complexbase.Aggregation=next((child for child in automat._modelchildren if child.name()==value))
-								newidx=self.automat2index(complexbase.Aggregation)
-								self.beginInsertRows(newidx, 0, len(children) - 1)
-								complexbase.Aggregation._modelchildren.extend(children)
-								for idx, c in enumerate(children):
-									self.automat2model(c)
-									c._modelrow = idx
-								self.endInsertRows()
+				# automat is an aggregation
+				if isinstance(value, str):
+					# value is a single string
+					if automat.upperMultiplicity() == 1:
+						if not automat:
+							# is this code used? Not sure
+							child = getattr(getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()), value).model()
+							children = child.aggregations()
+							self.beginInsertRows(index.siblingAtColumn(0), 0, len(children) - 1)
+							automat._modelchildren.extend(children)
+							self.endInsertRows()
 						else:
-							child = getattr(getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()), value).append().model()
-							row = automat.index(child)
-							self.beginInsertRows(index.siblingAtColumn(0), row, row)
-							automat._modelchildren.insert(row, child)
-							for idx, c in enumerate(automat._modelchildren[row:], row):
+							parent = automat[0]
+							assert automat.upperMultiplicity() == 1
+							aggr= next((child for child in automat._modelchildren if child.name()==value))
+							assert aggr.upperMultiplicity() == 1
+							assert not aggr
+							child = getattr(parent.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), value).model()
+							children = child.aggregations()
+							index=self.automat2index(aggr)
+							self.beginInsertRows(index, 0, len(children) - 1)
+							aggr._modelchildren.extend(children)
+							for idx, c in enumerate(children):
 								self.automat2model(c)
 								c._modelrow = idx
 							self.endInsertRows()
-						self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
-						return True
 					else:
-						automat = next(child for child in automat._modelchildren if child.name() == value[0])
-						index = self.automat2index(automat)
-						return self.setData(index, value[1], Qt.CreateChildRole)
+						child = getattr(getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()), value).append().model()
+						row = automat.index(child)
+						self.beginInsertRows(index.siblingAtColumn(0), row, row)
+						automat._modelchildren.insert(row, child)
+						for idx, c in enumerate(automat._modelchildren[row:], row):
+							self.automat2model(c)
+							c._modelrow = idx
+						self.endInsertRows()
+					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
+					return True
+				elif value is not None:
+					#value is array of 2 strings
+					automat = next(child for child in automat._modelchildren if child.name() == value[0])
+					index = self.automat2index(automat)
+					return self.setData(index, value[1], Qt.CreateChildRole)
 			assert not automat.isProperty()
 			if automat.upperMultiplicity() > 1:
 				child = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()).append().model()

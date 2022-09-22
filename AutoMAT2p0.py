@@ -396,19 +396,16 @@ class {self.annotation.name}(simplebase.SimpleStringSelectionElement):
 	{self.annotation.doc}
 	_validStrings=("{'","'.join(value for value,annotation in self.enumeration)}",)'''
 		elif hasattr(self, 'pattern'):
-			base='SimpleStringElement'
-			if re.fullmatch(self.pattern,'g') is None:
-				if re.fullmatch(self.pattern,'0.1') is not None:
-					if re.fullmatch(self.pattern,'0x0') is not None:
-						base='SimpleNumericalElement'
-					else:
-						base='SimpleFloatElement'
-				elif re.fullmatch(self.pattern,'-1') is not None:
-					base='SimpleIntegerElement'
-				elif re.fullmatch(self.pattern,'true') is not None:
-					base='SimpleBoolElement'
-				elif re.fullmatch(self.pattern,'1') is not None:
-					base='SimpleIntegerElement'
+			if self.annotation.name in ('Integer','NormalizedInstruction','PositiveInteger','PositiveUnlimitedInteger','UnlimitedInteger'):
+				base='SimpleIntegerElement'
+			elif self.annotation.name in ('Limit','Numerical'):
+				base='SimpleNumericalElement'
+			#elif self.annotation.name in ('Limit','Numerical'):
+			#	base='SimpleFloatElement'
+			elif self.annotation.name in ('Boolean',):
+				base='SimpleBoolElement'
+			else:
+				base='SimpleStringElement'
 			self._base=base
 			simpleprinter << f'''
 
@@ -431,6 +428,7 @@ class ComplexType:
 	typeUsed=False
 	types={}
 	simple=False
+	valArrayType = False
 	def __init__(self,complex):
 		try:
 			self.annotation=Annotation(complex)
@@ -443,6 +441,24 @@ class ComplexType:
 			self.xmlname=complex.attrib['name']
 			self.types['AR:'+self.xmlname]=self
 		self.mixed=complex.attrib.get('mixed','false')=='true'
+		try:
+			if self.annotation.name in ('RuleArguments','SwValues','ValueList','CompuNominatorDenominator'):
+				# val array type
+				self.valArrayType = True
+				# treat val array types as mixed. They are atpMixed according to autosar but not mixed string, and therefore not category mixed according to the xsd
+				self.mixed = True
+				if self.annotation.name == 'RuleArguments':
+					self.simpletype = 'ValTextArray'
+				elif self.annotation.name == 'SwValues':
+					self.simpletype = 'ValTextMultiDimArray'
+				elif self.annotation.name == 'ValueList':
+					self.simpletype = 'ValArray'
+				elif self.annotation.name == 'CompuNominatorDenominator':
+					self.simpletype = 'ValArray'
+				else:
+					assert False
+		except:
+			pass
 		self.baseclasses=[]
 		self.elements=[]
 		self.attribGroups=[]
@@ -541,7 +557,7 @@ class ComplexType:
 			else:
 				baseclasses.extend(('complexbase.StringTypeBase','complexbase.ContainerBase'))
 		elif self.mixed:
-			if self.annotation.name in ('IndexEntry','IntegerValueVariationPoint','PositiveIntegerValueVariationPoint','UnlimitedIntegerValueVariationPoint',):
+			if self.annotation.name in ('IntegerValueVariationPoint','PositiveIntegerValueVariationPoint','UnlimitedIntegerValueVariationPoint',):
 				baseclasses.extend(('complexbase.IntegerTypeBase','complexbase.MixedStringBase'))
 			elif self.annotation.name in ('BooleanValueVariationPoint',):
 				baseclasses.extend(('complexbase.BooleanTypeBase','complexbase.MixedStringBase'))
@@ -549,6 +565,8 @@ class ComplexType:
 				baseclasses.extend(('complexbase.FloatTypeBase','complexbase.MixedStringBase'))
 			elif self.annotation.name in ('NumericalValueVariationPoint',):
 				baseclasses.extend(('complexbase.NumericalTypeBase','complexbase.MixedStringBase'))
+			elif self.valArrayType:
+				baseclasses.extend(('complexbase.ValArrayTypeBase','complexbase.MixedBase'))
 			else:
 				baseclasses.extend(('complexbase.StringTypeBase','complexbase.MixedStringBase'))
 		elif 'atpMixed' in self.annotation.stereotypes:
@@ -611,8 +629,11 @@ class {self.annotation.name}({','.join(b for b in baseclasses)}):
 	_valueType=SimpleTypes.AnyNumerical'''				
 			elif self.annotation.name in ('IndexEntry','IntegerValueVariationPoint','PositiveIntegerValueVariationPoint','UnlimitedIntegerValueVariationPoint',):
 				printer << f'''
-	_valueType=SimpleTypes.Integer'''				
-			else: 
+	_valueType=SimpleTypes.Integer'''
+			elif self.valArrayType:
+				printer << f'''
+	_valueType=SimpleTypes.{self.simpletype}'''
+			else:
 				printer << f'''
 	_valueType=SimpleTypes.String'''
 		elif element is not None:
@@ -712,6 +733,18 @@ for element in tree.getroot():#.iter('{*}group'):
 simpleprinter << '''
 from  .. import simplebase
 
+class ValTextArray(simplebase.SimpleArrayElement):
+	_multidim = False
+	"""Array type with text or numerical content"""
+
+class ValTextMultiDimArray(simplebase.SimpleArrayElement):
+	"""Multi dimensional array type with text or numerical content"""
+
+class ValArray(simplebase.SimpleArrayElement):
+	_multidim = False
+	_text = False
+	"""Array type with numerical content"""
+
 class AnyNumerical(simplebase.SimpleNumericalElement):
 	"""This primitive specifies a numerical value. It can be denoted in different formats such as Binary, Decimal, Octal, Hexadecimal, Float.
 
@@ -731,7 +764,7 @@ printer << f'''
 from ..support import *
 from . import Group
 from . import SimpleTypes
-from ..import complexbase
+from .. import complexbase
 __path__=[]
 
 AR_NS='http://autosar.org/schema/r4.0'

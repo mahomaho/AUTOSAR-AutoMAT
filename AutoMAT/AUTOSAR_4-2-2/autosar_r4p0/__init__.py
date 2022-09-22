@@ -1074,10 +1074,11 @@ Note that this is still independent of the technical implementation in data type
 	_instances=[]
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.Identifiable.uuid)
 
-class CompuNominatorDenominator(Group.CompuNominatorDenominator,Group.ARObject,complexbase.ComplexTypeBase):
+class CompuNominatorDenominator(Group.CompuNominatorDenominator,Group.ARObject,complexbase.ValArrayTypeBase,complexbase.MixedBase):
 	"""This class represents the ability to express a polynomial either as Nominator or as Denominator."""
 	_instances=[]
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
+	_valueType=SimpleTypes.ValArray
 
 class CompuRationalCoeffs(Group.CompuRationalCoeffs,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This meta-class represents the ability to express a rational function by specifying the coefficients of nominator and denominator."""
@@ -3245,7 +3246,7 @@ class IndentSample(Group.IndentSample,Group.ARObject,complexbase.ComplexTypeBase
 	_instances=[]
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp,Group.IndentSample.itemLabelPos)
 
-class IndexEntry(Group.IndexEntry,Group.ARObject,complexbase.IntegerTypeBase,complexbase.MixedStringBase):
+class IndexEntry(Group.IndexEntry,Group.ARObject,complexbase.StringTypeBase,complexbase.MixedStringBase):
 	"""This class represents an index entry."""
 	_instances=[]
 	_atpMixed=True
@@ -4677,11 +4678,12 @@ class RtpTp(Group.RtpTp,Group.TransportProtocolConfiguration,Group.ARObject,comp
 	_instances=[]
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 
-class RuleArguments(Group.RuleArguments,Group.ARObject,complexbase.MixedBase):
+class RuleArguments(Group.RuleArguments,Group.ARObject,complexbase.ValArrayTypeBase,complexbase.MixedBase):
 	"""This represents the arguments for a rule-based value specification."""
 	_instances=[]
 	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
+	_valueType=SimpleTypes.ValTextArray
 
 class RuleBasedAxisCont(Group.RuleBasedAxisCont,Group.ARObject,complexbase.ComplexTypeBase):
 	"""This represents the values for the axis of a compound primitive (curve, map).
@@ -5194,7 +5196,7 @@ class SwValueCont(Group.SwValueCont,Group.ARObject,complexbase.ComplexTypeBase):
 	_instances=[]
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 
-class SwValues(Group.SwValues,Group.ARObject,complexbase.MixedBase):
+class SwValues(Group.SwValues,Group.ARObject,complexbase.ValArrayTypeBase,complexbase.MixedBase):
 	"""This meta-class represents a list of values. These values can either be the input values of a curve (abscissa values) or the associated values (ordinate values). 
 
 In case of multidimensional structures, the values are ordered such that the lowest index runs the fastest. In particular for maps and cuboids etc. the resulting long value list can be subsectioned using ValueGroup. But the processing needs to be done as if vg is not there.
@@ -5203,6 +5205,7 @@ Note that numerical values and textual values should not be mixed."""
 	_instances=[]
 	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
+	_valueType=SimpleTypes.ValTextMultiDimArray
 
 class SwVariableRefProxy(Group.SwVariableRefProxy,Group.ARObject,complexbase.ComplexTypeBase):
 	"""Proxy class for several kinds of references to a variable."""
@@ -5853,11 +5856,12 @@ class ValueGroup(Group.SwValues,Group.ValueGroup,Group.ARObject,complexbase.Comp
 	_instances=[]
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 
-class ValueList(Group.ValueList,Group.ARObject,complexbase.MixedBase):
+class ValueList(Group.ValueList,Group.ARObject,complexbase.ValArrayTypeBase,complexbase.MixedBase):
 	"""This is a generic list of numerical values."""
 	_instances=[]
 	_atpMixed=True
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
+	_valueType=SimpleTypes.ValArray
 
 class VariableAccess(Group.VariableAccess,Group.AtpStructureElement,Group.AtpFeature,Group.AtpClassifier,Group.Identifiable,Group.MultilanguageReferrable,Group.Referrable,Group.ARObject,complexbase.ComplexTypeBase):
 	"""The presence of a VariableAccess implies that a RunnableEntity needs access to a VariableDataPrototype. 
@@ -6004,7 +6008,7 @@ class AclScopeEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.Container
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.AclScopeEnum
 
-class AlignmentType(Group.ARObject,complexbase.IntegerTypeBase,complexbase.ContainerBase):
+class AlignmentType(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This primitive represents the alignment of objects within a memory section. The value is in number of bits or UNKNOWN (deprecated), 8 , 16, 32 UNSPECIFIED or BOOLEAN. Typical values for numbers are 8, 16, 32."""
 	_instances=[]
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
@@ -6048,7 +6052,7 @@ class AutoCollectEnum(Group.ARObject,complexbase.EnumTypeBase,complexbase.Contai
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.AutoCollectEnum
 
-class AxisIndexType(Group.ARObject,complexbase.IntegerTypeBase,complexbase.ContainerBase):
+class AxisIndexType(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class specifies an axis in a curve/map data object. The index satisfies  the following convention:
 
 * 0 output \"axis\"
@@ -6919,7 +6923,7 @@ class RamBlockStatusControlEnum(Group.ARObject,complexbase.EnumTypeBase,complexb
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
 	_valueType=SimpleTypes.RamBlockStatusControlEnum
 
-class RecordLayoutIteratorPoint(Group.ARObject,complexbase.IntegerTypeBase,complexbase.ContainerBase):
+class RecordLayoutIteratorPoint(Group.ARObject,complexbase.StringTypeBase,complexbase.ContainerBase):
 	"""This meta-class denotes a start / endpoint for the iteration of a SwRecordLayoutGroup. It can be an integer or one of the keywords MAX-TEXT-SIZE|ARRAY-SIZE. Note that negative numbers are counted backwards. Therefore e.g. -1 refers to the last value."""
 	_instances=[]
 	_attribs=(Group.ARObject.checksum,Group.ARObject.timestamp)
@@ -20076,8 +20080,8 @@ Thus for example, the influence of the cylinder number on conversion formulae ca
 	Group.CompuMethod.compuInternalToPhys=complexbase.Element(Group.CompuMethod,'compuInternalToPhys',False,0,False,(),"COMPU-INTERNAL-TO-PHYS",Compu,"_compuInternalToPhys_child","""This specifies the computation from internal values to physical values.""")
 	Group.CompuMethod.compuPhysToInternal=complexbase.Element(Group.CompuMethod,'compuPhysToInternal',False,0,False,(),"COMPU-PHYS-TO-INTERNAL",Compu,"_compuPhysToInternal_child","""This represents the computation from physical values to the internal values.""")
 	Group.CompuNominatorDenominator.v=complexbase.Elements(Group.CompuNominatorDenominator,'v',True,0,False,(),4294967295,"V",NumericalValueVariationPoint,"_v_children","""this is the list of polynomial factors. Note that the first vf represents the power=0.  The polynomial is v[0] * x^0 + v[1] * x^1 ...""")
-	Group.CompuRationalCoeffs.compuNumerator=complexbase.Element(Group.CompuRationalCoeffs,'compuNumerator',False,1,False,(),"COMPU-NUMERATOR",CompuNominatorDenominator,"_compuNumerator_child","""This is the numerator of the rational expression.""")
-	Group.CompuRationalCoeffs.compuDenominator=complexbase.Element(Group.CompuRationalCoeffs,'compuDenominator',False,1,False,(),"COMPU-DENOMINATOR",CompuNominatorDenominator,"_compuDenominator_child","""This is the denominator of the expression.""")
+	Group.CompuRationalCoeffs.compuNumerator=complexbase.Element(Group.CompuRationalCoeffs,'compuNumerator',True,1,False,(),"COMPU-NUMERATOR",CompuNominatorDenominator,"_compuNumerator_child","""This is the numerator of the rational expression.""")
+	Group.CompuRationalCoeffs.compuDenominator=complexbase.Element(Group.CompuRationalCoeffs,'compuDenominator',True,1,False,(),"COMPU-DENOMINATOR",CompuNominatorDenominator,"_compuDenominator_child","""This is the denominator of the expression.""")
 	Group.CompuScale.shortLabel=complexbase.Element(Group.CompuScale,'shortLabel',True,0,True,(),"SHORT-LABEL",Identifier,"_shortLabel_child","""This element specifies a short name for the particular scale. The name can for example be used to derive a programming language identifier.""")
 	Group.CompuScale.symbol=complexbase.Element(Group.CompuScale,'symbol',True,0,True,(),"SYMBOL",CIdentifier,"_symbol_child","""The symbol, if provided, is used by code generators to get a C identifier for the CompuScale. The name will be used as is for the code generation, therefore it needs to be unique within the generation context.""")
 	Group.CompuScale.desc=complexbase.Element(Group.CompuScale,'desc',False,0,False,(),"DESC",MultiLanguageOverviewParagraph,"_desc_child","""<desc> represents a general but brief description of the object in question.""")
@@ -22933,12 +22937,12 @@ The upper multiplicity of this role has been increased to * due to resolving an 
 * CURVE_AXIS  (swArraysize necessary) 
 * RES_AXIS  (swArraysize necessary)""")
 	Group.RuleBasedAxisCont.unit=complexbase.Element(Group.RuleBasedAxisCont,'unit',True,0,True,(),"UNIT-REF",_unnamedElementTypeNr627,"_unit_child","""This represents the physical unit of the provided values.""")
-	Group.RuleBasedAxisCont.swArraysize=complexbase.Element(Group.RuleBasedAxisCont,'swArraysize',False,1,False,(),"SW-ARRAYSIZE",ValueList,"_swArraysize_child","""For multidimensional compound primitivies (curve, map ...) it is necessary to know the dimensions.They are specified using swArraySize.""")
+	Group.RuleBasedAxisCont.swArraysize=complexbase.Element(Group.RuleBasedAxisCont,'swArraysize',True,1,False,(),"SW-ARRAYSIZE",ValueList,"_swArraysize_child","""For multidimensional compound primitivies (curve, map ...) it is necessary to know the dimensions.They are specified using swArraySize.""")
 	Group.RuleBasedAxisCont.swAxisIndex=complexbase.Element(Group.RuleBasedAxisCont,'swAxisIndex',True,1,True,(),"SW-AXIS-INDEX",AxisIndexType,"_swAxisIndex_child","""This property allows to explicitly assign the axis contents to a particular axis. It is specified by numbers where 1 corresponds to the x-axis.
 It is also possible to derive the axis association from the sequence of the parent.""")
 	Group.RuleBasedAxisCont.ruleBasedValues=complexbase.Element(Group.RuleBasedAxisCont,'ruleBasedValues',False,1,False,(),"RULE-BASED-VALUES",RuleBasedValueSpecification,"_ruleBasedValues_child","""This represents the rule based value specification for the axis of a compound primitive (curve, map).""")
 	Group.RuleBasedValueCont.unit=complexbase.Element(Group.RuleBasedValueCont,'unit',True,0,True,(),"UNIT-REF",_unnamedElementTypeNr628,"_unit_child","""This represents the physical unit of the provided values.""")
-	Group.RuleBasedValueCont.swArraysize=complexbase.Element(Group.RuleBasedValueCont,'swArraysize',False,0,False,(),"SW-ARRAYSIZE",ValueList,"_swArraysize_child","""This attribute defines the size of each dimension for compound primitivies
+	Group.RuleBasedValueCont.swArraysize=complexbase.Element(Group.RuleBasedValueCont,'swArraysize',True,0,False,(),"SW-ARRAYSIZE",ValueList,"_swArraysize_child","""This attribute defines the size of each dimension for compound primitivies
 CURVE, MAP, CUBOID, CUBE_4, CUBE_5, COM_AXIS, RES_AXIS, CURVE_AXIS, VAL_BLK, STRING.
 
 For each dimension one value has to be defined, e.g. one in case of COM_AXIS and two or more in case of MAP.""")
@@ -23266,11 +23270,11 @@ If the attribute is not defined it has the identical semantic as the attribute v
 	Group.SwAxisCont.unitDisplayName=complexbase.Element(Group.SwAxisCont,'unitDisplayName',True,0,False,(),"UNIT-DISPLAY-NAME",SingleLanguageUnitNames,"_unitDisplayName_child","""This represents the display name which is used for the physical unit of the axis.""")
 	Group.SwAxisCont.swAxisIndex=complexbase.Element(Group.SwAxisCont,'swAxisIndex',True,1,True,(),"SW-AXIS-INDEX",AxisIndexType,"_swAxisIndex_child","""This property allows to explicitly assign the axis contents to a particular axis. It is specified by numbers where 1 corresponds to the x-axis.
 It is also possible to derive the axis association from the sequence of the parent.""")
-	Group.SwAxisCont.swArraysize=complexbase.Element(Group.SwAxisCont,'swArraysize',False,1,False,(),"SW-ARRAYSIZE",ValueList,"_swArraysize_child","""For multidimensional compound primitivies (curve, map ...) it is necessary to know the dimensions.They are specified using swArraySize.
+	Group.SwAxisCont.swArraysize=complexbase.Element(Group.SwAxisCont,'swArraysize',True,1,False,(),"SW-ARRAYSIZE",ValueList,"_swArraysize_child","""For multidimensional compound primitivies (curve, map ...) it is necessary to know the dimensions.They are specified using swArraySize.
 
 * RES_AXIS
 * CURVE_AXIS""")
-	Group.SwAxisCont.swValuesPhys=complexbase.Element(Group.SwAxisCont,'swValuesPhys',False,1,False,(),"SW-VALUES-PHYS",SwValues,"_swValuesPhys_child","""swValuesPhys represents the values in the physical domain.""")
+	Group.SwAxisCont.swValuesPhys=complexbase.Element(Group.SwAxisCont,'swValuesPhys',True,1,False,(),"SW-VALUES-PHYS",SwValues,"_swValuesPhys_child","""swValuesPhys represents the values in the physical domain.""")
 	Group.SwAxisGeneric.swAxisType=complexbase.Element(Group.SwAxisGeneric,'swAxisType',True,1,True,(),"SW-AXIS-TYPE-REF",_unnamedElementTypeNr666,"_swAxisType_child","""Associated axis calculation strategy.""")
 	Group.SwAxisGeneric.swNumberOfAxisPoints=complexbase.Element(Group.SwAxisGeneric,'swNumberOfAxisPoints',True,0,False,(),"SW-NUMBER-OF-AXIS-POINTS",IntegerValueVariationPoint,"_swNumberOfAxisPoints_child","""The number of base points to be calculated for this axis. This element exists to enable the number of axis points to be stored explicitly, although it could also be described as swGenericAxisParam.
 
@@ -23457,7 +23461,7 @@ It is considered an error if the record layout is referenced by an entity which 
 The attribute is optional for backwards compatibility reasons.
 For example, if a pointer is used to pass a memory address for the expected result, the direction shall be \"out\".
 If a pointer is used to pass a memory address with content to be read by the callee, its direction shall be \"in\".""")
-	Group.SwServiceArg.swArraysize=complexbase.Element(Group.SwServiceArg,'swArraysize',False,0,False,(),"SW-ARRAYSIZE",ValueList,"_swArraysize_child","""This turns the argument of the service to an array.""")
+	Group.SwServiceArg.swArraysize=complexbase.Element(Group.SwServiceArg,'swArraysize',True,0,False,(),"SW-ARRAYSIZE",ValueList,"_swArraysize_child","""This turns the argument of the service to an array.""")
 	Group.SwServiceArg.swDataDefProps=complexbase.Element(Group.SwServiceArg,'swDataDefProps',False,0,False,(),"SW-DATA-DEF-PROPS",SwDataDefProps,"_swDataDefProps_child","""Data properties of this SwServiceArg.""")
 	Group.SwServiceArg.variationPoint=complexbase.Element(Group.SwServiceArg,'variationPoint',False,0,False,(),"VARIATION-POINT",VariationPoint,"_variationPoint_child","""This element was generated/modified due to an atpVariation stereotype.""")
 	Group.SwSystemconst.swDataDefProps=complexbase.Element(Group.SwSystemconst,'swDataDefProps',False,0,False,(),"SW-DATA-DEF-PROPS",SwDataDefProps,"_swDataDefProps_child","""This denotes the data defintion properties of the system constant. In particular it is the limits and - in case the system constant is an enumeration - the compu method.""")
@@ -23488,11 +23492,11 @@ The value will be interpreted according to the encoding specified in the associa
 The usage of the fill character depends on the arraySizeSemantics.""")
 	Group.SwValueCont.unit=complexbase.Element(Group.SwValueCont,'unit',True,1,True,(),"UNIT-REF",_unnamedElementTypeNr696,"_unit_child","""This represents the physical unit of the provided values.""")
 	Group.SwValueCont.unitDisplayName=complexbase.Element(Group.SwValueCont,'unitDisplayName',True,0,False,(),"UNIT-DISPLAY-NAME",SingleLanguageUnitNames,"_unitDisplayName_child","""This specifies how the physical units of the current value set shall be displayed in documents or in user interfaces of tools.""")
-	Group.SwValueCont.swArraysize=complexbase.Element(Group.SwValueCont,'swArraysize',False,0,False,(),"SW-ARRAYSIZE",ValueList,"_swArraysize_child","""This attribute defines the size of each dimension for compound primitivies
+	Group.SwValueCont.swArraysize=complexbase.Element(Group.SwValueCont,'swArraysize',True,0,False,(),"SW-ARRAYSIZE",ValueList,"_swArraysize_child","""This attribute defines the size of each dimension for compound primitivies
 CURVE, MAP, CUBOID, CUB_4, CUBE_5, COM_AXIS, RES_AXIS, CURVE_AXIS, VAL_BLK, STRING.
 
 For each dimension one value has to be defined, e.g. one in case of COM_AXIS and two or more in case of MAP.""")
-	Group.SwValueCont.swValuesPhys=complexbase.Element(Group.SwValueCont,'swValuesPhys',False,0,False,(),"SW-VALUES-PHYS",SwValues,"_swValuesPhys_child","""swValuesPhys represents the values in the physical domain.""")
+	Group.SwValueCont.swValuesPhys=complexbase.Element(Group.SwValueCont,'swValuesPhys',True,0,False,(),"SW-VALUES-PHYS",SwValues,"_swValuesPhys_child","""swValuesPhys represents the values in the physical domain.""")
 	Group.SwValues.vtf=complexbase.Elements(Group.SwValues,'vtf',False,1,False,(),4294967295,"VTF",NumericalOrText,"_vtf_children","""Thias aggregation represents the ability to provide a value that is either numerical or text which existence is subject to variability.
 
 From the formal point of view, the aggregation needs to have the multiplicity 1 because SwValues is modelled with stereotype <<atpMixed>>. Nevertheless, the existence of vtf is optional and subject to constraints.

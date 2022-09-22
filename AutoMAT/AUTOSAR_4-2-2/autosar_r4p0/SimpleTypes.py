@@ -18,6 +18,18 @@
 
 from  .. import simplebase
 
+class ValTextArray(simplebase.SimpleArrayElement):
+	_multidim = False
+	"""Array type with text or numerical content"""
+
+class ValTextMultiDimArray(simplebase.SimpleArrayElement):
+	"""Multi dimensional array type with text or numerical content"""
+
+class ValArray(simplebase.SimpleArrayElement):
+	_multidim = False
+	_text = False
+	"""Array type with numerical content"""
+
 class AnyNumerical(simplebase.SimpleNumericalElement):
 	"""This primitive specifies a numerical value. It can be denoted in different formats such as Binary, Decimal, Octal, Hexadecimal, Float.
 
@@ -3599,7 +3611,7 @@ class AlignEnum(simplebase.Enum):
 	left = 'LEFT', """This indicates that the content of a table cell is left justified."""
 	right = 'RIGHT', """This indicates that the content of a table cell is left justified."""
 
-class AlignmentType(simplebase.SimpleIntegerElement):
+class AlignmentType(simplebase.SimpleStringElement):
 	"""This primitive represents the alignment of objects within a memory section. The value is in number of bits or UNKNOWN (deprecated), 8 , 16, 32 UNSPECIFIED or BOOLEAN. Typical values for numbers are 8, 16, 32."""
 	_regex=r"[1-9][0-9]*|0x[0-9a-f]*|0[0-7]*|0b[0-1]*|UNSPECIFIED|UNKNOWN|BOOLEAN"
 
@@ -3648,7 +3660,7 @@ class AutoCollectEnum(simplebase.Enum):
 	refNonStandard = 'REF-NON-STANDARD', """This indicates that non standard objects ([TPS_GST_00088]) referenced (recursively) by the objects mentioned directly in the collection are also considered to be part of the collection."""
 	refNone = 'REF-NONE', """This indicates that only those objects mentioned directly in the collection are part of the collection. No other objects are considered further."""
 
-class AxisIndexType(simplebase.SimpleIntegerElement):
+class AxisIndexType(simplebase.SimpleStringElement):
 	"""This meta-class specifies an axis in a curve/map data object. The index satisfies  the following convention:
 
 * 0 output \"axis\"
@@ -4880,7 +4892,7 @@ class RamBlockStatusControlEnum(simplebase.Enum):
 	api = 'API', """The ramBlock status is controlled via service interface by usage of the SetRamBlockStatus operation."""
 	nvRamManager = 'NV-RAM-MANAGER', """The ramBlock status is controlled exclusively by the Nv Ram Manager."""
 
-class RecordLayoutIteratorPoint(simplebase.SimpleIntegerElement):
+class RecordLayoutIteratorPoint(simplebase.SimpleStringElement):
 	"""This meta-class denotes a start / endpoint for the iteration of a SwRecordLayoutGroup. It can be an integer or one of the keywords MAX-TEXT-SIZE|ARRAY-SIZE. Note that negative numbers are counted backwards. Therefore e.g. -1 refers to the last value."""
 	_regex=r"-?([0-9]+|MAX-TEXT-SIZE|ARRAY-SIZE)"
 
@@ -5215,7 +5227,7 @@ class TDEventVariableDataPrototypeTypeEnum(simplebase.Enum):
 	variableDataPrototypeReceived = 'VARIABLE-DATA-PROTOTYPE-RECEIVED', """A point in time where the referenced variable data prototype has been successfully transmitted and is available in the related communication buffer (of the RTE) for the receiving SWC."""
 	variableDataPrototypeSent = 'VARIABLE-DATA-PROTOTYPE-SENT', """A point in time where the referenced variable data prototype has been successfully sent out by the sending SWC, so that it is available in the related communication buffer (of the RTE) for transmission."""
 
-class TableSeparatorString(simplebase.SimpleIntegerElement):
+class TableSeparatorString(simplebase.SimpleStringElement):
 	"""This represents the ability to denote a separator string within an OASIS exchange table.
 
 * '''0''': no line is displayed
