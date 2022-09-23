@@ -12253,8 +12253,8 @@ class SwRecordLayoutGroupContent(complexbase.GroupBase):
 	def __init__(self):
 		super().__init__()
 		self._swRecordLayout_children=[]
-		self._swRecordLayoutV_children=[]
-		self._swRecordLayoutGroup_children=[]
+		self._swRecordLayoutV_child=ModelNone
+		self._swRecordLayoutGroup_child=ModelNone
 
 class SwRecordLayoutV(complexbase.GroupBase):
 	"""This element specifies which values are stored for the current SwRecordLayoutGroup. If no baseType is present, the SwBaseType referenced initially in the parent SwRecordLayoutGroup is valid. The specification of swRecordLayoutVAxis gives the axis of the values which shall be stored in accordance with the current record layout SwRecordLayoutGroup. In swRecordLayoutVProp one can specify the information which shall be stored."""

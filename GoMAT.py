@@ -207,6 +207,7 @@ class Model(QAbstractItemModel):
 						# truw means "add" possible
 						return True
 				else:
+					# this is a list root
 					desttype=automat.desttype()
 					if isinstance(desttype,list):
 						if len(desttype) > 1:
@@ -214,7 +215,8 @@ class Model(QAbstractItemModel):
 						else:
 							# only one option is valid, no need to specify type
 							return True
-					return {desttype.__name__:None}
+					#return {desttype.__name__:None}
+					return True
 			ret={}
 			for child in automat.aggregations():
 				if child.isProperty():
@@ -270,7 +272,9 @@ class Model(QAbstractItemModel):
 				else:
 					setattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name(), value)
 					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
-					if automat.desttype() is autosar_r4p0.Identifier:
+					#if automat.desttype() is autosar_r4p0.Identifier:
+					if automat.name() == 'shortName':
+						# parents sorting may change if changeing shortName
 						parent=self.parent(index)
 						self.dataChanged.emit(parent.siblingAtColumn(0), parent.siblingAtColumn(3))
 						parent=self.parent(parent)
@@ -311,19 +315,29 @@ class Model(QAbstractItemModel):
 							self.endInsertRows()
 						else:
 							parent = automat[0]
-							assert automat.upperMultiplicity() == 1
+							#assert automat.upperMultiplicity() == 1
 							aggr= next((child for child in automat._modelchildren if child.name()==value))
-							assert aggr.upperMultiplicity() == 1
-							assert not aggr
-							child = getattr(parent.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), value).model()
-							children = child.aggregations()
 							index=self.automat2index(aggr)
-							self.beginInsertRows(index, 0, len(children) - 1)
-							aggr._modelchildren.extend(children)
-							for idx, c in enumerate(children):
-								self.automat2model(c)
-								c._modelrow = idx
-							self.endInsertRows()
+							if aggr.upperMultiplicity() == 1:
+								assert not aggr
+								child = getattr(parent.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), value).model()
+								children = child.aggregations()
+								self.beginInsertRows(index, 0, len(children) - 1)
+								aggr._modelchildren.extend(children)
+								for idx, c in enumerate(children):
+									self.automat2model(c)
+									c._modelrow = idx
+								self.endInsertRows()
+							else:
+								child = getattr(parent.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), value).append().model()
+								row = aggr.index(child)
+								self.beginInsertRows(index, row, row)
+								aggr._modelchildren.insert(row, child)
+								for idx, c in enumerate(aggr._modelchildren[row:], row):
+									self.automat2model(c)
+									c._modelrow = idx
+								self.endInsertRows()
+								
 					else:
 						child = getattr(getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()), value).append().model()
 						row = automat.index(child)
@@ -356,7 +370,10 @@ class Model(QAbstractItemModel):
 				child = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()).model()
 				children = list(child.aggregations())
 				self.beginInsertRows(index.siblingAtColumn(0), 0, len(children) - 1)
-				automat._modelchildren = list(children)
+				automat._modelchildren.extend(children)
+				for idx, c in enumerate(children):
+					self.automat2model(c)
+					c._modelrow = idx
 				self.endInsertRows()
 			self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 			return True
