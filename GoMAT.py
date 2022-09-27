@@ -28,7 +28,7 @@ from PySide6.QtWidgets import *
 import PySide6
 
 from AutoMAT import *
-from AutoMAT import complexbase
+from AutoMAT import complexbase, simplebase
 
 undo = []
 redo = []
@@ -1212,6 +1212,16 @@ class ModelView(QTreeView):
 								return ret
 						# validator = QRegularExpressionValidator(QRegularExpression('[-+]?(0[xX][0-9a-fA-F]+|[0-9]+)'), ret)  # todo: min max
 						validator = IntValidator(ret)
+						ret.setValidator(validator)
+					elif issubclass(valuetype,simplebase.SimpleArrayElement):
+						class ValArrayValidator(QValidator):
+							def validate(self, input, pos):
+								try:
+									valuetype(input)
+								except:
+									return QValidator.Intermediate
+								return QValidator.Acceptable
+						validator = ValArrayValidator(ret)
 						ret.setValidator(validator)
 			ret.binding = binding
 			ret.automat = automat

@@ -670,8 +670,7 @@ class Group:
 				elif child.tag=='{http://www.w3.org/2001/XMLSchema}element':
 					self.elements.append(Element(child,self))
 					if unbounded:
-						if getattr(self.elements[-1].annotation,'elementname','') not in  ('swRecordLayoutGroup','swRecordLayoutV'): # exeption for swRecordLayoutGroup, is the model correct?
-							self.elements[-1].annotation.maxOccurs=0xffffffff
+						self.elements[-1].annotation.maxOccurs=0xffffffff
 			
 		addelement(self,group)
 	def getbaseclasses(self):
