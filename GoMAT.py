@@ -588,7 +588,9 @@ class ProxyModel(QAbstractProxyModel):
 				self.beginMoveRows(parentidx, sibling._proxyrow, sibling._proxyrow, parentidx, row)
 				parent._proxychildren.remove(sibling)
 				parent._proxychildren.insert(row, sibling)
-				for i in range(row, sibling._proxyrow + 1):
+				parent._proxychildren[row]._proxyrow = row
+				for i in range(row + 1, sibling._proxyrow + 1):
+					assert parent._proxychildren[i]._proxyrow == i + 1, f"invalid proxyrow  for {parent} expected {i + 1}, was {parent._proxychildren[i]._proxyrow}"
 					parent._proxychildren[i]._proxyrow = i
 				self.endMoveRows()
 
@@ -1251,7 +1253,7 @@ class ModelView(QTreeView):
 				if hasattr(editor.binding, 'valuetype'):
 					valuetype = editor.binding.valuetype()
 					if valuetype is int:
-					 	val = int(val, 0)
+						val = int(val, 0)
 					else:
 						val = valuetype(val)
 			model.setData(index, val, editor.role)
@@ -1454,7 +1456,7 @@ class ModelView(QTreeView):
 class DockWidget(QDockWidget):
 	def __init__(self, name, widget):
 		super().__init__(name)
-		self.setFeatures(self.DockWidgetMovable)
+		self.setFeatures(QDockWidget.DockWidgetFeature.DockWidgetMovable)
 		self.setObjectName(name)
 		# make it possible to set widget title and change dockwidget name
 		widget.windowTitleChanged.connect(lambda e:self.setWindowTitle(e))
