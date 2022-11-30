@@ -190,9 +190,9 @@ def shortName(key):
 		raise AssertionError(f'Invalid shortName {key}')
 	return m.group(1)
 
-def ASSERT_EQ(tested,expected):
+def ASSERT_EQ(tested,expected, errstr = 'Unexpected content'):
 	if tested!=expected:
-		raise AssertionError(f'Unexpected content, expected {expected} but received {tested}.')
+		raise AssertionError(f'{errstr}, expected {expected} but received {tested}.')
 
 def ASSERT_IN(tested,expected):
 	if tested not in expected:
@@ -1131,6 +1131,94 @@ class ArrayType():
 			self.implelement.category='TYPE_REFERENCE'
 			self.implelement.swDataDefProps.implementationDataType=reftype
 		
+class RecordType():
+	path=None
+	implpath=None
+	#element=None
+	typeoftype='default'
+	elements=None
+	def interpret(self,package,keyiter):
+		# always create a datatype mappingset when types in package
+		package.element.DataTypeMappingSet['dataTypeMappingSet']
+		nextkey=next(keyiter)
+		if nextkey=='impl':
+			self.typeoftype=nextkey
+			name=shortName(next(keyiter))
+			self.implpath=package.element.ImplementationDataType[name]
+			self.implpath.category='STRUCTURE'
+			#self.element=self.path.subElement[name]
+		elif nextkey=='app':
+			self.typeoftype=nextkey
+			name=shortName(next(keyiter))
+			self.path=package.element.ApplicationRecordDataType[name]
+			self.path.category='STRUCTURE'
+		else:
+			if nextkey=='default':
+				nextkey=next(keyiter)
+			self.elementtype=keyiter.current_ref()
+			name=shortName(next(keyiter))
+			self.path=package.element.ApplicationRecordDataType[name]
+			self.path.category='STRUCTURE'
+			self.implpath=package.arPackage['ImplementationDataTypes'].element.ImplementationDataType[name]
+			self.implpath.category='STRUCTURE'
+			map=package.element.DataTypeMappingSet['dataTypeMappingSet'].dataTypeMap.append()
+			map.applicationDataType=self.path
+			map.implementationDataType=self.implpath
+		nextkey=next(keyiter)
+		typeEmitter=None
+		if self.typeoftype!='app' and nextkey=='typeEmitter' and typeEmitter is None:
+			nextkey=next(keyiter,None)
+			ASSERT_EQ(nextkey[0],'"')
+			ASSERT_EQ(nextkey[-1],'"')
+			typeEmitter=nextkey[1:-1]
+			self.implpath.TYPE_EMITTER=typeEmitter
+			nextkey=next(keyiter)
+		ASSERT_EQ(nextkey, '{', 'Invalid record, expected {')
+		self.elements=keyiter.split()
+		braces = 1
+		nextkey=next(keyiter)
+		while braces > 0:
+			if nextkey == '{':
+				braces += 1
+			elif nextkey == '}':
+				braces -= 1
+			nextkey=next(keyiter,None)
+		return nextkey
+	def complete(self,referencebases):
+		keyiter = self.elements
+		nextkey=next(keyiter)
+		while True:
+			reftype = referencebases.get(nextkey)
+			name=shortName(next(keyiter))
+			if self.typeoftype == 'impl':
+				element = self.implpath.subElement[name]
+				element.swDataDefProps.swDataDefPropsVariant[0]
+				if type(reftype) is autosar_r4p0.ImplementationDataType:
+					element.category='TYPE_REFERENCE'
+					element.swDataDefProps.implementationDataType = reftype
+				else:
+					ASSERT_EQ(type(reftype), autosar_r4p0.SwBaseType,f'Error: Implementation datatype record {self.implpath.shortName.val()} must have elements of BaseType or Implementationtype, not {reftype.__class__}')
+					element.category='VALUE'
+					element.swDataDefProps.baseType = reftype
+			else:
+				element = self.path.subElement[name]
+				element.swDataDefProps.swDataDefPropsVariant[0]
+				reftype=self.elementtype.get_ref(referencebases)
+				assert isinstance(reftype, autosar_r4p0.Group.ApplicationDataType), 'Currently no support for array elements of non application data types\n'
+				element.category=reftype.category.val()
+				element.type=reftype
+				if self.typeoftype == 'default':
+					element = self.implpath.subElement[name]
+					element.swDataDefProps.swDataDefPropsVariant[0]
+					reftype=referencebases.get('ImplementationDataTypes.'+name)
+					element.category='TYPE_REFERENCE'
+					element.swDataDefProps.implementationDataType=reftype
+			nextkey=next(keyiter)
+			if nextkey == ',':
+				nextkey=next(keyiter)
+			else:
+				ASSERT_EQ(nextkey,'}')
+				return
 		
 class Type():
 	package=None
@@ -1507,6 +1595,10 @@ class ArPackage():
 				nextkey=unit.interpret(self.path, keyiter)
 			elif nextkey == 'array':
 				datatype=ArrayType()
+				self.types.append(datatype)
+				nextkey=datatype.interpret(self.path, keyiter)
+			elif nextkey == 'record':
+				datatype=RecordType()
 				self.types.append(datatype)
 				nextkey=datatype.interpret(self.path, keyiter)
 			elif nextkey in ('int','real','boolean','fixed','enum'):
