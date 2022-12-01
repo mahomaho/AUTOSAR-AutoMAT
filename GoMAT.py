@@ -29,6 +29,7 @@ import PySide6
 
 from AutoMAT import *
 from AutoMAT import complexbase, simplebase
+from win32comext.shell.shellcon import ASSOCSTR_SHELLNEWVALUE
 
 undo = []
 redo = []
@@ -270,6 +271,17 @@ class Model(QAbstractItemModel):
 					self.endInsertRows()
 					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(0))
 				else:
+					if automat.name() == 'shortName' and action_updateRefs.isChecked():
+						refs = []
+						refs.extend(automat.parent().references())
+						oldName = automat.parent().__str__()
+						def GetReferrable(parent):
+							for child in parent.children():
+								if isinstance(child, autosar_r4p0.Group.Referrable):
+									refs.extend(child.references())
+								if isinstance(child,complexbase.ComplexTypeBase):
+									GetReferrable(child)
+						GetReferrable(automat.parent())
 					setattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name(), value)
 					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 					#if automat.desttype() is autosar_r4p0.Identifier:
@@ -288,6 +300,16 @@ class Model(QAbstractItemModel):
 									for i in range(row, sibling._modelrow + 1):
 										siblings._modelchildren[i]._modelrow = i
 									self.endMoveRows()
+						if action_updateRefs.isChecked():
+							newName = automat.parent().__str__()
+							for ref in refs:
+								newVal = newName + ref.val().removeprefix(oldName)
+								ref.editor().set(newVal)
+								#if hasattr(ref,'_modelparent'):
+								idx = self.automat2index(ref).siblingAtColumn(1)
+								self.dataChanged.emit(idx, idx)
+									
+								
 			return True
 		if role==Qt.CreateChildRole:
 			if isinstance(automat, complexbase.ContainerBase):
@@ -1511,6 +1533,12 @@ class MainWindow(QMainWindow):
 		self.action_properties.setChecked(settings.value('show properties', True, bool))
 		toolbar.addAction(self.action_properties)
 
+		global action_updateRefs
+		action_updateRefs = QAction("update references", toolbar)
+		action_updateRefs.setCheckable(True)
+		action_updateRefs.setChecked(settings.value("update references", True, bool))
+		toolbar.addAction(action_updateRefs)
+
   # action_bswMode = QAction("BSW Mode", toolbar)
   # action_bswMode.setCheckable(True)
   # action_bswMode.setChecked(settings.value('BSW Mode',True,bool))
@@ -1707,6 +1735,7 @@ class MainWindow(QMainWindow):
 		settings.setValue("windowState",self.saveState())
 		settings.setValue('show non-existing', self.action_showNonExisting.isChecked())
 		settings.setValue('show properties', self.action_properties.isChecked())
+		settings.setValue('update references', action_updateRefs.isChecked())
 		settings.setValue('selected file', self.fileselector.currentText())
 		settings.setValue('selected bsw', self.bswselector.currentText())
 		settings.endGroup()
