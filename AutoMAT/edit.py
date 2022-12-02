@@ -359,8 +359,11 @@ def _set_EcucReferenceValue(self,selectedFile,value):
 	Editor(self).value=value
 Group.EcucReferenceValue._set=_set_EcucReferenceValue
 def _set_EcucInstanceReferenceValue(self,selectedFile,value):
-	#todo validate value
-	Editor(self).value=value
+	value = eval(str(value))
+	editor = Editor(self.value)
+	editor.target = value.model()
+	editor.contextElement.delete()
+	editor.contextElement.append(value.context())
 Group.EcucInstanceReferenceValue._set=_set_EcucInstanceReferenceValue
 # def _createchild_EcucNumericalParamValue(self,name,selectedFile,val=None):
 # 	#todo: validate value
@@ -465,10 +468,13 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 		ret=self.editor(file=selectedFile)
 		if isinstance(newdef,Group.EcucInstanceReferenceDef):
 			ret=ret.referenceValue.EcucInstanceReferenceValue.append()
+			val = eval(str(val))
+			ret.value.contextElement.append(val.context())
+			ret.value.target = val.model()
 		else:
 			ret=ret.referenceValue.EcucReferenceValue.append()
+			ret.value=val
 		ret.definition=newdef
-		ret.value=val
 		return ret._instance
 	else:
 		raise AssertionError('Automat error')

@@ -34,10 +34,17 @@ def __repr__EcucParameterValue_EcucAbstractReferenceValue(self):
 autosar_r4p0.Group.EcucAbstractReferenceValue.__repr__=__repr__EcucParameterValue_EcucAbstractReferenceValue
 autosar_r4p0.Group.EcucParameterValue.__repr__=__repr__EcucParameterValue_EcucAbstractReferenceValue
 
-def ref_EcucAbstractReferenceValue(self):
+def ref_EcucReferenceValue(self):
 	return self.value._ref
-autosar_r4p0.Group.EcucAbstractReferenceValue.ref=ref_EcucAbstractReferenceValue
+autosar_r4p0.Group.EcucReferenceValue.ref=ref_EcucReferenceValue
 
+def iref_EcucInstanceReferenceValue(self):
+	return complexbase.InstanceRef([r.ref() for r in self.value.contextElement],self.value.target.ref())
+autosar_r4p0.Group.EcucInstanceReferenceValue.iref=iref_EcucInstanceReferenceValue
+
+def val_EcucInstanceReferenceValue(self):
+	return self.iref().__str__()
+autosar_r4p0.Group.EcucInstanceReferenceValue.val=val_EcucInstanceReferenceValue
 
 #autosar_r4p0.Group.EcucIndexableValue #alla
 #AutoMAT.autosar_r4p0.Group.EcucContainerValue #containers
@@ -293,6 +300,12 @@ def _validate_EcucAbstractReferenceDef(self,instance):
 	values=complexbase.EcucAggregation(instance.parent(),self).values()
 	assert val in values, f'referred object not in valid list {[str(e) for e in values]}'
 autosar_r4p0.Group.EcucAbstractReferenceDef._validate=_validate_EcucAbstractReferenceDef
+def _validate_EcucInstanceReferenceDef(self,instance):
+	val=instance.iref()
+	assert val!=None,f'referred object {instance.val()} not in loaded model'
+	values=complexbase.EcucAggregation(instance.parent(),self).values()
+	assert val in values, f'referred object not in valid list {[str(e) for e in values]}'
+autosar_r4p0.Group.EcucInstanceReferenceDef._validate=_validate_EcucInstanceReferenceDef
 def _validate_EcucChoiceContainerDef(self,instance):
 	numchilds=len(instance.subContainer)
 	assert numchilds>0,'Missing subcontainer for choice element'

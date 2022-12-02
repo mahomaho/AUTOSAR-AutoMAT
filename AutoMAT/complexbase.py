@@ -563,6 +563,17 @@ class InstanceRef():
 		if isinstance(ret,autosar_r4p0.Group.ARObject):
 			return InstanceRef(self._contexts[:],ret)
 		return ret
+	def __eq__(self, other):
+		if isinstance(other, str):
+			other = eval(other)
+		if isinstance(other, InstanceRef):
+			if self._target != other._target:
+				return False
+			for this, theirs in zip(self._contexts, other._contexts):
+				if this != theirs:
+					return False
+			return True
+		return False
 
 class Aggregation(ModelList):
 	_selected=None
