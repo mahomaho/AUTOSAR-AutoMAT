@@ -29,7 +29,6 @@ import PySide6
 
 from AutoMAT import *
 from AutoMAT import complexbase, simplebase
-from win32comext.shell.shellcon import ASSOCSTR_SHELLNEWVALUE
 
 undo = []
 redo = []
