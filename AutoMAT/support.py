@@ -196,6 +196,83 @@ class Select:
 		s.sort(key=function)
 		return ModelList(s.__iter__)
 
+class CallableList:
+	def __call__(self, *argv, **kwarg):
+		def generator():
+			for i in self._g():
+				yield i(*argv, **kwarg)
+		return ModelList(generator)
+	@property
+	def __doc__(self):
+		return self._g.__doc__
+	def __dir__(self):
+		return []
+	def __init__(self,generator):#todo ,*args,**kwargs):
+		self._g=generator
+	def __hash__(self):
+		vals=tuple(self.__iter__())
+		return hash(vals)
+	def __iter__(self):
+		return self._g()# todo*self._args,**self._kwargs)
+	def __getitem__(self,key):
+		if isinstance(key,int):
+			if key < 0:
+				l = list(self)
+				key=len(l)+key
+				if key < 0:
+					return CallableNone
+				return l[key]
+			return next(itertools.islice(self.__iter__(), key, None), CallableNone)
+		elif isinstance(key,slice):
+			def generator():
+				for i in list(self)[key]:
+					yield i
+			return CallableList(generator)
+	def index(self,value, *args, **kwargs):
+		return next(idx for idx, val in enumerate(self.__iter__()) if val == value)
+	def __len__(self):
+		return sum(1 for _ in self.__iter__())
+	def __contains__(self,val):
+		try:
+			next((e for e in self if e==val))
+			return True
+		except:
+			return False
+	def __bool__(self):
+		return True
+	def __add__(self,other):
+		assert isinstance(other, CallableList)
+		def generator():
+			for a in self._g():
+				yield a
+			for a in other:
+				yield a
+		return CallableList(generator)
+	def __repr__(self):
+		vals=list(self.__iter__())
+		return repr(vals)
+	def __str__(self):
+		vals=list((str(i) for i in self.__iter__()))
+		return str(vals)
+	def __eq__(self,other):
+		try:
+			return hash(other)==hash(self)
+		except TypeError:
+			try:
+				otheriter=iter(other)
+				for i in self.__iter__():
+					if i!=next(otheriter):
+						return False
+				try:
+					next(otheriter)
+				except:
+					return True
+			except:
+				pass
+			return False
+	def __ne__(self,other):
+		return not self==other
+	
 class ModelList:
 	@property
 	def __doc__(self):
@@ -208,32 +285,27 @@ class ModelList:
 		ret=set()
 		for e in self.__iter__():
 			for d in e.__dir__():
-				if not callable(getattr(e,d)) or d in ('ref','val'):
-					ret.add(d)
-		ret.update(('select','parent','index'))
+				ret.add(d)
+		ret.update(('select','index'))
 		return list(ret)
-	def ref(self):
-		def generator():
-			for i in self.__iter__():
-				res=i.ref()
-				if res==None:
-					continue
-				yield res;
-		return ModelList(generator)
-	def val(self):
-		''' Method that will return a new list containing the result when calling val() of each individual element.
-		All elements that lead to an exection or returns an empty list or ModelNone will be sorted out'''
-		def getVal(arg):
-			try:
-				return arg.val()
-			except:
-				return ModelNone
-		return list(self.select.foreach(getVal))
-	def parent(self):
-		def generator():
-			for i in self.__iter__():
-				yield i.parent()
-		return ModelList(generator)
+	def __new__(cls, *argv, **kwarg):
+		try:
+			generator = argv[0]
+			first = next(generator())
+		except StopIteration:
+			# the list is empty. For now, check if ModelList and if so return ModelNone
+			if cls is ModelList:
+				return CallableNone
+			return object.__new__(cls)
+		except Exception as e:
+			# when inherriting ModelList but init argument does not take a generator as first argument
+			return object.__new__(cls)
+		if callable(first):
+			ret = object.__new__(CallableList)
+			ret.__init__(*argv, **kwarg)
+			return ret
+		return object.__new__(cls)
+			#return ModelNone
 	def __init__(self,generator):#todo ,*args,**kwargs):
 		self._g=generator
 	def __hash__(self):
@@ -252,9 +324,9 @@ class ModelList:
 				l = list(self)
 				key=len(l)+key
 				if key < 0:
-					return ModelNone
+					return CallableNone
 				return l[key]
-			return next(itertools.islice(self.__iter__(), key, None), ModelNone)
+			return next(itertools.islice(self.__iter__(), key, None), CallableNone)
 		elif isinstance(key,slice):
 			def generator():
 				for i in list(self)[key]:
@@ -291,8 +363,8 @@ class ModelList:
 				res=getattr(i,val,None)
 				if res == None:
 					continue
-				if callable(res):
-					raise AttributeError('Requested member is callable, not allowed')
+				#if callable(res):
+				#	raise AttributeError('Requested member is callable, not allowed')
 				if isinstance(res,ModelList):
 					for j in res:
 						yield j
@@ -329,12 +401,6 @@ class ModelNoneType:
 	_hash=hash(None)
 	def __dir__(self):
 		return []
-	def val(self):
-		# this function returns none to ensure that it is possible to run functions on non existing model elemenents, and get a return value back
-		return None
-	def ref(self):
-		# this function returns none to ensure that it is possible to run functions on non existing model elemenents, and get a return value back
-		return self
 	def __init__(self):
 		assert 'ModelNone' not in globals()
 	@classmethod
@@ -344,7 +410,7 @@ class ModelNoneType:
 	def __iter__(cls):
 		return ().__iter__()
 	def __getitem__(self,key):
-		return self
+		return CallableNone
 	def __len__(self):
 		return 0
 	def __bool__(self):
@@ -355,7 +421,7 @@ class ModelNoneType:
 		raise AttributeError(f'Cannot set attributes on ModelNone')
 	def __getattr__(self,val):
 		# this function returns ModelNone since it ensures that it still is possible to fetch members from missing model items.
-		return self
+		return CallableNone
 	def __repr__(self):
 		return 'ModelNone'
 	def __str__(self):
@@ -367,10 +433,17 @@ class ModelNoneType:
 	def __ne__(cls,val):
 		return hash(val)!=cls._hash
 	def __instancecheck__(self,cls):
-		return cls is ModelNoneType or cls is type(None)
+		return cls is ModelNoneType or cls is type(None) or cls is CallableNone
 
-ModelNone=ModelNoneType()	
+ModelNone=ModelNoneType()
 
+class CallableNoneType(ModelNoneType):
+	def __init__(self):
+		assert 'CallableNone' not in globals()
+	def __call__(self, *argv, **kwarg):
+		return CallableNone
+CallableNone=CallableNoneType()
+	
 class singleiterator:
 	__slots__=('_ret')
 	def __iter__(self):

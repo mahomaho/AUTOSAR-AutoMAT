@@ -531,7 +531,6 @@ class InstanceRef():
 		contexts=self._contexts[:]
 		contexts.append(self._target)
 		return InstanceRef(contexts,self._target.__dict__[self._target._isOfType].ref())
-
 	def context(self):
 		if len(self._contexts) > 1:
 			contexts = self._contexts[:-1]
@@ -562,6 +561,11 @@ class InstanceRef():
 		ret=getattr(self._target,name)
 		if isinstance(ret,autosar_r4p0.Group.ARObject):
 			return InstanceRef(self._contexts[:],ret)
+		elif isinstance(ret,ElementList):
+			def generator():
+				for child in ret:
+					yield InstanceRef(self._contexts[:],child)
+			return InstanceRefList(generator, self, ret._element)
 		return ret
 	def __eq__(self, other):
 		if isinstance(other, str):
@@ -574,6 +578,8 @@ class InstanceRef():
 					return False
 			return True
 		return False
+	def __hash__(self):
+		return 0x48564 ^ hash(self._target) ^ hash(tuple(self._contexts))
 
 class Aggregation(ModelList):
 	_selected=None
@@ -954,6 +960,9 @@ class EcucList(ElementList):
 		ModelList.__init__(self,generator)
 		self._instance=instance
 		self._definition=definition
+	@property
+	def __doc__(self):
+		return super().__doc__
 	def __getattr__(self,val):
 		if self._definition.upperMultiplicity.val()==1 and len(self)==1:
 			return getattr(next(self.__iter__()),val)
@@ -976,6 +985,24 @@ class EcucList(ElementList):
 	def binding(self):
 		return EcucAggregation(self._instance,self._definition)
 		
+class InstanceRefList(ElementList):
+	@property
+	def __doc__(self):
+		return super().__doc__
+	def __getattr__(self,val):
+		if self._selected is None and type(self._element._desttype) is dict:
+			subtype=next(iter(e for e in self._element._desttype.values() if e.__name__==val),None)
+			if subtype is not None:
+				def generator():
+					for e in self._g():
+						if type(e.model()) is subtype:
+							yield e
+				ret=ElementList(generator,self._instance,self._element)
+				ret._selected=subtype
+				return ret
+		#if self._element._numInstancesMax==1 and (self._selected is None or len(self)==1 and type(self[0]) is self._selected):
+		#		return getattr(self[0],val)
+		return ModelList.__getattr__(self,val)
 	
 class Element(object):
 	_numInstancesMax=1
