@@ -432,6 +432,10 @@ class ModelNoneType:
 	@classmethod
 	def __ne__(cls,val):
 		return hash(val)!=cls._hash
+	def __add__(self, val):
+		if hasattr(val, '__iter__'):
+			return val
+		raise AssertionError('Cannot add ModelNone with object of type ' + val.__cls__.__name__)
 	def __instancecheck__(self,cls):
 		return cls is ModelNoneType or cls is type(None) or cls is CallableNone
 
