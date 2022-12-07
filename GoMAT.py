@@ -606,13 +606,15 @@ class ProxyModel(QAbstractProxyModel):
 		parent = parentidx.internalPointer()
 		for row, sibling in enumerate(parent):
 			if sibling._proxyrow != row:
-				self.beginMoveRows(parentidx, sibling._proxyrow, sibling._proxyrow, parentidx, row)
+				oldRow = sibling._proxyrow
+				# will always move row to lower number
+				self.beginMoveRows(parentidx, oldRow, oldRow, parentidx, row)
 				parent._proxychildren.remove(sibling)
 				parent._proxychildren.insert(row, sibling)
-				parent._proxychildren[row]._proxyrow = row
-				for i in range(row + 1, sibling._proxyrow + 1):
-					assert parent._proxychildren[i]._proxyrow == i + 1, f"invalid proxyrow  for {parent} expected {i + 1}, was {parent._proxychildren[i]._proxyrow}"
-					parent._proxychildren[i]._proxyrow = i
+				sibling._proxyrow = row
+				for i in range(row + 1, oldRow + 1):
+					#assert parent._proxychildren[i]._proxyrow == i + 1, f"invalid proxyrow  for {parent} expected {i + 1}, was {parent._proxychildren[i]._proxyrow}"
+					parent._proxychildren[i]._proxyrow += 1
 				self.endMoveRows()
 
 	def _modelRowsMoved(self,index,start,end,destination,row):
@@ -828,7 +830,7 @@ class ProxyModel(QAbstractProxyModel):
 					automatmodel = ProxyModel.automat2model(automat)
 					idx = self.createIndex(automatmodel._proxyrow, 1, automatmodel)
 					self.dataChanged.emit(idx, idx, roles)
-					self.dataChanged.emit(parentidx,parentidx.siblingAtColumn(3),roles)
+					self.dataChanged.emit(parentidx,parentidx,roles)
 					if parentmodel.ecucBinding().upperMultiplicity() > 1:
 						self._renumberChildren(parentidx.parent())
 				return
