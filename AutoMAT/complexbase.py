@@ -460,7 +460,31 @@ class MixedBase(ComplexTypeBase):
 class InstanceRefBase(ComplexTypeBase):
 	def iref(self):
 		children=self.children()
-		return InstanceRef([e.ref() for e in children[:-1]],children[-1].ref())
+		context = {}
+		target = None
+		for child in children:
+			if isinstance(child, ModelReference):
+				ref = child.ref()
+				if child.binding().name().startswith('target'):
+					target = ref
+				elif hasattr(ref, '_isOfType'):
+					s = ref.__dict__[ref._isOfType].ref().__repr__()
+					context[s] = ref
+		assert target, 'iref without target set'
+		assert context, 'iref without context set'
+		top = target.__repr__()
+		sortedcontext = []
+		while context:
+			for s, ref in context.items():
+				if top.startswith(s):
+					context.pop(s)
+					top = s
+					sortedcontext.append(ref)
+					break
+			else:
+				raise AssertionError('iref with context that do not link together')
+		sortedcontext.reverse()
+		return InstanceRef(sortedcontext,target)
 
 class PrototypeBase(ComplexTypeBase):
 	def isOfType(self):
@@ -542,19 +566,13 @@ class InstanceRef():
 		ret.append('context')
 		return ret
 	def __repr__(self):
-		ref=self._contexts[0]
-		ret=ref.__repr__()
-		contexts=self._contexts[1:]
-		contexts.append(self._target)
+		contexts=list(self._contexts)
+		contexts.reverse()
+		ret=self._target.__repr__()
 		for context in contexts:
 			targetpath=context.__repr__()
-			root=ref.__dict__[ref._isOfType].ref().__repr__()
-			assert targetpath.startswith(root)
-			if root==targetpath:
-				ret+='.isOfType()'
-			else:
-				ret+='.isOfType().'+targetpath.removeprefix(root+'.')
-			ref=context
+			root=context.__dict__[context._isOfType].ref().__repr__()
+			ret=targetpath + '.isOfType()'+ret.removeprefix(root)
 		return ret
 	def __getattr__(self,name):
 		from . import autosar_r4p0
