@@ -705,27 +705,27 @@ class ProxyModel(QAbstractProxyModel):
 			return
 		for child in automat._proxychildren:
 			if hasattr(child, '_proxychildren'):
-				index = self.createIndex(child._proxyrow, 0, child)
-				if child.upperMultiplicity() > 1:
-					for idx, c in enumerate(child):
-						if c._proxyrow != idx:
-							self.beginRemoveRows(index, idx, c._proxyrow - 1)
-							del child._proxychildren[idx:c._proxyrow]
-							for i, x in enumerate(child._proxychildren[idx:], idx):
-								x._proxyrow = i
+				l = len(child)
+				if l < len(child._proxychildren):
+					index = self.createIndex(child._proxyrow, 0, child)
+					if child.upperMultiplicity() > 1:
+						for idx, c in enumerate(child):
+							if idx != c._proxyrow:
+								rowsRemoved = c._proxyrow - idx
+								self.beginRemoveRows(index, idx, idx + rowsRemoved - 1)
+								del child._proxychildren[idx:idx + rowsRemoved]
+								for i, x in enumerate(child._proxychildren[idx:], idx):
+									x._proxyrow -= rowsRemoved
+								self.endRemoveRows()
+						if l < len(child._proxychildren):
+							self.beginRemoveRows(index, l, len(child._proxychildren) - 1)
+							del child._proxychildren[l:]
 							self.endRemoveRows()
-							self.dataChanged.emit(index, index.siblingAtColumn(3), Qt.EditRole)
-					l = len(child)
-					if l < len(child._proxychildren):
-						self.beginRemoveRows(index, l, len(child._proxychildren) - 1)
-						del child._proxychildren[l:]
-						self.endRemoveRows()
-						self.dataChanged.emit(index, index.siblingAtColumn(3), Qt.EditRole)
-				elif not child:
-					if len(child._proxychildren):
-						self.beginRemoveRows(index, 0, len(child._proxychildren) - 1)
-						child._proxychildren = []
-						self.endRemoveRows()
+					elif not child:
+						if child._proxychildren:
+							self.beginRemoveRows(index, 0, len(child._proxychildren) - 1)
+							child._proxychildren = []
+							self.endRemoveRows()
 					self.dataChanged.emit(index, index.siblingAtColumn(3), Qt.EditRole)
 	@staticmethod
 	def _clearProxy(parent):
@@ -1449,6 +1449,7 @@ class ModelView(QTreeView):
 		if self._refModel:
 			self._refModel.setRoot(None, QModelIndex())
 		paths = [self.model().data(idx, Qt.AutoMATRole).__str__() for idx in indexes]
+		self.setCurrentIndex(QModelIndex())
 		for path in paths:
 			self.model().setData(QModelIndex(), path, Qt.DeleteRole)
 		return
