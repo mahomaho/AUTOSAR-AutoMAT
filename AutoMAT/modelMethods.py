@@ -226,11 +226,6 @@ def val_LimitValueVariationPoint(self):
 	return val
 autosar_r4p0.Group.LimitValueVariationPoint.val=val_LimitValueVariationPoint
 
-class InstanceRef: #remove
-	def __get__(self,instance,owner):
-		return print('todo')
-autosar_r4p0.Group.AtpInstanceRef.InstanceRef=InstanceRef()
-
 def validate_EcucIndexableValue(self):
 	definition=self.definition.ref()
 	assert definition!=None,'Definition is missing'

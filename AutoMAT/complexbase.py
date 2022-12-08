@@ -478,7 +478,7 @@ class InstanceRefBase(ComplexTypeBase):
 			for s, ref in context.items():
 				if top.startswith(s):
 					context.pop(s)
-					top = s
+					top = ref.__repr__()
 					sortedcontext.append(ref)
 					break
 			else:
