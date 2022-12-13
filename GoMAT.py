@@ -1395,11 +1395,16 @@ class ModelView(QTreeView):
 	def contextMenuEvent(self, event):
 		idx = self.indexAt(event.pos())
 		if idx.column()==0:
+			connections = []
 			def selector(parent, first, last):
 				newindex=self.model().index(first,0, parent)
 				self.setExpanded(parent, True)
 				self.setExpanded(newindex, True)
 				self.selectionModel().clear()
+				if self.model().rowCount(newindex) == 1:
+					# the newly created container has a child, select that one instead
+					newindex = self.model().index(0,0, newindex)
+					self.setExpanded(newindex, True)
 				self.selectionModel().select(newindex, QItemSelectionModel.SelectCurrent)
 				self.setCurrentIndex(newindex)
 				self.scrollTo(newindex)
@@ -1408,14 +1413,12 @@ class ModelView(QTreeView):
 			if idx.siblingAtColumn(0) not in selectedrows:
 				self.clearSelection()
 				selectedrows=[]
-			disconnectWhenDone=False
 			if len(selectedrows) <= 1:
 				addlist = self.model().data(idx, Qt.AddListRole)
 				if addlist:
-					self.model().rowsInserted.connect(selector)
+					connections.append(self.model().rowsInserted.connect(selector))
 					if addlist is True:
-						menu.addAction('add').triggered.connect(lambda:self.model().setData(idx, None, Qt.CreateChildRole))
-						disconnectWhenDone=True
+						connections.append(menu.addAction('add').triggered.connect(lambda:self.model().setData(idx, None, Qt.CreateChildRole)))
 					else:
 						addmenu = menu.addMenu('add')
 						groupedAddList = len(addlist) > 30
@@ -1436,18 +1439,18 @@ class ModelView(QTreeView):
 									if groupedSubList and sub[0].lower() != currentSubGroup:
 										currentSubGroup = sub[0].lower()
 										cmenu = cmenuOrg.addMenu(currentSubGroup)
-									cmenu.addAction(sub).triggered.connect(lambda *, val=(menuitem, sub),:self.model().setData(idx, val, Qt.CreateChildRole))
+									connections.append(cmenu.addAction(sub).triggered.connect(lambda *, val=(menuitem, sub),:self.model().setData(idx, val, Qt.CreateChildRole)))
 							else:
-								addmenu.addAction(menuitem).triggered.connect(lambda *, menuitem=menuitem:self.model().setData(idx, menuitem, Qt.CreateChildRole))
+								connections.append(addmenu.addAction(menuitem).triggered.connect(lambda *, menuitem=menuitem:self.model().setData(idx, menuitem, Qt.CreateChildRole)))
 			if selectedrows:
 				menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
 			menu.exec_(event.globalPos())
-			if disconnectWhenDone:
-				self.model().rowsInserted.disconnect(selector)
+			for con in connections:
+				QObject.disconnect(con)
 
 	def _delete(self,indexes):
-		if self._refModel:
-			self._refModel.setRoot(None, QModelIndex())
+		#if self._refModel:
+		#	self._refModel.setRoot(None, QModelIndex())
 		paths = [self.model().data(idx, Qt.AutoMATRole).__str__() for idx in indexes]
 		self.setCurrentIndex(QModelIndex())
 		for path in paths:
