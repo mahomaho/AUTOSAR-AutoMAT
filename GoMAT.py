@@ -188,10 +188,16 @@ class Model(QAbstractItemModel):
 				if isinstance(automat, complexbase.ContainerBase):
 					return type(automat).__name__
 				else:
+					desttype=automat.desttype()
+					if isinstance(desttype, type) and issubclass(desttype, complexbase.ModelReference):
+						refs = list(automat._element._desttype._dests.values())
+						if len(refs) == 1:
+							return 'ref:'+ refs[0].__name__
+						else:
+							return 'ref:'+ str([a.__name__ for a in refs])
 					if automat and automat.upperMultiplicity() == 1:
 						return type(automat[0]).__name__
 					else:
-						desttype=automat.desttype()
 						return desttype.__name__ if not isinstance(desttype, list) else str(list(t.__name__ for t in desttype)) if len(desttype) > 1 else desttype[0].__name__
 			if index.column()==3:
 				files = automat.file() if isinstance(automat, complexbase.ContainerBase) else automat.parent().file() if not automat or automat.upperMultiplicity() > 1 else automat[0].file()
