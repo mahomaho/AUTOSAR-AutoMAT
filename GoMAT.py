@@ -172,8 +172,8 @@ class Model(QAbstractItemModel):
 					name=automat.name()
 					if automat.upperMultiplicity()>1:
 						return name + ('s{' if name[-1] != 's' else 'es{') + str(len(automat)) + '}'
-					elif automat and isinstance(automat[0],autosar_r4p0.Group.Referrable):
-						name = automat[0].shortName.val()
+					#elif automat and isinstance(automat[0],autosar_r4p0.Group.Referrable):
+					#	name = automat[0].shortName.val()
 					return name
 			if index.column() == 1:
 				if isinstance(automat,complexbase.ContainerBase):
