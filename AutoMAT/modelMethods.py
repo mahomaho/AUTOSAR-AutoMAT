@@ -214,11 +214,11 @@ def val_LimitValueVariationPoint(self):
 	intervalType=self.intervalType
 	binding=self.binding().name()
 	import sys, math
-	if intervalType=='infinite':
+	if intervalType.name=='infinite':
 		if binding in ('lowerLimit','min'):
 			return -math.inf
 		return math.inf
-	elif intervalType=='open':
+	elif intervalType.name=='open':
 		if binding in ('lowerLimit','min'):
 			return val+sys.float_info.epsilon
 		elif binding in ('upperLimit','max'):
