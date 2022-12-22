@@ -164,6 +164,7 @@ This primitive is used by the meta-model tools to create the references."""
 		try:
 			if ref[0]=='/':
 				self._ref=functools.reduce(getattr,ref.split('/')[1:],autosar)
+				assert self._ref # make sure that the ref existed
 				self._ref._references.append(self)
 			else:
 				#todo
