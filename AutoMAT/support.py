@@ -200,7 +200,9 @@ class CallableList:
 	def __call__(self, *argv, **kwarg):
 		def generator():
 			for i in self._g():
-				yield i(*argv, **kwarg)
+				ret = i(*argv, **kwarg)
+				if ret != None:
+					yield ret
 		return ModelList(generator)
 	@property
 	def __doc__(self):
@@ -367,6 +369,8 @@ class ModelList:
 				#	raise AttributeError('Requested member is callable, not allowed')
 				if isinstance(res,ModelList):
 					for j in res:
+						if j == None:
+							continue
 						yield j
 				else:
 					yield res
