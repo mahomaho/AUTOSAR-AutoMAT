@@ -1215,15 +1215,15 @@ class Elements(object):
 					continue
 				tag=child.tag[len('{http://autosar.org/schema/r4.0}'):]
 				if tag in self._desttype:
-					assert len(children) < self._numInstancesMax, f'To many child instances in {no_ns(xml.tag)}, file {child.base}, line {child.sourceline}'
+					assert len(children) < self._numInstancesMax, f'To many child instances ({len(children)+1} > {self._numInstancesMax}) of {instance.__str__()}/{self._name}, file {child.base}, line {child.sourceline}'
 					childtype=self._desttype[tag]
 					childobj=childtype()
 					try:
 						children.append(childobj) # must be set to be able to get path
 						childobj._setxml(child,self,instance,sort)
-					except:
+					except Exception as e:
 						children.pop()
-						print(f'Invalid content {child.text} at {instance.__str__()}, object will be deleted when file saved')
+						print(f'Invalid content {child.text} at {instance.__str__()} ({str(e)}), object will be deleted when file saved')
 						import AutoMAT
 						AutoMAT.files.modified(child.base)
 						child.getparent().remove(child)
