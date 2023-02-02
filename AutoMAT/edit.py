@@ -483,6 +483,7 @@ Group.EcucContainerValue._createchild=_createchild_EcucContainerValue
 #autosar_r4p0.NumericalValueVariationPoint._valueType=
 
 def _createchild_ElementList(self,selectedFile,val=None):
+	assert self._element._numInstancesMax > self.__len__(), f"Error: trying to create {self.binding().__str__()} element when max elements {self._element._numInstancesMax} already exists"
 	if isinstance(self._element._desttype,dict):
 		#assert val is None,'Currently only support for setting values to properties, no array updates'
 		newtype=self.__dict__.get('_selected')
