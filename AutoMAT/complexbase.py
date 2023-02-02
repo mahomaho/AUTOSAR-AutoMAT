@@ -471,8 +471,9 @@ class InstanceRefBase(ComplexTypeBase):
 				elif hasattr(ref, '_isOfType'):
 					s = ref.__dict__[ref._isOfType].ref().__repr__()
 					context[s] = ref
-		assert target, 'iref without target set'
-		assert context, 'iref without context set'
+		if not target or not context:
+			# iref without valid target or context set
+			return ModelNone
 		top = target.__repr__()
 		sortedcontext = []
 		while context:
@@ -483,7 +484,8 @@ class InstanceRefBase(ComplexTypeBase):
 					sortedcontext.append(ref)
 					break
 			else:
-				raise AssertionError('iref with context that do not link together')
+				return ModelNone
+				# iref with context that do not link together
 		sortedcontext.reverse()
 		return InstanceRef(sortedcontext,target)
 
