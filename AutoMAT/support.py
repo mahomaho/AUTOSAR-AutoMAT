@@ -481,7 +481,7 @@ def validator(definition):
 
 def list_validator(definition):
 	'''Decorator to be used to add a validation condigition for a BSW configuration parameter group. Write your validation cond as:
-	@validator(path.to.definition)
+	@list_validator(path.to.definition)
 	def validator_funct(group_val):
 		assert validation, 'errorstring'
 	'''

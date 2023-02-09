@@ -1514,8 +1514,6 @@ class MainWindow(QMainWindow):
 		else:
 			self.resize(QScreen().availableGeometry().size() * 0.7)
 			self.move(QPoint(200, 200))
-		if settings.contains("windowState"):
-			self.restoreState(settings.value("windowState"))
 		self.setWindowTitle('GoMAT')
 		self._docked=[]
 		
@@ -1731,6 +1729,8 @@ class MainWindow(QMainWindow):
 
 		addProperty()
 		self.action_properties.changed.emit()
+		if settings.contains("windowState"):
+			self.restoreState(settings.value("windowState"))
 	
 	def dockWidgetChanged(self):
 		for d in self._docked:
