@@ -889,7 +889,7 @@ class EcucAggregation(Aggregation):
 			isinstance(self._definition, Group.EcucParameterDef) and self._definition.withAuto.val(), 'multiplicity low'
 		assert mult<=self.upperMultiplicity(), 'multiplicity to high'
 		if self._definition._validationCondGrouped:
-			self._definition._validationCondGrouped(getattr(self.parent(),self.name()))
+			self._definition._validationCondGrouped(self)
 
 
 class DefaultValueDefinition:

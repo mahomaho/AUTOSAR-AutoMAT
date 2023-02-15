@@ -469,7 +469,7 @@ class singleiterator:
 		return ret
 
 def validator(definition):
-	'''Decorator to be used to add a validation condigition for a BSW configuration parameter. Write your validation cond as:
+	'''Decorator to be used to add a validation condition for a BSW configuration parameter. Write your validation condition as:
 	@validator(path.to.definition)
 	def validator_funct(val):
 		assert validation, 'errorstring'
@@ -480,13 +480,27 @@ def validator(definition):
 	return inner
 
 def list_validator(definition):
-	'''Decorator to be used to add a validation condigition for a BSW configuration parameter group. Write your validation cond as:
+	'''Decorator to be used to add a validation condition for a BSW configuration parameter group. Write your validation condition as:
 	@list_validator(path.to.definition)
 	def validator_funct(group_val):
 		assert validation, 'errorstring'
 	'''
+	assert definition.upperMultiplicity.val()!=1
 	def inner(func):
-		assert definition.upperMultiplicity.val()!=1
+		mod_func = lambda e: func(getattr(e.parent(),e.name()))
+		if definition._validationCondGrouped:
+			assert definition._validationCondGrouped == mod_func
+		definition._validationCondGrouped=mod_func
+		return func
+	return inner
+
+def aggregation_validator(definition):
+	'''Decorator to be used to add a validation condition for a BSW configuration parameter group. Write your validation condition as:
+	@aggregation_validator(path.to.definition)
+	def validator_funct(aggregation):
+		assert validation, 'errorstring'
+	'''
+	def inner(func):
 		if definition._validationCondGrouped:
 			assert definition._validationCondGrouped == func
 		definition._validationCondGrouped=func

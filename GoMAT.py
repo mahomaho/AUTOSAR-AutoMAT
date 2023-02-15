@@ -936,7 +936,14 @@ class ProxyModel(QAbstractProxyModel):
 		automat=index.internalPointer()
 		if role == Qt.AutoMATRole:
 			return automat
-		if isinstance(automat,complexbase.EcucAggregation):
+		elif role == Qt.DecorationRole:
+			if index.column()==0:
+				if self.status(automat):
+					return ErrorIcon					
+				if automat.parent().editor().readonly():
+					return PadLockIcon
+			return None
+		elif isinstance(automat,complexbase.EcucAggregation):
 			if automat and automat.upperMultiplicity() == 1:
 				automat = automat[0]
 			else:
@@ -987,13 +994,6 @@ class ProxyModel(QAbstractProxyModel):
 							ret+='\n'
 						ret+='Error: '+status
 					return ret
-				elif role == Qt.DecorationRole:
-					if index.column()==0:
-						if self.status(automat):
-							return ErrorIcon					
-						if automat.parent().editor().readonly():
-							return PadLockIcon
-					return None
 				elif role == Qt.DisplayRole:
 					if index.column() == 0:
 						name=automat.name()
