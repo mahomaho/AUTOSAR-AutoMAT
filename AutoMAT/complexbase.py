@@ -335,6 +335,45 @@ class Aggregations(ModelList):
 	def __repr__(self):
 		return repr(self._parent)+'.aggregations()'
 
+class EcucAggregations(ModelList):
+	def __init__(self,parent):
+		from . import autosar_r4p0
+		self._parent=parent
+		self._definition = self._parent.definition.ref()
+		if isinstance(self._definition, autosar_r4p0.EcucChoiceContainerDef):
+			def generator():
+				for e in self._definition.choice:
+					yield EcucAggregation(self._parent,e)
+		elif isinstance(self._definition, autosar_r4p0.EcucModuleDef):
+			def generator():
+				for e in self._definition.container:
+					yield EcucAggregation(self._parent,e)
+		elif isinstance(self._definition, autosar_r4p0.EcucParamConfContainerDef):
+			def generator():
+				for e in self._definition.subContainer + self._definition.parameter + self._definition.reference:
+					yield EcucAggregation(self._parent,e)
+		else:
+			def generator():
+				pass
+		super().__init__(generator)
+	def __getattr__(self, val):
+		from . import autosar_r4p0
+		e=getattr(self._definition,val)
+		assert isinstance(e, autosar_r4p0.Group.EcucDefinitionElement), f'{val} is not a valid aggregation to {self._parent}'
+		return EcucAggregation(self._parent,e)
+	def __dir__(self):
+		from . import autosar_r4p0
+		if isinstance(self._definition, autosar_r4p0.EcucChoiceContainerDef):
+			return [e.shortName.val() for e in self._definition.choice]
+		elif isinstance(self._definition, autosar_r4p0.EcucModuleDef):
+			return [e.shortName.val() for e in self._definition.container]
+		elif isinstance(self._definition, autosar_r4p0.EcucParamConfContainerDef):
+			return [e.shortName.val() for e in self._definition.subContainer + self._definition.parameter + self._definition.reference]
+		else:
+			return []
+	def __repr__(self):
+		return repr(self._parent)+'.ecucAggregations()'
+
 class ComplexTypeBase(ContainerBase):
 	def children(self):
 		def generator():

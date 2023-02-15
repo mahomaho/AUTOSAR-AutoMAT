@@ -173,29 +173,8 @@ def _unsetup_Referrable(self):
 		del self._parent.__dict__[name]
 autosar_r4p0.Group.Referrable._unsetup=_unsetup_Referrable
 
-def ecucAggregations_EcucContainerValue(self):
-	definition=self.definition.ref()
-	if hasattr(definition,'choice'):
-		ret=[complexbase.EcucAggregation(self,d) for d in definition.choice]
-	else:
-		ret=[complexbase.EcucAggregation(self,d) for d in definition.subContainer]
-		ret.extend([complexbase.EcucAggregation(self,d) for d in definition.parameter])
-		ret.extend([complexbase.EcucAggregation(self,d) for d in definition.reference])
-	ret.sort(key=lambda e:e.name())
-	return ret
-autosar_r4p0.Group.EcucContainerValue.ecucAggregations=ecucAggregations_EcucContainerValue
-
-def ecucAggregations_EcucModuleConfigurationValues(self):
-	definition=self.definition.ref()
-	ret=[complexbase.EcucAggregation(self,d) for d in definition.container]
-	ret.sort(key=lambda e:e.name())
-	return ret
-autosar_r4p0.Group.EcucModuleConfigurationValues.ecucAggregations=ecucAggregations_EcucModuleConfigurationValues
-
-def ecucAggregations_EcucParameterValue_EcucAbstractReferenceValue(self):
-	return ()
-autosar_r4p0.Group.EcucAbstractReferenceValue.ecucAggregations = ecucAggregations_EcucParameterValue_EcucAbstractReferenceValue
-autosar_r4p0.Group.EcucParameterValue.ecucAggregations = ecucAggregations_EcucParameterValue_EcucAbstractReferenceValue
+autosar_r4p0.Group.EcucIndexableValue.ecucAggregations=lambda self: complexbase.EcucAggregations(self)
+autosar_r4p0.Group.EcucModuleConfigurationValues.ecucAggregations=autosar_r4p0.Group.EcucIndexableValue.ecucAggregations
 
 def ecucBinding_EcucIndexableValue(self):
 	return complexbase.EcucAggregation(self.parent(),self.definition.ref())
