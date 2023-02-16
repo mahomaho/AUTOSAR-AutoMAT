@@ -354,7 +354,9 @@ class EcucAggregations(ModelList):
 					yield EcucAggregation(self._parent,e)
 		else:
 			def generator():
-				pass
+				return
+				# must have a yield to make sure that function becomes a generator
+				yield
 		super().__init__(generator)
 	def __getattr__(self, val):
 		from . import autosar_r4p0
