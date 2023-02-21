@@ -133,18 +133,32 @@ class Model(QAbstractItemModel):
 			return automat
 		if role in (Qt.WhatsThisRole,Qt.ToolTipRole):
 			ret = ''
-			if index.column() == 1:
-				ret=automat.__doc__
-			elif index.column() == 0:
-				if hasattr(automat,'binding'):
-					ret=automat.binding().__doc__
+			if isinstance(automat, complexbase.Aggregation):
+				if index.column() <= 1:
+					# property/value column
+					ret=automat.__doc__
+				elif index.column() == 2 and automat.upperMultiplicity() == 1 and automat:
+					# type column
+					ret=automat[0].__doc__
+				else:
+					ret = ''
+				status=self.status(automat)
+				if automat and automat.upperMultiplicity() == 1:
+					status += self.status(automat[0])
 			else:
-				return None
-			status = self.status(automat)
+				if index.column() <= 1:
+					# property/value column
+					ret=automat.binding().__doc__
+				elif index.column() == 2:
+					# type column
+					ret=automat.__doc__
+				else:
+					ret = ''
+				status=self.status(automat)
 			if status:
 				if ret:
-					ret += '\n'
-				ret += f'Error {status}'
+					ret+='\n'
+				ret+='Error: '+status
 			return ret
 		if role==Qt.DecorationRole:
 			if index.column()==0:
@@ -936,14 +950,51 @@ class ProxyModel(QAbstractProxyModel):
 		automat=index.internalPointer()
 		if role == Qt.AutoMATRole:
 			return automat
-		elif role == Qt.DecorationRole:
+		if role == Qt.DecorationRole:
 			if index.column()==0:
 				if self.status(automat):
 					return ErrorIcon					
 				if automat.parent().editor().readonly():
 					return PadLockIcon
 			return None
-		elif isinstance(automat,complexbase.EcucAggregation):
+		if role in (Qt.WhatsThisRole,Qt.ToolTipRole):
+			ret = ''
+			if isinstance(automat, complexbase.Aggregation):
+				if index.column() <= 1:
+					# property/value column
+					ret=automat.__doc__
+				elif index.column() == 2 and automat.upperMultiplicity() == 1 and automat:
+					# type column
+					ret=automat[0].__doc__
+				else:
+					ret = ''
+				status=self.status(automat)
+				if automat and automat.upperMultiplicity() == 1:
+					status += self.status(automat[0])
+			elif isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
+				if index.column() <= 2:
+					# property/value column
+					ret=automat.ecucBinding().__doc__
+				else:
+					ret = ''
+				status=self.status(automat)
+			else:
+				if index.column() <= 1:
+					# property/value column
+					ret=automat.binding().__doc__
+				elif index.column() == 2:
+					# type column
+					ret=automat.__doc__
+				else:
+					ret = ''
+				status=self.status(automat)
+			if status:
+				if ret:
+					ret+='\n'
+				ret+='Error: '+status
+			return ret
+			
+		if isinstance(automat,complexbase.EcucAggregation):
 			if automat and automat.upperMultiplicity() == 1:
 				automat = automat[0]
 			else:
@@ -959,42 +1010,12 @@ class ProxyModel(QAbstractProxyModel):
 							font.setItalic(True)
 							font.setWeight(QFont.Weight.Thin)
 							return font
-					elif role == Qt.DecorationRole:
-						if index.column() == 0 and self.status(defaultval):
-							return ErrorIcon
-						return None				
 					elif role == Qt.DisplayRole:
 						if index.column() == 1:
 							return '<DEFAULT> ' + str(defaultval.val())
 					elif role == Qt.ForegroundRole:
 						return None
-					elif role in (Qt.WhatsThisRole,Qt.ToolTipRole):
-						ret=''
-						if index.column() <= 1:
-							ret=defaultval.__doc__
-						else:
-							return None
-						status=self.status(defaultval)
-						if status:
-							if ret:
-								ret+='\n'
-							ret+='Error: '+status
-						return ret
-				if role in (Qt.WhatsThisRole,Qt.ToolTipRole):
-					ret=''
-					if index.column() <= 1:
-						ret=automat.__doc__
-						if not ret:
-							ret=''
-					else:
-						return None
-					status=self.status(automat)
-					if status:
-						if ret:
-							ret+='\n'
-						ret+='Error: '+status
-					return ret
-				elif role == Qt.DisplayRole:
+				if role == Qt.DisplayRole:
 					if index.column() == 0:
 						name=automat.name()
 						if automat.upperMultiplicity()>1:
@@ -1041,29 +1062,7 @@ class ProxyModel(QAbstractProxyModel):
 				ret[child.name()] = None
 			return ret
 		elif isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
-			if role in (Qt.WhatsThisRole, Qt.ToolTipRole):
-				ret=''
-				if index.column() == 1:
-					ret = automat.ecucBinding().__doc__
-					# ret=automat.__doc__
-				elif index.column() == 0:
-					ret = automat.ecucBinding().__doc__
-				status=self.status(automat)
-				if status:
-					if ret:
-						ret+='\n'
-					else:
-						ret = ''
-					ret+='Error: '+status
-				return ret
-			elif role == Qt.DecorationRole:
-				if index.column()==0:
-					if self.status(automat):
-						return ErrorIcon					
-					if automat.editor().readonly():
-						return PadLockIcon
-				return None
-			elif role == Qt.DisplayRole:
+			if role == Qt.DisplayRole:
 				if index.column() == 0:
 					binding = automat.ecucBinding()
 					if binding.sortable():
