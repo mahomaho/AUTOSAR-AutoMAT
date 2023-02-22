@@ -143,8 +143,6 @@ class Model(QAbstractItemModel):
 				else:
 					ret = ''
 				status=self.status(automat)
-				if automat and automat.upperMultiplicity() == 1:
-					status += self.status(automat[0])
 			else:
 				if index.column() <= 1:
 					# property/value column
@@ -969,8 +967,6 @@ class ProxyModel(QAbstractProxyModel):
 				else:
 					ret = ''
 				status=self.status(automat)
-				if automat and automat.upperMultiplicity() == 1:
-					status += self.status(automat[0])
 			elif isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
 				if index.column() <= 2:
 					# property/value column
