@@ -43,6 +43,8 @@ parser.add_argument('-R', '--autosar_release', choices=['AUTOSAR_4-2-2.xsd', 'AU
 args = parser.parse_args()
 
 os.environ['AUTOSAR_RELEASE']=args.autosar_release[:-4]
+# make sure that the loader path is included in the system path to make it possible to load AutoMAT
+sys.path.insert(0, os.path.dirname(__file__))
 from AutoMAT import *
 
 if args.debug:
