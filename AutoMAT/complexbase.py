@@ -126,9 +126,7 @@ class ContainerBase(object):
 		ret=[]
 		for d in object.__dir__(self):
 			if d[0]!='_':
-				a=getattr(self,d)
-				if a!=None:
-					ret.append(d)
+				ret.append(d)
 		return ret
 
 class ValueTypeBase():
