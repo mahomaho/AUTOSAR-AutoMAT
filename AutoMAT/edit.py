@@ -703,7 +703,7 @@ class Editor(object):
 						self.append()
 					return self.append(value)
 			else:
-				key=1-key
+				key=-1-key
 				if key>=length:
 					assert 0,'insert before currently not supported'
 			res=self._instance[key]
