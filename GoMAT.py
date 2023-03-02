@@ -42,6 +42,7 @@ Qt.AddListRole=Qt.UserRole+1
 Qt.CreateChildRole = Qt.AddListRole + 1
 Qt.AutoMATRole = Qt.CreateChildRole + 1
 Qt.DeleteRole = Qt.AutoMATRole + 1
+Qt.OkToHideRole = Qt.DeleteRole
 
 
 class Model(QAbstractItemModel):
@@ -169,6 +170,8 @@ class Model(QAbstractItemModel):
 			if not automat:
 				return app.palette().color(QPalette.Disabled, QPalette.Text)
 			return None
+		if role==Qt.OkToHideRole:
+			return not automat and not self.status(automat)
 		if role==Qt.DisplayRole:
 			if index.column() == 0:
 				#if hasattr(e,'shortName'):
@@ -406,7 +409,11 @@ class Model(QAbstractItemModel):
 				self.endInsertRows()
 			else:
 				assert not automat
-				child = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()).model()
+				child = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name())
+				if isinstance(child, complexbase.ModelList):
+					child = child[0].model()
+				else:
+					child = child.model()
 				children = list(child.aggregations())
 				self.beginInsertRows(index.siblingAtColumn(0), 0, len(children) - 1)
 				automat._modelchildren.extend(children)
@@ -1011,6 +1018,8 @@ class ProxyModel(QAbstractProxyModel):
 							return '<DEFAULT> ' + str(defaultval.val())
 					elif role == Qt.ForegroundRole:
 						return None
+					elif role == Qt.OkToHideRole:
+						return False
 				if role == Qt.DisplayRole:
 					if index.column() == 0:
 						name=automat.name()
@@ -1031,6 +1040,8 @@ class ProxyModel(QAbstractProxyModel):
 					if not automat:
 						return app.palette().color(QPalette.Disabled, QPalette.Text)
 					return None
+				elif role==Qt.OkToHideRole:
+					return not automat and not self.status(automat)
 				elif role == Qt.AddListRole:
 					if automat.parent().editor().readonly() or automat.isProperty():
 						return None
@@ -1426,9 +1437,9 @@ class ModelView(QTreeView):
 						if groupedAddList:
 							currentGroup = ''
 							addMenuOrg = addmenu
-						for menuitem, subs in sorted(addlist.items(), key=lambda e:e[0].lower()):
-							if groupedAddList and menuitem[0].lower() != currentGroup:
-								currentGroup = menuitem[0].lower()
+						for menuitem, subs in sorted(addlist.items(), key=lambda e:e[0].upper()):
+							if groupedAddList and menuitem[0].upper() != currentGroup:
+								currentGroup = menuitem[0].upper()
 								addmenu = addMenuOrg.addMenu(currentGroup)
 							if subs:
 								cmenu = addmenu.addMenu(menuitem)
@@ -1437,8 +1448,8 @@ class ModelView(QTreeView):
 									currentSubGroup = ''
 									cmenuOrg = cmenu
 								for sub in subs:
-									if groupedSubList and sub[0].lower() != currentSubGroup:
-										currentSubGroup = sub[0].lower()
+									if groupedSubList and sub[0].upper() != currentSubGroup:
+										currentSubGroup = sub[0].upper()
 										cmenu = cmenuOrg.addMenu(currentSubGroup)
 									connections.append(cmenu.addAction(sub).triggered.connect(lambda *, val=(menuitem, sub),:self.model().setData(idx, val, Qt.CreateChildRole)))
 							else:
@@ -1584,7 +1595,7 @@ class MainWindow(QMainWindow):
 			class MyQSortFilterProxyModel(QSortFilterProxyModel):
 
 				def filterAcceptsRow(self, source_row:int, source_parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> bool:
-					if not mainwindow.action_showNonExisting.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 0, source_parent), Qt.ForegroundRole) is not None:
+					if not mainwindow.action_showNonExisting.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 0, source_parent), Qt.OkToHideRole):
 						return False
 					if not mainwindow.action_properties.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 1, source_parent), Qt.DisplayRole) is not None:
 						return False
@@ -1614,7 +1625,7 @@ class MainWindow(QMainWindow):
 				def filterAcceptsRow(self, source_row:int, source_parent:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> bool:
 					if source_parent == self._sourceRoot:
 						 return source_row == self._row
-					if not mainwindow.action_showNonExisting.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 0, source_parent), Qt.ForegroundRole) is not None:
+					if not mainwindow.action_showNonExisting.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 0, source_parent), Qt.OkToHideRole):
 					 	return False
 					if not mainwindow.action_properties.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 1, source_parent), Qt.DisplayRole) is not None:
 						return False
@@ -1679,6 +1690,8 @@ class MainWindow(QMainWindow):
 				def data(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], role:int=...) -> Any:
 					if role == Qt.ForegroundRole:
 						return None
+					if role==Qt.OkToHideRole:
+						return False
 					return QSortFilterProxyModel.data(self, index, role=role)
 
 				def flags(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.Qt.ItemFlags:
