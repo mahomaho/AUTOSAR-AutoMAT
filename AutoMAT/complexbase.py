@@ -505,6 +505,8 @@ class InstanceRefBase(ComplexTypeBase):
 		for child in children:
 			if isinstance(child, ModelReference):
 				ref = child.ref()
+				if not ref:
+					return ModelNone
 				if child.binding().name().startswith('target'):
 					target = ref
 				elif hasattr(ref, '_isOfType'):
