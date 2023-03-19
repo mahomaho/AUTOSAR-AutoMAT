@@ -305,7 +305,7 @@ class ModelList:
 		if callable(first):
 			ret = object.__new__(CallableList)
 			ret.__init__(*argv, **kwarg)
-			return ret
+			return lambda *argv, **kwarg: ret(*argv, **kwarg)
 		return object.__new__(cls)
 			#return ModelNone
 	def __init__(self,generator):#todo ,*args,**kwargs):
@@ -441,16 +441,11 @@ class ModelNoneType:
 			return val
 		raise AssertionError('Cannot add ModelNone with object of type ' + val.__cls__.__name__)
 	def __instancecheck__(self,cls):
-		return cls is ModelNoneType or cls is type(None) or cls is CallableNone
+		return issubclass(cls, (ModelNoneType, type(None)))
 
 ModelNone=ModelNoneType()
 
-class CallableNoneType(ModelNoneType):
-	def __init__(self):
-		assert 'CallableNone' not in globals()
-	def __call__(self, *argv, **kwarg):
-		return CallableNone
-CallableNone=CallableNoneType()
+CallableNone=type('ModelNoneType', (ModelNoneType,),  {'__init__': (lambda self: None), '__call__': (lambda *argv, **kwarg: CallableNone)})()
 	
 class singleiterator:
 	__slots__=('_ret')
