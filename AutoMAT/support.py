@@ -445,7 +445,7 @@ class ModelNoneType:
 
 ModelNone=ModelNoneType()
 
-CallableNone=type('ModelNoneType', (ModelNoneType,),  {'__init__': (lambda self: None), '__call__': (lambda *argv, **kwarg: CallableNone)})()
+CallableNone=type('ModelNoneType', (ModelNoneType,),  {'__doc__':ModelNone.__doc__, '__init__': (lambda self: None), '__call__': (lambda *argv, **kwarg: CallableNone)})()
 	
 class singleiterator:
 	__slots__=('_ret')
