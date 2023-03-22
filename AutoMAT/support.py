@@ -468,11 +468,33 @@ def validator(definition):
 	@validator(path.to.definition)
 	def validator_funct(val):
 		assert validation, 'errorstring'
+		
+	path.to.definition can be replaced with list of path.to.definition or autosar class
 	'''
-	def inner(func):
-		definition._validationConds.append(func)
-		return func
-	return inner
+	if isinstance(definition,(list,tuple)):
+		if isinstance(definition[0],type):
+			def inner(func):
+				for d in definition:
+					d.validate = func
+					return func
+			return inner
+		else:
+			def inner(func):
+				for d in definition:
+					d._validationConds.append(func)
+				return func
+			return inner
+	else:
+		if isinstance(definition,type):
+			def inner(func):
+				definition.validate = func
+				return func
+			return inner
+		else:
+			def inner(func):
+				definition._validationConds.append(func)
+				return func
+			return inner
 
 def list_validator(definition):
 	'''Decorator to be used to add a validation condition for a BSW configuration parameter group. Write your validation condition as:
@@ -490,14 +512,39 @@ def list_validator(definition):
 	return inner
 
 def aggregation_validator(definition):
-	'''Decorator to be used to add a validation condition for a BSW configuration parameter group. Write your validation condition as:
+	'''Decorator to be used to add a validation condition for a BSW configuration parameter group or Autosar aggregation OR a list/tuple of same.
+	Write your validation condition as:
+
 	@aggregation_validator(path.to.definition)
 	def validator_funct(aggregation):
 		assert validation, 'errorstring'
 	'''
-	def inner(func):
-		if definition._validationCondGrouped:
-			assert definition._validationCondGrouped == func
-		definition._validationCondGrouped=func
-		return func
-	return inner
+	from . import complexbase
+	if isinstance(definition,(list,tuple)):
+		if isinstance(definition[0],(complexbase.Element, complexbase.Elements)):
+			def inner(func):
+				for d in definition:
+					setattr(d._parenttype, '_validate_' + d._name, func)
+					return func
+			return inner
+		else:
+			def inner(func):
+				for d in definition:
+					if d._validationCondGrouped:
+						assert d._validationCondGrouped == func
+					d._validationCondGrouped=func
+				return func
+			return inner
+	else:
+		if isinstance(definition,(complexbase.Element, complexbase.Elements)):
+			def inner(func):
+				setattr(definition._parenttype, '_validate_' + definition._name, func)
+				return func
+			return inner
+		else:
+			def inner(func):
+				if definition._validationCondGrouped:
+					assert definition._validationCondGrouped == func
+				definition._validationCondGrouped=func
+				return func
+			return inner
