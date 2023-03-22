@@ -1068,7 +1068,7 @@ class InstanceRefList(ElementList):
 	
 class Element(object):
 	_numInstancesMax=1
-	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_xmlname','_desttype','_childname','__doc__')
+	__slots__=('_owner','_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_xmlname','_desttype','_childname','__doc__')
 	def _setup(self,parent):
 		child=parent.__dict__[self._childname]
 		if child is not ModelNone:
@@ -1082,10 +1082,10 @@ class Element(object):
 		self._name=name
 		self._property=property
 		self._numInstancesMin=numInstancesMin
-		self._splitable     =splitable     
-		self._splitkey       =splitkey
-		self._xmlname        =xmlname
-		self._desttype       =desttype
+		self._splitable	 =splitable	 
+		self._splitkey	   =splitkey
+		self._xmlname		=xmlname
+		self._desttype	   =desttype
 		self._childname=childname
 		self.__doc__=doc
 	def _setxml(self,instance,xml,sort):
@@ -1126,19 +1126,20 @@ class Element(object):
 		toval._merge(otherval)
 	def __get__(self, instance, owner):
 		if instance is None:
+			self._owner=owner
 			return self
 		return instance.__dict__[self._childname]
 	def __set__(self,instance,value):
 		raise AttributeError() # to make it a data descriptor
 
 class Elements(object):
-	__slots__=('_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_xmlname','_desttype','_childname','__doc__')
+	__slots__=('_owner','_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_xmlname','_desttype','_childname','__doc__')
 	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,numInstancesMax,xmlname,childtypes,childname,doc):
 		self._parenttype=parenttype
 		self._name=name
 		self._property=property
 		self._numInstancesMin=numInstancesMin
-		self._splitable=splitable     
+		self._splitable=splitable
 		self._splitkey=splitkey
 		self._numInstancesMax=numInstancesMax
 		self._xmlname=xmlname
@@ -1155,6 +1156,7 @@ class Elements(object):
 			child._unsetup()
 	def __get__(self, instance, owner):
 		if instance is None:
+			self._owner=owner
 			return self
 		def generator():
 			elist=instance.__dict__[self._childname]

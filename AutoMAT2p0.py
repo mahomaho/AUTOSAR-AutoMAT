@@ -520,7 +520,7 @@ class ComplexType:
 		aggregations.sort(key=lambda e:(e[1].annotation.sequenceOffset,e[0]))
 		aggregationnames=[]
 		for aggname,agg in aggregations:
-			aggregationnames.append(f'Group.{agg.ingroup}.{aggname}')
+			aggregationnames.append(f'Group.{agg.ingroup}.__dict__["{aggname}"]')
 		return '('+','.join(aggregationnames)+(')' if len(aggregationnames)!=1 else ',)')
 	def complementsimple(self):
 		if self.simple and hasattr(self,'annotation') and ('atpObject' not in self.annotation.stereotypes or 'primitive' in self.annotation.stereotypes and not self.annotation.dummyAnnotation):
@@ -813,7 +813,7 @@ for t in ComplexType.types.values():
 		#elist.sort(key=lambda e:e[0])
 		#elist.sort(key=lambda e:e[1])
 		printer << f'''
-	{t.annotation.name}._xmlchildren={{{','.join((e for (e,idx) in elist))}}}'''
+	{t.annotation.name}._xmlchildren={{{','.join(('.__dict__["'.join(e.rsplit('.',1))+'"]' for (e,idx) in elist))}}}'''
 		printer << f'''
 	{t.annotation.name}._aggregations={t.getaggregationlist()}'''
 
