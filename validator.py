@@ -74,26 +74,29 @@ def main(argv):
 	global num_errors
 	_parser = argparse.ArgumentParser(description='Autosar model validator from AutoMAT')
 	#_parser.add_argument('-o', '--outputFile', nargs='?', help='file to save merged model to, default files with extension replaced to arxml are created', default=None)
-	_parser.add_argument('-r', '--validationroot', nargs='?', help='directory for saved files. Ignored if ouputFile set', default=None)
+	_parser.add_argument('-r', '--validationroot', nargs='?', help='path to EcucModuleConfigurationValues to be validated, or all loaded if not specified.', default=None)
 	_parser.add_argument('-L', dest='load_rules', action='store_true', help="Load rules files specified in implementation")
+	_parser.add_argument('-N', dest='no_validation', action='store_true', help="Do not validate the configuration, just load files")
 	_args = _parser.parse_args(argv)
 	if _args.validationroot:
 		root=_args.validationroot.strip('/').split('/')
 		root=eval('autosar.'+'.'.join(root))
 		if _args.load_rules:
 			load_rules(root)
-		validate(root)
+		if not _args.no_validation:
+			validate(root)
 	else:
 		for root in autosar_r4p0.EcucModuleConfigurationValues.instances():
 			prev_errors = num_errors
-			print(f'\nValidation of module {root}:')
 			if _args.load_rules:
 				load_rules(root)
-			validate(root)
-			if prev_errors != num_errors:
-				print(f'Validation of {root} failed with {num_errors - prev_errors} errors')
-			else:
-				print(f'Validation of {root} done')
+			if not _args.no_validation:
+				print(f'\nValidation of module {root}:')
+				validate(root)
+				if prev_errors != num_errors:
+					print(f'Validation of {root} failed with {num_errors - prev_errors} errors')
+				else:
+					print(f'Validation of {root} done')
 	if num_errors:
 		print(f'Validation failed with total {num_errors} errors\n')
 	return num_errors
