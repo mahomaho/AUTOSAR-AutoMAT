@@ -112,6 +112,16 @@ class ContainerBase(object):
 				yield xml.base
 		return ModelList(generator)
 
+	def file_line(self):
+		def generator():
+			for xml in self._xml:
+				if xml.base:
+					if xml.sourceline is not None:
+						yield f'{xml.base}:{xml.sourceline}'
+					else:
+						yield f'{xml.base}'
+		return ModelList(generator)
+
 	def model(self):
 		return self
 	def attributes(self):

@@ -215,7 +215,7 @@ class Model(QAbstractItemModel):
 					else:
 						return desttype.__name__ if not isinstance(desttype, list) else str(list(t.__name__ for t in desttype)) if len(desttype) > 1 else desttype[0].__name__
 			if index.column()==3:
-				files = automat.file() if isinstance(automat, complexbase.ContainerBase) else automat.parent().file() if not automat or automat.upperMultiplicity() > 1 else automat[0].file()
+				files = automat.file_line() if isinstance(automat, complexbase.ContainerBase) else automat.parent().file_line() if not automat or automat.upperMultiplicity() > 1 else automat[0].file_line()
 				return str(files if len(files) > 1 else files[0])
 		if role==Qt.AddListRole:
 			if not isinstance(automat,complexbase.ContainerBase):
@@ -1034,7 +1034,7 @@ class ProxyModel(QAbstractProxyModel):
 					if index.column()==2:
 						return str(automat.definition().__class__.__name__)
 					if index.column()==3:
-						files = automat.parent().file()
+						files = automat.parent().file_line()
 						return str(files if len(files) > 1 else files[0])
 				elif role == Qt.ForegroundRole:
 					if not automat:
@@ -1084,7 +1084,7 @@ class ProxyModel(QAbstractProxyModel):
 				if index.column()==2:
 					return automat.definition.ref().__class__.__name__
 				if index.column()==3:
-					files = automat.file()
+					files = automat.file_line()
 					return str(files if len(files) > 1 else files[0])
 			return None
 		return super().data(index, role)
