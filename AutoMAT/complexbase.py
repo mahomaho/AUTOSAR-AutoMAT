@@ -871,7 +871,7 @@ class EcucAggregation(Aggregation):
 				elif deftype is autosar_r4p0.EcucInstanceReferenceDef:
 					values=self._values_EcucInstanceReferenceDef
 				elif deftype is autosar_r4p0.EcucUriReferenceDef:
-					print('todo')
+					print(f'warning: EcucUriReferenceDef at {self._definition} not supported by AutoMAT')
 					values=[]
 				else:
 					raise AssertionError('Automat error')
