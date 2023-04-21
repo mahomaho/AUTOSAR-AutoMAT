@@ -196,7 +196,7 @@ class Select:
 		s.sort(key=function)
 		return ModelList(s.__iter__)
 
-class CallableList:
+'''class CallableList:
 	def __call__(self, *argv, **kwarg):
 		def generator():
 			for i in self._g():
@@ -273,9 +273,17 @@ class CallableList:
 				pass
 			return False
 	def __ne__(self,other):
-		return not self==other
+		return not self==other'''
 	
 class ModelList:
+	def __call__(self, *argv, **kwarg):
+		#return ModelList(list(i(*argv, **kwarg) for i in self._g()).__iter__)
+		def generator():
+			for i in self._g():
+				ret = i(*argv, **kwarg)
+				if ret != None:
+					yield ret
+		return ModelList(generator)
 	@property
 	def __doc__(self):
 		return self._g.__doc__
@@ -290,7 +298,7 @@ class ModelList:
 				ret.add(d)
 		ret.update(('select','index'))
 		return list(ret)
-	def __new__(cls, *argv, **kwarg):
+	'''def __new__(cls, *argv, **kwarg):
 		try:
 			generator = argv[0]
 			first = next(generator())
@@ -307,7 +315,7 @@ class ModelList:
 			ret.__init__(*argv, **kwarg)
 			return lambda *argv, **kwarg: ret(*argv, **kwarg)
 		return object.__new__(cls)
-			#return ModelNone
+			#return ModelNone'''
 	def __init__(self,generator):#todo ,*args,**kwargs):
 		self._g=generator
 	def __hash__(self):

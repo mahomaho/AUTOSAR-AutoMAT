@@ -615,14 +615,7 @@ class Editor(object):
 		return generator()
 	def __getattr__(self,name):
 		ret=getattr(self._instance,name)
-		if callable(ret):
-			def op(*args,**kwargs):
-				res=ret(*args,**kwargs)
-				if issubclass(type(res),ContainerBase): # use subclass instead of isinstance to handle edit call
-					return Editor(res,self._file)
-				return res
-			return op
-		elif type(ret) is ElementList:
+		if type(ret) is ElementList:
 			if ret._element._numInstancesMax==1:
 				#if len(ret)==1:
 				#	return Editor(ret[0],self._file)
@@ -639,6 +632,13 @@ class Editor(object):
 			if ret is ModelNone:
 				return ret
 			return Editor(ret,self._file)
+		elif callable(ret):
+			def op(*args,**kwargs):
+				res=ret(*args,**kwargs)
+				if issubclass(type(res),ContainerBase): # use subclass instead of isinstance to handle edit call
+					return Editor(res,self._file)
+				return res
+			return op
 		else:
 			return ret
 	def __setattr__(self, name, value):
