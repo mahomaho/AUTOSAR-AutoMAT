@@ -56,6 +56,11 @@ if args.verbose:
 	AutoMAT._vprint=print
 from AutoMAT import _vprint as vprint
 
+nonexisting = [arxml for arxml in args.arxml if not os.path.isfile(arxml)]
+for arxml in nonexisting:
+	print(f'Warning: Specified file {arxml} does not exist\n')
+	args.arxml.remove(arxml)
+
 for dir in args.dirs:
 	try:
 		files = (os.path.join(dir, name) for name in os.listdir(dir) if name.endswith(".arxml"))
