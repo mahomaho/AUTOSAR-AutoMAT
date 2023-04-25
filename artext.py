@@ -1099,7 +1099,7 @@ class ArrayType():
 			ASSERT_EQ(nextkey[0],'"')
 			ASSERT_EQ(nextkey[-1],'"')
 			typeEmitter=nextkey[1:-1]
-			self.implpath.TYPE_EMITTER=typeEmitter
+			self.implpath.typeEmitter=typeEmitter
 			nextkey=next(keyiter,None)
 		return nextkey
 	def complete(self,referencebases):
@@ -1171,7 +1171,7 @@ class RecordType():
 			ASSERT_EQ(nextkey[0],'"')
 			ASSERT_EQ(nextkey[-1],'"')
 			typeEmitter=nextkey[1:-1]
-			self.implpath.TYPE_EMITTER=typeEmitter
+			self.implpath.typeEmitter=typeEmitter
 			nextkey=next(keyiter)
 		ASSERT_EQ(nextkey, '{', 'Invalid record, expected {')
 		self.elements=keyiter.split()
@@ -1322,7 +1322,7 @@ class Type():
 				ASSERT_EQ(nextkey[0],'"')
 				ASSERT_EQ(nextkey[-1],'"')
 				typeEmitter=nextkey[1:-1]
-				self.implpath.TYPE_EMITTER=typeEmitter
+				self.implpath.typeEmitter=typeEmitter
 				nextkey=next(keyiter,None)
 			elif typeclass=='fixed' and nextkey=='slope':
 				slope=floatval(next(keyiter))
