@@ -281,7 +281,11 @@ class ModelList:
 		def generator():
 			for i in self._g():
 				ret = i(*argv, **kwarg)
-				if ret != None:
+				if isinstance(ret,ModelList):
+					for j in ret:
+						if j != None:
+							yield j
+				elif ret != None:
 					yield ret
 		return ModelList(generator)
 	@property
