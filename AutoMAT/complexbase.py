@@ -782,6 +782,8 @@ class EcucAggregation(Aggregation):
 		#fixa: finns redan metod, och returnerqa objekt istallet for strangar
 		try:
 			dests=self._definition.destination.ref()
+			if not dests:
+				return ret
 			if isinstance(dests, ModelList):
 				dests=list(dests)
 			else:
@@ -1235,12 +1237,12 @@ class Elements(object):
 				xml[:]=sorted(xml,key=index)
 	def _merge(self,to,other):
 		otherval=other.__dict__[self._childname]
-		if len(otherval)==0:
+		if not otherval: # check if list empty
 			return
 		for val in otherval:
 			val._parent=to
 		toval=to.__dict__[self._childname]
-		if len(toval)==0:
+		if not toval: # check if list empty
 			to.__dict__[self._childname]=otherval
 			for v in otherval:
 				v._setup()
@@ -1248,9 +1250,18 @@ class Elements(object):
 		if not self._splitable:
 			print(f'Error: Trying to merge unmergeable content arrays at {to.__repr__()}.{self._name}, content from {otherval[0]._xml[0].base} will be ignored')
 			return
+		from . import autosar_r4p0
+		if not isinstance(toval[0], autosar_r4p0.Group.Identifiable):
+			# this may mot be 100% correct. ordered collections cannot be splitted according to constr_2547
+			for v in otherval:
+				v._setup()
+			to.__dict__[self._childname].extend(otherval)
+			return
 		merge={}
 		for t in toval:
 			key=self._key(t)
+			if key in merge:
+				print(f'Error: two containers with same split key {key} at {t.__repr__()} in file {t.file_line()} and {merge[key].file_line()}')
 			merge[key]=t
 		for o in otherval:
 			key=self._key(o)
