@@ -234,6 +234,7 @@ def _createchild_ContainerBase(self,name,selectedFile,val=None):
 			if val is None and not newtype._atpMixed:
 				return ModelNone
 	files=iter((xml.base for xml in self._xml) if selectedFile is None else (selectedFile,))
+	assert binding._splitable or selectedFile or len(self._xml) == 1, f'Cannot create child {name} to splitted parent {self} without specifying target file'		
 	newcont=newtype._create(self,binding,next(files),val)
 	for file in files:
 		_complement(newcont,file)

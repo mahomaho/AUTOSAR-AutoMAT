@@ -687,7 +687,7 @@ class Aggregation(ModelList):
 			ret+='.'+self._selected
 		return ret+super().__repr__()
 	def __str__(self):
-		ret = self._instance.__str__() + '/' + self.name()
+		ret = self._instance.__repr__()[7:].replace('.','/') +'/'+self.name()
 		if self._selected != None:
 			ret += '/' + self._selected
 		return ret

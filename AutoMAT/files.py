@@ -24,6 +24,7 @@ class File:
 		self._file=file
 		self._abspath=abspath
 		self._modified=False
+		self._readonly = not _os.access(self._abspath, _os.W_OK)
 	def __repr__(self):
 		return self._file
 
@@ -39,7 +40,7 @@ class File:
 		_deleted[self._abspath]=self
 		_loaded.pop(self._abspath)
 	def readonly(self):
-		return not _os.access(self._abspath, _os.W_OK)
+		return self._readonly
 	def _removefromdisk(self):
 		_os.remove(self._abspath)
 		
