@@ -402,7 +402,7 @@ class Runnable():
 				raise AssertionError(f'Unexpected {nextkey}')
 		nextkey=next(keyiter)
 		while nextkey != '}':
-			def SetAccess(self,keyiter,accesstype,interfaceref):
+			def SetAccess(self,keyiter,accesstype,interfaceref,prefix):
 				access=ref(next(keyiter))
 				nextkey=next(keyiter)
 				if access.endswith('.*'):
@@ -411,7 +411,7 @@ class Runnable():
 					if dataelements.__len__()==0:
 						raise AssertionError(f'interface for port {access[:-2]} not in SWC')
 					for pref in dataelements:
-						iref=getattr(self.path,accesstype)[accesstype+access[:-2]+'_'+pref.shortName.val()].accessedVariable.autosarVariable
+						iref=getattr(self.path,accesstype)[prefix+access[:-2]+'_'+pref.shortName.val()].accessedVariable.autosarVariable
 						iref.portPrototype=port
 						iref.targetDataPrototype=pref
 				else:
@@ -422,7 +422,7 @@ class Runnable():
 						name=shortName(next(keyiter))
 						nextkey=next(keyiter)
 					else:
-						name=accesstype+access[0]+'_'+access[1]
+						name=prefix+access[0]+'_'+access[1]
 					iref=getattr(self.path,accesstype)[name].accessedVariable.autosarVariable
 					iref.portPrototype=port
 					iref.targetDataPrototype=pref
@@ -465,13 +465,13 @@ class Runnable():
 				package.refs2set.replace_last_prop2set(access)
 				package.refs2set.prefix_last_dest_name(intbeh.model().__repr__().split('.',1)[1]+'.')
 			elif nextkey=='dataSendPoint':
-				nextkey=SetAccess(self,keyiter,'dataSendPoint','providedInterface')
+				nextkey=SetAccess(self,keyiter,'dataSendPoint','providedInterface','SP')
 			elif nextkey=='dataWriteAccess':
-				nextkey=SetAccess(self,keyiter,'dataWriteAccess','providedInterface')
+				nextkey=SetAccess(self,keyiter,'dataWriteAccess','providedInterface','WA')
 			elif nextkey=='dataReceivePoint':
-				nextkey=SetAccess(self,keyiter,'dataReceivePointByArgument','requiredInterface')
+				nextkey=SetAccess(self,keyiter,'dataReceivePointByArgument','requiredInterface','RPBW')
 			elif nextkey=='dataReadAccess':
-				nextkey=SetAccess(self,keyiter,'dataReadAccess','requiredInterface')
+				nextkey=SetAccess(self,keyiter,'dataReadAccess','requiredInterface','RA')
 			elif nextkey=='modeAccessPoint':
 				access=ref(next(keyiter))
 				nextkey=next(keyiter)
