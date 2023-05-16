@@ -24,13 +24,15 @@ from . import complexbase
 
 def __repr__EcucParameterValue_EcucAbstractReferenceValue(self):
 	try:
+		assert self.definition.ref().parent() is self.parent().definition.ref()
 		binding=self.ecucBinding()
 		ret=self.parent().__repr__()+'.'+binding.name()
 		if self.ecucBinding().upperMultiplicity()>1:
 			return ret+f'[{binding.index(self)}]'
 		return ret
 	except:
-		return self.parent().__repr__()+'.'+self.definition.val().rsplit('/',1)[-1]
+		b = self.binding()
+		return f'{self.parent().__repr__()}.{b.name()}[{b.index(self)}]'
 autosar_r4p0.Group.EcucAbstractReferenceValue.__repr__=__repr__EcucParameterValue_EcucAbstractReferenceValue
 autosar_r4p0.Group.EcucParameterValue.__repr__=__repr__EcucParameterValue_EcucAbstractReferenceValue
 
