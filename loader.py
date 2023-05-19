@@ -109,6 +109,7 @@ for script in args.scripts:
 			ret=mymodule.main(script[1:])
 			#if isinstance(ret,int) and ret > 0:
 			if ret:
+				print(f'Script {scriptname} exited with error code: {ret}\n')
 				numerrs+=1
 				if exitcode == 0:
 					if isinstance(ret,int):
