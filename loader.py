@@ -66,7 +66,7 @@ for dir in args.dirs:
 		files = (os.path.join(dir, name) for name in os.listdir(dir) if name.endswith(".arxml"))
 		args.arxml.extend(files)
 	except FileNotFoundError:
-		print(f'Specified path {dir} does not exist\n')
+		print(f'Warning: Specified path {dir} does not exist\n')
 for dir in args.basedirs:
 	files = (os.path.join(root, name) for root, dirs, files in os.walk(dir) for name in files if name.endswith(".arxml"))
 	args.arxml.extend(files)
@@ -109,7 +109,7 @@ for script in args.scripts:
 			ret=mymodule.main(script[1:])
 			#if isinstance(ret,int) and ret > 0:
 			if ret:
-				print(f'Script {scriptname} exited with error code: {ret}\n')
+				print(f'Error: Script {scriptname} exited with error code: {ret}\n', file=sys.stderr)
 				numerrs+=1
 				if exitcode == 0:
 					if isinstance(ret,int):
@@ -118,16 +118,16 @@ for script in args.scripts:
 						exitcode = 1
 	except SystemExit as e:
 		if e.code:
-			print(f'Script {scriptname} exited with error code: {e.code}\n')
+			print(f'Error: Script {scriptname} exited with error code: {e.code}\n', file=sys.stderr)
 			numerrs+=1
 			if exitcode == 0:
 				exitcode = e.code
 	except Exception as e:
-		print(f'Script {scriptname} exited with error:')
+		print(f'Script {scriptname} exited with error:', file=sys.stderr)
 		if args.verbose:
-			print(traceback.format_exc())
+			print(traceback.format_exc(), file=sys.stderr)
 		else:
-			print(str(e))
+			print(str(e), file=sys.stderr)
 		numerrs+=1
 		if exitcode==0:
 			exitcode=1
