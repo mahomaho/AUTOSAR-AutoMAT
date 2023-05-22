@@ -83,7 +83,7 @@ class SimpleStringSelectionElement(str):
 	def __new__(cls, val):
 		return str.__new__(cls, val)
 	def __init__(self,val):
-		assert val in self._validStrings, f'"{self}" not in valid strings {self._validStrings}'
+		assert val in self._validStrings, f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
 	@classmethod
 	def valuetype(cls):
 		return str
@@ -128,7 +128,7 @@ class SimpleStringElement(str):
 		return str.__new__(cls, val)
 	def __init__(self,val):
 		#try:
-		assert re.fullmatch(self._regex,val), f'"{str(val)}" does not fulfill regular expression ("{self._regex}")'
+		assert re.fullmatch(self._regex,val), f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
 		#except:
 		#	pass
 	@classmethod
@@ -146,7 +146,7 @@ class SimpleIntegerElement(int):
 		return int.__new__(cls, val)
 	def __init__(self,val):
 		if isinstance(val, str):
-			assert re.fullmatch(self._regex,val), f'"{val}" does not fulfill regular expression ("{self._regex}")'
+			assert re.fullmatch(self._regex,val), f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
 	@classmethod
 	def valuetype(cls):
 		return int
@@ -162,7 +162,7 @@ class SimpleFloatElement(float):
 		return float.__new__(cls, val)
 	def __init__(self,val):
 		if isinstance(val, str):
-			assert re.fullmatch(self._regex,val), f'"{val}" does not fulfill regular expression ("{self._regex}")'
+			assert re.fullmatch(self._regex,val), f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
 	def __repr__(self):
 		if math.isnan(self):
 			return 'NaN'
@@ -189,7 +189,7 @@ class SimpleNumericalElement(float):
 		return SimpleFloatElement
 	def __new__(cls, val):
 		if isinstance(val, str):
-			assert re.fullmatch(cls._regex,val), f'"{val}" does not fulfill regular expression ("{cls._regex}")'		
+			assert re.fullmatch(cls._regex,val), f'"{val}" is not valid value for property of type {cls.__name__}, does not fulfill regular expression ("{cls._regex}")'		
 			val=eval(val,{'true':True,'TRUE':True,'false':False,'FALSE':False},{})
 		if isinstance(val,int):
 			valtype=int
@@ -222,7 +222,7 @@ class SimpleBoolElement(int):
 	def __init__(self,val):
 		if isinstance(val, str):
 			val=val.lower()
-			assert re.fullmatch(self._regex,val), f'"{val}" does not fulfill regular expression ("{self._regex}")'
+			assert re.fullmatch(self._regex,val), f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
 	def __str__(self):
 		if self==0:
 			return 'false'

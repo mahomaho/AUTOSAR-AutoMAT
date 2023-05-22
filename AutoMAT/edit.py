@@ -322,7 +322,8 @@ def _set_ValueTypeBase(self,selectedFile,value):
 		self._parent._setup()
 		return
 	if selectedFile is not None:
-		assert len(self._xml)==1 and selectedFile==self._xml[0].base,'Cannot set splitted property when not all variants are updated'
+		assert len(self._xml)==1, f'Cannot set splitted property {self} when not all variants are updated, files: {list(e.base for e in self._xml)}'
+		assert selectedFile==self._xml[0].base, f'Cannot split property {self}, selectedFile:{selectedFile}, existingfile: {self._xml[0].base}'
 	self._unsetup()
 	for xml in self._xml:
 		fileH.modified(xml.base)
