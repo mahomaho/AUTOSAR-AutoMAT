@@ -73,6 +73,9 @@ def __getattr__EcucModuleConfigurationValues(self,name):
 	_def=self.definition.ref()
 	pdef=getattr(_def,name,None)
 	if not isinstance(pdef,autosar_r4p0.Group.EcucDefinitionElement):
+		if getattr(_def.refinedModuleDef.ref(), name, None):
+			# container exists in autosar
+			return ModelNone
 		raise AttributeError(name)
 	if not pdef.upperMultiplicityInfinite.val() and default(1).pdef.upperMultiplicity.val()==1:
 		return next((child for child in self.container if child.definition.ref() is pdef),ModelNone)
@@ -91,7 +94,21 @@ def __getattr__EcucContainerValue(self,name):
 	_def=self.definition.ref()
 	pdef=getattr(_def,name,None)
 	if not isinstance(pdef,autosar_r4p0.Group.EcucDefinitionElement):
-		raise AttributeError(name)
+		# check if parameter in autosar def
+		path = [name]
+		cont = _def
+		if not cont:
+			raise AttributeError(name)
+		while not isinstance(cont, autosar_r4p0.EcucModuleDef):
+			path.append(cont.shortName.val())
+			cont = cont.parent()
+		cont = cont.refinedModuleDef.ref()
+		for name in reversed(path):
+			cont = getattr(cont,name,None)
+			if not cont:
+				raise AttributeError(name)
+		# path exists in autosar, return ModelNone
+		return ModelNone
 	if not pdef.upperMultiplicityInfinite.val() and default(1).pdef.upperMultiplicity.val()==1:
 		if isinstance(pdef,autosar_r4p0.Group.EcucContainerDef):
 			children = self.subContainer
