@@ -96,7 +96,7 @@ def _complement(cont,file):
 			nsmap={'xsi': xsi, None: autosar_r4p0.AR_NS}
 		)
 		tree.base = str(file)
-		file._root=_ET.ElementTree(tree)
+		file._root=_ET.ElementTree(element=tree, file=str(file))
 		cont._xml=(*cont._xml,tree)
 		fileH.modified(file)
 		return

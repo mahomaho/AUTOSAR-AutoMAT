@@ -1690,7 +1690,7 @@ def LoadArtext(packagelist,filename,outfile):
 			raise AssertionError(f'Invalid end of file {filename}')
 		except AssertionError as e:
 			args=list(e.args)
-			args[0]=f'Error: {e.args[0]} in file {filename} line {keyiter._lineidx} col {keyiter._curpos} {keyiter._buf}'
+			args[0]=f'Error: {e} in file {filename} line {keyiter._lineidx} col {keyiter._curpos} {keyiter._buf}'
 			e.args=tuple(args)
 			raise
 	
@@ -1755,6 +1755,8 @@ def main(argv):
 							os.remove(outfile)
 						except OSError:
 							pass			
+					else:
+						outfile=os.path.normpath(file)+'.arxml'
 				LoadArtext(packagelist,file,outfile)
 				if _args.outputFile is None and outfile:
 					autosar.editor(file=outfile).save()
