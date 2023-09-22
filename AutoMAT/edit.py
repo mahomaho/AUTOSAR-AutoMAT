@@ -646,6 +646,10 @@ class Editor(object):
 		else:
 			return ret
 	def __setattr__(self, name, value):
+		if value == None:
+			# setting a model element to None: delete it
+			delattr(self, name)
+			return
 		if not isinstance(self._instance,ContainerBase):
 			assert self._instance._element._numInstancesMax==1,'Cannot set parameters on arrays'
 			if len(self._instance)==0:
