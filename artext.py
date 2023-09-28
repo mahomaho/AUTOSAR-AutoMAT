@@ -1756,10 +1756,9 @@ def main(argv):
 						except OSError:
 							pass			
 					else:
-						outfile=os.path.normpath(file)+'.arxml'
+						outfile=os.path.normpath(file)
+						autosar.editor(outfile)._file._readonly = True
 				LoadArtext(packagelist,file,outfile)
-				if _args.outputFile is None and outfile:
-					autosar.editor(file=outfile).save()
 		FinishArtext(packagelist)
 	except AssertionError as e:
 		import traceback
@@ -1767,6 +1766,6 @@ def main(argv):
 		sys.stderr.write('\n'+e.args[0]+'\n')
 		return 1
 
-	if _args.outputFile:
+	if _args.outputFile or _args.outputDir:
 		autosar.editor(file=_args.outputFile).save()
 	vprint('done')

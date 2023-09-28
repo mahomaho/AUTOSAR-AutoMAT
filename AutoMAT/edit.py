@@ -797,7 +797,7 @@ class Editor(object):
 				self._delete(e)
 	def save(self):
 		def savefile(file):
-			if fileH.clearmodified(file) and str(file) != '':
+			if not file._readonly and fileH.clearmodified(file) and str(file) != '':
 				with open(str(file),'wb') as f:
 					f.write(b'<?xml version="1.0" encoding="UTF-8"?>\n')
 					model=autosar_r4p0.AUTOSAR()
