@@ -49,15 +49,20 @@ class SelectFileDialog(QDialog):
 		super().__init__(mainWindow)
 	
 		self.setWindowTitle("Select in which file to store property")
+		
+		layout = QHBoxLayout(self)
 	
 		self.combo_box = QComboBox(self)
-		self.combo_box.setGeometry(50, 50, 200, 30)
+		layout.addWidget(self.combo_box)
+		#self.combo_box.setGeometry(50, 50, 200, 30)
 	
 		self.combo_box.addItems(files)
 	
 		button = QPushButton("Select File", self)
-		button.setGeometry(50, 100, 200, 30)
+		layout.addWidget(button)
+		#button.setGeometry(50, 100, 200, 30)
 		button.clicked.connect(self.accept)
+		self.setLayout(layout)
 	
 	def get_selected_file(self):
 		return self.combo_box.currentText()
