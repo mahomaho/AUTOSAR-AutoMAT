@@ -71,6 +71,7 @@ for dir in args.basedirs:
 	files = (os.path.join(root, name) for root, dirs, files in os.walk(dir) for name in files if name.endswith(".arxml"))
 	args.arxml.extend(files)
 
+args.arxml.sort()
 for arxml in args.arxml:
 	LoadFile(arxml)
 	
