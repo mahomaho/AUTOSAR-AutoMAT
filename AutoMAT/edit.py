@@ -781,11 +781,19 @@ class Editor(object):
 		else:
 			if self._file is None:
 				for xml in xmls:
-					xml.getparent().remove(xml)
+					parentxml = xml.getparent()
+					parentxml.remove(xml)
 					fileH.modified(xml.base)
+					if not parentxml.getchildren() and isinstance(cont._binding,Elements) and isinstance(cont._binding._desttype,dict):
+						# grouped values with empty group, delete group
+						parentxml.getparent().remove(parentxml)
 			else:
-				xml.getparent().remove(xml)
+				parentxml = xml.getparent()
+				parentxml.remove(xml)
 				fileH.modified(self._file)
+				if not parentxml.getchildren() and isinstance(cont._binding,Elements) and isinstance(cont._binding._desttype,dict):
+					# grouped values with empty group, delete group
+					parentxml.getparent().remove(parentxml)
 
 	def __delattr__(self, name):
 		e=getattr(self._instance,name)
