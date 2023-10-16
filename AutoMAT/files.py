@@ -24,7 +24,17 @@ class File:
 		self._file=file
 		self._abspath=abspath
 		self._modified=False
-		self._readonly = not _os.access(self._abspath, _os.W_OK)
+		if _os.access(self._abspath, _os.W_OK):
+			self._readonly = False
+		elif _os.access(self._abspath, _os.F_OK):
+			# file exists but is not writeable
+			self._readonly = True
+		elif _os.access(_os.path.dirname(self._abspath), _os.W_OK):
+			# file does not exists but dir is writeable
+			self._readonly = False
+		else:
+			# file does not exists and dir is not writeable
+			self._readonly = True
 	def __repr__(self):
 		return self._file
 
