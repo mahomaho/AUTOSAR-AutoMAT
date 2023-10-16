@@ -28,6 +28,7 @@ from PySide6.QtWidgets import *
 import PySide6
 
 from AutoMAT import *
+from AutoMAT import _vprint as vprint
 from AutoMAT import complexbase, simplebase
 
 undo = []
@@ -128,6 +129,8 @@ class Model(QAbstractItemModel):
 			return ''
 		except AssertionError as e:
 			return str(e)
+		except Exception as e:
+			vprint(f'Unexpected exception in rule file {e.__traceback__.tb_next.tb_frame.f_code.co_filename}:{e.__traceback__.tb_next.tb_frame.f_lineno} for {automat}: {e}')
 	def data(self,index, role):
 		automat=index.internalPointer()
 		if role == Qt.AutoMATRole:
@@ -951,6 +954,8 @@ class ProxyModel(QAbstractProxyModel):
 			return ''
 		except AssertionError as e:
 			return str(e)
+		except Exception as e:
+			vprint(f'Unexpected exception in rule file {e.__traceback__.tb_next.tb_frame.f_code.co_filename}:{e.__traceback__.tb_next.tb_frame.f_lineno} for {automat}: {e}')
 	def data(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], role:int=...)->Any:
 		automat=index.internalPointer()
 		if role == Qt.AutoMATRole:
