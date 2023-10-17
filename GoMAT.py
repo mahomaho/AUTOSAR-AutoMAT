@@ -45,6 +45,29 @@ Qt.AutoMATRole = Qt.CreateChildRole + 1
 Qt.DeleteRole = Qt.AutoMATRole + 1
 Qt.OkToHideRole = Qt.DeleteRole
 
+class SelectFileDialog(QDialog):
+	def __init__(self, files):
+		super().__init__(mainWindow)
+	
+		self.setWindowTitle("Select in which file to store property")
+		
+		layout = QHBoxLayout(self)
+	
+		self.combo_box = QComboBox(self)
+		layout.addWidget(self.combo_box)
+		#self.combo_box.setGeometry(50, 50, 200, 30)
+	
+		self.combo_box.addItems(files)
+	
+		button = QPushButton("Select File", self)
+		layout.addWidget(button)
+		#button.setGeometry(50, 100, 200, 30)
+		button.clicked.connect(self.accept)
+		self.setLayout(layout)
+	
+	def get_selected_file(self):
+		return self.combo_box.currentText()
+
 
 class Model(QAbstractItemModel):
 
@@ -287,7 +310,15 @@ class Model(QAbstractItemModel):
 			else:
 				assert automat.isProperty()
 				if automat.upperMultiplicity() > 1:
-					child = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()).append(value).model()
+					file = mainWindow.fileselector.currentText()
+					if not file:
+						if len(automat.parent().file()) == 1:
+							file = automat.parent().file()[0]
+						else:
+							file_dialog = SelectFileDialog(automat.parent().file())
+							file_dialog.exec_()
+							file = file_dialog.get_selected_file()
+					child = getattr(automat.parent().editor(file=file), automat.name()).append(value).model()
 					self.beginInsertRows(index.siblingAtColumn(0), len(automat._modelchildren), len(automat._modelchildren))
 					automat._modelchildren.append(child)
 					self.automat2model(child)
@@ -305,7 +336,18 @@ class Model(QAbstractItemModel):
 								if isinstance(child,complexbase.ComplexTypeBase):
 									GetReferrable(child)
 						GetReferrable(automat.parent())
-					setattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name(), value)
+					if not automat:
+						file = mainWindow.fileselector.currentText()
+						if not file:
+							if len(automat.parent().file()) == 1:
+								file = automat.parent().file()[0]
+							else:
+								file_dialog = SelectFileDialog(automat.parent().file())
+								file_dialog.exec_()
+								file = file_dialog.get_selected_file()
+					else:
+						file = mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None
+					setattr(automat.parent().editor(file=file), automat.name(), value)
 					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 					#if automat.desttype() is autosar_r4p0.Identifier:
 					if automat.name() == 'shortName':
@@ -1105,21 +1147,29 @@ class ProxyModel(QAbstractProxyModel):
 			else:
 				for child in automat.parent()._modelchildren:
 					Model.automat2model(child)
+				file = mainWindow.fileselector.currentText()
+				if not file:
+					if len(automat.parent().file()) == 1:
+						file = automat.parent().file()[0]
+					else:
+						file_dialog = SelectFileDialog(automat.parent().file())
+						file_dialog.exec_()
+						file = file_dialog.get_selected_file()
 				if role == Qt.EditRole:
 					if automat.upperMultiplicity() == 1:
-						setattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name(), value)
+						setattr(automat.parent().editor(file=file), automat.name(), value)
 						newModel=automat[0]
 					else:
-						newModel = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()).append(value).model()
+						newModel = getattr(automat.parent().editor(file=file), automat.name()).append(value).model()
 					self.sourceModel()._addedModel(newModel)
 					return True
 				elif role == Qt.CreateChildRole:
 					assert value is None
 					if automat.upperMultiplicity() > 1:
-						newModel = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()).append().model()
+						newModel = getattr(automat.parent().editor(file=file), automat.name()).append().model()
 					else:
 						assert len(automat) == 0
-						newModel = getattr(automat.parent().editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None), automat.name()).model()
+						newModel = getattr(automat.parent().editor(file=file), automat.name()).model()
 					self.sourceModel()._addedModel(newModel)
 					return True
 				return False
