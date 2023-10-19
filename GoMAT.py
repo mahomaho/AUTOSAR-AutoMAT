@@ -205,7 +205,10 @@ class Model(QAbstractItemModel):
 				if isinstance(automat, complexbase.ContainerBase):
 					binding = automat.binding()
 					if binding.sortable():
-						return f'{binding.name()}[{automat._modelrow}]'
+						if isinstance(automat, autosar_r4p0.Group.Referrable):
+							return f'[{automat._modelrow}]: {automat.shortName.val()}'
+						else:
+							return f'[{automat._modelrow}]'
 					if isinstance(automat, autosar_r4p0.Group.Referrable):
 						return automat.shortName.val()
 					return automat.binding().name()
@@ -1120,8 +1123,11 @@ class ProxyModel(QAbstractProxyModel):
 				if index.column() == 0:
 					binding = automat.ecucBinding()
 					if binding.sortable():
-						return f'{binding.name()}[{automat._proxyrow}]'
-					if isinstance(automat,autosar_r4p0.Group.Referrable) and automat.ecucBinding().upperMultiplicity()>1:
+						if isinstance(automat,autosar_r4p0.Group.Referrable):
+							return f'[{automat._proxyrow}]: {automat.shortName.val()}'
+						else:
+							return f'[{automat._proxyrow}]'
+					if isinstance(automat,autosar_r4p0.Group.Referrable) and binding.upperMultiplicity()>1:
 						return automat.shortName.val()
 					return binding.name()
 				if index.column() == 1:
