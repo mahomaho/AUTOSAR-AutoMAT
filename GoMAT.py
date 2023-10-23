@@ -563,7 +563,7 @@ class ProxyModel(QAbstractProxyModel):
 		automat=sourceIndex.internalPointer()
 		if automat is None:
 			return QModelIndex()
-		elif isinstance(automat, complexbase.EcucAggregation):
+		elif isinstance(automat, complexbase.Aggregation) and isinstance(automat.parent(), (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.EcucModuleConfigurationValues)):
 			return QModelIndex()
 			return sourceIndex
 		model=ProxyModel.automat2model(automat)
@@ -695,9 +695,11 @@ class ProxyModel(QAbstractProxyModel):
 		automat = ProxyModel.automat2model(automat)
 		if automat is None:
 			return
-		mapedIdx=self.mapFromSource(index)
+		mappedIdx=self.mapFromSource(index)
+		if not mappedIdx.isValid():
+			return
 		assert index==destination, 'only support move within same parent, use delete and insert instead'
-		self.beginMoveRows(mapedIdx, start, end, mapedIdx, row)
+		self.beginMoveRows(mappedIdx, start, end, mappedIdx, row)
 		for child in automat._modelchildren:
 			ProxyModel.automat2model(child)
 			child._proxyrow = child._modelrow
@@ -904,7 +906,8 @@ class ProxyModel(QAbstractProxyModel):
 					idx = self.createIndex(automatmodel._proxyrow, 1, automatmodel)
 					self.dataChanged.emit(idx, idx, roles)
 					self.dataChanged.emit(parentidx,parentidx,roles)
-					if parentmodel.ecucBinding().upperMultiplicity() > 1:
+					parent = automat.parent()
+					if isinstance(parent, autosar_r4p0.Group.EcucIndexableValue) and parent.ecucBinding().upperMultiplicity() > 1:
 						self._renumberChildren(parentidx.parent())
 				return
 			elif automat.name() == 'value':
