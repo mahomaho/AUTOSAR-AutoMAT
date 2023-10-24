@@ -350,7 +350,11 @@ class Model(QAbstractItemModel):
 								file = file_dialog.get_selected_file()
 					else:
 						file = mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None
-					setattr(automat.parent().editor(file=file), automat.name(), value)
+					try:
+						setattr(automat.parent().editor(file=file), automat.name(), value)
+					except ValueError as e:
+						print(e)
+						return False
 					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 					#if automat.desttype() is autosar_r4p0.Identifier:
 					if automat.name() == 'shortName':
