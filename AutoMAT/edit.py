@@ -300,7 +300,7 @@ def _set_ValueTypeBase(self,selectedFile,value):
 	if toval==self.val():
 		return
 	if self._binding._name=='shortName':
-		if hasattr(self.parent().parent(), value):
+		if getattr(self.parent().parent(), value, ModelNone):
 			raise ValueError(f'Trying to set a name {value} already taken in the namespace {self.parent().parent()} which is not allowed')
 		self._parent._unsetup()
 		if selectedFile is not None:
