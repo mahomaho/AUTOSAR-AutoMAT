@@ -473,7 +473,9 @@ def validator(definition):
 	'''
 	if isinstance(definition,type):
 		def inner(func):
-			definition.validate = func
+			if not hasattr(definition, '_validator'):
+				definition._validator =set()
+			definition._validator.add(func)
 			return func
 		return inner
 	else:
@@ -481,21 +483,6 @@ def validator(definition):
 			definition._validationConds.append(func)
 			return func
 		return inner
-
-def list_validator(definition):
-	'''Decorator to be used to add a validation condition for a BSW configuration parameter group. Write your validation condition as:
-	@list_validator(path.to.definition)
-	def validator_funct(group_val):
-		assert validation, 'errorstring'
-	'''
-	assert definition.upperMultiplicity.val()!=1
-	def inner(func):
-		mod_func = lambda e: func(getattr(e.parent(),e.name()))
-		if definition._validationCondGrouped:
-			assert definition._validationCondGrouped == mod_func
-		definition._validationCondGrouped=mod_func
-		return func
-	return inner
 
 def aggregation_validator(definition):
 	'''Decorator to be used to add a validation condition for a BSW configuration parameter group or Autosar aggregation.

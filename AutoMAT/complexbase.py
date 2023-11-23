@@ -131,7 +131,8 @@ class ContainerBase(object):
 	def binding(self):
 		return Aggregation(self.parent(),self._binding)
 	def validate(self):
-		pass
+		for v in getattr(self, '_validator', ()):
+			v(self)
 	def __dir__(self):
 		ret=[]
 		for d in object.__dir__(self):
@@ -203,6 +204,7 @@ This primitive is used by the meta-model tools to create the references."""
 		assert self._ref is not ModelNone,'Referred model not loaded'
 		assert self.DEST.value in self._dests,f'Specified DEST {self.DEST.value} not valid'
 		assert isinstance(self._ref, self._dests[self.DEST.value]), f'referred model not of specified type {self.DEST.value}'
+		super().validate()
 	def ref(self):
 		return self._ref
 
@@ -512,17 +514,22 @@ class InstanceRefBase(ComplexTypeBase):
 		children=self.children()
 		context = {}
 		target = None
+		for aggregation in reversed(self.aggregations()):
+			if issubclass(aggregation.desttype(), ModelReference):
+				assert aggregation.upperMultiplicity() == 1, f"Error in AutoMAT: instance ref {self} is invalid"
+				target = aggregation[0].ref()
+				break
+		if not target:
+			return ModelNone
 		for child in children:
 			if isinstance(child, ModelReference):
 				ref = child.ref()
 				if not ref:
 					return ModelNone
-				if child.binding().name().startswith('target'):
-					target = ref
-				elif hasattr(ref, '_isOfType'):
+				if ref is not target and  hasattr(ref, '_isOfType'):
 					s = ref.__dict__[ref._isOfType].ref().__repr__()
 					context[s] = ref
-		if not target or not context:
+		if not context:
 			# iref without valid target or context set
 			return ModelNone
 		top = target.__repr__()
