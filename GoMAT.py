@@ -21,6 +21,7 @@ from typing import *
 import ctypes
 import os
 import sys
+import platform
 
 from PySide6.QtCore import *
 from PySide6.QtGui import *
@@ -1839,7 +1840,8 @@ QApplication.setOrganizationName('AutoMAT')
 QApplication.setApplicationName('GoMAT')
 
 myappid = 'GoMAT' # arbitrary string
-ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid) # must tell windows that it should use my app icon and not python icon
+if platform.system() == "Windows":
+	ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid) # must tell windows that it should use my app icon and not python icon
 app.setWindowIcon(QIcon(os.path.join(gomatpath,'automat.svg')))
 
 QSettings.setDefaultFormat(QSettings.IniFormat)
