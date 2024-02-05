@@ -715,10 +715,10 @@ class ProxyModel(QAbstractProxyModel):
 				child = automat._modelchildren[idx]
 				try:
 					binding = child.ecucBinding()
+					binding = next(b for b in parent._proxychildren if b == binding)
 				except:
 					# ignore new subcontainers to configuration that is not configuration
 					continue
-				binding = next(b for b in parent._proxychildren if b == binding)
 				if not hasattr(binding, '_proxychildren'):
 					continue
 				parentidx = self.createIndex(binding._proxyrow, 0, binding)

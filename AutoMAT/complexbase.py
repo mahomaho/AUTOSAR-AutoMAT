@@ -842,21 +842,28 @@ class EcucAggregation(Aggregation):
 		elif isinstance(definition,autosar_r4p0.Group.EcucAbstractReferenceDef):
 			self._element=instance.__class__.referenceValue
 		self._definition=definition
-		if definition.requiresIndex.val():
-			def generator():
-				ret=sorted((child for child in getattr(self._instance,self._element._name) if child.definition.ref() is self._definition and child),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
-				for e in ret:
-					yield e
-		elif isinstance(definition,autosar_r4p0.Group.EcucContainerDef):
-			def generator():
-				ret=sorted((child for child in getattr(self._instance,self._element._name) if child.definition.ref() is definition),key=lambda e:e.shortName.val())
-				for e in ret:
-					yield e
+		if isinstance(definition,autosar_r4p0.Group.EcucContainerDef):
+			if definition.requiresIndex.val():
+				def generator():
+					ret=sorted((child for child in getattr(self._instance,self._element._name) if child.definition.ref() is self._definition),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
+					for e in ret:
+						yield e
+			else:
+				def generator():
+					ret=sorted((child for child in getattr(self._instance,self._element._name) if child.definition.ref() is definition),key=lambda e:e.shortName.val())
+					for e in ret:
+						yield e
 		else:
-			def generator():
-				ret=sorted((child for child in getattr(self._instance,self._element._name) if child.definition.ref() is definition),key=lambda e:e.val())
-				for e in ret:
-					yield e
+			if definition.requiresIndex.val():
+				def generator():
+					ret=sorted((child for child in getattr(self._instance,self._element._name) if child.definition.ref() is self._definition and child.value),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
+					for e in ret:
+						yield e
+			else:
+				def generator():
+					ret=sorted((child for child in getattr(self._instance,self._element._name) if child.definition.ref() is definition and child.value),key=lambda e:e.val())
+					for e in ret:
+						yield e
 
 		ModelList.__init__(self,generator)
 		if self.isProperty():
@@ -933,14 +940,23 @@ class EcucAggregation(Aggregation):
 		return list(e for e in object.__dir__(self) if e[0]!='_')
 	def __getattr__(self,val):
 		raise AttributeError()
+	def __bool__(self):
+		return self._definition in getattr(self._instance,self._element._name).definition.ref()
 	def validate(self):
 		assert self._definition!=None,'missing or not loaded module definition'
-		mult=len(self)
+		if self.isProperty():
+			mult=sum(1 for child in getattr(self._instance,self._element._name) if child.definition.ref() is self._definition and child.value)
+		else:
+			mult=sum(1 for child in getattr(self._instance,self._element._name) if child.definition.ref() is self._definition)
 		from .autosar_r4p0 import Group
 		assert self.lowerMultiplicity()<=mult or \
 			self.lowerMultiplicity() == 1 and hasattr(self._definition,'defaultValue') and self._definition.defaultValue or \
 			isinstance(self._definition, Group.EcucParameterDef) and self._definition.withAuto.val(), 'multiplicity low'
-		assert mult<=self.upperMultiplicity(), 'multiplicity to high'
+		if mult>self.upperMultiplicity():
+			if self.upperMultiplicity() > 1:
+				assert False, 'multiplicity to high'
+			elif :
+				assert False, 'Value specified multiple times: ' + str(self.select.foreach(lambda e:e.file_line())) 
 		if self._definition._validationCondGrouped:
 			self._definition._validationCondGrouped(self)
 

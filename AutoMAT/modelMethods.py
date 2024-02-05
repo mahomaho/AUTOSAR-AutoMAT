@@ -109,36 +109,35 @@ def __getattr__EcucContainerValue(self,name):
 				raise AttributeError(name)
 		# path exists in autosar, return ModelNone
 		return ModelNone
-	if not pdef.upperMultiplicityInfinite.val() and default(1).pdef.upperMultiplicity.val()==1:
+	if not pdef.upperMultiplicityInfinite.val() and (not pdef.upperMultiplicity or pdef.upperMultiplicity.val()==1):
 		if isinstance(pdef,autosar_r4p0.Group.EcucContainerDef):
-			children = self.subContainer
+			return next((child for child in self.subContainer if child.definition.ref() is pdef), ModelNone)
 		elif isinstance(pdef,autosar_r4p0.Group.EcucParameterDef):
-			children = self.parameterValue
-		else:
-			children = self.referenceValue
-		try:
-			return next((child for child in children if child.definition.ref() is pdef))
-		except:
 			try:
+				return next((child for child in self.parameterValue if child.definition.ref() is pdef and child.value))
+			except:
 				if pdef.defaultValue:
 					return complexbase.DefaultValueType(self,pdef)
-			except:
-				pass
-		return ModelNone
+				return ModelNone
+		else:
+			return next((child for child in self.referenceValue if child.definition.ref() is pdef and child.value), ModelNone)
 	else:
 		def generator():
 			if isinstance(pdef,autosar_r4p0.Group.EcucContainerDef):
-				children = self.subContainer
+				if pdef.requiresIndex.val():
+					children=sorted((child for child in self.subContainer if child.definition.ref() is pdef),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
+				else:
+					children=sorted((child for child in self.subContainer if child.definition.ref() is pdef),key=lambda e:e.shortName.val())
 			elif isinstance(pdef,autosar_r4p0.Group.EcucParameterDef):
-				children = self.parameterValue
+				if pdef.requiresIndex.val():
+					children=sorted((child for child in self.parameterValue if child.definition.ref() is pdef and child.value),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
+				else:
+					children=sorted((child for child in self.parameterValue if child.definition.ref() is pdef and child.value),key=lambda e:e.val())
 			else:
-				children = self.referenceValue
-			if pdef.requiresIndex.val():
-				children=sorted((child for child in children if child.definition.ref() is pdef),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
-			elif isinstance(pdef,autosar_r4p0.Group.EcucContainerDef):
-				children=sorted((child for child in children if child.definition.ref() is pdef),key=lambda e:e.shortName.val())
-			else:
-				children=sorted((child for child in children if child.definition.ref() is pdef),key=lambda e:e.val())
+				if pdef.requiresIndex.val():
+					children=sorted((child for child in self.referenceValue if child.definition.ref() is pdef and child.value),key=lambda e:e.index.val() if e.index else 0xFFFFFFFF)
+				else:
+					children=sorted((child for child in self.referenceValue if child.definition.ref() is pdef and child.value),key=lambda e:e.val())
 			for child in children:
 				yield child
 		return complexbase.EcucList(generator,self,pdef)
