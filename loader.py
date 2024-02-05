@@ -91,20 +91,19 @@ for script in args.scripts:
 		vprint('execute :' + script)
 		script = script.split()
 		scriptpath=os.path.abspath(script[0])
-		scriptname=os.path.basename(os.path.splitext(scriptpath)[0])
+		basepath = os.path.splitext(scriptpath)[0]
+		scriptname=os.path.basename(basepath)
 		sys.path.append(os.path.dirname(scriptpath))
-		if scriptpath.endswith('.py'):
-			from importlib.machinery import EXTENSION_SUFFIXES
-			for suffix in EXTENSION_SUFFIXES:
-				if os.path.exists(scriptpath[:-3]+suffix):
-					scriptpath = scriptpath[:-3]+suffix
-					from importlib.machinery import ExtensionFileLoader
-					fileLoader = ExtensionFileLoader
-					break
-			else:
-				from importlib.machinery import SourceFileLoader
-				fileLoader = SourceFileLoader
-			
+		from importlib.machinery import EXTENSION_SUFFIXES
+		for suffix in EXTENSION_SUFFIXES:
+			if os.path.exists(basepath+suffix):
+				scriptpath = basepath+suffix
+				from importlib.machinery import ExtensionFileLoader
+				fileLoader = ExtensionFileLoader
+				break
+		else:
+			from importlib.machinery import SourceFileLoader
+			fileLoader = SourceFileLoader
 		mymodule = fileLoader(scriptname, scriptpath).load_module()
 		if hasattr(mymodule,'main'):
 			ret=mymodule.main(script[1:])
