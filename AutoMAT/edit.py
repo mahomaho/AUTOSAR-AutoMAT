@@ -300,7 +300,8 @@ def _set_ValueTypeBase(self,selectedFile,value):
 	if toval==self.val():
 		return
 	if self._binding._name=='shortName':
-		assert getattr(self.parent().parent(), value, None) == None, f'Trying to set a name {value} already taken in the namespace {self.parent().parent()} which is not allowed'
+		if getattr(self.parent().parent(), value, ModelNone):
+			raise ValueError(f'Trying to set a name {value} already taken in the namespace {self.parent().parent()} which is not allowed')
 		self._parent._unsetup()
 		if selectedFile is not None:
 			assert selectedFile in (xml.base for xml in self._xml), 'Automat error'
@@ -806,8 +807,8 @@ class Editor(object):
 	def save(self):
 		def savefile(file):
 			if not file._readonly and fileH.clearmodified(file) and str(file) != '':
-				with open(str(file),'wb') as f:
-					f.write(b'<?xml version="1.0" encoding="UTF-8"?>\n')
+				with open(str(file),'wt') as f:
+					f.write('<?xml version="1.0" encoding="UTF-8"?>\n')
 					model=autosar_r4p0.AUTOSAR()
 					model._setxml(file._root.getroot(),None,None,sort=True)
 					ET.indent(file._root, space="  ")
@@ -817,7 +818,7 @@ class Editor(object):
 						firstsplit = content.split(b'xml:base="', 1)
 						secondsplit = firstsplit[1].split(b'"', 1)
 						content = firstsplit[0] + secondsplit[1]
-					f.write(content)  # ,pretty_print=True
+					f.write(content.decode("UTF8"))  # ,pretty_print=True
 					#file._root.write(str(file),xml_declaration=False, doctype='<?xml version="1.0" encoding="utf-8"?>',method="c14n",pretty_print=True)
 		if self._file:
 			savefile(self._file)

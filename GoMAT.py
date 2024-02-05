@@ -21,6 +21,7 @@ from typing import *
 import ctypes
 import os
 import sys
+import platform
 
 from PySide6.QtCore import *
 from PySide6.QtGui import *
@@ -205,7 +206,10 @@ class Model(QAbstractItemModel):
 				if isinstance(automat, complexbase.ContainerBase):
 					binding = automat.binding()
 					if binding.sortable():
-						return f'{binding.name()}[{automat._modelrow}]'
+						if isinstance(automat, autosar_r4p0.Group.Referrable):
+							return f'[{automat._modelrow}]: {automat.shortName.val()}'
+						else:
+							return f'[{automat._modelrow}]'
 					if isinstance(automat, autosar_r4p0.Group.Referrable):
 						return automat.shortName.val()
 					return automat.binding().name()
@@ -347,7 +351,11 @@ class Model(QAbstractItemModel):
 								file = file_dialog.get_selected_file()
 					else:
 						file = mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None
-					setattr(automat.parent().editor(file=file), automat.name(), value)
+					try:
+						setattr(automat.parent().editor(file=file), automat.name(), value)
+					except ValueError as e:
+						print(e)
+						return False
 					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(3))
 					#if automat.desttype() is autosar_r4p0.Identifier:
 					if automat.name() == 'shortName':
@@ -560,7 +568,7 @@ class ProxyModel(QAbstractProxyModel):
 		automat=sourceIndex.internalPointer()
 		if automat is None:
 			return QModelIndex()
-		elif isinstance(automat, complexbase.EcucAggregation):
+		elif isinstance(automat, complexbase.Aggregation) and isinstance(automat.parent(), (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.EcucModuleConfigurationValues)):
 			return QModelIndex()
 			return sourceIndex
 		model=ProxyModel.automat2model(automat)
@@ -692,9 +700,11 @@ class ProxyModel(QAbstractProxyModel):
 		automat = ProxyModel.automat2model(automat)
 		if automat is None:
 			return
-		mapedIdx=self.mapFromSource(index)
+		mappedIdx=self.mapFromSource(index)
+		if not mappedIdx.isValid():
+			return
 		assert index==destination, 'only support move within same parent, use delete and insert instead'
-		self.beginMoveRows(mapedIdx, start, end, mapedIdx, row)
+		self.beginMoveRows(mappedIdx, start, end, mappedIdx, row)
 		for child in automat._modelchildren:
 			ProxyModel.automat2model(child)
 			child._proxyrow = child._modelrow
@@ -901,7 +911,8 @@ class ProxyModel(QAbstractProxyModel):
 					idx = self.createIndex(automatmodel._proxyrow, 1, automatmodel)
 					self.dataChanged.emit(idx, idx, roles)
 					self.dataChanged.emit(parentidx,parentidx,roles)
-					if parentmodel.ecucBinding().upperMultiplicity() > 1:
+					parent = automat.parent()
+					if isinstance(parent, autosar_r4p0.Group.EcucIndexableValue) and parent.ecucBinding().upperMultiplicity() > 1:
 						self._renumberChildren(parentidx.parent())
 				return
 			elif automat.name() == 'value':
@@ -1120,8 +1131,11 @@ class ProxyModel(QAbstractProxyModel):
 				if index.column() == 0:
 					binding = automat.ecucBinding()
 					if binding.sortable():
-						return f'{binding.name()}[{automat._proxyrow}]'
-					if isinstance(automat,autosar_r4p0.Group.Referrable) and automat.ecucBinding().upperMultiplicity()>1:
+						if isinstance(automat,autosar_r4p0.Group.Referrable):
+							return f'[{automat._proxyrow}]: {automat.shortName.val()}'
+						else:
+							return f'[{automat._proxyrow}]'
+					if isinstance(automat,autosar_r4p0.Group.Referrable) and binding.upperMultiplicity()>1:
 						return automat.shortName.val()
 					return binding.name()
 				if index.column() == 1:
@@ -1826,7 +1840,8 @@ QApplication.setOrganizationName('AutoMAT')
 QApplication.setApplicationName('GoMAT')
 
 myappid = 'GoMAT' # arbitrary string
-ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid) # must tell windows that it should use my app icon and not python icon
+if platform.system() == "Windows":
+	ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid) # must tell windows that it should use my app icon and not python icon
 app.setWindowIcon(QIcon(os.path.join(gomatpath,'automat.svg')))
 
 QSettings.setDefaultFormat(QSettings.IniFormat)

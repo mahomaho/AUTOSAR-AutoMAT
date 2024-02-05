@@ -41,7 +41,11 @@ def ref_EcucReferenceValue(self):
 autosar_r4p0.Group.EcucReferenceValue.ref=ref_EcucReferenceValue
 
 def iref_EcucInstanceReferenceValue(self):
-	return complexbase.InstanceRef([r.ref() for r in self.value.contextElement],self.value.target.ref())
+	context = self.value.contextElement.ref()
+	target = self.value.target.ref()
+	if context and target:
+		return complexbase.InstanceRef(list(context),target)
+	return ModelNone
 autosar_r4p0.Group.EcucInstanceReferenceValue.iref=iref_EcucInstanceReferenceValue
 
 def val_EcucInstanceReferenceValue(self):
