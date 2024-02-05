@@ -962,7 +962,7 @@ class EcucAggregation(Aggregation):
 		if mult>self.upperMultiplicity():
 			if self.upperMultiplicity() > 1:
 				assert False, 'multiplicity to high'
-			elif :
+			else:
 				assert False, 'Value specified multiple times: ' + str(self.select.foreach(lambda e:e.file_line())) 
 		if self._definition._validationCondGrouped:
 			self._definition._validationCondGrouped(self)
