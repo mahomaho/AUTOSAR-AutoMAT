@@ -120,8 +120,11 @@ def __getattr__EcucContainerValue(self,name):
 			try:
 				return next((child for child in self.parameterValue if child.definition.ref() is pdef and child.value))
 			except:
-				if pdef.defaultValue:
-					return complexbase.DefaultValueType(self,pdef)
+				try:
+					if pdef.defaultValue:
+						return complexbase.DefaultValueType(self,pdef)
+				except:
+					pass
 				return ModelNone
 		else:
 			return next((child for child in self.referenceValue if child.definition.ref() is pdef and child.value), ModelNone)
