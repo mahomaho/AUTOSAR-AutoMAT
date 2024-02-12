@@ -44,7 +44,7 @@ args = parser.parse_args()
 
 os.environ['AUTOSAR_RELEASE']=args.autosar_release[:-4]
 # make sure that the loader path is included in the system path to make it possible to load AutoMAT
-sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from AutoMAT import *
 
 if args.debug:
@@ -79,7 +79,7 @@ sys.path.append('')
 # add the extra paths
 for path in args.extra_paths:
 	assert os.path.isdir(path), f'The specified path {path} is not a valid path'
-	sys.path.append(path)
+	sys.path.append(os.path.abspath(path))
 	
 import traceback
 numerrs=0
