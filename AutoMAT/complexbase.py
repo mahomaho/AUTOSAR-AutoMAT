@@ -948,7 +948,13 @@ class EcucAggregation(Aggregation):
 	def __getattr__(self,val):
 		raise AttributeError()
 	def __bool__(self):
-		return self._definition in getattr(self._instance,self._element._name).definition.ref()
+		if self.isProperty():
+			for child in getattr(self._instance,self._element._name):
+				if child.definition.ref() == self._definition and child.value:
+					return True
+			return False
+		else:
+			return self._definition in getattr(self._instance,self._element._name).definition.ref()
 	def validate(self):
 		assert self._definition!=None,'missing or not loaded module definition'
 		if self.isProperty():
