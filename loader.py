@@ -58,7 +58,7 @@ from AutoMAT import _vprint as vprint
 
 nonexisting = [arxml for arxml in args.arxml if not os.path.isfile(arxml)]
 for arxml in nonexisting:
-	print(f'Warning: Specified file {arxml} does not exist\n')
+	vprint(f'Specified file {arxml} does not exist\n')
 	args.arxml.remove(arxml)
 
 for dir in args.dirs:
@@ -66,7 +66,7 @@ for dir in args.dirs:
 		files = (os.path.join(dir, name) for name in os.listdir(dir) if name.endswith(".arxml"))
 		args.arxml.extend(files)
 	except FileNotFoundError:
-		print(f'Warning: Specified path {dir} does not exist\n')
+		vprint(f'Specified path {dir} does not exist\n')
 for dir in args.basedirs:
 	files = (os.path.join(root, name) for root, dirs, files in os.walk(dir) for name in files if name.endswith(".arxml"))
 	args.arxml.extend(files)

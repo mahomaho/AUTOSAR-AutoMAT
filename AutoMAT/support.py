@@ -502,7 +502,7 @@ def aggregation_validator(definition):
 	else:
 		def inner(func):
 			if definition._validationCondGrouped:
-				assert definition._validationCondGrouped == func
+				assert definition._validationCondGrouped.__code__.co_code == func.__code__.co_code, f'replacing the aggregation_validator {definition._validationCondGrouped} with {func}'
 			definition._validationCondGrouped=func
 			return func
 		return inner

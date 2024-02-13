@@ -17,6 +17,7 @@
 from .support import *
 import lxml.etree as _ET
 import os as _os
+import sys as _sys
 
 # this list is the list of all objects to be imported when importing * of AutoMAT
 __all__ = ['autosar','autosar_r4p0','LoadFile','default','ModelNone','validator','aggregation_validator']
@@ -67,9 +68,9 @@ def LoadFile(file):
 	try:
 		_schema.assertValid(tree)
 	except _ET.DocumentInvalid:
-		print(f"Error in  file {_schema.error_log[0].filename}:")
+		print(f"Error in file {_schema.error_log[0].filename}:", file=_sys.stderr)
 		for error in _schema.error_log:
-			print(f"\tline {error.line}: Error {error.type},{error.type_name}: {error.message}")
+			print(f"\tline {error.line}: Error {error.type},{error.type_name}: {error.message}", file=_sys.stderr)
 	root=tree.getroot()
 	model=autosar_r4p0.AUTOSAR()
 	model._setxml(tree.getroot(),None,None)
