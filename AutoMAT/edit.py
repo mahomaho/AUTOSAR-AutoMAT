@@ -807,7 +807,7 @@ class Editor(object):
 	def save(self):
 		def savefile(file):
 			if not file._readonly and fileH.clearmodified(file) and str(file) != '':
-				with open(str(file),'wt') as f:
+				with open(str(file),'wt',encoding='utf-8') as f:
 					f.write('<?xml version="1.0" encoding="UTF-8"?>\n')
 					model=autosar_r4p0.AUTOSAR()
 					model._setxml(file._root.getroot(),None,None,sort=True)
