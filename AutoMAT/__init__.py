@@ -23,7 +23,7 @@ import sys as _sys
 __all__ = ['autosar','autosar_r4p0','LoadFile','default','ModelNone','validator','aggregation_validator']
 # set import path to import correct version schema version
 if not 'AUTOSAR_RELEASE' in _os.environ:
-	_autosar_release = 'AUTOSAR_00049'
+	_autosar_release = 'AUTOSAR_00052'
 else:
 	_autosar_release=_os.environ['AUTOSAR_RELEASE']
 __path__.append(_os.path.join(_os.path.dirname(__file__), _autosar_release))

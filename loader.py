@@ -38,7 +38,7 @@ parser.add_argument('-a', '--arxml', nargs='*', help='individual arxml files to 
 parser.add_argument('-l', '--dirs', nargs='*', help='dirs to search for arxmls to load', default=[])
 parser.add_argument('-L', '--basedirs', nargs='*', help='dirs to search for arxmls recursively for files to load', default=[])
 
-parser.add_argument('-R', '--autosar_release', choices=['AUTOSAR_4-2-2.xsd', 'AUTOSAR_00046.xsd', 'AUTOSAR_00048.xsd', 'AUTOSAR_00049.xsd'], default='AUTOSAR_00049.xsd', help='AUTOSAR release schema version')
+parser.add_argument('-R', '--autosar_release', choices=['AUTOSAR_4-2-2.xsd', 'AUTOSAR_00046.xsd', 'AUTOSAR_00048.xsd', 'AUTOSAR_00049.xsd', 'AUTOSAR_00052.xsd'], default='AUTOSAR_00052.xsd', help='AUTOSAR schema version')
 
 args = parser.parse_args()
 

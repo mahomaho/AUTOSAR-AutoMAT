@@ -25,6 +25,7 @@ import io
 schemafile='AutoMAT/AUTOSAR_00049/AUTOSAR_00049.xsd'
 schemafile='AutoMAT/AUTOSAR_00046/AUTOSAR_00046.xsd'
 schemafile='AutoMAT/AUTOSAR_4-2-2/AUTOSAR_4-2-2.xsd'
+schemafile='AutoMAT/AUTOSAR_00052/AUTOSAR_00052.xsd'
 
 tree = ET.parse(schemafile)
 
@@ -434,7 +435,7 @@ class ComplexType:
 			self.annotation=Annotation(complex)
 			if 'complex type for class' in complex.getprevious().text:
 				# workaround for some classes with strange name
-				self.annotation.name=re.split('::', complex.getprevious().text)[1].strip()
+				self.annotation.name=re.split('::', complex.getprevious().text)[-1].strip()
 		except:
 			pass
 		if 'name' in complex.attrib:
@@ -650,7 +651,7 @@ class Group:
 		self.annotation=Annotation(group)
 		if 'element group for class' in group.getprevious().text:
 			# workaround for some classes with strange name
-			self.annotation.name=re.split('::', group.getprevious().text)[1].strip()
+			self.annotation.name=re.split('::', group.getprevious().text)[-1].strip()
 		self.xmlname=group.attrib['name']
 		self.types['AR:'+self.xmlname]=self
 		self.classtogroup[self.annotation.name]=self
