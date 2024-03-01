@@ -75,6 +75,7 @@ class Annotation:
 		self.minOccurs=0
 		self.sequenceOffset=0
 		self.Splitkey=[]
+		self.isOrdered = False
 		#self.doc
 		for appinfo in annotation.iterfind('{http://www.w3.org/2001/XMLSchema}appinfo'):
 			if appinfo.attrib['source']=="tags":
@@ -98,6 +99,8 @@ class Annotation:
 						self.elementname=elementname
 					elif param=='atp.Splitkey':
 						self.Splitkey=val.split(', ')
+					elif param=='pureMM.isOrdered':
+						self.isOrdered=val.strip('" ').lower()=='true'
 					elif param=='pureMM.maxOccurs':
 						try:
 							self.maxOccurs=int(val.strip('" '))
@@ -140,6 +143,7 @@ class Element:
 				minOccurs=0
 				stereotypes=[]
 				Splitkey=()
+				isOrdered=False
 				doc='"""Undocumented element"""'
 				sequenceOffset=0
 			self.annotation=dummyannotation()
@@ -277,24 +281,24 @@ class Element:
 	Group.{typen}.{name}=complexbase.Element(Group.{typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},"{self.xmlname}",{self.gettype().annotation.name},"_{name}_child",{self.annotation.doc})'''
 			else:
 				printer << f'''
-	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":'+element.gettype().annotation.name for element in self.gettype().getelements())}}},"_{name}_child",{self.annotation.doc})'''
+	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},False,{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":'+element.gettype().annotation.name for element in self.gettype().getelements())}}},"_{name}_child",{self.annotation.doc})'''
 		elif etype.simple or hasattr(self,'type') and etype.getelements()[0].gettype().simple:
 			if etype.simple:
 				printer << f'''
-	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',True,{self.annotation.minOccurs},False,(),{self.annotation.maxOccurs},"{self.xmlname}",{self.gettype().annotation.name},"_{name}_children",{self.annotation.doc})'''
+	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',True,{self.annotation.minOccurs},False,(),{self.annotation.isOrdered},{self.annotation.maxOccurs},"{self.xmlname}",{self.gettype().annotation.name},"_{name}_children",{self.annotation.doc})'''
 			elif hasattr(self,'type'):
 				printer << f'''
-	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',True,{self.annotation.minOccurs},False,(),{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
+	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',True,{self.annotation.minOccurs},False,(),{self.annotation.isOrdered},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
 			else:
 				printer << f'''
-	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',True,{self.annotation.minOccurs},False,(),{self.annotation.maxOccurs},"{self.xmlname}",{self.gettype().annotation.name},"_{name}_children",{self.annotation.doc})'''
+	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',True,{self.annotation.minOccurs},False,(),{self.annotation.isOrdered},{self.annotation.maxOccurs},"{self.xmlname}",{self.gettype().annotation.name},"_{name}_children",{self.annotation.doc})'''
 		else:
 			if hasattr(self,'type'):
 				printer << f'''
-	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
+	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.isOrdered},{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":'+element.gettype().annotation.name for element in etype.getelements())}}},"_{name}_children",{self.annotation.doc})'''
 			else:
 				printer << f'''
-	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.maxOccurs},"{self.xmlname}",{etype.annotation.name},"_{name}_children",{self.annotation.doc})'''
+	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.isOrdered},{self.annotation.maxOccurs},"{self.xmlname}",{etype.annotation.name},"_{name}_children",{self.annotation.doc})'''
 		self.childref=f'"{self.xmlname}":Group.{typen}.{name}'
 		Group.classtogroup[typen].aggregationslist.append((name,self))
 # 		if 'isOfType' in self.annotation.stereotypes:

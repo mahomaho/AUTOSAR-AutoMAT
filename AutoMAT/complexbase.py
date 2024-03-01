@@ -676,9 +676,7 @@ class Aggregation(ModelList):
 	def sortable(self):
 		if self.upperMultiplicity()==1:
 			return False
-		if self._element._splitable:
-			return False
-		return True
+		return not self._element._isOrdered
 	def isProperty(self):
 		return self._element._property
 	def desttype(self):
@@ -1174,14 +1172,15 @@ class Element(object):
 		raise AttributeError() # to make it a data descriptor
 
 class Elements(object):
-	__slots__=('_owner','_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_numInstancesMax','_xmlname','_desttype','_childname','__doc__')
-	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,numInstancesMax,xmlname,childtypes,childname,doc):
+	__slots__=('_owner','_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_isOrdered','_numInstancesMax','_xmlname','_desttype','_childname','__doc__')
+	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,isOrdered,numInstancesMax,xmlname,childtypes,childname,doc):
 		self._parenttype=parenttype
 		self._name=name
 		self._property=property
 		self._numInstancesMin=numInstancesMin
 		self._splitable=splitable
 		self._splitkey=splitkey
+		self._isOrdered=isOrdered
 		self._numInstancesMax=numInstancesMax
 		self._xmlname=xmlname
 		self._desttype=childtypes
