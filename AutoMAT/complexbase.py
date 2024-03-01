@@ -676,7 +676,7 @@ class Aggregation(ModelList):
 	def sortable(self):
 		if self.upperMultiplicity()==1:
 			return False
-		return not self._element._isOrdered
+		return self._element._isOrdered
 	def isProperty(self):
 		return self._element._property
 	def desttype(self):
