@@ -1242,6 +1242,8 @@ class Elements(object):
 			yield type(cont).__name__
 		return ','.join(generator(cont,self._splitkey))
 	def _sortkey(self,cont):
+		if self._isOrdered:
+			return ''
 		# sort containers based alphabetically on split key
 		key=self._key(cont)
 		return key.lower()+key
