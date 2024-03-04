@@ -121,9 +121,9 @@ class Annotation:
 			elif appinfo.attrib['source']=="stereotypes":
 				self.stereotypes=appinfo.text.split(',')
 		for idx,key in enumerate(self.Splitkey):
-			if '.' in key:
-				if key.startswith(self.elementname+'.'):
-					self.Splitkey[idx]=key[len(self.elementname)+1:]
+			if key.startswith(self.elementname+'.'):
+				key=key[len(self.elementname)+1:]
+			self.Splitkey[idx]=key
 		self.Splitkey=tuple(self.Splitkey)
 
 unnamedcounter=0
@@ -272,6 +272,41 @@ class Element:
 			element.gettype().typeUsed=True
 		#if typen=='ClientServerOperation' and name=='possibleError':
 		#	a=4
+		if name in self.annotation.Splitkey:
+			idx=self.annotation.Splitkey.index(name)
+			if self.gettype().simple:
+				newkey = list(self.annotation.Splitkey)
+				newkey[idx]=''
+			else:
+				newkey = list(self.annotation.Splitkey[:idx])
+				def getsimple(elements):
+					ret = list()
+					for element in elements:
+						print(element.annotation.name)
+						if element.gettype().simple:# and element.annotation.maxOccurs==1:
+							try:
+								subtypen,subname=element.annotation.name.split('.')
+							except:
+								subname=element.annotation.name
+							ret.append(subname)
+					return ret
+				if hasattr(self.gettype(), 'annotation'):
+					newkey.extend(getsimple(self.gettype().getelements()))
+				else:
+					elements = self.gettype().getelements()
+					a = getsimple(elements[0].gettype().getelements())
+					for element in elements[1:]:
+						b= getsimple(element.gettype().getelements())
+						pos=0
+						for B in b:
+							if B in a:
+								pos = a.index(B)
+							else:
+								a.insert(pos, B)
+								pos+=1
+					newkey.extend(a)
+				newkey.extend(self.annotation.Splitkey[idx+1:])
+			self.annotation.Splitkey = tuple(newkey)
 		if self.annotation.maxOccurs==1:
 			if etype.simple:
 				printer << f'''
