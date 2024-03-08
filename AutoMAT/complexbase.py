@@ -510,6 +510,8 @@ class MixedBase(ComplexTypeBase):
 		return
 
 class InstanceRefBase(ComplexTypeBase):
+	def val(self):
+		return str(self.iref())
 	def iref(self):
 		children=self.children()
 		context = {}
@@ -1238,7 +1240,10 @@ class Elements(object):
 						yield ''
 						break
 				else:
-					yield str(ret.val())
+					try:
+						yield str(ret.val())
+					except Exception as e:
+						raise
 			yield type(cont).__name__
 		return ','.join(generator(cont,self._splitkey))
 	def _sortkey(self,cont):
