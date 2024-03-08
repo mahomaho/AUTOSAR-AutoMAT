@@ -1284,13 +1284,13 @@ class Elements(object):
 		if self._isOrdered:
 			print(f'Error: Trying to merge ordered collection {to.__repr__()}.{self._name} which is not allowed according to constr_2547, content from {otherval[0]._xml[0].base} will be ignored')
 			return
-		"""from . import autosar_r4p0
+		from . import autosar_r4p0
 		if not isinstance(toval[0], autosar_r4p0.Group.Identifiable):
 			# should split key be used for the merge here?
 			for v in otherval:
 				v._setup()
 			to.__dict__[self._childname].extend(otherval)
-			return"""
+			return
 		merge={}
 		for t in toval:
 			key=self._key(t)
