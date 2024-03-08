@@ -282,8 +282,7 @@ class Element:
 				def getsimple(elements):
 					ret = list()
 					for element in elements:
-						print(element.annotation.name)
-						if element.gettype().simple:# and element.annotation.maxOccurs==1:
+						if 'atpSplitable' not in element.annotation.stereotypes and element.gettype().simple:# and element.annotation.maxOccurs==1:
 							try:
 								subtypen,subname=element.annotation.name.split('.')
 							except:
