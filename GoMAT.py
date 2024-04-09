@@ -83,7 +83,7 @@ class Model(QAbstractItemModel):
 		return self.createIndex(automat._modelrow, 0, automat)
 	@staticmethod
 	def automat2model(automat):
-		if hasattr(automat, '_modelchildren'):
+		if '_modelchildren' in automat.__dict__:
 			# this automat is the model
 			return automat
 		parent = Model.automat2model(automat.parent())
@@ -196,6 +196,10 @@ class Model(QAbstractItemModel):
 		if role==Qt.ForegroundRole:
 			if not automat:
 				return app.palette().color(QPalette.Disabled, QPalette.Text)
+			if mainWindow.fileselector.currentText():
+				files = automat.file() if hasattr(automat, 'file') else automat.parent().file()
+				if mainWindow.fileselector.currentText() not in files:
+					return app.palette().color(QPalette.Disabled, QPalette.Text)
 			return None
 		if role==Qt.OkToHideRole:
 			return not automat and not self.status(automat)
@@ -592,7 +596,7 @@ class ProxyModel(QAbstractProxyModel):
 		return self.createIndex(automat._proxyrow, 0, automat)
 	@staticmethod
 	def automat2model(automat):
-		if hasattr(automat, '_proxychildren'):
+		if '_proxychildren' in automat.__dict__:
 			# this automat is the model
 			return automat
 		if isinstance(automat, complexbase.EcucAggregation):
@@ -614,11 +618,11 @@ class ProxyModel(QAbstractProxyModel):
 				child._proxyparent=automat
 			return automat
 		elif isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
-			if hasattr(automat, '_proxy'):
+			if '_proxy' in automat.__dict__:
 				return automat._proxy
 			if not automat.definition.ref():
 				return None
-			if hasattr(automat, '_proxyparent'):
+			if '_proxyparent' in automat.__dict__:
 				# parent already configured
 				Model.automat2model(automat)
 			else:
@@ -714,9 +718,9 @@ class ProxyModel(QAbstractProxyModel):
 		automat = parent.internalPointer()
 		if not isinstance(automat, complexbase.ContainerBase) and isinstance(automat.parent(), (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)):
 			parent = automat.parent()
-			if hasattr(parent, '_proxyparent'):
+			if '_proxyparent' in parent.__dict__:
 				pass
-			elif hasattr(parent, '_proxy'):
+			elif '_proxy' in parent.__dict__:
 				parent = parent._proxy
 			else:
 				return
@@ -729,7 +733,7 @@ class ProxyModel(QAbstractProxyModel):
 				except:
 					# ignore new subcontainers to configuration that is not configuration
 					continue
-				if not hasattr(binding, '_proxychildren'):
+				if '_proxychildren' not in binding.__dict__:
 					continue
 				parentidx = self.createIndex(binding._proxyrow, 0, binding)
 				if binding.upperMultiplicity() > 1:
@@ -756,7 +760,7 @@ class ProxyModel(QAbstractProxyModel):
 					self.dataChanged.emit(parentidx, parentidx.siblingAtColumn(3), Qt.EditRole)					
 				self.dataChanged.emit(parentidx.parent(), parentidx.parent().siblingAtColumn(3), Qt.EditRole)
 			return
-		if hasattr(automat, '_proxychildren'):
+		if '_proxychildren' in automat.__dict__:
 			parentidx = self.createIndex(automat._proxyrow, 0, automat)
 			self.beginInsertRows(parentidx, first, last)
 			for idx in range(first, last + 1):
@@ -770,7 +774,7 @@ class ProxyModel(QAbstractProxyModel):
 	def _rowsRemoved(self, parent, first, last):
 		automat=parent.internalPointer()
 		if isinstance(automat, complexbase.ContainerBase) or not isinstance(automat.parent(), (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)):
-			if hasattr(automat, '_proxychildren'):
+			if '_proxychildren' in automat.__dict__:
 				self.beginRemoveRows(self.createIndex(automat._proxyrow, 0, automat), first, last)
 				del automat._proxychildren[first:last+1]
 				for idx, child in enumerate(automat._proxychildren[first:], first):
@@ -779,12 +783,12 @@ class ProxyModel(QAbstractProxyModel):
 				self._dataChanged(parent, parent.siblingAtColumn(3), Qt.EditRole)
 			return
 		automat = automat.parent()
-		if hasattr(automat, '_proxy'):
+		if '_proxy' in automat.__dict__:
 			automat = automat._proxy
-		if not hasattr(automat, '_proxychildren'):
+		if '_proxychildren' not in automat.__dict__:
 			return
 		for child in automat._proxychildren:
-			if hasattr(child, '_proxychildren'):
+			if '_proxychildren' in child.__dict__:
 				l = len(child)
 				if l < len(child._proxychildren):
 					index = self.createIndex(child._proxyrow, 0, child)
@@ -809,10 +813,10 @@ class ProxyModel(QAbstractProxyModel):
 					self.dataChanged.emit(index, index.siblingAtColumn(3), Qt.EditRole)
 	@staticmethod
 	def _clearProxy(parent):
-		if hasattr(parent, '_proxyparent'):
+		if '_proxyparent' in parent.__dict__:
 			del parent._proxyparent
 			del parent._proxyrow
-			if hasattr(parent, '_proxychildren'):
+			if '_proxychildren' in parent.__dict__:
 				for child in parent._proxychildren:
 					if isinstance(child, complexbase.EcucAggregation) and child and child.upperMultiplicity() == 1:
 						try:
@@ -829,7 +833,7 @@ class ProxyModel(QAbstractProxyModel):
 		if isinstance(parent, (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)) and isinstance(automat, complexbase.Aggregation):
 			if automat.name() == 'definition':
 				# check if wrong
-				if hasattr(parent, '_proxy'):
+				if '_proxy' in parent.__dict__:
 					if parent._proxy[0] == parent:
 						# nothing has changed return
 						return
@@ -840,7 +844,7 @@ class ProxyModel(QAbstractProxyModel):
 					proxy._proxychildren.clear()
 					self.endRemoveRows()
 					# self._dataChanged.emit(parentidx, parentidx.siblingAtColumn(3), roles)
-				elif hasattr(parent, '_proxyparent'):
+				elif '_proxyparent' in parent.__dict__:
 					parentidx = self.createIndex(parent._proxyparent._proxyrow, 0, parent._proxyparent)
 					row = parent._proxyparent._proxychildren.index(parent)
 					self.beginRemoveRows(parentidx, row, row)
@@ -862,7 +866,7 @@ class ProxyModel(QAbstractProxyModel):
 				if binding is None:
 					# definition is invalid, return
 					return
-				if not hasattr(binding, '_proxychildren'):
+				if '_proxychildren' not in binding.__dict__:
 					return
 				parentidx = self.createIndex(binding._proxyrow, 0, binding)
 				# parent = ProxyModel.automat2model(parent.parent())
@@ -882,7 +886,7 @@ class ProxyModel(QAbstractProxyModel):
 				return
 			elif automat.name() == 'index':
 				# rows might have been moved
-				if not hasattr(parent,'_proxyparent'):
+				if '_proxyparent' not in parent.__dict__:
 					# model not loaded, ignore change
 					return
 				parentidx=self.automat2index(parent._proxyparent)
@@ -895,9 +899,9 @@ class ProxyModel(QAbstractProxyModel):
 							parent._proxyparent._proxychildren[i]._proxyrow = i
 						self.endMoveRows()
 				return
-			elif hasattr(parent, '_proxychildren'):
+			elif '_proxychildren' in parent.__dict__:
 				parentmodel = parent
-			elif hasattr(parent, '_proxy'):
+			elif '_proxy' in parent.__dict__:
 				parentmodel = parent._proxy
 			else:
 				return
@@ -1075,6 +1079,12 @@ class ProxyModel(QAbstractProxyModel):
 						if index.column() == 1:
 							return '<DEFAULT> ' + str(defaultval.val())
 					elif role == Qt.ForegroundRole:
+						selectedfile = mainWindow.fileselector.currentText()
+						if selectedfile:
+							for child in automat:
+								if selectedfile in child.file():
+									return None
+							return app.palette().color(QPalette.Disabled, QPalette.Text)
 						return None
 					elif role == Qt.OkToHideRole:
 						return False
@@ -1096,6 +1106,12 @@ class ProxyModel(QAbstractProxyModel):
 						return str(files if len(files) > 1 else files[0])
 				elif role == Qt.ForegroundRole:
 					if not automat:
+						return app.palette().color(QPalette.Disabled, QPalette.Text)
+					selectedfile = mainWindow.fileselector.currentText()
+					if selectedfile:
+						for child in automat:
+							if selectedfile in child.file():
+								return None
 						return app.palette().color(QPalette.Disabled, QPalette.Text)
 					return None
 				elif role==Qt.OkToHideRole:
@@ -1147,6 +1163,11 @@ class ProxyModel(QAbstractProxyModel):
 				if index.column()==3:
 					files = automat.file_line()
 					return str(files if len(files) > 1 else files[0])
+			elif role == Qt.ForegroundRole:
+				selectedfile = mainWindow.fileselector.currentText()
+				if selectedfile:
+					if selectedfile not in automat.file():
+						return app.palette().color(QPalette.Disabled, QPalette.Text)
 			return None
 		return super().data(index, role)
 
@@ -1580,7 +1601,74 @@ class DockWidget(QDockWidget):
 		
 
 class MainWindow(QMainWindow):
+	def create_new_file(self):
+		file_dialog = QFileDialog()
+		selected_file = file_dialog.getSaveFileName(None, None, None, '*.arxml')
+		if selected_file[0]:
+			self.fileselector.addItem(selected_file[0], QComboBox.InsertPolicy.InsertAlphabetically)
+			self.fileselector.setCurrentText(selected_file[0])
+
+	def create_new_bsw(self):
+		class BswDialog(QDialog):
+			def __init__(self):
+				super().__init__()
+				self.setWindowTitle('Create new BSW module')
+				# Create a QVBoxLayout instance
+				layout = QVBoxLayout()
+				
+				# Create a QLabel as the title for the combobox
+				self.locationLabel = QLabel('Choose namespace for the new BSW module')
+				layout.addWidget(self.locationLabel)
+				
+				# Create a QComboBox and add some items
+				self.location = QComboBox()
+				self.location.addItems(sorted(p.__str__() for p in autosar_r4p0.ARPackage.instances()))
+				layout.addWidget(self.location)
+				
+				# Create a QLabel as the title for the combobox
+				self.moduleLabel = QLabel('Choose a BSW module')
+				layout.addWidget(self.moduleLabel)
+				
+				# Create a QComboBox and add some items
+				self.module = QComboBox()
+				self.module.addItems(sorted(p.__str__() for p in autosar_r4p0.BswImplementation.instances()))
+				layout.addWidget(self.module)
+
+				# Create QDialogButtonBox with OK and Cancel buttons
+				self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+				
+				# Connect the signals to the slots
+				self.buttons.accepted.connect(self.accept)
+				self.buttons.rejected.connect(self.reject)
+				
+				# Add the button box to the layout
+				layout.addWidget(self.buttons)
+				
+				# Set the dialog layout
+				self.setLayout(layout)
+		# Create and show the dialog
+		dialog = BswDialog()
+		if dialog.exec():
+			module = eval('autosar' + dialog.module.currentText().replace('/', '.'))
+			location = eval('autosar' + dialog.location.currentText().replace('/', '.')).editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None)
+			parent = self.autosarmodel.automat2model(location.model())
+			if hasattr(parent, module.shortName.val()):
+				return
+			for child in parent._modelchildren:
+				if child.name() == 'element':
+					self.autosarmodel.automat2model(child)
+					break
+			root = location.element.EcucModuleConfigurationValues[module.shortName.val()]
+			root.definition = module.vendorSpecificModuleDef[0].ref()
+			root.moduleDescription = module
+			self.autosarmodel._addedModel(root.model())
+			module_location = root.model().__str__()
+			self.bswselector.addItem(module_location)
+			self.bswselector.setCurrentText(module_location)
+
 	def __init__(self):
+		global mainWindow
+		mainWindow = self
 		QMainWindow.__init__(self)
 		settings=QSettings()
 		settings.beginGroup('MainWindow')
@@ -1602,7 +1690,6 @@ class MainWindow(QMainWindow):
 		toolbar.setObjectName('toolbar')
 		action_save = QAction('save',toolbar)
 		action_save.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton))
-
 		action_save.triggered.connect(lambda:autosar.editor(file=mainWindow.fileselector.currentText() if mainWindow.fileselector.currentText() else None).save())
 		toolbar.addAction(action_save)
 		
@@ -1631,16 +1718,33 @@ class MainWindow(QMainWindow):
   # self.action_bswMode=action_bswMode
 		
 		self.fileselector = QComboBox(toolbar)
-		self.fileselector.addItems([''])
-		self.fileselector.addItems(autosar.file())
+		self.fileselector.addItem('')
+		self.fileselector.addItems(sorted(autosar.file()))
 		self.fileselector.setCurrentText(settings.value('selected file', '', str))
 		toolbar.addWidget(self.fileselector)
+
+		action_new_file = QAction('+',toolbar)
+		#action_new_file.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileIcon))
+		font = QFont()
+		font.setBold(True)
+		font.setPointSize(12);
+		action_new_file.setFont(font)
+		action_new_file.triggered.connect(mainWindow.create_new_file)
+		toolbar.addAction(action_new_file)
 
 		self.bswselector = QComboBox(toolbar)
 		self.bswselector.addItems(s.__str__() for s in autosar_r4p0.EcucModuleConfigurationValues.instances())
 		self.bswselector.setCurrentText(settings.value('selected bsw', self.bswselector.itemText(0), str))
 		toolbar.addWidget(self.bswselector)
 
+		action_new_bsw_module = QAction('+',toolbar)
+		#action_new_file.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileIcon))
+		font = QFont()
+		font.setBold(True)
+		font.setPointSize(12);
+		action_new_bsw_module.setFont(font)
+		action_new_bsw_module.triggered.connect(mainWindow.create_new_bsw)
+		toolbar.addAction(action_new_bsw_module)
 		# action_showAttributes = QAction("show attributes", toolbar)
 		# action_showAttributes.setCheckable(True)
 		# action_showAttributes.setChecked(settings.value('show attributes',True,bool))
@@ -1654,6 +1758,7 @@ class MainWindow(QMainWindow):
 		self.setDockOptions( QMainWindow.AllowNestedDocks | QMainWindow.AllowTabbedDocks | QMainWindow.GroupedDragging)
 		
 		model = Model(self)
+		self.autosarmodel = model
 		mainwindow = self
 
 		def addmerged():
@@ -1668,7 +1773,7 @@ class MainWindow(QMainWindow):
 						return False
 					if not mainwindow.action_properties.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 1, source_parent), Qt.DisplayRole) is not None:
 						return False
-					return not mainwindow.fileselector.currentText() or mainwindow.fileselector.currentText() in self.sourceModel().data(self.sourceModel().index(source_row, 3, source_parent), Qt.DisplayRole)
+					return True#not mainwindow.fileselector.currentText() or mainwindow.fileselector.currentText() in self.sourceModel().data(self.sourceModel().index(source_row, 3, source_parent), Qt.DisplayRole)
 
 			filterModel = MyQSortFilterProxyModel()
 			filterModel.setSourceModel(model)
@@ -1698,8 +1803,8 @@ class MainWindow(QMainWindow):
 					 	return False
 					if not mainwindow.action_properties.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 1, source_parent), Qt.DisplayRole) is not None:
 						return False
-					if mainwindow.fileselector.currentText() and mainwindow.fileselector.currentText() not in self.sourceModel().data(self.sourceModel().index(source_row, 3, source_parent), Qt.DisplayRole):
-						return False
+					#if mainwindow.fileselector.currentText() and mainwindow.fileselector.currentText() not in self.sourceModel().data(self.sourceModel().index(source_row, 3, source_parent), Qt.DisplayRole):
+					#	return False
 					return True
 
 				def mapFromSource(self, sourceIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.QModelIndex:
@@ -1758,14 +1863,24 @@ class MainWindow(QMainWindow):
 
 				def data(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex], role:int=...) -> Any:
 					if role == Qt.ForegroundRole:
-						return None
+						automat = QSortFilterProxyModel.data(self, index, role=Qt.AutoMATRole)
+						if not automat:
+							return None
 					if role==Qt.OkToHideRole:
 						return False
 					return QSortFilterProxyModel.data(self, index, role=role)
 
 				def flags(self, index:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.Qt.ItemFlags:
-					if mainwindow.fileselector.currentText() and mainwindow.fileselector.currentText() not in self.data(index.siblingAtColumn(3), Qt.DisplayRole):
-						return Qt.NoItemFlags
+					if mainwindow.fileselector.currentText():
+						automat = QSortFilterProxyModel.data(self, index, role=Qt.AutoMATRole)
+						if hasattr(automat, 'file'):
+							files = automat.file()
+						else:
+							files = set()
+							for child in automat:
+								files.update(child.file())
+						if  automat and (len(files) > 1 or mainwindow.fileselector.currentText() not in files):
+							return Qt.NoItemFlags
 					return QSortFilterProxyModel.flags(self, index)
 
 				def setRoot(self, model, index):
