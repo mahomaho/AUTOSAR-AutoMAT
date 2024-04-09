@@ -1696,18 +1696,21 @@ class MainWindow(QMainWindow):
 		self.action_showNonExisting = QAction("show non-existing", toolbar)
 		self.action_showNonExisting.setCheckable(True)
 		self.action_showNonExisting.setChecked(settings.value('show non-existing', True, bool))
+		self.action_showNonExisting.setToolTip('Check to show non-existing subcontainers')
 		#action_showNonExisting.triggered.connect(self.existing_changed)
 		toolbar.addAction(self.action_showNonExisting)
 
 		self.action_properties = QAction("show properties", toolbar)
 		self.action_properties.setCheckable(True)
 		self.action_properties.setChecked(settings.value('show properties', True, bool))
+		self.action_properties.setToolTip('Check to show the properties view')
 		toolbar.addAction(self.action_properties)
 
 		global action_updateRefs
 		action_updateRefs = QAction("update references", toolbar)
 		action_updateRefs.setCheckable(True)
 		action_updateRefs.setChecked(settings.value("update references", True, bool))
+		action_updateRefs.setToolTip('When checked, references to containers will automatically be updated if the container path is updated')
 		toolbar.addAction(action_updateRefs)
 
   # action_bswMode = QAction("BSW Mode", toolbar)
@@ -1730,6 +1733,7 @@ class MainWindow(QMainWindow):
 		font.setPointSize(12);
 		action_new_file.setFont(font)
 		action_new_file.triggered.connect(mainWindow.create_new_file)
+		action_new_file.setToolTip('Create a new file for configuration data')
 		toolbar.addAction(action_new_file)
 
 		self.bswselector = QComboBox(toolbar)
@@ -1744,6 +1748,7 @@ class MainWindow(QMainWindow):
 		font.setPointSize(12);
 		action_new_bsw_module.setFont(font)
 		action_new_bsw_module.triggered.connect(mainWindow.create_new_bsw)
+		action_new_bsw_module.setToolTip('Add a new BSW module configuration')
 		toolbar.addAction(action_new_bsw_module)
 		# action_showAttributes = QAction("show attributes", toolbar)
 		# action_showAttributes.setCheckable(True)
@@ -1784,7 +1789,7 @@ class MainWindow(QMainWindow):
 			self.addDockWidget(Qt.TopDockWidgetArea, self.mergedModelView)
 			self.action_showNonExisting.changed.connect(lambda: filterModel.invalidateFilter())
 			self.action_properties.changed.connect(lambda: filterModel.invalidateFilter() or self._mergedview.setColumnHidden(1, not self.action_properties.isChecked()))
-			self.fileselector.currentTextChanged.connect(lambda: filterModel.invalidateFilter())
+			self.fileselector.currentTextChanged.connect(lambda: filterModel.invalidate())
 			self._docked.append(self.mergedModelView)
 			self.mergedModelView.dockLocationChanged.connect(self.dockWidgetChanged)
 
@@ -1838,7 +1843,7 @@ class MainWindow(QMainWindow):
 			self.addDockWidget(Qt.TopDockWidgetArea, self.basmatModelView)
 			self.action_showNonExisting.changed.connect(lambda: basmatModel.invalidateFilter())
 			self.action_properties.changed.connect(lambda: basmatModel.invalidateFilter() or self.basmatView.setColumnHidden(1, not self.action_properties.isChecked()))
-			self.fileselector.currentTextChanged.connect(lambda: basmatModel.invalidateFilter())
+			self.fileselector.currentTextChanged.connect(lambda: basmatModel.invalidate())
 			self._docked.append(self.basmatModelView)
 			self.basmatModelView.dockLocationChanged.connect(self.dockWidgetChanged)
 
@@ -1917,7 +1922,7 @@ class MainWindow(QMainWindow):
 
 			self.bswselector.currentTextChanged.connect(lambda: self.propertyModel.setRoot(None, QModelIndex()))
 			self.action_showNonExisting.changed.connect(lambda: self.propertyModel.setRoot(None, QModelIndex()))
-			self.fileselector.currentTextChanged.connect(lambda: self.propertyModel.setRoot(None, QModelIndex()))
+			self.fileselector.currentTextChanged.connect(lambda: self.propertyModel.invalidate())
 
 		addProperty()
 		self.action_properties.changed.emit()
