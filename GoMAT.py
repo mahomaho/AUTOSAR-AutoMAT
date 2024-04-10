@@ -196,10 +196,19 @@ class Model(QAbstractItemModel):
 		if role==Qt.ForegroundRole:
 			if not automat:
 				return app.palette().color(QPalette.Disabled, QPalette.Text)
-			if mainWindow.fileselector.currentText():
-				files = automat.file() if hasattr(automat, 'file') else automat.parent().file()
-				if mainWindow.fileselector.currentText() not in files:
-					return app.palette().color(QPalette.Disabled, QPalette.Text)
+			file_name = mainWindow.fileselector.currentText()
+			if file_name:
+				if not isinstance(automat,complexbase.ContainerBase):
+					if automat.upperMultiplicity() > 1:
+						for child in automat:
+							if file_name in child.file():
+								return app.palette().color(QPalette.Highlight)
+					else:
+						if file_name in automat[0].file():
+							return app.palette().color(QPalette.Highlight)
+				else:
+					if file_name in automat.file():
+						return app.palette().color(QPalette.Highlight)
 			return None
 		if role==Qt.OkToHideRole:
 			return not automat and not self.status(automat)
@@ -1078,14 +1087,6 @@ class ProxyModel(QAbstractProxyModel):
 					elif role == Qt.DisplayRole:
 						if index.column() == 1:
 							return '<DEFAULT> ' + str(defaultval.val())
-					elif role == Qt.ForegroundRole:
-						selectedfile = mainWindow.fileselector.currentText()
-						if selectedfile:
-							for child in automat:
-								if selectedfile in child.file():
-									return None
-							return app.palette().color(QPalette.Disabled, QPalette.Text)
-						return None
 					elif role == Qt.OkToHideRole:
 						return False
 				if role == Qt.DisplayRole:
@@ -1111,8 +1112,7 @@ class ProxyModel(QAbstractProxyModel):
 					if selectedfile:
 						for child in automat:
 							if selectedfile in child.file():
-								return None
-						return app.palette().color(QPalette.Disabled, QPalette.Text)
+								return app.palette().color(QPalette.Highlight)
 					return None
 				elif role==Qt.OkToHideRole:
 					return not automat and not self.status(automat)
@@ -1166,8 +1166,8 @@ class ProxyModel(QAbstractProxyModel):
 			elif role == Qt.ForegroundRole:
 				selectedfile = mainWindow.fileselector.currentText()
 				if selectedfile:
-					if selectedfile not in automat.file():
-						return app.palette().color(QPalette.Disabled, QPalette.Text)
+					if selectedfile in automat.file():
+						return app.palette().color(QPalette.Highlight)
 			return None
 		return super().data(index, role)
 
