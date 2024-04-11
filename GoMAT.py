@@ -1603,15 +1603,25 @@ class DockWidget(QDockWidget):
 class MainWindow(QMainWindow):
 	def create_new_file(self):
 		file_dialog = QFileDialog()
+		settings=QSettings()
+		settings.beginGroup('CreateArxmlDialog')
+		defaultPath = settings.value('defaultPath','')
+		if defaultPath and os.path.isdir(defaultPath):
+			file_dialog.setDirectory(defaultPath)
 		selected_file = file_dialog.getSaveFileName(None, None, None, '*.arxml')
 		if selected_file[0]:
 			self.fileselector.addItem(selected_file[0], QComboBox.InsertPolicy.InsertAlphabetically)
 			self.fileselector.setCurrentText(selected_file[0])
+			settings.setValue('defaultPath', os.path.dirname(selected_file[0]))
+			settings.sync()
 
 	def create_new_bsw(self):
 		class BswDialog(QDialog):
 			def __init__(self):
 				super().__init__()
+				self.settings=QSettings()
+				self.settings.beginGroup('BswDialog')
+
 				self.setWindowTitle('Create new BSW module')
 				# Create a QVBoxLayout instance
 				layout = QVBoxLayout()
@@ -1622,7 +1632,11 @@ class MainWindow(QMainWindow):
 				
 				# Create a QComboBox and add some items
 				self.location = QComboBox()
-				self.location.addItems(sorted(p.__str__() for p in autosar_r4p0.ARPackage.instances()))
+				locations = sorted(p.__str__() for p in autosar_r4p0.ARPackage.instances())
+				self.location.addItems(locations)
+				savedLocation = self.settings.value('location', '')
+				if savedLocation in locations:
+					self.location.setCurrentIndex(locations.index(savedLocation))
 				layout.addWidget(self.location)
 				
 				# Create a QLabel as the title for the combobox
@@ -1665,6 +1679,8 @@ class MainWindow(QMainWindow):
 			module_location = root.model().__str__()
 			self.bswselector.addItem(module_location)
 			self.bswselector.setCurrentText(module_location)
+			dialog.settings.setValue('location', dialog.location.currentText())
+			dialog.settings.sync()
 
 	def __init__(self):
 		global mainWindow
@@ -1721,6 +1737,9 @@ class MainWindow(QMainWindow):
   # self.action_bswMode=action_bswMode
 		
 		self.fileselector = QComboBox(toolbar)
+		palette = self.fileselector.palette()
+		palette.setColor(QPalette.Text, app.palette().color(QPalette.Highlight))
+		self.fileselector.setPalette(palette)
 		self.fileselector.addItem('')
 		self.fileselector.addItems(sorted(autosar.file()))
 		self.fileselector.setCurrentText(settings.value('selected file', '', str))
