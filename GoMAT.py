@@ -287,6 +287,11 @@ class Model(QAbstractItemModel):
 					continue
 				if child.upperMultiplicity() <= len(child):
 					continue
+				if not child._element._splitable:
+					selectedFile = mainWindow.fileselector.currentText()
+					if selectedFile:
+						if selectedFile not in automat.file() and automat.binding()._element._splitable:
+							continue
 				desttype = child.desttype()
 				if isinstance(desttype,list):
 					if len(desttype)==1:
@@ -534,8 +539,25 @@ class Model(QAbstractItemModel):
 			return not automat.isProperty() or automat.upperMultiplicity() > 1
 			# return not automat.isProperty()
 	def _delete(self,path):
-		model=eval('autosar'+'.'.join(path.split('/')))
+		if path != '/':
+			model=eval('autosar'+'.'.join(path.split('/')))
+		else:
+			model=autosar
+		selected_file = mainWindow.fileselector.currentText()
 		if isinstance(model,complexbase.ContainerBase):
+			if selected_file:
+				files = model.file()
+				if selected_file not in files:
+					# model not in file, return
+					return
+				if len(files) > 1:
+					for child in model.children():
+						if '_modelchildren' in child.__dict__ and selected_file in child.file():
+							self._delete(str(child))
+					model.editor(selected_file).delete()
+					index=self.automat2index(model).parent()
+					self.dataChanged.emit(index, index.siblingAtColumn(3))
+					return
 			if model.binding().upperMultiplicity() > 1:
 				index=self.automat2index(model).parent()
 				row=model._modelrow
@@ -838,6 +860,8 @@ class ProxyModel(QAbstractProxyModel):
 	def _dataChanged(self, topLeft, bottomRight, roles):
 		assert topLeft.row() == bottomRight.row()
 		automat=topLeft.internalPointer()
+		if automat is None:
+			return
 		parent=automat.parent()
 		if isinstance(parent, (autosar_r4p0.Group.EcucIndexableValue, autosar_r4p0.Group.EcucModuleConfigurationValues)) and isinstance(automat, complexbase.Aggregation):
 			if automat.name() == 'definition':
@@ -1545,7 +1569,20 @@ class ModelView(QTreeView):
 							else:
 								connections.append(addmenu.addAction(menuitem).triggered.connect(lambda *, menuitem=menuitem:self.model().setData(idx, menuitem, Qt.CreateChildRole)))
 			if selectedrows:
-				menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
+				selected_file = mainWindow.fileselector.currentText()
+				if selected_file:
+					for row in selectedrows:
+						automat = self.model().data(idx, Qt.AutoMATRole)
+						if isinstance(automat, complexbase.ContainerBase):
+							if selected_file not in automat.file():
+								break
+						else:
+							if selected_file not in automat.parent().file():
+								break
+					else:
+						menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
+				else:
+					menu.addAction('delete').triggered.connect(lambda: self._delete(selectedrows))
 			menu.exec_(event.globalPos())
 			for con in connections:
 				QObject.disconnect(con)
