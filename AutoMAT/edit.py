@@ -535,11 +535,11 @@ def _createchild_EcucList(self,selectedFile,val=None):
 		ret=ret._instance
 	elif isinstance(self._definition,Group.EcucAbstractReferenceDef): #EcucReferenceDef
 		assert selectedFile or len(self._instance._xml) == 1, f'Cannot create child of type {self._definition} to splitted parent {self._instance} without specifying target file'
-		assert len(self)<default(math.inf)._def.upperMultiplicity.val(),'upperMultiplicity already reached'
+		assert len(self)<default(math.inf,_def).upperMultiplicity.val(),'upperMultiplicity already reached'
 		ret=self._instance._createchild(_def.shortName.val(),selectedFile,val)
 	else:
 		assert selectedFile or len(self._instance._xml) == 1, f'Cannot create child of type {self._definition} to splitted parent {self._instance} without specifying target file'
-		assert len(self)<default(math.inf)._def.upperMultiplicity.val(),'upperMultiplicity already reached'
+		assert len(self)<default(math.inf,_def).upperMultiplicity.val(),'upperMultiplicity already reached'
 		ret=self._instance._createchild(_def.shortName.val(),selectedFile,val)
 	if _def.requiresIndex.val():
 		ret.editor(file=selectedFile).index = len(oldobjs)

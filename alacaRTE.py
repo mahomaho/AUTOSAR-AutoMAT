@@ -112,10 +112,10 @@ class _Rte_type_h():
 						res += f'[{dim.arraySize.val()}]'
 					res += ';'
 				elif impltype.category.val() == 'DATA_REFERENCE':
-					tqlA=default('').props.swPointerTargetProps.swDataDefProps.swImplPolicy.val().name
-					tqlB=default("").props.swImplPolicy.val().name
-					addtqlA=default("").props.swPointerTargetProps.swDataDefProps.additionalNativeTypeQualifier.val().name
-					addtqlB=default("").props.additionalNativeTypeQualifier.val().name
+					tqlA=default('',props).swPointerTargetProps.swDataDefProps.swImplPolicy.val().name
+					tqlB=default("",props).swImplPolicy.val().name
+					addtqlA=default("",props).swPointerTargetProps.swDataDefProps.additionalNativeTypeQualifier.val().name
+					addtqlB=default("",props).additionalNativeTypeQualifier.val().name
 					if props.swPointerTargetProps.targetCategory.val() in ('VALUE','BOOLEAN'):
 						typename = props.swPointerTargetProps.swDataDefProps.baseType.ref().nativeDeclaration.val()
 					elif props.swPointerTargetProps.targetCategory.val() == 'TYPE_REFERENCE':
@@ -203,7 +203,7 @@ class CSV():
 				if self._storeLocal:
 					if self._type.isAtomic():
 						return False
-				elif  default(1).min((e._type.isAtomic() for e in self._dataelementref if e._storeLocal)) > 0:
+				elif  default(1,min)((e._type.isAtomic() for e in self._dataelementref if e._storeLocal)) > 0:
 					return False
 				runnables=list(r for rlist in self._runnables.values() for r in rlist)
 				minprio=min((runnable._minprio for runnable in runnables))
@@ -1303,7 +1303,7 @@ def GenRte():
 								onTrans[modeObj.shortName.val()].extend(runnable)
 					def PrintSwitch(c, mode, runnableDict):
 						for i,m in enumerate(mode._modeGroup.type.ref().modeDeclaration):
-							runnables=runnableDict[m.shortName.val()].sort(key=lambda e: default(0xffffffff).e._taskMappings[0].RtePositionInTask.val())
+							runnables=runnableDict[m.shortName.val()].sort(key=lambda e: default(0xffffffff,e)._taskMappings[0].RtePositionInTask.val())
 							if runnables.__len__() > 0:
 								c << f'case {i}:'
 								for runnable in runnables:
@@ -1361,7 +1361,7 @@ def GenRte():
 
 	for task,events in tasks.items():
 		if not task==None:
-			events.sort(key=lambda e:default(0xFFFFFFFF).e[0].RtePositionInTask.val())
+			events.sort(key=lambda e:default(0xFFFFFFFF,e)[0].RtePositionInTask.val())
 			c << f'\nTASK({task.shortName.val()}) {{'
 			if not events[0][0].RteUsedOsEventRef.ref()==None:
 				osEvents=RteList(set(event[0].RteUsedOsEventRef.ref() for event in events))

@@ -81,7 +81,7 @@ def __getattr__EcucModuleConfigurationValues(self,name):
 			# container exists in autosar
 			return ModelNone
 		raise AttributeError(name)
-	if not pdef.upperMultiplicityInfinite.val() and default(1).pdef.upperMultiplicity.val()==1:
+	if not pdef.upperMultiplicityInfinite.val() and default(1,pdef).upperMultiplicity.val()==1:
 		return next((child for child in self.container if child.definition.ref() is pdef),ModelNone)
 	else:
 		def generator():

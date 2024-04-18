@@ -147,8 +147,8 @@ class _TYPE():
 						val=int(val)
 			elif self._compu.category.val() == 'LINEAR':
 				val=float(val)
-				toF = float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[1].val()) / float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
-				toO=float(default(0).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[0].val()) / float(default(1).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
+				toF = float(default(1,self)._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[1].val()) / float(default(1,self)._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
+				toO=float(default(0,self)._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[0].val()) / float(default(1,self)._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
 				val=(val+toO)/toF
 				if not self.base_isFloat():
 					val=round(val)
@@ -248,11 +248,11 @@ class _VALUE_TYPE(_TYPE):
 			print(f'Error: trying to map datatype {self.name()} to datatype {fromT.name()}')
 			return False
 		if fromT.isLinear() and self.isLinear():
-			fromCoffs=default(None).fromT._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs
-			toCoffs=default(None).self._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs
-			if(default(0).fromCoffs.compuNumerator.v[0].val() != default(0).toCoffs.compuNumerator.v[0].val() or
-			   default(1).fromCoffs.compuNumerator.v[1].val() != default(1).toCoffs.compuNumerator.v[1].val() or
-			   default(1).fromCoffs.compuDenominator.v[0].val() != default(1).toCoffs.compuDenominator.v[0].val()):
+			fromCoffs=default(None,fromT)._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs
+			toCoffs=default(None,self)._compu.compuInternalToPhys.compuScale[0].compuRationalCoeffs
+			if(default(0,fromCoffs).compuNumerator.v[0].val() != default(0,toCoffs).compuNumerator.v[0].val() or
+			   default(1,fromCoffs).compuNumerator.v[1].val() != default(1,toCoffs).compuNumerator.v[1].val() or
+			   default(1,fromCoffs).compuDenominator.v[0].val() != default(1,toCoffs).compuDenominator.v[0].val()):
 				return True
 			else:
 				return False
@@ -267,10 +267,10 @@ class _VALUE_TYPE(_TYPE):
 		toC=toT._compu
 		res=f'({toT.impl_name()})('
 		if fromT.isLinear() and toT.isLinear():
-			fromF = float(default(1).fromC.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[1].val()) / float(default(1).fromC.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
-			toF = float(default(1).toC.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[1].val()) / float(default(1).toC.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
-			fromO=float(default(0).fromC.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[0].val()) / float(default(1).fromC.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
-			toO=float(default(0).toC.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[0].val()) / float(default(1).toC.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
+			fromF = float(default(1,fromC).compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[1].val()) / float(default(1,fromC).compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
+			toF = float(default(1,toC).compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[1].val()) / float(default(1,toC).compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
+			fromO=float(default(0,fromC).compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[0].val()) / float(default(1,fromC).fromC.compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
+			toO=float(default(0,toC).compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuNumerator.v[0].val()) / float(default(1,toC).compuInternalToPhys.compuScale[0].compuRationalCoeffs.compuDenominator.v[0].val())
 			offset = (fromO-toO)/toF
 			if fromT.base_isFloat() or toT.base_isFloat():
 				if fromF != toF:

@@ -14,147 +14,151 @@
 # You should have received a copy of the GNU General Public License
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
-import itertools
+import itertools as _itertools
+_noobj='noobj'
 
 
-class default:
-	__exception=False
-	__stat=None
-	__default=None
-	def __init__(self,default_val,env=None,**kwarg):
-		self.__default=default_val
-		if 'stat' not in kwarg:
-			if env is None:
-				import inspect
-				env=inspect.currentframe().f_back.f_locals
-			self.__stat=type('',(),env)()
-		else:
-			stat = kwarg['stat']
-			if stat==None:
-				self.__stat=default_val
-				self.__exception=True
-			else:
-				self.__stat=stat
+class _defaultVal:
+	_obj=None
+	def __init__(self,default_val):
+		self._obj=default_val
 	def __dir__(self):
-		return self.__stat.__dir__()
+		return self._obj.__dir__()
 	def __repr__(self):
-		return self.__stat.__repr__()
+		return self._obj.__repr__()
 	def __str__(self):
-		return str(self.__stat)
+		return str(self._obj)
 	def __getattr__(self,key):
-		if self.__exception:
-			return self
-		try:
-			stat=stat=getattr(self.__stat,key)
-		except Exception as e:
-			stat=None
-		return default(self.__default,stat=stat)
+		return self
 	def __call__(self,*arg,**kwarg):
-		if self.__exception:
-			return self
-		try:
-			stat=self.__stat.__call__(*arg,**kwarg)
-		except:
-			stat=None
-		return default(self.__default,stat=stat)
+		return self
 	def __getitem__(self,key):
-		if self.__exception:
-			return self
-		try:
-			stat=self.__stat[key]
-		except:
-			stat=None
-		return default(self.__default,stat=stat)	
+		return self
 	@property
 	def __class__(self):
-		return type(self.__stat)
+		return type(self._obj)
 	def __lt__(self, other):
-		return self.__stat<other
+		return self._obj<other
 	def __le__(self, other):
-		return self.__stat<=other
+		return self._obj<=other
 	def __eq__(self, other):
-		return self.__stat==other
+		return self._obj==other
 	def __ne__(self, other):
-		return self.__stat!=other
+		return self._obj!=other
 	def __gt__(self, other):
-		return self.__stat>other
+		return self._obj>other
 	def __ge__(self, other):
-		return self.__stat>=other
+		return self._obj>=other
 
 	def __hash__(self):
-		return hash(self.__stat)
+		return hash(self._obj)
 	def __add__(self, other):
-		return self.__stat+other
+		return self._obj+other
 	def __sub__(self, other):
-		return self.__stat-other
+		return self._obj-other
 	def __mul__(self, other):
-		return self.__stat*other
+		return self._obj*other
 	def __truediv__(self, other):
-		return self.__stat/other
+		return self._obj/other
 	def __floordiv__(self, other):
-		return self.__stat//other
+		return self._obj//other
 	def __mod__(self, other):
-		return self.__stat%other
+		return self._obj%other
 	def __divmod__(self, other):
-		return divmod(self.__stat,other)
+		return divmod(self._obj,other)
 	def __pow__(self, other, *modulo):
-		return pow(self.__stat,float(other),*modulo)
+		return pow(self._obj,float(other),*modulo)
 	def __lshift__(self, other):
-		return int(self.__stat)<<int(other)
+		return int(self._obj)<<int(other)
 	def __rshift__(self, other):
-		return int(self.__stat)>>int(other)
+		return int(self._obj)>>int(other)
 	def __and__(self, other):
-		return int(self.__stat)&int(other)
+		return int(self._obj)&int(other)
 	def __xor__(self, other):
-		return int(self.__stat)^int(other)
+		return int(self._obj)^int(other)
 	def __or__(self, other):
-		return int(self.__stat)|int(other)
+		return int(self._obj)|int(other)
 	def __radd__(self, other):
-		return other+self.__stat
+		return other+self._obj
 	def __rsub__(self, other):
-		return other-self.__stat
+		return other-self._obj
 	def __rmul__(self, other):
-		return other*self.__stat
+		return other*self._obj
 	def __rtruediv__(self, other):
-		return other/self.__stat
+		return other/self._obj
 	def __rfloordiv__(self, other):
-		return other//self.__stat
+		return other//self._obj
 	def __rmod__(self, other):
-		return other%self.__stat
+		return other%self._obj
 	def __rdivmod__(self, other):
-		return divmod(other,self.__stat)
+		return divmod(other,self._obj)
 	def __rpow__(self, other, *modulo):
 		return pow(other,float(other),*modulo)
 	def __rlshift__(self, other):
-		return int(other)<<int(self.__stat)
+		return int(other)<<int(self._obj)
 	def __rrshift__(self, other):
-		return int(other)>>int(self.__stat)
+		return int(other)>>int(self._obj)
 	def __rand__(self, other):
-		return int(other)&int(self.__stat)
+		return int(other)&int(self._obj)
 	def __rxor__(self, other):
-		return int(other)^int(self.__stat)
+		return int(other)^int(self._obj)
 	def __ror__(self, other):
-		return int(other)|int(self.__stat)
+		return int(other)|int(self._obj)
 	def __neg__(self):
-		return -self.__stat
+		return -self._obj
 	def __abs__(self):
-		return abs(self.__stat)
+		return abs(self._obj)
 	def __invert__(self):
-		return 1/self.__stat
+		return 1/self._obj
 	def __complex__(self):
-		return complex(self.__stat)
+		return complex(self._obj)
 	def __int__(self):
-		return int(self.__stat)
+		return int(self._obj)
 	def __float__(self):
-		return float(self.__stat)
+		return float(self._obj)
 	def __round__(self, *ndigits):
-		return round(self.__stat,*ndigits)
+		return round(self._obj,*ndigits)
 	def __trunc__(self):
-		return trunc(self.__stat)
+		return trunc(self._obj)
 	def __floor__(self):
-		return floor(self.__stat)
+		return floor(self._obj)
 	def __ceil__(self):
-		return ceil(self.__stat)
+		return ceil(self._obj)
+
+class default(_defaultVal):
+	__default=None
+	def __init__(self,default_val,obj=_noobj):
+		self.__default=default_val
+		if obj is _noobj:
+			# to be removed, this is here for backwards compatibility
+			import inspect
+			self._obj=type('',(),inspect.currentframe().f_back.f_locals)()
+		else:
+			self._obj=obj
+	def __getattr__(self,key):
+		try:
+			attr=getattr(self._obj,key)
+			if attr!=None:
+				return default(self.__default,attr)
+		except:
+			pass
+		return _defaultVal(self.__default)
+	def __call__(self,*arg,**kwarg):
+		try:
+			ret=self._obj(*arg,**kwarg)
+			if ret!=None:
+				return default(self.__default,ret)
+		except:
+			pass
+		return _defaultVal(self.__default)
+	def __getitem__(self,key):
+		try:
+			item=self._obj[key]
+			if item!=None:
+				return default(self.__default,item)
+		except:
+			pass
+		return _defaultVal(self.__default)
 
 class Select:
 	def __init__(self,containerlist):
@@ -224,7 +228,7 @@ class CallableList:
 				if key < 0:
 					return CallableNone
 				return l[key]
-			return next(itertools.islice(self.__iter__(), key, None), CallableNone)
+			return next(_itertools.islice(self.__iter__(), key, None), CallableNone)
 		elif isinstance(key,slice):
 			def generator():
 				for i in list(self)[key]:
@@ -328,7 +332,7 @@ class ModelList:
 				if key < 0:
 					return CallableNone
 				return l[key]
-			return next(itertools.islice(self.__iter__(), key, None), CallableNone)
+			return next(_itertools.islice(self.__iter__(), key, None), CallableNone)
 		elif isinstance(key,slice):
 			def generator():
 				for i in list(self)[key]:

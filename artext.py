@@ -745,9 +745,9 @@ class Value():
 				if idx is not None:
 					val=val[idx]
 				swDataDefProps=_type.swDataDefProps
-				if default(ModelNone).swDataDefProps.compuMethod.ref().unit!=ModelNone:
+				if default(ModelNone,swDataDefProps).compuMethod.ref().unit!=ModelNone:
 					val.swValueCont.unit=swDataDefProps.compuMethod.model().ref().unit.ref()
-				elif default(ModelNone).swDataDefProps.unit!=ModelNone:
+				elif default(ModelNone,swDataDefProps).unit!=ModelNone:
 					val.swValueCont.unit=swDataDefProps.unit.model().ref()
 				if nextkey[0]==':':
 					val.swValueCont.swValuesPhys=[nextkey[1:],]
@@ -1405,7 +1405,7 @@ class Type():
 				self.extend.set_ref(self.implpath.swDataDefProps,'baseType',referencebases)
 		if self.constraint is not None:
 			self.constraint.set_ref(self.path.swDataDefProps,'dataConstr',referencebases)
-		compu=default(ModelNone).self.path.swDataDefProps.compuMethod.model().ref()
+		compu=default(ModelNone,self).path.swDataDefProps.compuMethod.model().ref()
 		if self.unit is not None:
 			if not compu==ModelNone and compu.unit==ModelNone:
 				self.unit.set_ref(compu.editor(),'unit',referencebases)
