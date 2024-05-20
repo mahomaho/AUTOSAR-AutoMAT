@@ -305,8 +305,7 @@ def _validate_EcucInstanceReferenceDef(self,instance):
 autosar_r4p0.Group.EcucInstanceReferenceDef._validate=_validate_EcucInstanceReferenceDef
 def _validate_EcucChoiceContainerDef(self,instance):
 	numchilds=len(instance.subContainer)
-	assert numchilds>0,'Missing subcontainer for choice element'
-	assert numchilds<=1,'Only one subcontainer allowed for choice container'
+	assert numchilds==1,f'Choice container {instance} must have one and only one child, found {numchilds}, {instance.subContainer}'
 autosar_r4p0.Group.EcucChoiceContainerDef._validate=_validate_EcucChoiceContainerDef
 
 
