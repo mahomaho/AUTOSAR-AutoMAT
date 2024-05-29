@@ -32,6 +32,7 @@ parser.add_argument('-v', '--verbose', action='store_true', help='enable debug p
 #parser.add_argument('-n', '--no_validation', action='store_true', help='disable arxml content schema validation', default=False)
 parser.add_argument('-e', '--stop_on_error', action='store_true', help='return on first script error instead of finish all scripts', default=False)
 parser.add_argument('-p', '--extra_paths', nargs='*', help='directories to be appended to the path environment variable when scripts are executed', default=[])
+parser.add_argument('-P', '--profile', action='store_true', help='profile scripts and store results in <scripts>.profile', default=False)
 
 #parser.add_argument('-j', '--processes', nargs='?', type=int, help='max number of processes used to parse the model', default=None)
 parser.add_argument('-a', '--arxml', nargs='*', help='individual arxml files to load', default=[])
@@ -104,6 +105,10 @@ for script in args.scripts:
 		else:
 			from importlib.machinery import SourceFileLoader
 			fileLoader = SourceFileLoader
+		if args.profile:
+			import cProfile
+			profile=cProfile.Profile()
+			profile.enable()
 		mymodule = fileLoader(scriptname, scriptpath).load_module()
 		if hasattr(mymodule,'main'):
 			ret=mymodule.main(script[1:])
@@ -131,12 +136,23 @@ for script in args.scripts:
 		numerrs+=1
 		if exitcode==0:
 			exitcode=1
+	if args.profile:
+		import cProfile, pstats, io
+		from pstats import SortKey
+		profile.disable()
+		s = io.StringIO()
+		sortby = SortKey.CUMULATIVE
+		ps = pstats.Stats(profile, stream=s).sort_stats(sortby)
+		ps.print_stats()
+		with open(script[0]+'.profile', 'w') as f:
+			f.write(s.getvalue())
+			vprint(s.getvalue())
 	try:
 		sys.path.remove(os.path.dirname(scriptpath))
 		del sys.modules[scriptname]
 	except: pass
 
-if exitcode>0:
+if exitcode!=0:
 	sys.exit(exitcode)
 	
 vprint("all scripts run, total execution time was %s seconds" % (time.time() - start_time))
