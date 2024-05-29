@@ -114,6 +114,7 @@ for script in args.scripts:
 			ret=mymodule.main(script[1:])
 			#if isinstance(ret,int) and ret > 0:
 			if ret:
+				sys.stdout.flush()
 				print(f'Error: Script {scriptname} exited with error code: {ret}\n', file=sys.stderr)
 				numerrs+=1
 				if exitcode == 0:
@@ -123,11 +124,13 @@ for script in args.scripts:
 						exitcode = 1
 	except SystemExit as e:
 		if e.code:
+			sys.stdout.flush()
 			print(f'Error: Script {scriptname} exited with error code: {e.code}\n', file=sys.stderr)
 			numerrs+=1
 			if exitcode == 0:
 				exitcode = e.code
 	except Exception as e:
+		sys.stdout.flush()
 		print(f'Script {scriptname} exited with error:', file=sys.stderr)
 		if args.verbose:
 			print(traceback.format_exc(), file=sys.stderr)
