@@ -17,6 +17,7 @@
 from copy import deepcopy
 import functools
 import math
+import bisect
 
 from lxml import etree as _ET
 
@@ -154,6 +155,8 @@ def _create_ComplexTypeBase(newtype, parent,element,file,val=None,setup=True):
 	e._setxml(newxml,element,parent)
 	if setup:
 		e._setup()
+	if type(childref) is list and not element._isOrdered:
+		childref.sort(key=element._sortkey)
 	return e
 
 @classmethod
@@ -204,6 +207,8 @@ def _create_ContainerBase(newtype, parent,element,file,val=None,setup=True):
 		e._setxml(newxml,element,parent)
 		if setup:
 			e._setup()
+	if type(childref) is list and not element._isOrdered:
+		childref.sort(key=element._sortkey)
 	return e
 
 ContainerBase._create = _create_ContainerBase

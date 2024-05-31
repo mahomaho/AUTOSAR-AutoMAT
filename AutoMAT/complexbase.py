@@ -19,6 +19,7 @@ import functools
 import inspect
 import math
 import types, sys
+import bisect
 
 import lxml.etree as ET
 
@@ -1142,22 +1143,22 @@ class Element(object):
 			xml.getparent().remove(xml)
 	def _appendxml(self,to,other):
 		otherval=other.__dict__[self._childname]
-		if otherval==ModelNone:
+		if not otherval:
 			return
 		otherval._parent=to
 		toval=to.__dict__[self._childname]
-		if toval==ModelNone:
+		if not toval:
 			to.__dict__[self._childname]=otherval
 			otherval._setup()
 			return
 		toval._appendxml(otherval)
 	def _merge(self,to,other):
 		otherval=other.__dict__[self._childname]
-		if otherval==ModelNone:
+		if not otherval:
 			return
 		otherval._parent=to
 		toval=to.__dict__[self._childname]
-		if toval==ModelNone:
+		if not toval:
 			to.__dict__[self._childname]=otherval
 			otherval._setup()
 			return
@@ -1202,8 +1203,8 @@ class Elements(object):
 			return self
 		def generator():
 			elist=instance.__dict__[self._childname]
-			if self._splitkey:
-				elist=sorted(elist,key=lambda e:self._sortkey(e))
+			#if self._splitkey:
+			#	elist=sorted(elist,key=lambda e:self._sortkey(e))
 			for i in elist:
 				yield i
 		generator.__doc__=self.__doc__
@@ -1212,12 +1213,12 @@ class Elements(object):
 		raise AttributeError() # to make it a data descriptor
 	def _appendxml(self,to,other):
 		otherval=other.__dict__[self._childname]
-		if len(otherval)==0:
+		if not otherval:
 			return
 		for val in otherval:
 			val._parent=to
 		toval=to.__dict__[self._childname]
-		if len(toval)==0:
+		if not toval:
 			to.__dict__[self._childname]=otherval
 			for v in otherval:
 				v._setup()
@@ -1274,12 +1275,11 @@ class Elements(object):
 		otherval=other.__dict__[self._childname]
 		if not otherval: # check if list empty
 			return
-		for val in otherval:
-			val._parent=to
 		toval=to.__dict__[self._childname]
 		if not toval: # check if list empty
 			to.__dict__[self._childname]=otherval
 			for v in otherval:
+				v._parent=to
 				v._setup()
 			return
 		if not self._splitable:
@@ -1290,28 +1290,49 @@ class Elements(object):
 			print(f'Error: Trying to merge ordered collection {to.__repr__()}.{self._name} which is not allowed according to constr_2547, content from {otherval[0]._xml[0].base} will be ignored')
 			return
 		from . import autosar_r4p0
-		if not isinstance(toval[0], autosar_r4p0.Group.Identifiable):
+		if not self._splitkey:#isinstance(toval[0], autosar_r4p0.Group.Identifiable):
 			# should split key be used for the merge here?
 			for v in otherval:
+				v._parent=to
 				v._setup()
-			to.__dict__[self._childname].extend(otherval)
+			toval.extend(otherval)
 			return
-		merge={}
-		for t in toval:
-			key=self._key(t)
-			if key in merge:
-				print(f'Error: two containers with same split key {key} at {t.__repr__()} in file {t.file_line()} and {merge[key].file_line()}')
-			merge[key]=t
-		for o in otherval:
-			key=self._key(o)
-			if key in merge:
-				merge[key]._merge(o,self._splitkey)
+		keys=[self._sortkey(t) for t in toval]
+		start=0
+		length=len(keys)
+		othervaliter=iter(otherval)
+		for o in othervaliter:
+			key=self._sortkey(o)
+			o._parent=to
+			start=bisect.bisect_left(keys,key,lo=start)
+			if start==length:
+				# end of list, add the rest at the end
+				o._setup()
+				toval.append(o)
+				for o in othervaliter:
+					o._parent=to
+					o._setup()
+					toval.append(o)
+				break
+			if keys[start]==key:
+				if not isinstance(o, autosar_r4p0.Group.Identifiable):
+					#print(key, keys)
+					#print(toval[start])
+					o._setup()
+					toval.insert(start,o)
+					keys.insert(start,key)
+					length+=1
+					start+=1
+				else:
+				# merge containers
+					toval[start]._merge(o,self._splitkey)
 			else:
 				o._setup()
-				merge[key]=o
-		children=list(merge.values())
-		assert len(children) <= self._numInstancesMax, f'To many child instances ({len(children)} > {self._numInstancesMax}) of {self._name} in {to.__repr__()} after merge'
-		to.__dict__[self._childname]=children
+				toval.insert(start,o)
+				keys.insert(start,key)
+				length+=1
+				start+=1
+		assert len(toval) <= self._numInstancesMax, f'To many child instances ({len(children)} > {self._numInstancesMax}) of {self._name} in {to.__repr__()} after merge'
 	def _setxml(self,instance,xml,sort):
 		children=instance.__dict__[self._childname]
 		if isinstance(self._desttype,dict):
@@ -1346,6 +1367,8 @@ class Elements(object):
 				import AutoMAT
 				AutoMAT.files.modified(xml.base)
 				xml.getparent().remove(xml)
+		if not self._isOrdered:
+			children.sort(key=self._sortkey)
 
 class Attribute:
 	__slots__=('_name','_numInstancesMin','_valueType','_xmlname','_required','__doc__')
