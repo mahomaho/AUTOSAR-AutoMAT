@@ -212,19 +212,19 @@ autosar_r4p0.Group.EcucIndexableValue.module=module_EcucIndexableValue_EcucConta
 autosar_r4p0.Group.EcucContainerValue.module=module_EcucIndexableValue_EcucContainerValue
 
 def val_LimitValueVariationPoint(self):
-	val=super(autosar_r4p0.Group.LimitValueVariationPoint,self).val()
 	intervalType=self.intervalType
-	binding=self.binding().name()
 	import sys, math
-	if intervalType.name=='infinite':
-		if binding in ('lowerLimit','min'):
+	if intervalType is autosar_r4p0.SimpleTypes.IntervalTypeEnum.infinite:
+		if self.binding().name() in ('lowerLimit','min'):
 			return -math.inf
 		return math.inf
-	elif intervalType.name=='open':
-		if binding in ('lowerLimit','min'):
-			return val+sys.float_info.epsilon
-		elif binding in ('upperLimit','max'):
-			return val-sys.float_info.epsilon
+	val=super(autosar_r4p0.Group.LimitValueVariationPoint,self).val()
+	if intervalType is autosar_r4p0.SimpleTypes.IntervalTypeEnum.open:
+		match self.binding().name():
+			case 'lowerLimit' | 'min':
+				return val+sys.float_info.epsilon
+			case 'upperLimit' | 'max':
+				return val-sys.float_info.epsilon
 	return val
 autosar_r4p0.Group.LimitValueVariationPoint.val=val_LimitValueVariationPoint
 
