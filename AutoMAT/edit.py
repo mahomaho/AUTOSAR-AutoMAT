@@ -147,16 +147,17 @@ def _create_ComplexTypeBase(newtype, parent,element,file,val=None,setup=True):
 		val=val.__str__() if not isinstance(val,simplebase.Enum) else val.value
 		newxml.text=val
 	e=newtype()
-	childref=parent.__dict__[element._childname]
-	if type(childref) is list:
-		childref.append(e)
-	else:
-		parent.__dict__[element._childname]=e
 	e._setxml(newxml,element,parent)
 	if setup:
 		e._setup()
-	if type(childref) is list and not element._isOrdered:
-		childref.sort(key=element._sortkey)
+	if isinstance(element, Elements):
+		childref=parent.__dict__[element._childname]
+		if element._isOrdered:
+			childref.append(e)
+		else:
+			bisect.insort_left(childref,e,key=element._sortkey)
+	else:
+		parent.__dict__[element._childname]=e
 	return e
 
 @classmethod
@@ -193,22 +194,23 @@ def _create_ContainerBase(newtype, parent,element,file,val=None,setup=True):
 		val=val.__str__() if not isinstance(val,simplebase.Enum) else val.value
 		newxml.text=val
 	e=newtype()
-	childref=parent.__dict__[element._childname]
 	if setup and element._name=='shortName':
 		parent._unsetup()
 		parent.__dict__[element._childname]=e
 		e._setxml(newxml,element,parent)
 		parent._setup()
 	else:
-		if type(childref) is list:
-			childref.append(e)
-		else:
-			parent.__dict__[element._childname]=e
 		e._setxml(newxml,element,parent)
 		if setup:
 			e._setup()
-	if type(childref) is list and not element._isOrdered:
-		childref.sort(key=element._sortkey)
+		if isinstance(element, Elements):
+			childref=parent.__dict__[element._childname]
+			if element._isOrdered:
+				childref.append(e)
+			else:
+				bisect.insort_left(childref,e,key=element._sortkey)
+		else:
+			parent.__dict__[element._childname]=e
 	return e
 
 ContainerBase._create = _create_ContainerBase
