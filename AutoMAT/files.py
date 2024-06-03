@@ -20,6 +20,7 @@ _loaded={}
 _deleted={}
 
 class File:
+	_synonym=None
 	def __init__(self,file,abspath):
 		self._file=file
 		self._abspath=abspath
@@ -48,7 +49,8 @@ class File:
 		self._modified=True
 		del self._root
 		_deleted[self._abspath]=self
-		_loaded.pop(self._abspath)
+		for s in self._synonym:
+			_loaded.pop(s)
 	def readonly(self):
 		return self._readonly
 	def _removefromdisk(self):
@@ -65,19 +67,29 @@ def modified(file):
 
 def get(file):
 	file=str(file)
+	try:
+		return _loaded[file]
+	except:pass
 	if file != '':
 		abspath = _os.path.abspath(_os.path.realpath(file)).replace('\\', '/')
 	else:
 		abspath = ''
-	ret = _loaded.get(abspath, None)
-	if ret is not None:
+	try:
+		# check if file is a synonym for a loaded file
+		ret= _loaded[abspath]
+		_loaded[file]=ret
+		ret._synonym.add(file)
 		return ret
-	ret=_deleted.get(abspath,None)
-	if ret is not None:
+	except: pass
+	try:
+		# check if file is a name on a file marked to be deleted
+		ret=_deleted[abspath]
 		del _deleted[abspath]
-	else:
+	except:
 		ret=File(file,abspath)
-	_loaded[abspath] = ret
+	_loaded[abspath]=ret
+	_loaded[ret._file]=ret
+	ret._synonym={abspath,ret._file}
 	return ret
 
 def deleteallfiles():
