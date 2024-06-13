@@ -235,10 +235,15 @@ class Model(QAbstractItemModel):
 					return name
 			if index.column() == 1:
 				if isinstance(automat,complexbase.ContainerBase):
-					if automat.binding().isProperty():
+					binding=automat.binding()
+					if binding.isProperty():
+						if issubclass(binding.valuetype(), int):
+							return hex(automat.val()) if action_showHex.isChecked() else int(automat.val())
 						return str(automat.val())
 				elif automat.isProperty():
 					if automat and automat.upperMultiplicity() == 1:
+						if issubclass(automat.valuetype(), int):
+							return hex(automat[0].val()) if action_showHex.isChecked() else int(automat[0].val())
 						return str(automat[0].val())
 					return '-'
 				return None
@@ -1110,7 +1115,11 @@ class ProxyModel(QAbstractProxyModel):
 							return font
 					elif role == Qt.DisplayRole:
 						if index.column() == 1:
-							return '<DEFAULT> ' + str(defaultval.val())
+							if issubclass(automat.valuetype(), int) and action_showHex.isChecked():
+								val=hex(defaultval.val())
+							else:
+								val=str(defaultval.val())
+							return '<DEFAULT> ' + val
 					elif role == Qt.OkToHideRole:
 						return False
 				if role == Qt.DisplayRole:
@@ -1180,6 +1189,8 @@ class ProxyModel(QAbstractProxyModel):
 					return binding.name()
 				if index.column() == 1:
 					if isinstance(automat, complexbase.ValueTypeBase):
+						if issubclass(automat.ecucBinding().valuetype(), int):
+							return hex(automat.val()) if action_showHex.isChecked() else int(automat.val())
 						return str(automat.val())
 					return None
 				if index.column()==2:
@@ -1383,9 +1394,15 @@ class ModelView(QTreeView):
 			if not isinstance(editor.automat, complexbase.ContainerBase):
 				# non existent
 				if hasattr(editor.automat, 'defaultValue'):
-					val = editor.automat.defaultValue()
+					if issubclass(editor.binding.valuetype(), int) and action_showHex.isChecked():
+						val=hex(editor.automat.defaultValue())
+					else:
+						val = editor.automat.defaultValue()
 			else:
-				val = editor.automat.val()
+				if issubclass(editor.binding.valuetype(), int) and action_showHex.isChecked():
+					val=hex(editor.automat.val())
+				else:
+					val = editor.automat.val()
 			if val != None:
 				if hasattr(editor, 'setCurrentText'):
 					editor.setCurrentText(str(val))
@@ -1766,6 +1783,12 @@ class MainWindow(QMainWindow):
 		action_updateRefs.setToolTip('When checked, references to containers will automatically be updated if the container path is updated')
 		toolbar.addAction(action_updateRefs)
 
+		global action_showHex
+		action_showHex = QAction("hex", toolbar)
+		action_showHex.setCheckable(True)
+		action_showHex.setChecked(settings.value('hex', True, bool))
+		action_showHex.setToolTip('Check to show integers as hex')
+		toolbar.addAction(action_showHex)
   # action_bswMode = QAction("BSW Mode", toolbar)
   # action_bswMode.setCheckable(True)
   # action_bswMode.setChecked(settings.value('BSW Mode',True,bool))
@@ -1793,7 +1816,7 @@ class MainWindow(QMainWindow):
 		toolbar.addAction(action_new_file)
 
 		self.bswselector = QComboBox(toolbar)
-		self.bswselector.addItems(s.__str__() for s in autosar_r4p0.EcucModuleConfigurationValues.instances())
+		self.bswselector.addItems(sorted(s.__str__() for s in autosar_r4p0.EcucModuleConfigurationValues.instances()))
 		self.bswselector.setCurrentText(settings.value('selected bsw', self.bswselector.itemText(0), str))
 		toolbar.addWidget(self.bswselector)
 
@@ -2000,6 +2023,7 @@ class MainWindow(QMainWindow):
 		settings.setValue('show non-existing', self.action_showNonExisting.isChecked())
 		settings.setValue('show properties', self.action_properties.isChecked())
 		settings.setValue('update references', action_updateRefs.isChecked())
+		settings.setValue('hex', action_showHex.isChecked())
 		settings.setValue('selected file', self.fileselector.currentText())
 		settings.setValue('selected bsw', self.bswselector.currentText())
 		settings.endGroup()
