@@ -238,12 +238,12 @@ class Model(QAbstractItemModel):
 					binding=automat.binding()
 					if binding.isProperty():
 						if issubclass(binding.valuetype(), int):
-							return hex(automat.val()) if action_showHex.isChecked() else int(automat.val())
+							return hex(automat.val()) if action_showHex.isChecked() else str(automat.val())
 						return str(automat.val())
 				elif automat.isProperty():
 					if automat and automat.upperMultiplicity() == 1:
 						if issubclass(automat.valuetype(), int):
-							return hex(automat[0].val()) if action_showHex.isChecked() else int(automat[0].val())
+							return hex(automat[0].val()) if action_showHex.isChecked() else str(automat[0].val())
 						return str(automat[0].val())
 					return '-'
 				return None
@@ -1190,7 +1190,7 @@ class ProxyModel(QAbstractProxyModel):
 				if index.column() == 1:
 					if isinstance(automat, complexbase.ValueTypeBase):
 						if issubclass(automat.ecucBinding().valuetype(), int):
-							return hex(automat.val()) if action_showHex.isChecked() else int(automat.val())
+							return hex(automat.val()) if action_showHex.isChecked() else str(automat.val())
 						return str(automat.val())
 					return None
 				if index.column()==2:
@@ -1844,6 +1844,10 @@ class MainWindow(QMainWindow):
 		model = Model(self)
 		self.autosarmodel = model
 		mainwindow = self
+		def ReReadModel():
+			model.layoutAboutToBeChanged.emit()
+			model.layoutChanged.emit()
+		action_showHex.changed.connect(ReReadModel)
 
 		def addmerged():
 			settings = QSettings()
@@ -1925,6 +1929,11 @@ class MainWindow(QMainWindow):
 			self.fileselector.currentTextChanged.connect(lambda: basmatModel.invalidate())
 			self._docked.append(self.basmatModelView)
 			self.basmatModelView.dockLocationChanged.connect(self.dockWidgetChanged)
+
+			def ReReadBasmatModel():
+				proxyModel.layoutAboutToBeChanged.emit()
+				proxyModel.layoutChanged.emit()
+			action_showHex.changed.connect(ReReadBasmatModel)
 
 		addBasMAT()
 
