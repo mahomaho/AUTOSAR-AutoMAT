@@ -85,7 +85,7 @@ class ContainerBase(object):
 		names=[]
 		cont=self
 		from .autosar_r4p0 import Group
-		while cont._parent is not None:
+		while cont._parent is not ModelNone:
 			if isinstance(cont,Group.Referrable):
 				shortname=cont._xml[0].find('{http://autosar.org/schema/r4.0}SHORT-NAME')
 				if shortname is not None:

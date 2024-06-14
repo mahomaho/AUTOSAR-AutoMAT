@@ -35,7 +35,7 @@ autosar_r4p0._init()
 
 # create the root autosar object
 autosar=autosar_r4p0.AUTOSAR()
-autosar._parent=None
+autosar._parent=ModelNone
 autosar._xml=[]
 
 

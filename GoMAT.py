@@ -1515,7 +1515,6 @@ class ModelView(QTreeView):
 		self.setAcceptDrops(True);
 		self.setDropIndicatorShown(True);
 		self._restoreSettings()
-		model.modelReset.connect(lambda: self.expandToDepth(1))
 	def onExpanded(self,index):
 		d = self.model().data(index, Qt.AutoMATRole)
 		if isinstance(d,autosar_r4p0.Group.Referrable):
@@ -1891,36 +1890,30 @@ class MainWindow(QMainWindow):
 					 	return False
 					if not mainwindow.action_properties.isChecked() and self.sourceModel().data(self.sourceModel().index(source_row, 1, source_parent), Qt.DisplayRole) is not None:
 						return False
-					#if mainwindow.fileselector.currentText() and mainwindow.fileselector.currentText() not in self.sourceModel().data(self.sourceModel().index(source_row, 3, source_parent), Qt.DisplayRole):
-					#	return False
 					return True
 
-				def mapFromSource(self, sourceIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.QModelIndex:
-					if sourceIndex.siblingAtColumn(0) == self._sourceRoot:
-					 	return QModelIndex()
-					return QSortFilterProxyModel.mapFromSource(self, sourceIndex)
-
-				def mapToSource(self, proxyIndex:Union[PySide6.QtCore.QModelIndex, PySide6.QtCore.QPersistentModelIndex]) -> PySide6.QtCore.QModelIndex:
-					if not proxyIndex.isValid():
-					 	return self._sourceRoot
-					return QSortFilterProxyModel.mapToSource(self, proxyIndex)
-
-				def setRoot(self, model, index):
+				def setRoot(self, index, view):
 					self.beginResetModel()
-					self._sourceRoot = index.parent()
 					self._row = index.row()
-					self.setSourceModel(model)
+					self._sourceRoot = index.parent()
 					self.endResetModel()
+					view.setRootIndex(self.mapFromSource(self._sourceRoot))
+					view.expandToDepth(1)
 
 			settings = QSettings()
 			settings.beginGroup('MainWindow')
 			settings.beginGroup('BasMAT Model view')
 			proxyModel = ProxyModel(model)
 			basmatModel = BasMATFilterProxyModel(proxyModel)
-			self.bswselector.currentTextChanged.connect(lambda t: basmatModel.setRoot(proxyModel, proxyModel.automat2index(eval('autosar' + t.replace('/', '.')))))
+			basmatModel.setSourceModel(proxyModel)
+			self.basmatView = ModelView(self, basmatModel, settings)
+			def ChangeBasMatRoot(toPath):
+				automat=eval('autosar' + toPath.replace('/', '.'))
+				index=proxyModel.automat2index(automat)
+				basmatModel.setRoot(index, self.basmatView)
+			self.bswselector.currentTextChanged.connect(ChangeBasMatRoot)
 			if self.bswselector.currentText():
 				self.bswselector.currentTextChanged.emit(self.bswselector.currentText())
-			self.basmatView = ModelView(self, basmatModel, settings)
 			self.bswselector.currentTextChanged.connect(lambda t: self.basmatView._restoreSettings())
 			self.basmatModelView = DockWidget('BasMAT Model view', self.basmatView)
 			self.addDockWidget(Qt.TopDockWidgetArea, self.basmatModelView)
