@@ -218,7 +218,7 @@ def val_LimitValueVariationPoint(self):
 		if self.binding().name() in ('lowerLimit','min'):
 			return -math.inf
 		return math.inf
-	val=super(autosar_r4p0.Group.LimitValueVariationPoint,self).val()
+	val=float(eval(self._xml[0].text,{}, {}))
 	if intervalType is autosar_r4p0.SimpleTypes.IntervalTypeEnum.open:
 		match self.binding().name():
 			case 'lowerLimit' | 'min':

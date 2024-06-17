@@ -352,7 +352,7 @@ class Model(QAbstractItemModel):
 					self.endInsertRows()
 					self.dataChanged.emit(index.siblingAtColumn(0), index.siblingAtColumn(0))
 				else:
-					if automat.name() == 'shortName' and action_updateRefs.isChecked():
+					if automat.name() == 'shortName':
 						refs = []
 						refs.extend(automat.parent().references())
 						oldName = automat.parent().__str__()
@@ -396,14 +396,13 @@ class Model(QAbstractItemModel):
 									for i in range(row, sibling._modelrow + 1):
 										siblings._modelchildren[i]._modelrow = i
 									self.endMoveRows()
-						if action_updateRefs.isChecked():
-							newName = automat.parent().__str__()
-							for ref in refs:
-								newVal = newName + ref.val().removeprefix(oldName)
-								ref.editor().set(newVal)
-								#if hasattr(ref,'_modelparent'):
-								idx = self.automat2index(ref).siblingAtColumn(1)
-								self.dataChanged.emit(idx, idx)
+						newName = automat.parent().__str__()
+						for ref in refs:
+							newVal = newName + ref.val().removeprefix(oldName)
+							ref.editor().set(newVal)
+							#if hasattr(ref,'_modelparent'):
+							idx = self.automat2index(ref).siblingAtColumn(1)
+							self.dataChanged.emit(idx, idx)
 									
 								
 			return True
@@ -597,6 +596,8 @@ class ProxyModel(QAbstractProxyModel):
 		sourceModel.rowsInserted.connect(self._rowsInserted)
 		sourceModel.rowsRemoved.connect(self._rowsRemoved)
 		sourceModel.dataChanged.connect(self._dataChanged)
+		sourceModel.layoutAboutToBeChanged.connect(lambda :self.layoutAboutToBeChanged.emit())
+		sourceModel.layoutChanged.connect(lambda :self.layoutChanged.emit())
 		self.endResetModel()
 
 	def __init__(self, model):
@@ -1775,13 +1776,6 @@ class MainWindow(QMainWindow):
 		self.action_properties.setToolTip('Check to show the properties view')
 		toolbar.addAction(self.action_properties)
 
-		global action_updateRefs
-		action_updateRefs = QAction("update references", toolbar)
-		action_updateRefs.setCheckable(True)
-		action_updateRefs.setChecked(settings.value("update references", True, bool))
-		action_updateRefs.setToolTip('When checked, references to containers will automatically be updated if the container path is updated')
-		toolbar.addAction(action_updateRefs)
-
 		global action_showHex
 		action_showHex = QAction("hex", toolbar)
 		action_showHex.setCheckable(True)
@@ -1847,6 +1841,7 @@ class MainWindow(QMainWindow):
 			model.layoutAboutToBeChanged.emit()
 			model.layoutChanged.emit()
 		action_showHex.changed.connect(ReReadModel)
+		self.fileselector.currentTextChanged.connect(ReReadModel)
 
 		def addmerged():
 			settings = QSettings()
@@ -1922,11 +1917,6 @@ class MainWindow(QMainWindow):
 			self.fileselector.currentTextChanged.connect(lambda: basmatModel.invalidate())
 			self._docked.append(self.basmatModelView)
 			self.basmatModelView.dockLocationChanged.connect(self.dockWidgetChanged)
-
-			def ReReadBasmatModel():
-				proxyModel.layoutAboutToBeChanged.emit()
-				proxyModel.layoutChanged.emit()
-			action_showHex.changed.connect(ReReadBasmatModel)
 
 		addBasMAT()
 
@@ -2024,7 +2014,6 @@ class MainWindow(QMainWindow):
 		settings.setValue("windowState",self.saveState())
 		settings.setValue('show non-existing', self.action_showNonExisting.isChecked())
 		settings.setValue('show properties', self.action_properties.isChecked())
-		settings.setValue('update references', action_updateRefs.isChecked())
 		settings.setValue('hex', action_showHex.isChecked())
 		settings.setValue('selected file', self.fileselector.currentText())
 		settings.setValue('selected bsw', self.bswselector.currentText())

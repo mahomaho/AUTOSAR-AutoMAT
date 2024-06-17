@@ -237,7 +237,10 @@ class BooleanTypeBase(ValueTypeBase):
 class FloatTypeBase(ValueTypeBase):
 	_basetype=float
 	def val(self):
-		return float(self._xml[0].text)
+		try:
+			return float(self._xml[0].text)
+		except:
+			raise
 
 class NumericalTypeBase(ValueTypeBase):
 	def val(self):
