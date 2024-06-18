@@ -88,7 +88,7 @@ def _createxml(cont,element,file,newtype,setup):
 def _complement(cont,file):
 	if str(file) in (xml.base for xml in cont._xml):
 		return
-	if cont._parent is None:
+	if cont._parent is ModelNone:
 		assert not hasattr(file,'_root'), 'Automat error: file handler has a reference to xml but is not loaded into autosar'
 		xsi = "http://www.w3.org/2001/XMLSchema-instance"
 		tree = _ET.Element(
