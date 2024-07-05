@@ -34,8 +34,8 @@ from . import autosar_r4p0
 autosar_r4p0._init()
 
 # create the root autosar object
+autosar_r4p0.AUTOSAR._parent=ModelNone
 autosar=autosar_r4p0.AUTOSAR()
-autosar._parent=ModelNone
 autosar._xml=[]
 
 
@@ -73,7 +73,7 @@ def LoadFile(file):
 			print(f"\tline {error.line}: Error {error.type},{error.type_name}: {error.message}", file=_sys.stderr)
 	root=tree.getroot()
 	model=autosar_r4p0.AUTOSAR()
-	model._setxml(tree.getroot(),None,None)
+	model._setxml(tree.getroot(),None,ModelNone)
 	autosar._merge(model)
 	fileH._root=tree
 	return fileH
