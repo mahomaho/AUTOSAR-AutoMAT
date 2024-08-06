@@ -1334,7 +1334,7 @@ class Elements(object):
 				keys.insert(start,key)
 				length+=1
 				start+=1
-		if len(toval) <= self._numInstancesMax:
+		if len(toval) > self._numInstancesMax:
 			print(f'To many child instances (num instances:{len(toval)} max:{self._numInstancesMax}) of {self._name} in {to.__repr__()} after merge')
 	def _setxml(self,instance,xml,sort):
 		children=instance.__dict__[self._childname]
