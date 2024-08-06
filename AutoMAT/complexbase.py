@@ -87,21 +87,24 @@ class ContainerBase(object):
 		from .autosar_r4p0 import Group
 		while cont._parent is not ModelNone:
 			if isinstance(cont,Group.Referrable):
-				shortname=cont._xml[0].find('{http://autosar.org/schema/r4.0}SHORT-NAME')
-				if shortname is not None:
-					names.append(shortname.text)
-				else:
-					child=cont._parent.__dict__[cont._binding._childname]
-					if child is cont:
-						names.append(cont._binding._name)
+				while True:
+					shortname=cont._xml[0].find('{http://autosar.org/schema/r4.0}SHORT-NAME')
+					if shortname is not None:
+						names.append(shortname.text)
+						cont = cont._parent
+						if not isinstance(cont,Group.Referrable):
+							if cont._parent is ModelNone:
+								names.append('autosar')
+								return '.'.join(reversed(names))
+							cont = cont._parent
 					else:
-						names.append(cont._binding._name+'['+str(child.index(cont))+']')
+						# unnamed container, refer to it with the non shotName based name instead
+						break
+			child=cont._parent.__dict__[cont._binding._childname]
+			if child is cont:
+				names.append(cont._binding._name)
 			else:
-				child=cont._parent.__dict__[cont._binding._childname]
-				if child is cont:
-					names.append(cont._binding._name)
-				else:
-					names.append(cont._binding._name+'['+str(child.index(cont))+']')
+				names.append(cont._binding._name+'['+str(child.index(cont))+']')
 			cont=cont._parent
 		names.append('autosar')
 		return '.'.join(reversed(names))
@@ -1226,7 +1229,12 @@ class Elements(object):
 			for v in otherval:
 				v._setup()
 			return
-		assert 0,f'Trying to merge unmergeable content'
+		if len(toval) != len(otherval):
+			print(f'trying to merge container list that is not mergable at {to}, content from file {other.file()[0]} will be ignored')
+			return
+		for t,o in zip(toval, otherval):
+			t._appendxml(o)
+		#assert 0,f'Trying to merge unmergeable content'
 	def _key(self,cont):
 		# implement splitkey according to TPS_ASR_00014
 		def generator(cont,splitkey):
@@ -1318,24 +1326,16 @@ class Elements(object):
 					toval.append(o)
 				break
 			if keys[start]==key:
-				if not isinstance(o, autosar_r4p0.Group.Identifiable):
-					#print(key, keys)
-					#print(toval[start])
-					o._setup()
-					toval.insert(start,o)
-					keys.insert(start,key)
-					length+=1
-					start+=1
-				else:
 				# merge containers
-					toval[start]._merge(o,self._splitkey)
+				toval[start]._merge(o,self._splitkey)
 			else:
 				o._setup()
 				toval.insert(start,o)
 				keys.insert(start,key)
 				length+=1
 				start+=1
-		assert len(toval) <= self._numInstancesMax, f'To many child instances ({len(children)} > {self._numInstancesMax}) of {self._name} in {to.__repr__()} after merge'
+		if len(toval) <= self._numInstancesMax:
+			print(f'To many child instances (num instances:{len(toval)} max:{self._numInstancesMax}) of {self._name} in {to.__repr__()} after merge')
 	def _setxml(self,instance,xml,sort):
 		children=instance.__dict__[self._childname]
 		if isinstance(self._desttype,dict):

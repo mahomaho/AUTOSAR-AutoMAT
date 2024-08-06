@@ -129,15 +129,18 @@ def _complement(cont,file):
 def _create_ComplexTypeBase(newtype, parent,element,file,val=None,setup=True):
 	newxml=_createxml(parent,element,file,newtype,setup=setup)
 	if issubclass(newtype, Group.Referrable):
+		namedParent=parent
+		if not isinstance(namedParent, (autosar_r4p0.Group.Referrable, autosar_r4p0.Group.AUTOSAR)):
+			namedParent=namedParent._parent
 		if val is not None:
-			assert not hasattr(parent, val), f'Cannot create container with name {val}, name already exist in parent {parent}'
-		elif element._numInstancesMax == 1:
-			val = newtype.__name__
+			assert not hasattr(namedParent, val), f'Cannot create container with name {val}, name already exist in parent {parent}'
 		else:
 			idx = 0
-			while hasattr(parent, f'{newtype.__name__}_{idx}'):
+			while True:
+				val = f'{newtype.__name__}_{idx}'
+				if not hasattr(namedParent, val):
+					break
 				idx += 1
-			val = f'{newtype.__name__}_{idx}'
 		binding = getattr(newtype, 'shortName')
 		val = binding._desttype._valueType(val)
 		shortName = ET.SubElement(newxml, AR_NS + 'SHORT-NAME')
@@ -307,8 +310,11 @@ def _set_ValueTypeBase(self,selectedFile,value):
 	if toval==self.val():
 		return
 	if self._binding._name=='shortName':
-		if getattr(self.parent().parent(), value, ModelNone):
-			raise ValueError(f'Trying to set a name {value} already taken in the namespace {self.parent().parent()} which is not allowed')
+		namedParent=self._parent._parent
+		if not isinstance(namedParent, (autosar_r4p0.Group.Referrable, autosar_r4p0.Group.AUTOSAR)):
+			namedParent=namedParent._parent
+		if getattr(namedParent, value, ModelNone):
+			raise ValueError(f'Trying to set a name {value} already taken in the namespace {namedParent} which is not allowed')
 		self._parent._unsetup()
 		if selectedFile is not None:
 			assert selectedFile in (xml.base for xml in self._xml), 'Automat error'

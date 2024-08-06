@@ -157,11 +157,14 @@ autosar_r4p0.Group.Referrable.references=references_Referrable
 def _setup_Referrable(self):
 	name=self.shortName.val()
 	if name:
-		if name in self._parent.__dict__:
+		parent=self._parent
+		if not isinstance(parent, (autosar_r4p0.Group.Referrable, autosar_r4p0.Group.AUTOSAR)):
+			parent=parent._parent
+		if name in parent.__dict__:
 			print(f"Warning: two containers with same path {str(self)} is not supported by automat since variation points not supported. Last loaded will be ignored")
-			self._parent.__dict__[self._binding._childname]=list((c for c in self._parent.__dict__[self._binding._childname] if c is not self)) # cannot just pop becaue calling function accesses the list and then there will be an error due to modified list while looping through it
+			parent.__dict__[self._binding._childname]=list((c for c in self._parent.__dict__[self._binding._childname] if c is not self)) # cannot just pop becaue calling function accesses the list and then there will be an error due to modified list while looping through it
 			return
-		self._parent.__dict__[name]=self
+		parent.__dict__[name]=self
 	super(autosar_r4p0.Group.Referrable, self)._setup()
 	path=str(self)
 	try:
@@ -193,7 +196,10 @@ def _unsetup_Referrable(self):
 	self._references.clear()
 	name=self.shortName.val()
 	if name:
-		del self._parent.__dict__[name]
+		parent=self._parent
+		if not isinstance(parent, (autosar_r4p0.Group.Referrable, autosar_r4p0.Group.AUTOSAR)):
+			parent=parent._parent
+		del parent.__dict__[name]
 autosar_r4p0.Group.Referrable._unsetup=_unsetup_Referrable
 
 autosar_r4p0.Group.EcucIndexableValue.ecucAggregations=lambda self: complexbase.EcucAggregations(self)
