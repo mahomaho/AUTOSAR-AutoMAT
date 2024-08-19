@@ -1295,7 +1295,7 @@ class Elements(object):
 			return
 		if not self._splitable:
 			# is this correct? The limit is even harder, it should be limited to which parent the content belongs
-			print(f'Error: Trying to merge unmergeable content arrays at {to.__repr__()}.{self._name} from files {[otherval._xml[0].base,*(xml.base for xml in toval._xml)]}, content from {otherval[0]._xml[0].base} will be ignored')
+			print(f'Error: Trying to merge unmergeable content arrays at {to.__repr__()}.{self._name} from files {[otherval[0]._xml[0].base,*(xml.base for xml in toval[0]._xml)]}, content from {otherval[0]._xml[0].base} will be ignored')
 			return
 		if self._isOrdered:
 			print(f'Error: Trying to merge ordered collection {to.__repr__()}.{self._name} which is not allowed according to constr_2547, content from {otherval[0]._xml[0].base} will be ignored')
