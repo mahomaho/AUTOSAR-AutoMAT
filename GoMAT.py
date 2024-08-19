@@ -1065,32 +1065,26 @@ class ProxyModel(QAbstractProxyModel):
 			return None
 		if role in (Qt.WhatsThisRole,Qt.ToolTipRole):
 			ret = ''
-			if isinstance(automat, complexbase.Aggregation):
+			if isinstance(automat, complexbase.EcucAggregation):
 				if index.column() <= 1:
 					# property/value column
 					ret=automat.__doc__
-				elif index.column() == 2 and automat.upperMultiplicity() == 1 and automat:
+				elif index.column()==2:
 					# type column
-					ret=automat[0].__doc__
-				else:
-					ret = ''
+					ret=str(automat.definition())
 				status=self.status(automat)
-			elif isinstance(automat, autosar_r4p0.Group.EcucIndexableValue):
-				if index.column() <= 2:
+			elif isinstance(automat, (autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)):
+				if index.column() < 2:
 					# property/value column
 					ret=automat.ecucBinding().__doc__
-				else:
-					ret = ''
+				elif index.column()==2:
+					# type column
+					ret=str(automat.definition.ref())
 				status=self.status(automat)
 			else:
 				if index.column() <= 1:
 					# property/value column
 					ret=automat.binding().__doc__
-				elif index.column() == 2:
-					# type column
-					ret=automat.__doc__
-				else:
-					ret = ''
 				status=self.status(automat)
 			if status:
 				if ret:
@@ -1135,7 +1129,7 @@ class ProxyModel(QAbstractProxyModel):
 							return '-'
 						return None
 					if index.column()==2:
-						return str(automat.definition().__class__.__name__)
+						return str(automat.definition().shortName.val())
 					if index.column()==3:
 						files = automat.parent().file_line()
 						return str(files if len(files) > 1 else files[0])
@@ -1195,7 +1189,7 @@ class ProxyModel(QAbstractProxyModel):
 						return str(automat.val())
 					return None
 				if index.column()==2:
-					return automat.definition.ref().__class__.__name__
+					return automat.definition.ref().shortName.val()
 				if index.column()==3:
 					files = automat.file_line()
 					return str(files if len(files) > 1 else files[0])
