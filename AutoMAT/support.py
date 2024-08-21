@@ -112,6 +112,8 @@ class _defaultVal:
 		return 1/self._obj
 	def __complex__(self):
 		return complex(self._obj)
+	def __bool__(self):
+		return bool(self._obj)
 	def __int__(self):
 		return int(self._obj)
 	def __float__(self):
