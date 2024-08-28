@@ -527,10 +527,12 @@ class ComplexType:
 				ret.extend(group.getbaseclasses())
 		return ret
 	def getelements(self):
-		ret=sorted(self.elements,key=lambda e:(e.annotation.sequenceOffset if hasattr(e,'annotation') and hasattr(e.annotation,'sequenceOffset') else 0,e.xmlname))
+		#ret=sorted(self.elements,key=lambda e:(e.annotation.sequenceOffset if hasattr(e,'annotation') and hasattr(e.annotation,'sequenceOffset') else 0,e.xmlname))
+		ret=list(self.elements)
 		for base in self.getbaseclasses():
 			#ret.extend(sorted(Group.types[base].elements,key=lambda e:(e.annotation.sequenceOffset if hasattr(e,'annotation') and hasattr(e.annotation,'sequenceOffset') else 0,e.xmlname)))
-			ret.extend(sorted(Group.types[base].elements,key=lambda e:e.annotation.sequenceOffset if hasattr(e,'annotation') and hasattr(e.annotation,'sequenceOffset') else 0))
+			#ret.extend(sorted(Group.types[base].elements,key=lambda e:e.annotation.sequenceOffset if hasattr(e,'annotation') and hasattr(e.annotation,'sequenceOffset') else 0))
+			ret.extend(Group.types[base].elements)
 		return ret
 	def getattribs(self):
 		attribs={}
