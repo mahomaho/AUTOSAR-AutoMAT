@@ -1388,7 +1388,7 @@ class ModelView(QTreeView):
 			val = None
 			if not isinstance(editor.automat, complexbase.ContainerBase):
 				# non existent
-				if hasattr(editor.automat, 'defaultValue'):
+				if hasattr(editor.automat, 'defaultValue') and editor.automat.defaultValue() != ModelNone:
 					if issubclass(editor.binding.valuetype(), int) and action_showHex.isChecked():
 						val=hex(editor.automat.defaultValue())
 					else:
