@@ -315,7 +315,7 @@ def _validate_EcucChoiceContainerDef(self,instance):
 autosar_r4p0.Group.EcucChoiceContainerDef._validate=_validate_EcucChoiceContainerDef
 
 
-class _AUTOSAR_Aggregation(ModelList):
+class _AUTOSAR_AggregationType(ModelList):
 	'AutosSAR model root'
 	def __init__(self):
 		def generator():
@@ -340,9 +340,8 @@ class _AUTOSAR_Aggregation(ModelList):
 	def __repr__(self):
 		return 'autosar.binding()'
 	def __hash__(self):
-		return hash(autosar) ^ hash(_AUTOSAR_Aggregation)
+		return hash(autosar) ^ hash(_AUTOSAR_AggregationType)
 	def validate(self):
 		pass
-def _binding_AUTOSAR(self):
-	return _AUTOSAR_Aggregation()
-autosar_r4p0.AUTOSAR.binding = _binding_AUTOSAR
+_AUTOSAR_Aggregation=_AUTOSAR_AggregationType()
+autosar_r4p0.AUTOSAR.binding = lambda self: _AUTOSAR_Aggregation

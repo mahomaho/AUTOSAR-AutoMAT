@@ -132,8 +132,13 @@ class ContainerBase(object):
 		ret=[name for name,e in inspect.getmembers(self.__class__, lambda e:isinstance(e,Attribute))]
 		ret.sort()
 		return ret		
+	def _getAggregation(self,aggregation):
+		name='_Aggregation'+aggregation._childname
+		if name not in self.__dict__:
+			self.__dict__[name]=Aggregation(self,aggregation)
+		return self.__dict__[name]
 	def binding(self):
-		return Aggregation(self.parent(),self._binding)
+		return self._parent._getAggregation(self._binding)
 	def validate(self):
 		for v in getattr(self, '_validator', ()):
 			v(self)
@@ -342,7 +347,7 @@ class Aggregations(ModelList):
 		self._parent=parent
 		def generator():
 			for e in self._parent._aggregations:
-				yield Aggregation(self._parent,e)
+				yield self._parent._getAggregation(e)
 		super().__init__(generator)
 	def __getattr__(self, val):
 		e=getattr(self._parent.__class__,val)
@@ -1207,14 +1212,17 @@ class Elements(object):
 		if instance is None:
 			self._owner=owner
 			return self
-		def generator():
-			elist=instance.__dict__[self._childname]
-			#if self._splitkey:
-			#	elist=sorted(elist,key=lambda e:self._sortkey(e))
-			for i in elist:
-				yield i
-		generator.__doc__=self.__doc__
-		return ElementList(generator,instance,self)
+		name='_ElementList'+self._childname
+		if name not in instance.__dict__:
+			def generator():
+				elist=instance.__dict__[self._childname]
+				#if self._splitkey:
+				#	elist=sorted(elist,key=lambda e:self._sortkey(e))
+				for i in elist:
+					yield i
+			generator.__doc__=self.__doc__
+			instance.__dict__[name]=ElementList(generator,instance,self)
+		return instance.__dict__[name]
 	def __set__(self,instance,value):
 		raise AttributeError() # to make it a data descriptor
 	def _appendxml(self,to,other):
