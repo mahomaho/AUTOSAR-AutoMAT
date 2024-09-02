@@ -1076,7 +1076,7 @@ class ProxyModel(QAbstractProxyModel):
 			elif isinstance(automat, (autosar_r4p0.Group.EcucIndexableValue,autosar_r4p0.Group.EcucModuleConfigurationValues)):
 				if index.column() < 2:
 					# property/value column
-					ret=automat.ecucBinding().__doc__
+					ret=automat.definition.ref().desc.l2[0].val()
 				elif index.column()==2:
 					# type column
 					ret=str(automat.definition.ref())
@@ -1523,11 +1523,14 @@ class ModelView(QTreeView):
 	def mouseDoubleClickEvent(self, event):
 		idx = self.indexAt(event.pos())
 		automat = self.model().data(idx, Qt.AutoMATRole)
-		if idx.column() == 1 and not isinstance(automat, complexbase.ContainerBase) and not automat.isProperty() and not (automat and automat.upperMultiplicity() == 1) and (not isinstance(automat.desttype(), list) or len(automat.desttype()) == 1):
-			self.model().setData(idx, None, Qt.CreateChildRole)
-			self.setExpanded(idx, True)
-		else:
-			QTreeView.mouseDoubleClickEvent(self, event)
+		if idx.column() == 1 and not isinstance(automat, complexbase.ContainerBase):
+			if automat.isProperty():
+				if issubclass(automat.valuetype(), autosar_r4p0.SimpleTypes.Ref):
+					print('jump to referred container')
+			elif not (automat and automat.upperMultiplicity() == 1) and (not isinstance(automat.desttype(), list) or len(automat.desttype()) == 1):
+				self.model().setData(idx, None, Qt.CreateChildRole)
+				self.setExpanded(idx, True)
+		QTreeView.mouseDoubleClickEvent(self, event)
 
 	def contextMenuEvent(self, event):
 		idx = self.indexAt(event.pos())
