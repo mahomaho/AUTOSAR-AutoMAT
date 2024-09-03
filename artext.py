@@ -469,7 +469,9 @@ class Runnable():
 			elif nextkey=='dataWriteAccess':
 				nextkey=SetAccess(self,keyiter,'dataWriteAccess','providedInterface','WA')
 			elif nextkey=='dataReceivePoint':
-				nextkey=SetAccess(self,keyiter,'dataReceivePointByArgument','requiredInterface','RPBW')
+				nextkey=SetAccess(self,keyiter,'dataReceivePointByArgument','requiredInterface','RPBA')
+			elif nextkey=='dataReceivePointByValue':
+				nextkey=SetAccess(self,keyiter,'dataReceivePointByValue','requiredInterface','RPBV')
 			elif nextkey=='dataReadAccess':
 				nextkey=SetAccess(self,keyiter,'dataReadAccess','requiredInterface','RA')
 			elif nextkey=='modeAccessPoint':
