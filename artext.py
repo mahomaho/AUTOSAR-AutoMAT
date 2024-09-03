@@ -1153,10 +1153,11 @@ class RecordType():
 			self.path=package.element.ApplicationRecordDataType[name]
 			self.path.category='STRUCTURE'
 		else:
+			assert False, "Currently no support for records that is both app and impl types"
 			if nextkey=='default':
 				nextkey=next(keyiter)
-			self.elementtype=keyiter.current_ref()
-			name=shortName(next(keyiter))
+			#self.elementtype=keyiter.current_ref()
+			name=shortName(nextkey)
 			self.path=package.element.ApplicationRecordDataType[name]
 			self.path.category='STRUCTURE'
 			self.implpath=package.arPackage['ImplementationDataTypes'].element.ImplementationDataType[name]
@@ -1201,16 +1202,14 @@ class RecordType():
 					element.category='VALUE'
 					element.swDataDefProps.baseType = reftype
 			else:
-				element = self.path.subElement[name]
-				element.swDataDefProps.swDataDefPropsVariant[0]
-				reftype=self.elementtype.get_ref(referencebases)
+				element = self.path.element[name]
 				assert isinstance(reftype, autosar_r4p0.Group.ApplicationDataType), 'Currently no support for array elements of non application data types\n'
 				element.category=reftype.category.val()
 				element.type=reftype
 				if self.typeoftype == 'default':
 					element = self.implpath.subElement[name]
 					element.swDataDefProps.swDataDefPropsVariant[0]
-					reftype=referencebases.get('ImplementationDataTypes.'+name)
+					reftype=referencebases.get('ImplementationDataTypes.'+reftype.shortName.val())
 					element.category='TYPE_REFERENCE'
 					element.swDataDefProps.implementationDataType=reftype
 			nextkey=next(keyiter)

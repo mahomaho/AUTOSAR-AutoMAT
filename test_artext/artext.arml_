@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00049.xsd" >
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00052.xsd" >
   <AR-PACKAGES>
     <AR-PACKAGE>
       <SHORT-NAME>root</SHORT-NAME>
@@ -99,6 +99,22 @@
                 </DATA-CONSTR-RULE>
               </DATA-CONSTR-RULES>
             </DATA-CONSTR>
+            <APPLICATION-RECORD-DATA-TYPE>
+              <SHORT-NAME>DataRecord</SHORT-NAME>
+              <CATEGORY>STRUCTURE</CATEGORY>
+              <ELEMENTS>
+                <APPLICATION-RECORD-ELEMENT>
+                  <SHORT-NAME>boolMember</SHORT-NAME>
+                  <CATEGORY>BOOLEAN</CATEGORY>
+                  <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/T_BOOLEAN</TYPE-TREF>
+                </APPLICATION-RECORD-ELEMENT>
+                <APPLICATION-RECORD-ELEMENT>
+                  <SHORT-NAME>uint8Member</SHORT-NAME>
+                  <CATEGORY>VALUE</CATEGORY>
+                  <TYPE-TREF DEST="APPLICATION-PRIMITIVE-DATA-TYPE">/root/artexttestpkg/type8</TYPE-TREF>
+                </APPLICATION-RECORD-ELEMENT>
+              </ELEMENTS>
+            </APPLICATION-RECORD-DATA-TYPE>
             <DATA-TYPE-MAPPING-SET>
               <SHORT-NAME>dataTypeMappingSet</SHORT-NAME>
               <DATA-TYPE-MAPS>
@@ -206,6 +222,45 @@
                   </SW-DATA-DEF-PROPS-CONDITIONAL>
                 </SW-DATA-DEF-PROPS-VARIANTS>
               </SW-DATA-DEF-PROPS>
+            </IMPLEMENTATION-DATA-TYPE>
+            <IMPLEMENTATION-DATA-TYPE>
+              <SHORT-NAME>ImplDataRecord</SHORT-NAME>
+              <CATEGORY>STRUCTURE</CATEGORY>
+              <SUB-ELEMENTS>
+                <IMPLEMENTATION-DATA-TYPE-ELEMENT>
+                  <SHORT-NAME>oneMemeber</SHORT-NAME>
+                  <CATEGORY>TYPE_REFERENCE</CATEGORY>
+                  <SW-DATA-DEF-PROPS>
+                    <SW-DATA-DEF-PROPS-VARIANTS>
+                      <SW-DATA-DEF-PROPS-CONDITIONAL>
+                        <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/root/artexttestpkg/type3</IMPLEMENTATION-DATA-TYPE-REF>
+                      </SW-DATA-DEF-PROPS-CONDITIONAL>
+                    </SW-DATA-DEF-PROPS-VARIANTS>
+                  </SW-DATA-DEF-PROPS>
+                </IMPLEMENTATION-DATA-TYPE-ELEMENT>
+                <IMPLEMENTATION-DATA-TYPE-ELEMENT>
+                  <SHORT-NAME>anotherMember</SHORT-NAME>
+                  <CATEGORY>TYPE_REFERENCE</CATEGORY>
+                  <SW-DATA-DEF-PROPS>
+                    <SW-DATA-DEF-PROPS-VARIANTS>
+                      <SW-DATA-DEF-PROPS-CONDITIONAL>
+                        <IMPLEMENTATION-DATA-TYPE-REF DEST="IMPLEMENTATION-DATA-TYPE">/root/artexttestpkg/ImplementationDataTypes/type7</IMPLEMENTATION-DATA-TYPE-REF>
+                      </SW-DATA-DEF-PROPS-CONDITIONAL>
+                    </SW-DATA-DEF-PROPS-VARIANTS>
+                  </SW-DATA-DEF-PROPS>
+                </IMPLEMENTATION-DATA-TYPE-ELEMENT>
+                <IMPLEMENTATION-DATA-TYPE-ELEMENT>
+                  <SHORT-NAME>baseTypeMember</SHORT-NAME>
+                  <CATEGORY>VALUE</CATEGORY>
+                  <SW-DATA-DEF-PROPS>
+                    <SW-DATA-DEF-PROPS-VARIANTS>
+                      <SW-DATA-DEF-PROPS-CONDITIONAL>
+                        <BASE-TYPE-REF DEST="SW-BASE-TYPE">/AUTOSAR/Platform/BaseTypes/uint8</BASE-TYPE-REF>
+                      </SW-DATA-DEF-PROPS-CONDITIONAL>
+                    </SW-DATA-DEF-PROPS-VARIANTS>
+                  </SW-DATA-DEF-PROPS>
+                </IMPLEMENTATION-DATA-TYPE-ELEMENT>
+              </SUB-ELEMENTS>
             </IMPLEMENTATION-DATA-TYPE>
             <CLIENT-SERVER-INTERFACE>
               <SHORT-NAME>interface1</SHORT-NAME>
@@ -436,7 +491,7 @@
                       <CAN-BE-INVOKED-CONCURRENTLY>true</CAN-BE-INVOKED-CONCURRENTLY>
                       <DATA-READ-ACCESSS>
                         <VARIABLE-ACCESS>
-                          <SHORT-NAME>dataReadAccessport4_dataElement2</SHORT-NAME>
+                          <SHORT-NAME>RAport4_dataElement2</SHORT-NAME>
                           <ACCESSED-VARIABLE>
                             <AUTOSAR-VARIABLE-IREF>
                               <PORT-PROTOTYPE-REF DEST="R-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port4</PORT-PROTOTYPE-REF>
@@ -447,7 +502,7 @@
                       </DATA-READ-ACCESSS>
                       <DATA-RECEIVE-POINT-BY-ARGUMENTS>
                         <VARIABLE-ACCESS>
-                          <SHORT-NAME>dataReceivePointByArgumentport4_dataElement1</SHORT-NAME>
+                          <SHORT-NAME>RPBWport4_dataElement1</SHORT-NAME>
                           <ACCESSED-VARIABLE>
                             <AUTOSAR-VARIABLE-IREF>
                               <PORT-PROTOTYPE-REF DEST="R-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port4</PORT-PROTOTYPE-REF>
@@ -458,7 +513,7 @@
                       </DATA-RECEIVE-POINT-BY-ARGUMENTS>
                       <DATA-SEND-POINTS>
                         <VARIABLE-ACCESS>
-                          <SHORT-NAME>dataSendPointport5_dataElement3</SHORT-NAME>
+                          <SHORT-NAME>SPport5_dataElement3</SHORT-NAME>
                           <ACCESSED-VARIABLE>
                             <AUTOSAR-VARIABLE-IREF>
                               <PORT-PROTOTYPE-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port5</PORT-PROTOTYPE-REF>
@@ -469,7 +524,7 @@
                       </DATA-SEND-POINTS>
                       <DATA-WRITE-ACCESSS>
                         <VARIABLE-ACCESS>
-                          <SHORT-NAME>dataWriteAccessport5_dataElement1</SHORT-NAME>
+                          <SHORT-NAME>WAport5_dataElement1</SHORT-NAME>
                           <ACCESSED-VARIABLE>
                             <AUTOSAR-VARIABLE-IREF>
                               <PORT-PROTOTYPE-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port5</PORT-PROTOTYPE-REF>
@@ -478,7 +533,7 @@
                           </ACCESSED-VARIABLE>
                         </VARIABLE-ACCESS>
                         <VARIABLE-ACCESS>
-                          <SHORT-NAME>dataWriteAccessport5_dataElement2</SHORT-NAME>
+                          <SHORT-NAME>WAport5_dataElement2</SHORT-NAME>
                           <ACCESSED-VARIABLE>
                             <AUTOSAR-VARIABLE-IREF>
                               <PORT-PROTOTYPE-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port5</PORT-PROTOTYPE-REF>
@@ -487,7 +542,7 @@
                           </ACCESSED-VARIABLE>
                         </VARIABLE-ACCESS>
                         <VARIABLE-ACCESS>
-                          <SHORT-NAME>dataWriteAccessport5_dataElement3</SHORT-NAME>
+                          <SHORT-NAME>WAport5_dataElement3</SHORT-NAME>
                           <ACCESSED-VARIABLE>
                             <AUTOSAR-VARIABLE-IREF>
                               <PORT-PROTOTYPE-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port5</PORT-PROTOTYPE-REF>

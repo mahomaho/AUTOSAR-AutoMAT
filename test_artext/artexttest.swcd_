@@ -35,6 +35,17 @@ array app AppBoolean[3] AppBoolean_3
 
 array T_BOOLEAN[5] T_BOOLEAN_5
 
+record app DataRecord {
+	T_BOOLEAN boolMember,
+	type8 uint8Member
+}
+
+record impl ImplDataRecord {
+	type3 oneMemeber,
+	ImplementationDataTypes.type7 anotherMember,
+	uint8 baseTypeMember
+	
+}
 
 //physcialDimension kgptm2 massExp 1.0 lengthExp -2.0 timeExp -1.0
 unitDeclaration myUnit /*kgptm2*/ factorSiToUnit 1000.0 offsetSiToUnit 1.0
