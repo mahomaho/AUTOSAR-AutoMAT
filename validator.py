@@ -75,17 +75,34 @@ def main(argv):
 	_parser = argparse.ArgumentParser(description='Autosar model validator from AutoMAT')
 	#_parser.add_argument('-o', '--outputFile', nargs='?', help='file to save merged model to, default files with extension replaced to arxml are created', default=None)
 	_parser.add_argument('-r', '--validationroot', nargs='?', help='path to EcucModuleConfigurationValues to be validated, or all loaded if not specified.', default=None)
+	_parser.add_argument('-d', '--validate_def', nargs='?', help='path to EcucModuleConfigurationDef to be validated, all EcucModuleConfigurationValues using def will be validated.', default=None)
 	_parser.add_argument('-L', dest='load_rules', action='store_true', help="Load rules files specified in implementation")
 	_parser.add_argument('-N', dest='no_validation', action='store_true', help="Do not validate the configuration, just load files")
 	_args = _parser.parse_args(argv)
+	valdate_all = True
 	if _args.validationroot:
+		valdate_all = False
 		root=_args.validationroot.strip('/').split('/')
 		root=eval('autosar.'+'.'.join(root))
 		if _args.load_rules:
 			load_rules(root)
 		if not _args.no_validation:
 			validate(root)
-	else:
+	if _args.validate_def:
+		valdate_all = False
+		definition=eval('autosar.'+'.'.join(_args.validate_def.strip('/').split('/')))
+		for root in definition.references().parent().select.findall(lambda e:isinstance(e, autosar_r4p0.EcucModuleConfigurationValues)):
+			prev_errors = num_errors
+			if _args.load_rules:
+				load_rules(root)
+			if not _args.no_validation:
+				print(f'\nValidation of module {root}:')
+				validate(root)
+				if prev_errors != num_errors:
+					print(f'Validation of {root} failed with {num_errors - prev_errors} errors')
+				else:
+					print(f'Validation of {root} done')
+	if valdate_all:
 		for root in autosar_r4p0.EcucModuleConfigurationValues.instances():
 			prev_errors = num_errors
 			if _args.load_rules:
