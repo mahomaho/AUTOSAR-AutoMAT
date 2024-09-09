@@ -1174,8 +1174,7 @@ class Element(object):
 			otherval._setup()
 			return
 		if not self._splitable:
-			print(f'Error: Trying to merge unmergeable content at {toval.__repr__()} from files {[otherval._xml[0].base,*(xml.base for xml in toval._xml)]}')
-			return
+			print(f'Warning: Trying to merge unmergeable content at {toval.__repr__()} from files {[otherval._xml[0].base,*(xml.base for xml in toval._xml)]}')
 		toval._merge(otherval)
 	def __get__(self, instance, owner):
 		if instance is None:
