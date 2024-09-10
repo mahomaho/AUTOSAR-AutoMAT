@@ -504,14 +504,14 @@ def _createchild_ElementList(self,selectedFile,val=None):
 		#assert val is None,'Currently only support for setting values to properties, no array updates'
 		newtype=self.__dict__.get('_selected')
 		if newtype==None:
-			assert len(self._element._desttype)==1, 'Cannot create arraymember when multiple member types supported and no type selected'
+			assert len(self._element._desttype)==1, 'Cannot create array member when multiple member types supported and no type selected'
 			newtype=next(self._element._desttype.values().__iter__())
 	else:
 		newtype=self._element._desttype
 	if self._element._property:
-		assert val is not None,'Cannot create property array memeber without value specified'
+		assert val is not None,'Cannot create property array member without value specified'
 	else:
-		assert val is None or issubclass(newtype,Group.Referrable),'Currenlty no support for setting non property array members'
+		assert val is None or issubclass(newtype,Group.Referrable),'Currently no support for setting non property array members'
 	files=iter((xml.base for xml in self._instance._xml) if selectedFile is None else (selectedFile,))
 	newcont=newtype._create(self._instance,self._element,next(files),val)
 	for file in files:
@@ -606,12 +606,7 @@ class Editor(object):
 	def __init__(self, instance,file=None):
 		object.__setattr__(self,'_instance',instance)
 		object.__setattr__(self,'_file',file)
-		if isinstance(instance,ContainerBase):
-			if file is not None:
-				_complement(instance, file)
-		elif isinstance(instance, ElementList):
-			if file is not None:
-				_complement(instance._instance,file)
+		if isinstance(instance, ElementList):
 			object.__setattr__(self,'append',lambda val=None:Editor(self._instance._createchild(self._file,val),self._file))
 	def __dir__(self):
 		ret=list((d for d in type.__dir__(Editor) if d[0]!='_'))
