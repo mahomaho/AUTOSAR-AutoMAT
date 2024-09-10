@@ -145,7 +145,7 @@ class ContainerBase(object):
 	def __dir__(self):
 		ret=[]
 		for d in object.__dir__(self):
-			if d[0]!='_':
+			if d[0]!='_' and getattr(self,d):
 				ret.append(d)
 		return ret
 
