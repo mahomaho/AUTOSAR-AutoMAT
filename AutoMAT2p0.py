@@ -318,7 +318,7 @@ class Element:
 			else:
 				printer << f'''
 	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',{etype.mixed},{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},False,{self.annotation.maxOccurs},"{self.xmlname}",{{{','.join('"'+element.xmlname+'":'+element.gettype().annotation.name for element in self.gettype().getelements())}}},"_{name}_child",{self.annotation.doc})'''
-		elif etype.simple or hasattr(self,'type') and etype.getelements()[0].gettype().simple:
+		elif etype.simple or hasattr(self,'type') and not [e for e in etype.getelements() if not e.gettype().simple]:
 			if etype.simple:
 				printer << f'''
 	Group.{typen}.{name}=complexbase.Elements(Group.{typen},'{name}',True,{self.annotation.minOccurs},{'atpSplitable' in self.annotation.stereotypes},{self.annotation.Splitkey},{self.annotation.isOrdered},{self.annotation.maxOccurs},"{self.xmlname}",{self.gettype().annotation.name},"_{name}_children",{self.annotation.doc})'''

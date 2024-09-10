@@ -504,11 +504,16 @@ def _createchild_ElementList(self,selectedFile,val=None):
 		#assert val is None,'Currently only support for setting values to properties, no array updates'
 		newtype=self.__dict__.get('_selected')
 		if newtype==None:
-			assert len(self._element._desttype)==1, 'Cannot create array member when multiple member types supported and no type selected'
-			newtype=next(self._element._desttype.values().__iter__())
+			if val is not None:
+				# special handling: if value specified then only look at subtypes where val is supported
+				desttypes = list(t for t in self._element._desttype.values() if issubclass(t, ValueTypeBase))
+			else:
+				desttypes = list(t for t in self._element._desttype.values() if not issubclass(t, ValueTypeBase))
+			assert len(desttypes)==1, 'Cannot create array member when multiple member types supported and no type selected'
+			newtype=next(desttypes.__iter__())
 	else:
 		newtype=self._element._desttype
-	if self._element._property:
+	if issubclass(newtype, ValueTypeBase):
 		assert val is not None,'Cannot create property array member without value specified'
 	else:
 		assert val is None or issubclass(newtype,Group.Referrable),'Currently no support for setting non property array members'
