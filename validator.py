@@ -24,14 +24,18 @@ num_errors = 0
 
 _rulefiles=[]
 
-def validate(val):
+def validate(val,ignore_modules):
 	global num_errors
 	try:
 		val.validate()
 	except AssertionError as e:
 		print('Error in ',val,': ',e)
 		num_errors += 1
-	if isinstance(val,(autosar_r4p0.Group.EcucModuleConfigurationValues,autosar_r4p0.Group.EcucContainerValue)):
+	if isinstance(val,autosar_r4p0.Group.EcucContainerValue):
+		aggregations=val.ecucAggregations()
+	elif isinstance(val,autosar_r4p0.Group.EcucModuleConfigurationValues):
+		if ignore_modules:
+			return
 		aggregations=val.ecucAggregations()
 	elif isinstance(val,complexbase.ComplexTypeBase):
 		aggregations=val.aggregations()
@@ -43,13 +47,8 @@ def validate(val):
 		except AssertionError as e:
 			print('Error in',str(val)+'.'+aggregation.name()+':',e)
 			num_errors += 1
-		if aggregation.upperMultiplicity() > 1:
-			for child in aggregation:
-				validate(child)
-		else:
-			child = getattr(val, aggregation.name())
-			if child:
-				validate(child)				
+		for child in aggregation:
+			validate(child, ignore_modules)
 
 def load_rules(root):
 	if root.moduleDescription.ref().usedCodeGenerator:
@@ -87,7 +86,7 @@ def main(argv):
 		if _args.load_rules:
 			load_rules(root)
 		if not _args.no_validation:
-			validate(root)
+			validate(root, False)
 	if _args.validate_def:
 		valdate_all = False
 		definition=eval('autosar.'+'.'.join(_args.validate_def.strip('/').split('/')))
@@ -97,7 +96,7 @@ def main(argv):
 				load_rules(root)
 			if not _args.no_validation:
 				print(f'\nValidation of module {root}:')
-				validate(root)
+				validate(root, False)
 				if prev_errors != num_errors:
 					print(f'Validation of {root} failed with {num_errors - prev_errors} errors')
 				else:
@@ -109,11 +108,18 @@ def main(argv):
 				load_rules(root)
 			if not _args.no_validation:
 				print(f'\nValidation of module {root}:')
-				validate(root)
+				validate(root, False)
 				if prev_errors != num_errors:
 					print(f'Validation of {root} failed with {num_errors - prev_errors} errors')
 				else:
 					print(f'Validation of {root} done')
+		if not _args.no_validation:
+			print(f'\nValidation of non modules:')
+			validate(autosar, True)
+			if prev_errors != num_errors:
+				print(f'Validation failed with {num_errors - prev_errors} errors')
+			else:
+				print(f'Validation of non modules done')
 	if num_errors:
 		print(f'Validation failed with total {num_errors} errors\n')
 	return num_errors
