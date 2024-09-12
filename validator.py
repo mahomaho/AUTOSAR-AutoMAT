@@ -29,7 +29,7 @@ def validate(val,ignore_modules):
 	try:
 		val.validate()
 	except AssertionError as e:
-		print('Error in ',val,': ',e)
+		print('Error in',val,':',e)
 		num_errors += 1
 	if isinstance(val,autosar_r4p0.Group.EcucContainerValue):
 		aggregations=val.ecucAggregations()
@@ -38,6 +38,8 @@ def validate(val,ignore_modules):
 			return
 		aggregations=val.ecucAggregations()
 	elif isinstance(val,complexbase.ComplexTypeBase):
+		if ignore_modules and isinstance(val,autosar_r4p0.Group.EcucModuleDef):
+			return
 		aggregations=val.aggregations()
 	else:
 		return
@@ -45,7 +47,8 @@ def validate(val,ignore_modules):
 		try:
 			aggregation.validate()
 		except AssertionError as e:
-			print('Error in',str(val)+'.'+aggregation.name()+':',e)
+			name = aggregation.name()
+			print('Error in',str(val)+'/'+name,':',e)
 			num_errors += 1
 		for child in aggregation:
 			validate(child, ignore_modules)
@@ -114,12 +117,12 @@ def main(argv):
 				else:
 					print(f'Validation of {root} done')
 		if not _args.no_validation:
-			print(f'\nValidation of non modules:')
+			print(f'\nValidation of AUTOSAR model:')
 			validate(autosar, True)
 			if prev_errors != num_errors:
 				print(f'Validation failed with {num_errors - prev_errors} errors')
 			else:
-				print(f'Validation of non modules done')
+				print(f'Validation of AUTOSAR model done')
 	if num_errors:
 		print(f'Validation failed with total {num_errors} errors\n')
 	return num_errors
