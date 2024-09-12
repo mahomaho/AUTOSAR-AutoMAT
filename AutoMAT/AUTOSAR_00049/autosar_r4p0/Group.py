@@ -930,6 +930,14 @@ class BackgroundEvent(complexbase.GroupBase):
 
 class BaseType(complexbase.GroupBase):
 	"""This abstract meta-class represents the ability to specify a platform dependant base type."""
+	def __init__(self):
+		super().__init__()
+		self._nativeDeclaration_child=ModelNone
+		self._byteOrder_child=ModelNone
+		self._memAlignment_child=ModelNone
+		self._baseTypeEncoding_child=ModelNone
+		self._maxBaseTypeSize_child=ModelNone
+		self._baseTypeSize_child=ModelNone
 
 class BaseTypeDefinition(complexbase.GroupBase):
 	"""This meta-class represents the ability to define a basetype."""
@@ -2012,12 +2020,45 @@ Maybe it is a concatenated Identifier, but as of now we leave it as an arbitrary
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
+		self._msrQueryChapter_children=[]
+		self._chapter_children=[]
+		self._msrQueryTopic1_children=[]
+		self._topic1_children=[]
+		self._prms_children=[]
+		self._traceableTable_children=[]
+		self._table_children=[]
+		self._structuredReq_children=[]
+		self._trace_children=[]
+		self._note_children=[]
+		self._figure_children=[]
+		self._formula_children=[]
+		self._labeledList_children=[]
+		self._defList_children=[]
+		self._list_children=[]
+		self._verbatim_children=[]
+		self._p_children=[]
+		self._msrQueryP2_children=[]
+		self._msrQueryP1_children=[]
 
 class ChapterContent(complexbase.GroupBase):
 	"""This class represents the content which is directly in a chapter. It is basically the same as the one in a Topic but might have additional complex structures (e.g. Synopsis)"""
 	def __init__(self):
 		super().__init__()
 		self._prms_children=[]
+		self._traceableTable_children=[]
+		self._table_children=[]
+		self._structuredReq_children=[]
+		self._trace_children=[]
+		self._note_children=[]
+		self._figure_children=[]
+		self._formula_children=[]
+		self._labeledList_children=[]
+		self._defList_children=[]
+		self._list_children=[]
+		self._verbatim_children=[]
+		self._p_children=[]
+		self._msrQueryP2_children=[]
+		self._msrQueryP1_children=[]
 
 class ChapterModel(complexbase.GroupBase):
 	"""This is the basic content model of a chapter except the Chapter title. This can be utilized in general chapters as well as in predefined chapters.
@@ -2029,6 +2070,27 @@ A chapter has content on three levels:
 2. topics
 
 3. subchapters"""
+	def __init__(self):
+		super().__init__()
+		self._msrQueryChapter_children=[]
+		self._chapter_children=[]
+		self._msrQueryTopic1_children=[]
+		self._topic1_children=[]
+		self._prms_children=[]
+		self._traceableTable_children=[]
+		self._table_children=[]
+		self._structuredReq_children=[]
+		self._trace_children=[]
+		self._note_children=[]
+		self._figure_children=[]
+		self._formula_children=[]
+		self._labeledList_children=[]
+		self._defList_children=[]
+		self._list_children=[]
+		self._verbatim_children=[]
+		self._p_children=[]
+		self._msrQueryP2_children=[]
+		self._msrQueryP1_children=[]
 
 class ChapterOrMsrQuery(complexbase.GroupBase):
 	"""This meta-class represents the ability to denote a particular chapter or a query returning a chapter."""
@@ -2617,9 +2679,15 @@ class Compu(complexbase.GroupBase):
 	def __init__(self):
 		super().__init__()
 		self._compuDefaultValue_child=ModelNone
+		self._compuScale_children=[]
 
 class CompuConst(complexbase.GroupBase):
 	"""This meta-class represents the fact that the value of a computation method scale is constant."""
+	def __init__(self):
+		super().__init__()
+		self._vt_child=ModelNone
+		self._v_child=ModelNone
+		self._vf_child=ModelNone
 
 class CompuConstContent(complexbase.GroupBase):
 	"""This meta-class represents the fact that the constant value of the computation method can be numerical or textual."""
@@ -2686,6 +2754,8 @@ class CompuScale(complexbase.GroupBase):
 		self._upperLimit_child=ModelNone
 		self._compuInverseValue_child=ModelNone
 		self._variationPoint_child=ModelNone
+		self._compuRationalCoeffs_child=ModelNone
+		self._compuConst_child=ModelNone
 
 class CompuScaleConstantContents(complexbase.GroupBase):
 	"""This meta-class represents the fact that a particular scale of the computation method is constant."""
@@ -6488,6 +6558,17 @@ class Entry(complexbase.GroupBase):
 	def __init__(self):
 		super().__init__()
 		self._bgcolorRemoved_child=ModelNone
+		self._structuredReq_children=[]
+		self._trace_children=[]
+		self._note_children=[]
+		self._figure_children=[]
+		self._formula_children=[]
+		self._labeledList_children=[]
+		self._defList_children=[]
+		self._list_children=[]
+		self._verbatim_children=[]
+		self._p_children=[]
+		self._msrQueryP2_children=[]
 
 class EnumerationMappingEntry(complexbase.GroupBase):
 	"""This class specifies the entry elements of the enumeration mapping table.
@@ -8897,6 +8978,17 @@ class Item(complexbase.GroupBase):
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
+		self._structuredReq_children=[]
+		self._trace_children=[]
+		self._note_children=[]
+		self._figure_children=[]
+		self._formula_children=[]
+		self._labeledList_children=[]
+		self._defList_children=[]
+		self._list_children=[]
+		self._verbatim_children=[]
+		self._p_children=[]
+		self._msrQueryP2_children=[]
 
 class J1939Cluster(complexbase.GroupBase):
 	"""J1939 specific cluster attributes."""
@@ -9075,6 +9167,17 @@ class LabeledItem(complexbase.GroupBase):
 		super().__init__()
 		self._itemLabel_child=ModelNone
 		self._variationPoint_child=ModelNone
+		self._structuredReq_children=[]
+		self._trace_children=[]
+		self._note_children=[]
+		self._figure_children=[]
+		self._formula_children=[]
+		self._labeledList_children=[]
+		self._defList_children=[]
+		self._list_children=[]
+		self._verbatim_children=[]
+		self._p_children=[]
+		self._msrQueryP2_children=[]
 
 class LabeledList(complexbase.GroupBase):
 	"""This meta-class represents a labeled list, in which items have a label and a content. The policy how to render such items is specified in the labeled list."""
@@ -10351,6 +10454,17 @@ N.B., Documentation notes can be nested recursively, even if this is not really 
 		super().__init__()
 		self._label_child=ModelNone
 		self._variationPoint_child=ModelNone
+		self._structuredReq_children=[]
+		self._trace_children=[]
+		self._note_children=[]
+		self._figure_children=[]
+		self._formula_children=[]
+		self._labeledList_children=[]
+		self._defList_children=[]
+		self._list_children=[]
+		self._verbatim_children=[]
+		self._p_children=[]
+		self._msrQueryP2_children=[]
 
 class NumericalOrText(complexbase.GroupBase):
 	"""This meta-class represents the ability to yield either a numerical or a string. A typical use case is that two or more instances of this meta-class are aggregated with a VariationPoint where some instances yield strings while other instances yield numerical depending on the resolution of the binding expression."""
@@ -11420,6 +11534,27 @@ class PRPortPrototype(complexbase.GroupBase):
 
 class PredefinedChapter(complexbase.GroupBase):
 	"""This represents a predefined chapter."""
+	def __init__(self):
+		super().__init__()
+		self._msrQueryChapter_children=[]
+		self._chapter_children=[]
+		self._msrQueryTopic1_children=[]
+		self._topic1_children=[]
+		self._prms_children=[]
+		self._traceableTable_children=[]
+		self._table_children=[]
+		self._structuredReq_children=[]
+		self._trace_children=[]
+		self._note_children=[]
+		self._figure_children=[]
+		self._formula_children=[]
+		self._labeledList_children=[]
+		self._defList_children=[]
+		self._list_children=[]
+		self._verbatim_children=[]
+		self._p_children=[]
+		self._msrQueryP2_children=[]
+		self._msrQueryP1_children=[]
 
 class PredefinedVariant(complexbase.GroupBase):
 	"""This specifies one predefined variant. It is characterized by the union of all system constant values and post-build variant criterion values aggregated within all referenced system constant value sets and post build variant criterion value sets plus the value sets of the included variants."""
@@ -11450,6 +11585,13 @@ class PrmChar(complexbase.GroupBase):
 		super().__init__()
 		self._cond_child=ModelNone
 		self._remark_child=ModelNone
+		self._text_child=ModelNone
+		self._prmUnit_child=ModelNone
+		self._max_child=ModelNone
+		self._typ_child=ModelNone
+		self._min_child=ModelNone
+		self._tol_child=ModelNone
+		self._abs_child=ModelNone
 
 class PrmCharAbsTol(complexbase.GroupBase):
 	"""The parameter is specified as ablolute value with a tolerance."""
@@ -11474,6 +11616,11 @@ class PrmCharNumericalContents(complexbase.GroupBase):
 	def __init__(self):
 		super().__init__()
 		self._prmUnit_child=ModelNone
+		self._max_child=ModelNone
+		self._typ_child=ModelNone
+		self._min_child=ModelNone
+		self._tol_child=ModelNone
+		self._abs_child=ModelNone
 
 class PrmCharNumericalValue(complexbase.GroupBase):
 	"""This metaclass represents a numercial parameter characteristics."""
@@ -12506,6 +12653,11 @@ Thereby SDG should be considered as a temporary solution when no explicit model 
 		self._sdgCaption_child=ModelNone
 		self._sdgCaptionRef_child=ModelNone
 		self._variationPoint_child=ModelNone
+		self._sdf_children=[]
+		self._sdg_children=[]
+		self._sd_children=[]
+		self._sdxf_children=[]
+		self._sdx_children=[]
 
 class SdgAbstractForeignReference(complexbase.GroupBase):
 	"""An abstract reference that can point to any referrable object in an AUTOSAR Model."""
@@ -14006,6 +14158,8 @@ class SwAxisGrouped(complexbase.GroupBase):
 		super().__init__()
 		self._sharedAxisType_child=ModelNone
 		self._swAxisIndex_child=ModelNone
+		self._mcDataInstance_child=ModelNone
+		self._arParameter_child=ModelNone
 
 class SwAxisIndividual(complexbase.GroupBase):
 	"""This meta-class describes an axis integrated into a parameter (field etc.). The integration makes this individual to each parameter. The so-called grouped axis represents the counterpart to this. It is conceived as an independent parameter (see class SwAxisGrouped)."""
@@ -14191,6 +14345,12 @@ Use cases:
 
 class SwDataDependencyArgs(complexbase.GroupBase):
 	"""This element specifies the elements used in a SwDataDependency."""
+	def __init__(self):
+		super().__init__()
+		self._mcDataInstanceVar_children=[]
+		self._autosarVariable_children=[]
+		self._mcDataInstance_children=[]
+		self._arParameter_children=[]
 
 class SwGenericAxisParam(complexbase.GroupBase):
 	"""This meta-class describes a specific parameter of a generic axis. The name of the parameter is defined through a reference to a parameter type defined on a corresponding axis type.
@@ -14243,6 +14403,9 @@ class SwRecordLayoutGroup(complexbase.GroupBase):
 		self._swRecordLayoutGroupTo_child=ModelNone
 		self._swRecordLayoutGroupStep_child=ModelNone
 		self._swRecordLayoutComponent_child=ModelNone
+		self._swRecordLayoutGroup_children=[]
+		self._swRecordLayoutV_children=[]
+		self._swRecordLayout_children=[]
 
 class SwRecordLayoutGroupContent(complexbase.GroupBase):
 	"""This is the contents of a RecordLayout which is inserted for every iteration. Note that since this is atpMixed, multiple properties can be inserted for each iteration."""
@@ -15345,6 +15508,20 @@ They also do not appear in the table of content. Topics can be used to produce i
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
+		self._traceableTable_children=[]
+		self._table_children=[]
+		self._structuredReq_children=[]
+		self._trace_children=[]
+		self._note_children=[]
+		self._figure_children=[]
+		self._formula_children=[]
+		self._labeledList_children=[]
+		self._defList_children=[]
+		self._list_children=[]
+		self._verbatim_children=[]
+		self._p_children=[]
+		self._msrQueryP2_children=[]
+		self._msrQueryP1_children=[]
 
 class TopicContent(complexbase.GroupBase):
 	"""This meta-class represents the content of a topic. It is mainly a documentation block, but can also be a table."""
@@ -15352,12 +15529,36 @@ class TopicContent(complexbase.GroupBase):
 		super().__init__()
 		self._table_children=[]
 		self._traceableTable_children=[]
+		self._structuredReq_children=[]
+		self._trace_children=[]
+		self._note_children=[]
+		self._figure_children=[]
+		self._formula_children=[]
+		self._labeledList_children=[]
+		self._defList_children=[]
+		self._list_children=[]
+		self._verbatim_children=[]
+		self._p_children=[]
+		self._msrQueryP2_children=[]
 
 class TopicContentOrMsrQuery(complexbase.GroupBase):
 	"""This meta-class represents a topic or a topic content which is generated using queries."""
 	def __init__(self):
 		super().__init__()
 		self._msrQueryP1_children=[]
+		self._traceableTable_children=[]
+		self._table_children=[]
+		self._structuredReq_children=[]
+		self._trace_children=[]
+		self._note_children=[]
+		self._figure_children=[]
+		self._formula_children=[]
+		self._labeledList_children=[]
+		self._defList_children=[]
+		self._list_children=[]
+		self._verbatim_children=[]
+		self._p_children=[]
+		self._msrQueryP2_children=[]
 
 class TopicOrMsrQuery(complexbase.GroupBase):
 	"""This class provides the alternative of a Topic with an MsrQuery which delivers a topic."""
@@ -15427,6 +15628,17 @@ The following approach applies:
 	def __init__(self):
 		super().__init__()
 		self._variationPoint_child=ModelNone
+		self._structuredReq_children=[]
+		self._trace_children=[]
+		self._note_children=[]
+		self._figure_children=[]
+		self._formula_children=[]
+		self._labeledList_children=[]
+		self._defList_children=[]
+		self._list_children=[]
+		self._verbatim_children=[]
+		self._p_children=[]
+		self._msrQueryP2_children=[]
 
 class TracedFailure(complexbase.GroupBase):
 	"""Specifies the ability to report a specific failure to the error tracer.
@@ -15948,6 +16160,11 @@ class ValueGroup(complexbase.GroupBase):
 	def __init__(self):
 		super().__init__()
 		self._label_child=ModelNone
+		self._vg_children=[]
+		self._v_children=[]
+		self._vt_children=[]
+		self._vf_children=[]
+		self._vtf_children=[]
 
 class ValueList(complexbase.GroupBase):
 	"""This is a generic list of numerical values."""

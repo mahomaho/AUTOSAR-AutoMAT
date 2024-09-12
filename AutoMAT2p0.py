@@ -534,7 +534,7 @@ class ComplexType:
 		for base in self.getbaseclasses():
 			#ret.extend(sorted(Group.types[base].elements,key=lambda e:(e.annotation.sequenceOffset if hasattr(e,'annotation') and hasattr(e.annotation,'sequenceOffset') else 0,e.xmlname)))
 			#ret.extend(sorted(Group.types[base].elements,key=lambda e:e.annotation.sequenceOffset if hasattr(e,'annotation') and hasattr(e.annotation,'sequenceOffset') else 0))
-			ret.extend(Group.types[base].elements)
+			ret.extend(Group.types[base].get_elements())
 		return ret
 	def getattribs(self):
 		attribs={}
@@ -628,7 +628,7 @@ class ComplexType:
 		elif 'instanceRef' in self.annotation.stereotypes:
 			baseclasses.append('complexbase.InstanceRefBase')			
 		else:
-			element=next((element for element in (element for baseclass in self.getbaseclasses() for element in Group.types[baseclass].elements) if 'isOfType' in element.annotation.stereotypes),None)
+			element=next((element for element in (element for baseclass in self.getbaseclasses() for element in Group.types[baseclass].get_elements()) if 'isOfType' in element.annotation.stereotypes),None)
 			if element is not None:
 				baseclasses.append('complexbase.PrototypeBase')
 			else:
@@ -697,34 +697,60 @@ class Group:
 		self.xmlname=group.attrib['name']
 		self.types['AR:'+self.xmlname]=self
 		self.classtogroup[self.annotation.name]=self
-		self.elements=[]
+		self._elements=[]
 		self.attribGroups=[]
 		self.aggregationslist=[]
-		self.baseclasses=[]
+		self.grouprefs=[]
 		self.attrib=[]
 		self.initstr=iostream(io.StringIO())
-		def addelement(self,xml,unbounded=False):
+		def addelement(self,xml,unbounded=False,minOccurs=False):
+			if xml.attrib.get("name")=="COMPU-CONST":
+				print('a')
 			for child in xml:
 				if child.tag=='{http://www.w3.org/2001/XMLSchema}group':
-					self.baseclasses.append(child.attrib['ref'])
+					self.grouprefs.append((child.attrib['ref'],len(self._elements),unbounded, minOccurs, self.annotation.name))
 				elif child.tag in ('{http://www.w3.org/2001/XMLSchema}choice','{http://www.w3.org/2001/XMLSchema}sequence'):
 					if 'maxOccurs' in child.attrib and child.attrib['maxOccurs']=='unbounded':
 						unbounded=True
-					addelement(self,child,unbounded)
+					addelement(self,child,unbounded, minOccurs or ('minOccurs' in child.attrib and child.attrib['minOccurs']=='0'))
 				elif child.tag=='{http://www.w3.org/2001/XMLSchema}element':
-					self.elements.append(Element(child,self))
+					self._elements.append(Element(child,self))
 					if unbounded:
-						self.elements[-1].annotation.maxOccurs=0xffffffff
+						self._elements[-1].annotation.maxOccurs=0xffffffff
+					if minOccurs:
+						self._elements[-1].annotation.minOccurs=0
 			
 		addelement(self,group)
+	def get_elements(self):
+		import copy
+		if self.grouprefs:
+			for groupname,idx,unbounded, minOccurs, groupAsrName in reversed(self.grouprefs):
+				group = Group.types[groupname]
+				elements = group.get_elements()
+				for e in reversed(elements):
+					class ElementCopy:
+						parent = self
+						annotation = copy.deepcopy(e.annotation)
+						generate=type(e).generate
+						get_parent_name = type(e).get_parent_name
+						gettype=e.gettype
+						xmlname=e.xmlname
+					new_e = ElementCopy()
+					new_e.annotation.name = groupAsrName + '.' + new_e.annotation.name.split('.')[-1]
+					if hasattr(e,'xmltypename'):
+						new_e.xmltypename = e.xmltypename
+					if hasattr(e,'type'):
+						new_e.type = e.type
+					if unbounded:
+						new_e.annotation.maxOccurs=0xffffffff
+					if minOccurs:
+						new_e.annotation.minOccurs=0
+					self._elements.insert(idx,new_e)
+					Element.generate_groupinit(new_e)
+		self.grouprefs = None
+		return self._elements
 	def getbaseclasses(self):
-		ret=[]
-		for base in self.baseclasses:
-			ret.append(base)
-			group=Group.types.get(base,None)
-			if group is not None:
-				ret.extend(group.getbaseclasses())
-		return ret
+		return []
 
 	def generate(self):
 		if self.annotation.name=='EcucDefinitionElement':
@@ -745,12 +771,13 @@ class {self.annotation.name}(complexbase.GroupBase):
 				aname+='_'
 			groupprinter << f'''
 	{aname}=complexbase.Attribute("{aname}",SimpleTypes.{SimpleType.types[attrib.xmltype].annotation.name},'{attrib.xmlname}',{attrib.required},{attrib.annotation.doc})'''
+		self.get_elements() # make sure that the initstr is updated before used
 		if self.initstr._file.getvalue()!='':# and 'atpMixed' not in self.annotation.stereotypes:
 			groupprinter << '''
 	def __init__(self):
 		super().__init__()'''
 			groupprinter << self.initstr._file.getvalue()
-		for element in self.elements:
+		for element in self.get_elements():
 			element.generate(groupinit,self)
 
 	
