@@ -489,7 +489,7 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 		ret=self.editor(file=selectedFile)
 		if isinstance(newdef,Group.EcucInstanceReferenceDef):
 			val = eval(str(val))
-			assert isinstance(val, InstanceRefBase), "Trying to set an instance ref with something that is not an instance"
+			assert isinstance(val, InstanceRef), "Trying to set an instance ref with something that is not an instance"
 			ret=ret.referenceValue.EcucInstanceReferenceValue.append()
 			ret.value.contextElement.append(val.context())
 			ret.value.target = val.model()

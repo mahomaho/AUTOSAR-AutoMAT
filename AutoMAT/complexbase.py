@@ -41,6 +41,8 @@ class ContainerBase(object):
 		self._instances.remove(self)
 	def _setxml(self,xml,binding,parent,sort=False):
 		self._parent=parent
+		if xml.text is None:
+			xml.text=''
 		self._valueType._validate(xml.text)
 		self._xml=(xml,)
 		self._binding=binding
@@ -1027,7 +1029,7 @@ class DefaultValueType():
 	def __repr__(self):
 		return repr(self._parent)+'.'+self._def.shortName.val()
 	def __str__(self):
-		return repr(self._parent)+'/'+self._def.shortName.val()
+		return str(self._parent)+'/'+self._def.shortName.val()
 	@property
 	def __doc__(self):
 		return str(self._def.desc.l2[0].val())
