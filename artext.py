@@ -802,7 +802,7 @@ class Value():
 			val=val.element
 			idx=0
 			while True:
-				self._interpret(val,_type.ELEMENT.TYPE_TREF.model().ref(),nextkey,idx)
+				self._interpret(val,_type.element.type.ref(),nextkey,idx)
 				
 				idx+=1
 				nextkey=next(self._keyiter)
