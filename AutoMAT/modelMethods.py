@@ -61,7 +61,8 @@ def __dir__EcucModuleConfigurationValues(self):
 	ret=super(autosar_r4p0.Group.EcucModuleConfigurationValues,self).__dir__()
 	for dchild in self.definition.ref().container:
 		name = dchild.shortName.val()
-		ret.append(name)
+		if getattr(self,name):
+			ret.append(name)
 	return ret
 autosar_r4p0.Group.EcucModuleConfigurationValues.__dir__=__dir__EcucModuleConfigurationValues
 def __dir__EcucContainerValue(self):
@@ -69,7 +70,8 @@ def __dir__EcucContainerValue(self):
 	_def=self.definition.ref()
 	for dchild in _def.subContainer + _def.parameter + _def.reference:
 		name = dchild.shortName.val()
-		ret.append(name)
+		if getattr(self,name):
+			ret.append(name)
 	return ret
 autosar_r4p0.Group.EcucContainerValue.__dir__=__dir__EcucContainerValue
 
