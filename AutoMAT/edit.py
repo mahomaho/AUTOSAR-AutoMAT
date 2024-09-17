@@ -133,7 +133,7 @@ def _create_ComplexTypeBase(newtype, parent,element,file,val=None,setup=True):
 		if not isinstance(namedParent, (autosar_r4p0.Group.Referrable, autosar_r4p0.Group.AUTOSAR)):
 			namedParent=namedParent._parent
 		if val is not None:
-			assert not hasattr(namedParent, val), f'Cannot create container with name {val}, name already exist in parent {parent}'
+			assert not getattr(namedParent, val, None), f'Cannot create container with name {val}, name already exist in parent {parent}'
 		else:
 			idx = 0
 			while True:
@@ -158,7 +158,7 @@ def _create_ComplexTypeBase(newtype, parent,element,file,val=None,setup=True):
 		if element._isOrdered:
 			childref.append(e)
 		else:
-			bisect.insort_left(childref,e,key=element._sortkey)
+			bisect.insort(childref,e,key=element._sortkey)
 	else:
 		parent.__dict__[element._childname]=e
 	return e
@@ -211,7 +211,7 @@ def _create_ContainerBase(newtype, parent,element,file,val=None,setup=True):
 			if element._isOrdered:
 				childref.append(e)
 			else:
-				bisect.insort_left(childref,e,key=element._sortkey)
+				bisect.insort(childref,e,key=element._sortkey)
 		else:
 			parent.__dict__[element._childname]=e
 	return e
@@ -220,6 +220,7 @@ ContainerBase._create = _create_ContainerBase
 ComplexTypeBase._create = _create_ComplexTypeBase
 
 def _createchild_ContainerBase(self,name,selectedFile,val=None):
+	# multiplicity is assumed to be checked before this call
 	binding=getattr(type(self),name,None)
 	assert binding is not None,f'No child named {name} in {self.__repr__()}'
 	if type(binding) is Attribute:
@@ -387,6 +388,7 @@ Group.EcucInstanceReferenceValue._set=_set_EcucInstanceReferenceValue
 # Group.EcucNumericalParamValue._createchild=_createchild_EcucNumericalParamValue
 
 def _createchild_EcucModuleConfigurationValues(self,name,selectedFile,val=None):
+	# multiplicity is assumed to be checked before this call
 	try:
 		_def=self.definition.ref()
 		newdef=getattr(_def,name)
@@ -402,14 +404,20 @@ def _createchild_EcucModuleConfigurationValues(self,name,selectedFile,val=None):
 			while hasattr(self, f'{name}_{idx}'):
 				idx += 1
 			val = f'{name}_{idx}'
-	assert getattr(self, val, None) == None, f'{self} already contain a subcontainer of name {val}'
-	ret = self.editor(file=selectedFile).container.append()
-	ret.shortName = val
-	ret.definition=newdef
-	return ret._instance
+		existing = None
+	else:
+		existing = getattr(self, val, None)
+	if existing:
+		assert isinstance(existing, autosar_r4p0.EcucContainerValue) and not existing.definition, f'{self} already contain a container of name {val}'
+		ret = existing
+	else:
+		ret = self.container._createchild(selectedFile, val)
+	Editor(ret, selectedFile).definition=newdef
+	return ret
 Group.EcucModuleConfigurationValues._createchild=_createchild_EcucModuleConfigurationValues
 
 def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
+	# multiplicity is assumed to be checked before this call
 	try:
 		_def=self.definition.ref()
 		newdef=getattr(_def,name)
@@ -426,9 +434,14 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 				while hasattr(self, f'{name}_{idx}'):
 					idx += 1
 				val = f'{name}_{idx}'
-		assert getattr(self, val, None) == None, f'{self} already contain a subcontainer of name {val}'
-		ret = self.editor(file=selectedFile).subContainer.append()
-		ret.shortName = val
+			existing = None
+		else:
+			existing = getattr(self, val, None)
+		if existing:
+			assert isinstance(existing, autosar_r4p0.EcucContainerValue) and not existing.definition, f'{self} already contain a subcontainer of name {val}'
+			ret = Editor(existing, selectedFile)
+		else:
+			ret = self.editor(file=selectedFile).subContainer.append(val)
 		ret.definition=newdef
 		return ret._instance
 	elif isinstance(newdef,Group.EcucParameterDef):
@@ -436,23 +449,22 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 			#ended up heare because trying to read a property not set, return ModelNone
 			return ModelNone
 		#assert val is not None,'Property must have value specified'
-		ret=self.editor(file=selectedFile)
 		if isinstance(newdef,Group.EcucIntegerParamDef):
-			ret=ret.parameterValue.EcucNumericalParamValue
+			ret=self.parameterValue.EcucNumericalParamValue
 		elif isinstance(newdef,Group.EcucEnumerationParamDef):
-			ret=ret.parameterValue.EcucTextualParamValue
+			ret=self.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucFloatParamDef):
-			ret=ret.parameterValue.EcucNumericalParamValue
+			ret=self.parameterValue.EcucNumericalParamValue
 		elif isinstance(newdef,Group.EcucFunctionNameDef):
-			ret=ret.parameterValue.EcucTextualParamValue
+			ret=self.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucLinkerSymbolDef):
-			ret=ret.parameterValue.EcucTextualParamValue
+			ret=self.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucMultilineStringParamDef):
-			ret=ret.parameterValue.EcucTextualParamValue
+			ret=self.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucStringParamDef):
-			ret=ret.parameterValue.EcucTextualParamValue
+			ret=self.parameterValue.EcucTextualParamValue
 		elif isinstance(newdef,Group.EcucAddInfoParamDef):
-			ret=ret.parameterValue.EcucAddInfoParamValue
+			ret=self.parameterValue.EcucAddInfoParamValue
 		elif isinstance(newdef,Group.EcucBooleanParamDef):
 			if val==True or val=='true':
 				val=1
@@ -460,22 +472,15 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 				val=0
 			else:
 				raise ValueError(f'Cannot set value {value} to boolean parameter')
-			ret=ret.parameterValue.EcucNumericalParamValue
+			ret=self.parameterValue.EcucNumericalParamValue
 		else:
 			raise AssertionError('automat error')
-		if newdef.upperMultiplicity.val()==1:
-			# add or use first with correct definition
-			newcont=next((e for e in ret.model() if e.definition!=None and e.definition.ref()==newdef),None)
-			if newcont is None:
-				ret=ret.append()
-			else:
-				ret=newcont.editor(file=selectedFile)
-		else:
-			# add one container
-			ret=ret.append()
-		ret.definition=newdef
-		ret.value=val
-		return ret._instance
+		# add one container
+		ret=ret._createchild(selectedFile)
+		ret._createchild('definition', selectedFile,newdef)
+		#ret.definition=newdef
+		ret._createchild('value',selectedFile,val)
+		return ret
 	elif isinstance(newdef,Group.EcucAbstractReferenceDef):
 		if val is None:
 			#ended up heare because trying to read a property not set, return ModelNone
@@ -483,8 +488,9 @@ def _createchild_EcucContainerValue(self,name,selectedFile,val=None):
 		#assert val is not None,'Property must have value specified'
 		ret=self.editor(file=selectedFile)
 		if isinstance(newdef,Group.EcucInstanceReferenceDef):
-			ret=ret.referenceValue.EcucInstanceReferenceValue.append()
 			val = eval(str(val))
+			assert isinstance(val, InstanceRefBase), "Trying to set an instance ref with something that is not an instance"
+			ret=ret.referenceValue.EcucInstanceReferenceValue.append()
 			ret.value.contextElement.append(val.context())
 			ret.value.target = val.model()
 		else:
@@ -499,24 +505,25 @@ Group.EcucContainerValue._createchild=_createchild_EcucContainerValue
 #autosar_r4p0.NumericalValueVariationPoint._valueType=
 
 def _createchild_ElementList(self,selectedFile,val=None):
-	assert self._element._numInstancesMax > self.__len__(), f"Error: trying to create {self.binding().__str__()} element when max elements {self._element._numInstancesMax} already exists"
+	# multiplicity is assumed to be checked before this call
+	#assert self._element._numInstancesMax > self.__len__(), f"Error: trying to create {self.binding().__str__()} element when max elements {self._element._numInstancesMax} already exists"
 	if isinstance(self._element._desttype,dict):
 		#assert val is None,'Currently only support for setting values to properties, no array updates'
 		newtype=self.__dict__.get('_selected')
 		if newtype==None:
 			if val is not None:
 				# special handling: if value specified then only look at subtypes where val is supported
-				desttypes = list(t for t in self._element._desttype.values() if issubclass(t, ValueTypeBase))
+				desttypes = list(t for t in self._element._desttype.values() if issubclass(t, (ValueTypeBase,autosar_r4p0.Group.Referrable)))
 			else:
 				desttypes = list(t for t in self._element._desttype.values() if not issubclass(t, ValueTypeBase))
 			assert len(desttypes)==1, 'Cannot create array member when multiple member types supported and no type selected'
 			newtype=next(desttypes.__iter__())
 	else:
 		newtype=self._element._desttype
-	if issubclass(newtype, ValueTypeBase):
-		assert val is not None,'Cannot create property array member without value specified'
+	if issubclass(newtype, ComplexTypeBase):
+		assert val is None or issubclass(newtype,Group.Referrable) or self.binding().isProperty(),'Currently no support for setting non property array members'
 	else:
-		assert val is None or issubclass(newtype,Group.Referrable),'Currently no support for setting non property array members'
+		assert val is not None,'Cannot create property array member without value specified'
 	files=iter((xml.base for xml in self._instance._xml) if selectedFile is None else (selectedFile,))
 	newcont=newtype._create(self._instance,self._element,next(files),val)
 	for file in files:
@@ -525,17 +532,10 @@ def _createchild_ElementList(self,selectedFile,val=None):
 ElementList._createchild=_createchild_ElementList
 
 def _createchild_EcucList(self,selectedFile,val=None):
-	oldobjs=list(self)
+	# multiplicity is assumed to be checked before this call
 	_def=self._definition
-	if selectedFile and _def.requiresIndex.val():
-		for idx,e in enumerate(oldobjs):
-			if e.index.val() != idx:
-				assert selectedFile in e.file(), "Writing to a container that requires index with file specified, and old indexes needs to be updated that aren't located in specified file"
-	if isinstance(self._definition,Group.EcucContainerDef): #EcucParamConfContainerDef
-		if isinstance(self._instance,Group.EcucModuleConfigurationValues):
-			subContainer=self._instance.editor(file=selectedFile).container
-		else:
-			subContainer=self._instance.editor(file=selectedFile).subContainer
+	#assert len(self) < (_def.upperMultiplicity.val() or math.inf),'upperMultiplicity already reached'
+	if isinstance(_def,Group.EcucContainerDef): #EcucParamConfContainerDef
 		if val is None:
 			val=_def.shortName.val()
 			if _def.upperMultiplicity.val() != 1:
@@ -543,50 +543,63 @@ def _createchild_EcucList(self,selectedFile,val=None):
 				while hasattr(self._instance, f'{val}_{idx}'):
 					idx += 1
 				val = f'{val}_{idx}'
+			existing = None
 		else:
-			assert val not in (child.shortName.val() for child in subContainer)
-		if isinstance(self._instance,Group.EcucModuleConfigurationValues):
-			ret=self._instance.editor(file=selectedFile).container[val]
+			existing = getattr(self._instance, val, None)
+		if existing:
+			assert isinstance(existing, autosar_r4p0.EcucContainerValue) and not existing.definition, f'{self} already contain a subcontainer of name {val}'
+			ret = Editor(existing, selectedFile)
 		else:
-			ret=self._instance.editor(file=selectedFile).subContainer[val]
+			if isinstance(self._instance,Group.EcucModuleConfigurationValues):
+				ret = Editor(self._instance.container, selectedFile).append(val)
+			else:
+				ret = Editor(self._instance.subContainer, selectedFile).append(val)
 		ret.definition=_def
 		ret=ret._instance
-	elif isinstance(self._definition,Group.EcucAbstractReferenceDef): #EcucReferenceDef
-		assert selectedFile or len(self._instance._xml) == 1, f'Cannot create child of type {self._definition} to splitted parent {self._instance} without specifying target file'
-		assert len(self)<default(math.inf,_def).upperMultiplicity.val(),'upperMultiplicity already reached'
+	elif isinstance(_def,Group.EcucAbstractReferenceDef): #EcucReferenceDef
+		assert val, f'Cannot create a child of type {_def} without a specified value'
+		assert selectedFile or len(self._instance._xml) == 1, f'Cannot create child of type {_def} to splitted parent {self._instance} without specifying target file'
 		ret=self._instance._createchild(_def.shortName.val(),selectedFile,val)
 	else:
-		assert selectedFile or len(self._instance._xml) == 1, f'Cannot create child of type {self._definition} to splitted parent {self._instance} without specifying target file'
-		assert len(self)<default(math.inf,_def).upperMultiplicity.val(),'upperMultiplicity already reached'
+		assert val, f'Cannot create a child of type {_def} without a specified value'
+		assert selectedFile or len(self._instance._xml) == 1, f'Cannot create child of type {_def} to splitted parent {self._instance} without specifying target file'
 		ret=self._instance._createchild(_def.shortName.val(),selectedFile,val)
 	if _def.requiresIndex.val():
-		ret.editor(file=selectedFile).index = len(oldobjs)
-		for idx,e in enumerate(oldobjs):
-			if e.index.val() != idx:
-				e.editor(file=selectedFile).index = idx
+		newidx = 0
+		for child in self:
+			if child is ret:
+				# this should be last, wait with it
+				continue
+			if not child.index:
+				# missing index, set it
+				child._createchild('index', selectedFile, newidx)
+				newidx+=1
+			else:
+				newidx=child.index.val()+1
+		ret._createchild('index', selectedFile, newidx)
 	return ret
 EcucList._createchild=_createchild_EcucList
 
 class Editor(object):
-	def _createchild(self,binding,val=None,newtype=None):
-		if isinstance(self._instance,ElementList):
-			parent=self._instance._instance
-		else:
-			parent=self._instance
-		if isinstance(binding._desttype,dict):
-			if newtype==None:
-				assert len(binding._desttype)==1, 'Cannot create arraymember when multiple member types supported and no type selected'
-				newtype=next(binding._desttype.values().__iter__())
-			else:
-				newtype=next(t for t in binding._desttype.values() if t.__name__==newtype)
-		else:
-			newtype=binding._desttype
-		files=iter((xml.base for xml in parent._xml) if self._file is None else (self._file,))
-		newcont=newtype._create(parent,binding,next(files),val)
-		for file in files:
-			_complement(newcont,file)
-		#newcont._setup()
-		return newcont
+ # def _createchild(self,binding,val=None,newtype=None):
+ # 	if isinstance(self._instance,ElementList):
+ # 		parent=self._instance._instance
+ # 	else:
+ # 		parent=self._instance
+ # 	if isinstance(binding._desttype,dict):
+ # 		if newtype==None:
+ # 			assert len(binding._desttype)==1, 'Cannot create arraymember when multiple member types supported and no type selected'
+ # 			newtype=next(binding._desttype.values().__iter__())
+ # 		else:
+ # 			newtype=next(t for t in binding._desttype.values() if t.__name__==newtype)
+ # 	else:
+ # 		newtype=binding._desttype
+ # 	files=iter((xml.base for xml in parent._xml) if self._file is None else (self._file,))
+ # 	newcont=newtype._create(parent,binding,next(files),val)
+ # 	for file in files:
+ # 		_complement(newcont,file)
+ # 	#newcont._setup()
+ # 	return newcont
 	@property
 	def __class__(self):
 		return type(self._instance)
@@ -608,11 +621,14 @@ class Editor(object):
 	def model(self):
 		''' Returns the model referenced by editor'''
 		return self._instance
+	def _append(self, val):
+		assert len(self._instance) < self._instance.binding().upperMultiplicity(), f"Upper multiplicity for {self._instance} reached"
+		return Editor(self._instance._createchild(self._file,val),self._file)
 	def __init__(self, instance,file=None):
 		object.__setattr__(self,'_instance',instance)
 		object.__setattr__(self,'_file',file)
 		if isinstance(instance, ElementList):
-			object.__setattr__(self,'append',lambda val=None:Editor(self._instance._createchild(self._file,val),self._file))
+			object.__setattr__(self,'append',lambda val=None: self._append(val))
 	def __dir__(self):
 		ret=list((d for d in type.__dir__(Editor) if d[0]!='_'))
 		if hasattr(self,'append'):

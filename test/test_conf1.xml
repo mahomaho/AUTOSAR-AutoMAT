@@ -1,12 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
-<AUTOSAR xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://autosar.org/schema/r4.0" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_4-2-2.xsd">
+<?xml version="1.0" encoding="UTF-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00052.xsd" >
   <AR-PACKAGES>
     <AR-PACKAGE>
       <SHORT-NAME>Extract</SHORT-NAME>
       <ELEMENTS>
-        <I-SIGNAL>
-          <SHORT-NAME>MyISignal</SHORT-NAME>
-        </I-SIGNAL>
         <I-SIGNAL-I-PDU>
           <SHORT-NAME>MyIpdu</SHORT-NAME>
           <I-SIGNAL-TO-PDU-MAPPINGS>
@@ -16,6 +13,9 @@
             </I-SIGNAL-TO-I-PDU-MAPPING>
           </I-SIGNAL-TO-PDU-MAPPINGS>
         </I-SIGNAL-I-PDU>
+        <I-SIGNAL>
+          <SHORT-NAME>MyISignal</SHORT-NAME>
+        </I-SIGNAL>
       </ELEMENTS>
     </AR-PACKAGE>
     <AR-PACKAGE>
@@ -53,14 +53,14 @@
                       <VALUE-REF DEST="ECUC-CONTAINER-VALUE">/MyConf/Com/ComConfig/Group1</VALUE-REF>
                     </ECUC-REFERENCE-VALUE>
                     <ECUC-REFERENCE-VALUE>
-                      <INDEX>2</INDEX>
-                      <DEFINITION-REF DEST="ECUC-REFERENCE-DEF">/AUTOSAR/EcucDefs/Com/ComConfig/ComIPdu/ComIPduGroupRef</DEFINITION-REF>
-                      <VALUE-REF DEST="ECUC-CONTAINER-VALUE">/MyConf/Com/ComConfig/Group2</VALUE-REF>
-                    </ECUC-REFERENCE-VALUE>
-                    <ECUC-REFERENCE-VALUE>
                       <INDEX>1</INDEX>
                       <DEFINITION-REF DEST="ECUC-REFERENCE-DEF">/AUTOSAR/EcucDefs/Com/ComConfig/ComIPdu/ComIPduGroupRef</DEFINITION-REF>
                       <VALUE-REF DEST="ECUC-CONTAINER-VALUE">/MyConf/Com/ComConfig/Group3</VALUE-REF>
+                    </ECUC-REFERENCE-VALUE>
+                    <ECUC-REFERENCE-VALUE>
+                      <INDEX>2</INDEX>
+                      <DEFINITION-REF DEST="ECUC-REFERENCE-DEF">/AUTOSAR/EcucDefs/Com/ComConfig/ComIPdu/ComIPduGroupRef</DEFINITION-REF>
+                      <VALUE-REF DEST="ECUC-CONTAINER-VALUE">/MyConf/Com/ComConfig/Group2</VALUE-REF>
                     </ECUC-REFERENCE-VALUE>
                   </REFERENCE-VALUES>
                 </ECUC-CONTAINER-VALUE>

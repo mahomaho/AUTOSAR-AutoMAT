@@ -36,6 +36,7 @@ autosar.__dir__()
 autosar.editor(file='test1.xml').delete()
 autosar.editor(file='test2.xml').delete()
 autosar.editor(file='test3.xml').delete()
+autosar.editor(file='test4.xml').delete()
 autosar.editor(file='test_conf1.xml').delete()
 autosar.editor().save()
 autosar.editor(file='test1.xml').arPackage['test1']
@@ -145,6 +146,8 @@ autosar.editor(file='test3.xml').test3.app_comp.mybeh.Runnable.save()#.runsInsid
 autosar.editor().save()
 #autosar.test3.editor(file='merged.xml').merge()
 autosar.editor(file='test4.xml').arPackage['somethingnew']
+assert not os.path.exists('test4.xml')
+autosar.editor().save()
 #assert not os.path.exists('test4.xml')
 autosar.editor(file='test4.xml').delete()
 assert os.path.exists('test4.xml')
