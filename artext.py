@@ -32,7 +32,7 @@ class WordIterator():
 			self.line=keyiter._lineidx
 			self.curpos=keyiter._curpos
 		def errorInfo(self):
-			return f'File {self.file} line {self.line} col {self.curpos}::{fileline}'
+			return f'File {self.file} line {self.line} col {self.curpos}'
 		def get_ref(self,bases):
 			try:
 				return bases.get(self.name)
@@ -1048,6 +1048,7 @@ class ArrayType():
 		return arraylen
 	def interpret(self,package,keyiter):
 		# always create a datatype mappingset when types in package
+		self.package = package
 		package.element.DataTypeMappingSet['dataTypeMappingSet']
 		nextkey=next(keyiter)
 		if nextkey=='impl':
@@ -1127,11 +1128,24 @@ class ArrayType():
 			if isinstance(reftype, autosar_r4p0.Group.ApplicationDataType):
 				self.element.category=reftype.category.val()
 				self.element.type=reftype
+				reftype=referencebases.get('ImplementationDataTypes.'+self.elementtype.name)
+				self.implelement.category='TYPE_REFERENCE'
+				self.implelement.swDataDefProps.implementationDataType=reftype
 			else:
-				raise AssertionError('Currently no support for array elements of non application data types\n' + self.elementtype.errorInfo())
-			reftype=referencebases.get('ImplementationDataTypes.'+self.elementtype.name)
-			self.implelement.category='TYPE_REFERENCE'
-			self.implelement.swDataDefProps.implementationDataType=reftype
+				# element is implementationdatatype. create applicationdatatype
+				self.implelement.category='TYPE_REFERENCE'
+				self.implelement.swDataDefProps.implementationDataType=reftype
+				element_type = reftype
+				while element_type.category.val() == 'TYPE_REFERENCE':
+					element_type = element_type.swDataDefProps.implementationDataType.ref()
+				assert element_type.category.val() == 'VALUE', f'Cannot create {self.path} since element is ImplementationDataType of a complex type'
+				element_type = self.package.element.ApplicationPrimitiveDataType[self.path.shortName.val()+'_elementType']
+				element_type.category = 'VALUE'
+				self.element.category='VALUE'
+				self.element.type=element_type
+				map=self.package.element.DataTypeMappingSet['dataTypeMappingSet'].dataTypeMap.append()
+				map.applicationDataType=element_type
+				map.implementationDataType=reftype
 		
 class RecordType():
 	path=None
