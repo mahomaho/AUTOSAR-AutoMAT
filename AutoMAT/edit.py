@@ -643,6 +643,8 @@ class Editor(object):
 			for i in self._instance.__iter__():
 				yield Editor(i,self._file)
 		return generator()
+	def __bool__(self):
+		return bool(self._instance)
 	def __getattr__(self,name):
 		self._complement()
 		ret=getattr(self._instance,name)
