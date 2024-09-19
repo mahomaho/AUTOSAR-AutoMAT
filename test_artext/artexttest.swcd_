@@ -109,6 +109,11 @@ interface senderReceiver service senderreceiver {
 	data type11 dataElement3 //initValue {3.23, 4.65}
 }
 
+interface trigger service triggerif {
+	trigger oneOfThem
+	trigger theOther
+}
+
 component application swc1 {
 	ports {
 		client port1 requires interface1
@@ -127,6 +132,7 @@ component application swc1 {
 		//senderReceiver port6 requiresAndProvides senderreeiver
 		receiver port7 requires modeif
 		sender port8 provides modeif
+		receiver port9 requires triggerif
 	}
 }
 
@@ -147,6 +153,7 @@ internalBehavior beh1 for swc1 {
 		modeAccessPoint port7.modeingroup
 		serverCallPoint asynchronous /*timeOut 3.5*/ port1.*
 		dataWriteAccess port5.*
+		externalTriggerOccurredEvent port9.theOther
 	}
 	runnable runnable2 [0.0] uses exclarea1,exclare2 {
 		operationInvokedEvent port2.op1

@@ -408,6 +408,10 @@
                   <SHORT-NAME>port8</SHORT-NAME>
                   <PROVIDED-INTERFACE-TREF DEST="MODE-SWITCH-INTERFACE">/root/artexttestpkg/modeif</PROVIDED-INTERFACE-TREF>
                 </P-PORT-PROTOTYPE>
+                <R-PORT-PROTOTYPE>
+                  <SHORT-NAME>port9</SHORT-NAME>
+                  <REQUIRED-INTERFACE-TREF DEST="TRIGGER-INTERFACE">/root/artexttestpkg/triggerif</REQUIRED-INTERFACE-TREF>
+                </R-PORT-PROTOTYPE>
               </PORTS>
               <INTERNAL-BEHAVIORS>
                 <SWC-INTERNAL-BEHAVIOR>
@@ -460,6 +464,14 @@
                         </MODE-IREF>
                       </MODE-IREFS>
                     </SWC-MODE-SWITCH-EVENT>
+                    <EXTERNAL-TRIGGER-OCCURRED-EVENT>
+                      <SHORT-NAME>Ev_port9_theOther</SHORT-NAME>
+                      <START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">/root/artexttestpkg/swc1/beh1/runnable1</START-ON-EVENT-REF>
+                      <TRIGGER-IREF>
+                        <CONTEXT-R-PORT-REF DEST="R-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port9</CONTEXT-R-PORT-REF>
+                        <TARGET-TRIGGER-REF DEST="TRIGGER">/root/artexttestpkg/triggerif/theOther</TARGET-TRIGGER-REF>
+                      </TRIGGER-IREF>
+                    </EXTERNAL-TRIGGER-OCCURRED-EVENT>
                     <TIMING-EVENT>
                       <SHORT-NAME>timingevent1</SHORT-NAME>
                       <START-ON-EVENT-REF DEST="RUNNABLE-ENTITY">/root/artexttestpkg/swc1/beh1/runnable1</START-ON-EVENT-REF>
@@ -502,7 +514,7 @@
                       </DATA-READ-ACCESSS>
                       <DATA-RECEIVE-POINT-BY-ARGUMENTS>
                         <VARIABLE-ACCESS>
-                          <SHORT-NAME>RPBWport4_dataElement1</SHORT-NAME>
+                          <SHORT-NAME>RPBAport4_dataElement1</SHORT-NAME>
                           <ACCESSED-VARIABLE>
                             <AUTOSAR-VARIABLE-IREF>
                               <PORT-PROTOTYPE-REF DEST="R-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port4</PORT-PROTOTYPE-REF>
@@ -571,6 +583,7 @@
                             <CONTEXT-R-PORT-REF DEST="R-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port1</CONTEXT-R-PORT-REF>
                             <TARGET-REQUIRED-OPERATION-REF DEST="CLIENT-SERVER-OPERATION">/root/artexttestpkg/interface1/op</TARGET-REQUIRED-OPERATION-REF>
                           </OPERATION-IREF>
+                          <TIMEOUT>0.0</TIMEOUT>
                         </ASYNCHRONOUS-SERVER-CALL-POINT>
                         <ASYNCHRONOUS-SERVER-CALL-POINT>
                           <SHORT-NAME>port1_op1</SHORT-NAME>
@@ -578,6 +591,7 @@
                             <CONTEXT-R-PORT-REF DEST="R-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port1</CONTEXT-R-PORT-REF>
                             <TARGET-REQUIRED-OPERATION-REF DEST="CLIENT-SERVER-OPERATION">/root/artexttestpkg/interface1/op1</TARGET-REQUIRED-OPERATION-REF>
                           </OPERATION-IREF>
+                          <TIMEOUT>0.0</TIMEOUT>
                         </ASYNCHRONOUS-SERVER-CALL-POINT>
                       </SERVER-CALL-POINTS>
                       <SYMBOL>runnable1</SYMBOL>
@@ -606,6 +620,7 @@
                             <CONTEXT-R-PORT-REF DEST="R-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port1</CONTEXT-R-PORT-REF>
                             <TARGET-REQUIRED-OPERATION-REF DEST="CLIENT-SERVER-OPERATION">/root/artexttestpkg/interface1/op1</TARGET-REQUIRED-OPERATION-REF>
                           </OPERATION-IREF>
+                          <TIMEOUT>0.0</TIMEOUT>
                         </SYNCHRONOUS-SERVER-CALL-POINT>
                       </SERVER-CALL-POINTS>
                       <SYMBOL>runnable2</SYMBOL>
@@ -710,6 +725,18 @@
               </MODE-DECLARATIONS>
               <ON-TRANSITION-VALUE>52</ON-TRANSITION-VALUE>
             </MODE-DECLARATION-GROUP>
+            <TRIGGER-INTERFACE>
+              <SHORT-NAME>triggerif</SHORT-NAME>
+              <IS-SERVICE>true</IS-SERVICE>
+              <TRIGGERS>
+                <TRIGGER>
+                  <SHORT-NAME>oneOfThem</SHORT-NAME>
+                </TRIGGER>
+                <TRIGGER>
+                  <SHORT-NAME>theOther</SHORT-NAME>
+                </TRIGGER>
+              </TRIGGERS>
+            </TRIGGER-INTERFACE>
             <APPLICATION-PRIMITIVE-DATA-TYPE>
               <SHORT-NAME>type1</SHORT-NAME>
               <CATEGORY>VALUE</CATEGORY>

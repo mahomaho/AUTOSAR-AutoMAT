@@ -615,6 +615,21 @@ class Runnable():
 					nextkey=next(keyiter)
 					shortName(nextkey)
 					nextkey=next(keyiter)
+			elif nextkey=='externalTriggerOccurredEvent':
+				trigger=ref(next(keyiter)).split('.',1)
+				port=getattr(swc,trigger[0])
+				triggerref=getattr(port.requiredInterface.ref(),trigger[1])
+				nextkey=next(keyiter)
+				if nextkey == 'as':
+					name=shortName(next(keyiter))
+					nextkey=next(keyiter)
+				else:
+					name='Ev_'+trigger[0]+'_'+trigger[1]
+				ev=intbeh.event.ExternalTriggerOccurredEvent[name]
+				ev.startOnEvent=self.path
+				iref=ev.trigger
+				iref.contextRPort=port
+				iref.targetTrigger=triggerref
 			elif nextkey=='operationInvokedEvent':
 				op=ref(next(keyiter)).split('.',1)
 				port=getattr(swc,op[0])
@@ -972,6 +987,21 @@ class Interface():
 					nextkey=next(keyiter)
 				else:
 					raise AssertionError(f'Invalid specification {nextkey}')
+		elif nextkey == 'trigger':
+			nextkey=next(keyiter)
+			if nextkey == 'service':
+				service=True
+				nextkey=next(keyiter)
+			self.path=package.path.element.TriggerInterface[shortName(nextkey)]
+			if next(keyiter) != '{':
+				raise AssertionError('Expected start if group, {')
+			nextkey=next(keyiter)
+			while(nextkey != '}'):
+				if nextkey=='trigger':
+					trigger=self.path.trigger[shortName(next(keyiter))]
+					nextkey=next(keyiter)
+				else:
+					raise AssertionError(f'Invalid specification {nextkey}')
 		elif nextkey == 'param':
 			nextkey=next(keyiter)
 			if nextkey == 'service':
@@ -997,8 +1027,9 @@ class Interface():
 			self.path=package.path.element.ModeSwitchInterface[shortName(nextkey)]
 			ASSERT_EQ(next(keyiter),'{')
 			ASSERT_EQ(next(keyiter),'mode')
-			package.refs2set_1.append(self.path.modeGroup,'type',keyiter)
+			package.refs2set_1.append(None,'type',keyiter)
 			self.path.modeGroup.shortName=shortName(next(keyiter))
+			package.refs2set_1.replace_last_prop2set(self.path.modeGroup)
 			ASSERT_EQ(next(keyiter),'}')
 		else:
 			raise AssertionError(f'Unsupported interface type {nextkey}')
