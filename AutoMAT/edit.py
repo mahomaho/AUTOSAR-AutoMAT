@@ -581,32 +581,22 @@ def _createchild_EcucList(self,selectedFile,val=None):
 EcucList._createchild=_createchild_EcucList
 
 class Editor(object):
- # def _createchild(self,binding,val=None,newtype=None):
- # 	if isinstance(self._instance,ElementList):
- # 		parent=self._instance._instance
- # 	else:
- # 		parent=self._instance
- # 	if isinstance(binding._desttype,dict):
- # 		if newtype==None:
- # 			assert len(binding._desttype)==1, 'Cannot create arraymember when multiple member types supported and no type selected'
- # 			newtype=next(binding._desttype.values().__iter__())
- # 		else:
- # 			newtype=next(t for t in binding._desttype.values() if t.__name__==newtype)
- # 	else:
- # 		newtype=binding._desttype
- # 	files=iter((xml.base for xml in parent._xml) if self._file is None else (self._file,))
- # 	newcont=newtype._create(parent,binding,next(files),val)
- # 	for file in files:
- # 		_complement(newcont,file)
- # 	#newcont._setup()
- # 	return newcont
+	def _complement(self):
+		if isinstance(self._instance, Aggregation):
+			object.__setattr__(self,'_instance',self._instance._instance._createchild(self._instance.name(),self._file))
 	@property
 	def __class__(self):
+		if isinstance(self._instance, Aggregation):
+			if isinstance(self._instance, EcucAggregation):
+				return autosar_r4p0.EcucContainerValue
+			return self._instance.desttype()
 		return type(self._instance)
 	@property
 	def __dict__(self):
+		self._complement()
 		return self._instance.__dict__
 	def __repr__(self):
+		self._complement()
 		args=[]
 		if self._file is not None:
 			args.append("file="+self._file._file)
@@ -617,11 +607,14 @@ class Editor(object):
 		return self._instance!=other
 	def move(self,to_parent,to_idx=None):
 		''' moves this container to new parent and new index. Container will be kept, or if file selected, only that file content will be moved'''
+		self._complement()
 		self._instance._move(to_parent, to_idx, self._file)
 	def model(self):
 		''' Returns the model referenced by editor'''
+		self._complement()
 		return self._instance
 	def _append(self, val):
+		self._complement()
 		assert len(self._instance) < self._instance.binding().upperMultiplicity(), f"Upper multiplicity for {self._instance} reached"
 		return Editor(self._instance._createchild(self._file,val),self._file)
 	def __init__(self, instance,file=None):
@@ -630,6 +623,7 @@ class Editor(object):
 		if isinstance(instance, ElementList):
 			object.__setattr__(self,'append',lambda val=None: self._append(val))
 	def __dir__(self):
+		self._complement()
 		ret=list((d for d in type.__dir__(Editor) if d[0]!='_'))
 		if hasattr(self,'append'):
 			ret.append('append')
@@ -639,15 +633,18 @@ class Editor(object):
 			ret+=self._instance.definition.ref().children().shortName.val()
 		return list(set(ret))
 	def set(self,value):
+		self._complement()
 		assert not isinstance(self._instance,ModelList),'Cannot set value to array of elements'
 		self._instance._set(self._file,value)
 		return
 	def __iter__(self):
+		self._complement()
 		def generator():
 			for i in self._instance.__iter__():
 				yield Editor(i,self._file)
 		return generator()
 	def __getattr__(self,name):
+		self._complement()
 		ret=getattr(self._instance,name)
 		if type(ret) is ElementList:
 			if ret._element._numInstancesMax==1:
@@ -662,10 +659,18 @@ class Editor(object):
 			return Editor(ret,self._file)
 		elif ret==ModelNone:
 			assert isinstance(self._instance,ContainerBase),'Automat error'
-			ret=self._instance._createchild(name,self._file)
-			if ret is ModelNone:
-				return ret
-			return Editor(ret,self._file)
+			if isinstance(self._instance, (Group.EcucContainerValue, Group.EcucModuleConfigurationValues)):
+				aggrs = self._instance.ecucAggregations()
+				if hasattr(aggrs, name):
+					aggr = getattr(aggrs, name)
+					if aggr.isProperty():
+						return ModelNone
+					return Editor(aggr,self._file)
+			aggrs = self._instance.aggregations()
+			aggr = getattr(aggrs, name)
+			if aggr.isProperty():
+				return ModelNone
+			return Editor(aggr,self._file)
 		elif callable(ret):
 			def op(*args,**kwargs):
 				res=ret(*args,**kwargs)
@@ -676,6 +681,7 @@ class Editor(object):
 		else:
 			return ret
 	def __setattr__(self, name, value):
+		self._complement()
 		if value == None:
 			# setting a model element to None: delete it
 			delattr(self, name)
@@ -697,13 +703,14 @@ class Editor(object):
 			return
 		res=getattr(self._instance,name)
 		assert not isinstance(res,ModelList),'Cannot set parameters on arrays'
-		if res==None or isinstance(res,DefaultValueType):
+		if not res or isinstance(res,DefaultValueType):
 			self._instance._createchild(name,self._file, value)
 		else:
-			Editor(res,self._file).set(value)
+			res._set(self._file,value)
 	def __getitem__(self,key):
 		#if not isinstance(self._instance,ModelList):
 		#	raise AttributeError('Object is not a list')
+		self._complement()
 		if isinstance(key,int):
 			length=len(self._instance)
 			if key >=0:
@@ -721,7 +728,7 @@ class Editor(object):
 			try:
 				ret=self._instance[key]
 				if ret!=ModelNone:
-					return Editor(ret,self._file)				
+					return Editor(ret,self._file)
 			except (KeyError, IndexError) as e:
 				# no such key/index, create it
 				pass
@@ -731,6 +738,7 @@ class Editor(object):
 		else:
 			raise AssertionError('Index key type not supported')
 	def __setitem__(self,key,value):
+		self._complement()
 		if not isinstance(self._instance,ModelList):
 			raise AttributeError('Object is not a list')
 		if isinstance(key,int):
@@ -752,6 +760,9 @@ class Editor(object):
 		if isinstance(self._instance, ModelList):
 			for i in self._instance:
 				self._delete(i)
+		elif isinstance(self._instance, Aggregation):
+			# nothing exists, just return
+			return
 		else:
 			self._delete(self._instance)
 	def _delete(self,cont):
@@ -826,6 +837,7 @@ class Editor(object):
 					parentxml.getparent().remove(parentxml)
 
 	def __delattr__(self, name):
+		self._complement()
 		e=getattr(self._instance,name)
 		if e:
 			if isinstance(e, ModelList):
@@ -834,6 +846,7 @@ class Editor(object):
 			else:
 				self._delete(e)
 	def save(self):
+		self._complement()
 		def savefile(file):
 			if not file._readonly and fileH.clearmodified(file) and str(file) != '':
 				f = open(str(file),'wt',encoding='utf-8')
@@ -861,6 +874,7 @@ class Editor(object):
 				fileH.deleteondisk()
 		
 	def readonly(self):
+		self._complement()
 		filenames=set((xml.base for cont in self._instance for xml in cont._xml))
 		for filename in filenames:
 			filename=filename.removeprefix('file:/')
