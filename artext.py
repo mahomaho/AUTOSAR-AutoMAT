@@ -557,6 +557,7 @@ class Runnable():
 						acc = callPoint.operation
 						acc.contextRPort=port
 						acc.targetRequiredOperation=opref
+						callPoint.timeout=0
 						if returnValue:
 							callPoint.returnValueProvision = returnValue
 				else:
@@ -572,6 +573,7 @@ class Runnable():
 					acc = callPoint.operation
 					acc.contextRPort=port
 					acc.targetRequiredOperation=opref
+					callPoint.timeout=0
 					if returnValue:
 						callPoint.returnValueProvision = returnValue
 			elif nextkey=='asynchronousServerCallReturnsEvent':
