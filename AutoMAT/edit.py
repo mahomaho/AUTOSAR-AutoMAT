@@ -583,7 +583,11 @@ EcucList._createchild=_createchild_EcucList
 class Editor(object):
 	def _complement(self):
 		if isinstance(self._instance, Aggregation):
-			object.__setattr__(self,'_instance',self._instance._instance._createchild(self._instance.name(),self._file))
+			if self._instance:
+				# if someone else has created it after the editor was created
+				object.__setattr__(self,'_instance',self._instance[0])
+			else:
+				object.__setattr__(self,'_instance',self._instance._instance._createchild(self._instance.name(),self._file))
 	@property
 	def __class__(self):
 		if isinstance(self._instance, Aggregation):
