@@ -674,7 +674,7 @@ class Editor(object):
 					return Editor(aggr,self._file)
 			aggrs = self._instance.aggregations()
 			aggr = getattr(aggrs, name)
-			if aggr.isProperty():
+			if not issubclass(aggr.desttype(),ComplexTypeBase):
 				return ModelNone
 			return Editor(aggr,self._file)
 		elif callable(ret):
