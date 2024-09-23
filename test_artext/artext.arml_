@@ -39,6 +39,7 @@
             <COMPU-METHOD>
               <SHORT-NAME>COMPU_type12</SHORT-NAME>
               <CATEGORY>TEXTTABLE</CATEGORY>
+              <UNIT-REF DEST="UNIT">/root/artexttestpkg/myUnit</UNIT-REF>
               <COMPU-INTERNAL-TO-PHYS>
                 <COMPU-SCALES>
                   <COMPU-SCALE>
@@ -68,6 +69,7 @@
             <COMPU-METHOD>
               <SHORT-NAME>COMPU_type9</SHORT-NAME>
               <CATEGORY>LINEAR</CATEGORY>
+              <UNIT-REF DEST="UNIT">/root/artexttestpkg/no_unit</UNIT-REF>
               <COMPU-INTERNAL-TO-PHYS>
                 <COMPU-SCALES>
                   <COMPU-SCALE>
@@ -312,6 +314,11 @@
               <SHORT-NAME>myUnit</SHORT-NAME>
               <FACTOR-SI-TO-UNIT>1000.0</FACTOR-SI-TO-UNIT>
               <OFFSET-SI-TO-UNIT>1.0</OFFSET-SI-TO-UNIT>
+            </UNIT>
+            <UNIT>
+              <SHORT-NAME>no_unit</SHORT-NAME>
+              <FACTOR-SI-TO-UNIT>1.0</FACTOR-SI-TO-UNIT>
+              <OFFSET-SI-TO-UNIT>0.0</OFFSET-SI-TO-UNIT>
             </UNIT>
             <PARAMETER-INTERFACE>
               <SHORT-NAME>paramif</SHORT-NAME>
@@ -652,6 +659,7 @@
                       </INIT-VALUE>
                     </PARAMETER-DATA-PROTOTYPE>
                   </SHARED-PARAMETERS>
+                  <SUPPORTS-MULTIPLE-INSTANTIATION>false</SUPPORTS-MULTIPLE-INSTANTIATION>
                 </SWC-INTERNAL-BEHAVIOR>
               </INTERNAL-BEHAVIORS>
             </APPLICATION-SW-COMPONENT-TYPE>
