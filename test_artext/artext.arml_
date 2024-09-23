@@ -478,6 +478,7 @@
                       <PERIOD>0.1</PERIOD>
                     </TIMING-EVENT>
                   </EVENTS>
+                  <HANDLE-TERMINATION-AND-RESTART>NO-SUPPORT</HANDLE-TERMINATION-AND-RESTART>
                   <PORT-API-OPTIONS>
                     <PORT-API-OPTION>
                       <PORT-ARG-VALUES>

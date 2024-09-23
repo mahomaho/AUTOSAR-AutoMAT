@@ -861,6 +861,8 @@ class InternalBehavior():
 		if next(keyiter) != 'for':
 			raise AssertionError(f'Invalid behavior structure, expected for not {nextkey}')
 		self.path=getattr(package.path,shortName(next(keyiter))).internalBehavior[name]
+		if not self.path.handleTerminationAndRestart:
+			self.path.handleTerminationAndRestart = 'noSupport' # required to be set by autosar constraints
 		nextkey=next(keyiter,None)
 		if nextkey is None or nextkey != '{':
 			return nextkey
