@@ -287,7 +287,8 @@ def _set_ModelReference(self,selectedFile,value):
 	if isinstance(value,autosar_r4p0.Group.Referrable):
 		if type(value) is Editor:
 			value=value._instance
-		if self.val()==str(value):
+		if self.val()==str(value) and self.DEST.value in [xmlname for xmlname,group in self._dests.items() if isinstance(value,group)]:
+			# both value and DEST is correct, ignore and return
 			return
 		self._unsetup()
 		xmlname=None
