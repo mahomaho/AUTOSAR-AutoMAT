@@ -663,7 +663,7 @@ class Editor(object):
 			return Editor(ret,self._file)
 		elif isinstance(ret,ContainerBase):	
 			return Editor(ret,self._file)
-		elif ret==ModelNone:
+		elif ret is ModelNone:
 			assert isinstance(self._instance,ContainerBase),'Automat error'
 			if isinstance(self._instance, (Group.EcucContainerValue, Group.EcucModuleConfigurationValues)):
 				aggrs = self._instance.ecucAggregations()
