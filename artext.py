@@ -511,6 +511,30 @@ class Runnable():
 					iref=accesspt.modeGroup
 					iref.RModeGroupInAtomicSWCInstanceRef.contextRPort=port
 					iref.RModeGroupInAtomicSWCInstanceRef.targetModeGroup=pref
+			elif nextkey=='externalTriggeringPoint':
+				access=ref(next(keyiter))
+				nextkey=next(keyiter)
+				if access.endswith('.*'):
+					port=getattr(swc,access[:-2])
+					for pref in port.providedInterface.model().ref().trigger:
+						name=access[:-2]+'_'+pref.shortName.val()
+						accesspt=self.path.externalTriggeringPoint.append()
+						accesspt.ident.shortName = name
+						accesspt.trigger.contextPPort = port
+						accesspt.trigger.targetTrigger = pref
+				else:
+					access=access.split('.',1)
+					port=getattr(swc,access[0])
+					pref=getattr(port.providedInterface.model().ref(),access[1])
+					if nextkey=='as':
+						name=shortName(next(keyiter))
+						nextkey=next(keyiter)
+					else:
+						name=access[0]+'_'+access[1]
+					accesspt=self.path.externalTriggeringPoint.append()
+					accesspt.ident.shortName = name
+					accesspt.trigger.contextPPort = port
+					accesspt.trigger.targetTrigger = pref
 			elif nextkey=='modeSwitchPoint':
 				access=ref(next(keyiter))
 				nextkey=next(keyiter)

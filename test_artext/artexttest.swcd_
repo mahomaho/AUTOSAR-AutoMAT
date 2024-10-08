@@ -133,6 +133,7 @@ component application swc1 {
 		receiver port7 requires modeif
 		sender port8 provides modeif
 		receiver port9 requires triggerif
+		sender port10 provides triggerif
 	}
 }
 
@@ -159,12 +160,14 @@ internalBehavior beh1 for swc1 {
 		operationInvokedEvent port2.op1
 		modeSwitchPoint port8.modeingroup as port8switchpoint
 		serverCallPoint synchronous port1.op1 as mumbo
+		externalTriggeringPoint port10.theOther
 	}
 	runnable runnable3 [0.0] {
 		symbol "my_eunnable3"
 		modeSwitchEvent entry port7.modeingroup.mode1
 		waitPoint waitpoint1 timeOut 3.3 for timingevent1
 		paramAccess myparam as theparamaccess
+		externalTriggeringPoint port10.*
 	}
 	portAPIOption port3 {type4 0}
 }

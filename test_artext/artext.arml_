@@ -360,6 +360,10 @@
                   <REQUIRED-INTERFACE-TREF DEST="CLIENT-SERVER-INTERFACE">/root/artexttestpkg/interface1</REQUIRED-INTERFACE-TREF>
                 </R-PORT-PROTOTYPE>
                 <P-PORT-PROTOTYPE>
+                  <SHORT-NAME>port10</SHORT-NAME>
+                  <PROVIDED-INTERFACE-TREF DEST="TRIGGER-INTERFACE">/root/artexttestpkg/triggerif</PROVIDED-INTERFACE-TREF>
+                </P-PORT-PROTOTYPE>
+                <P-PORT-PROTOTYPE>
                   <SHORT-NAME>port2</SHORT-NAME>
                   <PROVIDED-COM-SPECS>
                     <SERVER-COM-SPEC>
@@ -612,6 +616,19 @@
                       </CAN-ENTER-EXCLUSIVE-AREA-REFS>
                       <MINIMUM-START-INTERVAL>0.0</MINIMUM-START-INTERVAL>
                       <CAN-BE-INVOKED-CONCURRENTLY>false</CAN-BE-INVOKED-CONCURRENTLY>
+                      <EXTERNAL-TRIGGERING-POINTS>
+                        <EXTERNAL-TRIGGERING-POINT>
+                          <IDENT>
+                            <SHORT-NAME>port10_theOther</SHORT-NAME>
+                          </IDENT>
+                          <TRIGGER-IREF>
+                            <P-TRIGGER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF>
+                              <CONTEXT-P-PORT-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port10</CONTEXT-P-PORT-REF>
+                              <TARGET-TRIGGER-REF DEST="TRIGGER">/root/artexttestpkg/triggerif/theOther</TARGET-TRIGGER-REF>
+                            </P-TRIGGER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF>
+                          </TRIGGER-IREF>
+                        </EXTERNAL-TRIGGERING-POINT>
+                      </EXTERNAL-TRIGGERING-POINTS>
                       <MODE-SWITCH-POINTS>
                         <MODE-SWITCH-POINT>
                           <SHORT-NAME>port8switchpoint</SHORT-NAME>
@@ -637,6 +654,30 @@
                       <SHORT-NAME>runnable3</SHORT-NAME>
                       <MINIMUM-START-INTERVAL>0.0</MINIMUM-START-INTERVAL>
                       <CAN-BE-INVOKED-CONCURRENTLY>false</CAN-BE-INVOKED-CONCURRENTLY>
+                      <EXTERNAL-TRIGGERING-POINTS>
+                        <EXTERNAL-TRIGGERING-POINT>
+                          <IDENT>
+                            <SHORT-NAME>port10_oneOfThem</SHORT-NAME>
+                          </IDENT>
+                          <TRIGGER-IREF>
+                            <P-TRIGGER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF>
+                              <CONTEXT-P-PORT-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port10</CONTEXT-P-PORT-REF>
+                              <TARGET-TRIGGER-REF DEST="TRIGGER">/root/artexttestpkg/triggerif/oneOfThem</TARGET-TRIGGER-REF>
+                            </P-TRIGGER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF>
+                          </TRIGGER-IREF>
+                        </EXTERNAL-TRIGGERING-POINT>
+                        <EXTERNAL-TRIGGERING-POINT>
+                          <IDENT>
+                            <SHORT-NAME>port10_theOther</SHORT-NAME>
+                          </IDENT>
+                          <TRIGGER-IREF>
+                            <P-TRIGGER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF>
+                              <CONTEXT-P-PORT-REF DEST="P-PORT-PROTOTYPE">/root/artexttestpkg/swc1/port10</CONTEXT-P-PORT-REF>
+                              <TARGET-TRIGGER-REF DEST="TRIGGER">/root/artexttestpkg/triggerif/theOther</TARGET-TRIGGER-REF>
+                            </P-TRIGGER-IN-ATOMIC-SWC-TYPE-INSTANCE-REF>
+                          </TRIGGER-IREF>
+                        </EXTERNAL-TRIGGERING-POINT>
+                      </EXTERNAL-TRIGGERING-POINTS>
                       <PARAMETER-ACCESSS>
                         <PARAMETER-ACCESS>
                           <SHORT-NAME>theparamaccess</SHORT-NAME>
