@@ -140,27 +140,36 @@ class RefsToSet():
 					raise
 		
 class Bases():
-	def __init__(self,bases):
+	def __init__(self):
+		self.iterrefs = []
 		self.bases=list((autosar,))
 		self.namedbases={}
-		for base in bases:
+	def append(self, iter):
+		self.iterrefs.append(iter.next_ref())
+	def complete(self):
+		for iter in self.iterrefs:
+			base = iter.name
 			if base.endswith('.*'):
 				try:
 					b=eval('autosar.'+base[:-2])
 					if b is None:
 						raise AssertionError()
 				except Exception as e:
-					raise AssertionError(f'imported namespace {base} does not exist')
+					print(f'Warning in {iter.errorInfo()}:\n\timported namespace {base} does not exist.')
+					continue
 				self.bases.append(b)
 			else:
 				try:
 					splitted=base.rsplit('.',1)
 					b=eval('autosar.'+base)
 				except Exception as e:
-					raise AssertionError(f'imported namespace {base} does not exist')
+					print(f'Warning in {iter.errorInfo()}:\n\timported namespace {base} does not exist.')
+					continue
 				if splitted[1] in self.namedbases:
-					raise AssertionError(f'imported namespace {base} imported twize')
+					raise AssertionError(f'Error in {iter.errorInfo()}:\n\timported namespace {base} imported twize.')
 				self.namedbases[splitted[1]]=b
+	def set_package(self, package):
+		self.bases.append(package)
 	def get(self,relref):
 		basename=relref.split('.',1)
 		if basename[0] in self.namedbases:
@@ -1616,7 +1625,7 @@ class ArPackage():
 	def __init__(self):
 		self.refs2set=RefsToSet()
 		self.refs2set_1=RefsToSet()
-		self.referencebases=[]
+		self.bases = Bases()
 		self.units=[]
 		self.types=[]
 		self.intbehaviors=[]
@@ -1625,14 +1634,15 @@ class ArPackage():
 		self.components=[]
 	def interpret(self,package,keyiter):
 		nextkey=ref(next(keyiter))
-		self.referencebases.append(nextkey+'.*')
+		self.bases.set_package(nextkey)
 		for name in nextkey.split('.'):
 			package=package.arPackage[name]
 		self.path=package
+		self.bases.set_package(package.model())
 		nextkey=next(keyiter,None)
 		while nextkey is not None:
 			if nextkey == 'import':
-				self.referencebases.append(ref(next(keyiter)))
+				self.bases.append(keyiter)
 				nextkey=next(keyiter,None)
 			elif nextkey == 'component':
 				component=Component()
@@ -1722,7 +1732,8 @@ class ArPackage():
 			else:
 				return nextkey
 	def create_bases(self):
-		self.bases=Bases(self.referencebases)		
+		#self.bases=Bases(self.referencebases)
+		self.bases.complete()
 	def complete(self):
 		self.refs2set.finish(self.bases)
 		for dataTypeMappingSet in self.dataTypeMappingSets:
