@@ -80,6 +80,7 @@ def main(argv):
 	_parser.add_argument('-d', '--validate_def', nargs='?', help='path to EcucModuleConfigurationDef to be validated, all EcucModuleConfigurationValues using def will be validated.', default=None)
 	_parser.add_argument('-L', dest='load_rules', action='store_true', help="Load rules files specified in implementation")
 	_parser.add_argument('-N', dest='no_validation', action='store_true', help="Do not validate the configuration, just load files")
+	_parser.add_argument('-a', dest='validate_all', action='store_true', help="Validate the complete autosar model")
 	_args = _parser.parse_args(argv)
 	valdate_all = True
 	if _args.validationroot:
@@ -104,7 +105,7 @@ def main(argv):
 					print(f'Validation of {root} failed with {num_errors - prev_errors} errors')
 				else:
 					print(f'Validation of {root} done')
-	if valdate_all:
+	if valdate_all or _args.validate_all:
 		for root in autosar_r4p0.EcucModuleConfigurationValues.instances():
 			prev_errors = num_errors
 			if _args.load_rules:
