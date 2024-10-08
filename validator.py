@@ -29,6 +29,7 @@ def validate(val,ignore_modules):
 	try:
 		val.validate()
 	except AssertionError as e:
+		val.validate()
 		print('Error in',val,':',e)
 		num_errors += 1
 	if isinstance(val,autosar_r4p0.Group.EcucContainerValue):
@@ -79,8 +80,8 @@ def main(argv):
 	_parser.add_argument('-r', '--validationroot', nargs='?', help='path to EcucModuleConfigurationValues to be validated, or all loaded if not specified.', default=None)
 	_parser.add_argument('-d', '--validate_def', nargs='?', help='path to EcucModuleConfigurationDef to be validated, all EcucModuleConfigurationValues using def will be validated.', default=None)
 	_parser.add_argument('-L', dest='load_rules', action='store_true', help="Load rules files specified in implementation")
-	_parser.add_argument('-N', dest='no_validation', action='store_true', help="Do not validate the configuration, just load files")
-	_parser.add_argument('-a', dest='validate_all', action='store_true', help="Validate the complete autosar model")
+	_parser.add_argument('-N', dest='no_validation', action='store_true', help="Do not validate the EcuC configuration, just load rules")
+	_parser.add_argument('-a', dest='validate_all', action='store_true', help="Validate the autosar model")
 	_args = _parser.parse_args(argv)
 	valdate_all = True
 	if _args.validationroot:
@@ -105,7 +106,7 @@ def main(argv):
 					print(f'Validation of {root} failed with {num_errors - prev_errors} errors')
 				else:
 					print(f'Validation of {root} done')
-	if valdate_all or _args.validate_all:
+	if valdate_all:
 		for root in autosar_r4p0.EcucModuleConfigurationValues.instances():
 			prev_errors = num_errors
 			if _args.load_rules:
@@ -117,14 +118,15 @@ def main(argv):
 					print(f'Validation of {root} failed with {num_errors - prev_errors} errors')
 				else:
 					print(f'Validation of {root} done')
-		if not _args.no_validation:
-			print(f'\nValidation of AUTOSAR model:')
-			validate(autosar, True)
-			if prev_errors != num_errors:
-				print(f'Validation failed with {num_errors - prev_errors} errors')
-			else:
-				print(f'Validation of AUTOSAR model done')
+	if _args.validate_all:
+		prev_errors = num_errors
+		print(f'\nValidation of AUTOSAR model:')
+		validate(autosar, True)
+		if prev_errors != num_errors:
+			print(f'Validation failed with {num_errors - prev_errors} errors')
+		else:
+			print(f'Validation of AUTOSAR model done')
 	if num_errors:
-		print(f'Validation failed with total {num_errors} errors\n')
+		print(f'\nValidation failed with total {num_errors} errors\n')
 	return num_errors
 	
