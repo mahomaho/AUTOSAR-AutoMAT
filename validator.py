@@ -29,7 +29,6 @@ def validate(val,ignore_modules):
 	try:
 		val.validate()
 	except AssertionError as e:
-		val.validate()
 		print('Error in',val,':',e)
 		num_errors += 1
 	if isinstance(val,autosar_r4p0.Group.EcucContainerValue):
