@@ -249,11 +249,11 @@ autosar_r4p0.Group.EcucIndexableValue.validate=validate_EcucIndexableValue
 def validate_EcucModuleConfigurationValues(self):
 	definition=self.definition.ref()
 	assert definition,'Definition is missing'
-	assert self.moduleDescription.ref(), f'Module implementation ref is not {"loaded" if self.moduleDescription else "set"}'
-	assert definition in self.moduleDescription.ref().vendorSpecificModuleDef.ref(), 'The definition model is not a valid definition for the referenced implementation'
-	definition._validate(self)
-	for vc in definition._validationConds:
-		vc(self)
+	if self.moduleDescription.ref():
+		assert definition in self.moduleDescription.ref().vendorSpecificModuleDef.ref(), 'The definition model is not a valid definition for the referenced implementation'
+		definition._validate(self)
+		for vc in definition._validationConds:
+			vc(self)
 autosar_r4p0.Group.EcucModuleConfigurationValues.validate=validate_EcucModuleConfigurationValues
 # EcucDefinitionElement
 def _validate_EcucDefinitionElement(self,instance):
