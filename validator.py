@@ -64,10 +64,21 @@ def load_rules(root):
 				ruledir_in_path = ruledir in sys.path
 				if not ruledir_in_path:
 					sys.path.append(ruledir)
-				rulemodule = SourceFileLoader('rule', rulefile).load_module()
+				basepath = os.path.splitext(rulefile)[0]
+				scriptname=os.path.basename(basepath)
+				from importlib.machinery import EXTENSION_SUFFIXES
+				for suffix in EXTENSION_SUFFIXES:
+					if os.path.exists(basepath+suffix):
+						rulefile = basepath+suffix
+						from importlib.machinery import ExtensionFileLoader
+						fileLoader = ExtensionFileLoader
+						break
+				else:
+					fileLoader = SourceFileLoader
+				rulemodule = fileLoader(scriptname, rulefile).load_module()
 				if hasattr(rulemodule,'main'):
 					rulemodule.main('')
-				del sys.modules['rule']
+				del sys.modules[scriptname]
 				if not ruledir_in_path:
 					sys.path.remove(ruledir)
 				_rulefiles.append(rulefile)
