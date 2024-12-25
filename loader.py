@@ -155,6 +155,7 @@ for script in args.scripts:
 		sys.path.remove(os.path.dirname(scriptpath))
 		del sys.modules[scriptname]
 	except: pass
+	sys.stdout.flush()
 
 if exitcode!=0:
 	sys.exit(exitcode)

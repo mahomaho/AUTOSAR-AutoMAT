@@ -426,7 +426,7 @@ class ComplexTypeBase(ContainerBase):
 				me=me._parent
 			element._unsetup(me)
 	def _sortxml(self,xml):
-		if not self._atpMixed:
+		if not self._atpMixed and len(xml) > 1:
 			order=tuple(self._xmlchildren.keys())
 			def index(val):
 				try:
@@ -437,7 +437,12 @@ class ComplexTypeBase(ContainerBase):
 						return 0xFFFFFFFF
 					else:
 						return index(n)
-			xml[:]=sorted(xml,key=index)
+			sibling = xml[0]
+			for idx, child in enumerate(sorted(xml,key=index)):
+				if sibling is not child:
+					xml.remove(child)
+					xml.insert(idx, child);
+				sibling=child.getnext()
 	def _setxml(self,xml,binding,parent,sort=False):
 		self._xml=(xml,)
 		self._binding=binding
@@ -1132,10 +1137,10 @@ class Element(object):
 		child=parent.__dict__[self._childname]
 		if child!=ModelNone:
 			child._unsetup()
-	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,xmlname,desttype,childname,doc):
+	def __init__(self,parenttype,name,_property,numInstancesMin,splitable,splitkey,xmlname,desttype,childname,doc):
 		self._parenttype=parenttype
 		self._name=name
-		self._property=property
+		self._property=_property
 		self._numInstancesMin=numInstancesMin
 		self._splitable	 =splitable	 
 		self._splitkey	   =splitkey
@@ -1188,10 +1193,10 @@ class Element(object):
 
 class Elements(object):
 	__slots__=('_owner','_parenttype','_name','_property','_numInstancesMin','_splitable','_splitkey','_isOrdered','_numInstancesMax','_xmlname','_desttype','_childname','__doc__')
-	def __init__(self,parenttype,name,property,numInstancesMin,splitable,splitkey,isOrdered,numInstancesMax,xmlname,childtypes,childname,doc):
+	def __init__(self,parenttype,name,_property,numInstancesMin,splitable,splitkey,isOrdered,numInstancesMax,xmlname,childtypes,childname,doc):
 		self._parenttype=parenttype
 		self._name=name
-		self._property=property
+		self._property=_property
 		self._numInstancesMin=numInstancesMin
 		self._splitable=splitable
 		self._splitkey=splitkey
