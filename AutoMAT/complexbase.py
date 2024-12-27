@@ -131,9 +131,7 @@ class ContainerBase(object):
 	def model(self):
 		return self
 	def attributes(self):
-		ret=[name for name,e in inspect.getmembers(self.__class__, lambda e:isinstance(e,Attribute))]
-		ret.sort()
-		return ret		
+		return sorted(attrib._name for attrib in self._attribs)
 	def _getAggregation(self,aggregation):
 		name='_Aggregation'+aggregation._childname
 		if name not in self.__dict__:
