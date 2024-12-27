@@ -620,7 +620,8 @@ class Editor(object):
 		return self._instance
 	def _append(self, val):
 		self._complement()
-		assert len(self._instance) < self._instance.binding().upperMultiplicity(), f"Upper multiplicity for {self._instance} reached"
+		num_max = self._instance.binding().upperMultiplicity()
+		assert num_max == 4294967295 or len(self._instance) < num_max, f"Upper multiplicity for {self._instance} reached"
 		return Editor(self._instance._createchild(self._file,val),self._file)
 	def __init__(self, instance,file=None):
 		object.__setattr__(self,'_instance',instance)
