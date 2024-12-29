@@ -277,36 +277,37 @@ class Element:
 			if self.gettype().simple:
 				newkey = list(self.annotation.Splitkey)
 				newkey[idx]=''
-				self.annotation.Splitkey = tuple(newkey)
 			else:
-				newkey = list(self.annotation.Splitkey)
-				newkey.remove(name)
-				self.annotation.Splitkey = tuple(newkey)
-				newkey=[]
+				newkey = list(self.annotation.Splitkey[:idx])
 				def getsimple(elements):
 					ret = list()
 					for element in elements:
-						if 'atpIdentityContributor' in element.annotation.stereotypes:
-							assert 'atpSplitable' not in element.annotation.stereotypes
+						if 'atpSplitable' not in element.annotation.stereotypes and element.gettype().simple:# and element.annotation.maxOccurs==1:
 							try:
 								subtypen,subname=element.annotation.name.split('.')
 							except:
 								subname=element.annotation.name
-							if element.gettype().simple:
-								ret.append(subname)
-							else:
-								ret.extend(subname + '.' + n for n in getsimple(element.gettype().getelements()))
+							ret.append(subname)
 					return ret
 				if hasattr(self.gettype(), 'annotation'):
 					newkey.extend(getsimple(self.gettype().getelements()))
 				else:
-					a=set()
-					for element in self.gettype().getelements():
-						for b in  getsimple(element.gettype().getelements()):
-							if b not in newkey:
-								newkey.append(b)
-				if len(newkey) > len(self.annotation.Splitkey):
-					self.annotation.Splitkey = tuple(newkey)
+					elements = self.gettype().getelements()
+					a = getsimple(elements[0].gettype().getelements())
+					for element in elements[1:]:
+						b= getsimple(element.gettype().getelements())
+						pos=0
+						for B in b:
+							if B in a:
+								pos = a.index(B)
+							else:
+								a.insert(pos, B)
+								pos+=1
+					if not a:
+						a.append('')
+					newkey.extend(a)
+				newkey.extend(self.annotation.Splitkey[idx+1:])
+			self.annotation.Splitkey = tuple(newkey)
 		if self.annotation.maxOccurs==1:
 			if etype.simple:
 				printer << f'''
