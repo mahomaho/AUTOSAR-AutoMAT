@@ -37,7 +37,7 @@ def _createxml(cont,element,file,newtype,setup):
 	while True:
 		nextlist=[]
 		for parent,path in parentlist:
-			for xmlname,e in parent._xmlchildren.items():
+			for xmlname,(e,_) in parent._xmlchildren.items():
 				if e is element:
 					xmlparent=xmlname
 					break
@@ -69,25 +69,48 @@ def _createxml(cont,element,file,newtype,setup):
 	if isinstance(element,Elements):
 		# add eventual group
 		if isinstance(element._desttype,dict):
-			groupparentxml=parentxml.find(AR_NS+xmlname)
+			groupparentxml=parentxml.find(xmlname, AR)
 			if groupparentxml is None:
-				groupparentxml=ET.SubElement(parentxml,AR_NS+xmlname)
+				_element, key = xmlparent._xmlchildren[xmlname]
+				groupparentxml = parentxml.makeelement(AR_NS+xmlname)
+				for child in parentxml:
+					if xmlparent._xmlchildren[no_ns(child.tag)][1] > key:
+						child.addprevious(groupparentxml)
+						break
+				else:
+					parentxml.append(groupparentxml)
 			assert newtype is not None,'Cannot create child to node where multiple types are supported without type specified'
+			# skip sort
 			newxml=ET.SubElement(groupparentxml,AR_NS+next((xname for xname,atype in element._desttype.items() if atype is newtype)))
 			newxml.text=''
 		else:
 			newtype=element._desttype
-			newxml=ET.SubElement(parentxml,AR_NS+xmlname)
+			_element, key = xmlparent._xmlchildren[xmlname]
+			newxml = parentxml.makeelement(AR_NS+xmlname)
+			for child in parentxml:
+				if xmlparent._xmlchildren[no_ns(child.tag)][1] > key:
+					child.addprevious(newxml)
+					break
+			else:
+				parentxml.append(newxml)
 			newxml.text=''
 	else:
 		newtype=element._desttype
-		newxml=ET.SubElement(parentxml,AR_NS+xmlname)
+		_element, key = xmlparent._xmlchildren[xmlname]
+		newxml = parentxml.makeelement(AR_NS+xmlname)
+		for child in parentxml:
+			if xmlparent._xmlchildren[no_ns(child.tag)][1] > key:
+				child.addprevious(newxml)
+				break
+		else:
+			parentxml.append(newxml)
 		newxml.text=''
 	return newxml
 
 def _complement(cont,file):
-	if str(file) in (xml.base for xml in cont._xml):
-		return
+	parentxml = next((xml for xml in cont._xml if str(file) == xml.base), None)
+	if parentxml is not None:
+		return parentxml
 	if cont._parent is ModelNone:
 		assert not hasattr(file,'_root'), 'Automat error: file handler has a reference to xml but is not loaded into autosar'
 		xsi = "http://www.w3.org/2001/XMLSchema-instance"
@@ -100,33 +123,46 @@ def _complement(cont,file):
 		file._root=_ET.ElementTree(element=tree, file=str(file))
 		cont._xml=(*cont._xml,tree)
 		fileH.modified(file)
-		return
+		return tree
 		
 	assert cont._binding._splitable, f'current action will result in creation of a container split at {cont.__repr__()} for a non splitable container.\nContainer exists in file {cont.file()} and request is to create container in file {file}'
-
-	assert len(cont._xml) > 0, 'automat error'
-	newxml=_createxml(cont._parent,cont._binding,file,type(cont),setup=False)
-	val=cont._xml[0]
-	newxml.text=val.text
-	newxml.attrib.update(val.attrib)
+	parentxml = _complement(cont._parent, file)
+	splitxml = cont._xml[0]
+	newxml = parentxml.find(cont._binding._xmlname, AR)
+	if newxml is None:
+		_element, key = cont._parent._xmlchildren[cont._binding._xmlname]
+		newxml = parentxml.makeelement(AR_NS+cont._binding._xmlname)
+		for child in parentxml:
+			if cont._parent._xmlchildren[no_ns(child.tag)][1] > key:
+				child.addprevious(newxml)
+				break
+		else:
+			parentxml.append(newxml)
+	if newxml.tag != splitxml.tag:
+		# skip sort
+		newxml = ET.SubElement(newxml,splitxml.tag)
+	
+	newxml.text=splitxml.text
+	newxml.attrib.update(splitxml.attrib)
 	for key in cont._binding._splitkey:
-		splitcontainer = cont._xml[0].find(key, AR)
+		splitcontainer = splitxml.find(key, AR)
 		if splitcontainer is not None:
 			xpath = []
-			while splitcontainer not in (None, cont._xml[0]):
-				xpath.insert(0, splitcontainer)
+			while splitcontainer is not splitxml:
+				xpath.append(splitcontainer)
 				splitcontainer = splitcontainer.getparent()
 			parent = newxml
-			for x in xpath:
+			for x in reversed(xpath):
 				nextx = parent.find(x.tag)
 				if nextx is None:
-					nextx = ET.SubElement(parent,x.tag)
+					# sorted if splitkey sorted
+					nextx = ET.SubElement(parent,x.tag, x.attrib)
 					nextx.text = x.text
-					nextx.attrib.update(x.attrib)
 				parent = nextx
 	e=type(cont)()
 	e._setxml(newxml,cont._binding,cont._parent)
 	cont._appendxml(e)
+	return newxml
 	
 @classmethod
 def _create_ComplexTypeBase(newtype, parent,element,file,val=None,setup=True):
@@ -781,7 +817,7 @@ class Editor(object):
 			cont._unsetup()
 			if cont._parent:
 				if isinstance(cont,ComplexTypeBase):
-					for element in cont._xmlchildren.values():
+					for element,_ in cont._xmlchildren.values():
 						parent=cont
 						while not isinstance(parent,element._parenttype):
 							parent=parent._parent
@@ -805,7 +841,7 @@ class Editor(object):
 				return
 			cont._xml=xmls
 			if isinstance(cont,ComplexTypeBase):
-				for element in cont._xmlchildren.values():
+				for element,_ in cont._xmlchildren.values():
 					parent=cont
 					while not isinstance(parent,element._parenttype):
 						parent=parent._parent

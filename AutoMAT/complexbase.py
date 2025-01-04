@@ -411,32 +411,32 @@ class ComplexTypeBase(ContainerBase):
 		return ModelList(generator)
 	def _setup(self):
 		self._instances.append(self)
-		for element in self._xmlchildren.values():
+		for element,_ in self._xmlchildren.values():
 			me=self
 			while not isinstance(me,element._parenttype):
 				me=me._parent
 			element._setup(me)
 	def _unsetup(self):
 		self._instances.remove(self)
-		for element in self._xmlchildren.values():
+		for element,_ in self._xmlchildren.values():
 			me=self
 			while not isinstance(me,element._parenttype):
 				me=me._parent
 			element._unsetup(me)
+	@classmethod
+	def _sortkey(cls, xml):
+		try:
+			return cls._xmlchildren[no_ns(xml.tag)][1]
+		except:
+			n=xml.getnext()
+			if n is None:
+				return 0xFFFFFFFF
+			else:
+				return index(n)
 	def _sortxml(self,xml):
 		if not self._atpMixed and len(xml) > 1:
-			order=tuple(self._xmlchildren.keys())
-			def index(val):
-				try:
-					return order.index(no_ns(val.tag))
-				except:
-					n=next(val.itersiblings(),None)
-					if n is None:
-						return 0xFFFFFFFF
-					else:
-						return index(n)
 			sibling = xml[0]
-			for idx, child in enumerate(sorted(xml,key=index)):
+			for idx, child in enumerate(sorted(xml,key=self._sortkey)):
 				if sibling is not child:
 					xml.remove(child)
 					xml.insert(idx, child);
@@ -450,7 +450,7 @@ class ComplexTypeBase(ContainerBase):
 				continue
 			tag=child.tag[len('{http://autosar.org/schema/r4.0}'):]
 			try:
-				element=self._xmlchildren[tag]
+				element,_=self._xmlchildren[tag]
 			except KeyError:
 				# ignore unexpected children
 				continue
@@ -462,7 +462,7 @@ class ComplexTypeBase(ContainerBase):
 			self._sortxml(xml)
 	def _appendxml(self,other):
 		self._xml=(*self._xml,other._xml[0])
-		for element in self._xmlchildren.values():
+		for element,_ in self._xmlchildren.values():
 			me=self
 			that=other
 			while not isinstance(me,element._parenttype):
@@ -475,7 +475,7 @@ class ComplexTypeBase(ContainerBase):
 		else:
 			splitelements=()
 		self._xml=(*self._xml,other._xml[0])
-		for element in self._xmlchildren.values():
+		for element,_ in self._xmlchildren.values():
 			me=self
 			that=other
 			while not isinstance(me,element._parenttype):

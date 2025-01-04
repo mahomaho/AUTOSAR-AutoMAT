@@ -19,7 +19,7 @@ import re
 import itertools
 import sys
 import keyword
-import math
+#import math
 import io
 
 schemafile='AutoMAT/AUTOSAR_00049/AUTOSAR_00049.xsd'
@@ -312,31 +312,34 @@ class Element:
 				self.annotation.Splitkey = tuple(newkey)
 			newkey = []
 			for key in self.annotation.Splitkey:
-				if key == '':
-					newkey.append('.')
-					continue
-				if hasattr(self.gettype(), 'annotation'):
-					elements = [self]
-				else:
-					elements = self.gettype().getelements()
-				xmlpath = []
-				for subkey in key.split('.'):
-					for element in elements:
-						for subelement in element.gettype().getelements():
-							try:
-								subtypen,subname=subelement.annotation.name.split('.')
-							except:
-								subname=subelement.annotation.name
-							if subname.lower() == subkey.lower():
-								xmlpath.append(subelement.xmlname)
-								elements = [subelement]
-								break
-						else:
-							continue
-						break
+				try:
+					if key == '':
+						newkey.append('.')
+						continue
+					if hasattr(self.gettype(), 'annotation'):
+						elements = [self]
 					else:
-						assert False, 'cannot find splitkey'
-				newkey.append('/'.join(xmlpath))
+						elements = self.gettype().getelements()
+					xmlpath = []
+					for subkey in key.split('.'):
+						for element in elements:
+							for subelement in element.gettype().getelements():
+								try:
+									subtypen,subname=subelement.annotation.name.split('.')
+								except:
+									subname=subelement.annotation.name
+								if subname.lower() == subkey.lower():
+									xmlpath.append(subelement.xmlname)
+									elements = [subelement]
+									break
+							else:
+								continue
+							break
+						else:
+							assert False, 'cannot find splitkey'
+					newkey.append('/'.join(xmlpath))
+				except AssertionError as e:
+					print(f'Warning: splitkey {key}')
 			self.annotation.Splitkey = tuple(newkey)
 		if self.annotation.maxOccurs==1:
 			if etype.simple:
@@ -909,12 +912,15 @@ def _init():
 for t in ComplexType.types.values():
 	if not t.simple and (t.typeUsed or t.annotation.name=='AUTOSAR'):
 		elist=[]
-		for element in t.getelements():
-			elist.append((element.childref,element.annotation.sequenceOffset))
+		for idx,element in enumerate(t.getelements()):
+			a,b = element.childref.rsplit('.',1)
+			x,y = a.split(':')
+			childref = x + ':(' + y + '.__dict__["' + b + '"],' + str(idx) + ')'
+			elist.append(childref)
 		#elist.sort(key=lambda e:e[0])
 		#elist.sort(key=lambda e:e[1])
 		printer << f'''
-	{t.annotation.name}._xmlchildren={{{','.join(('.__dict__["'.join(e.rsplit('.',1))+'"]' for (e,idx) in elist))}}}'''
+	{t.annotation.name}._xmlchildren={{{','.join(elist)}}}'''
 		printer << f'''
 	{t.annotation.name}._aggregations={t.getaggregationlist()}'''
 
