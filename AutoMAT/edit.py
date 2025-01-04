@@ -110,17 +110,20 @@ def _complement(cont,file):
 	newxml.text=val.text
 	newxml.attrib.update(val.attrib)
 	for key in cont._binding._splitkey:
-		keyroot=key.split('.')[0]
-		try:
-			elem=getattr(type(cont),keyroot)
-		except:
-			#sheck for shortname if key does not exist
-			elem=getattr(type(cont),'shortName',None)
-			if elem is None:
-				continue
-		subelement=val.find(AR_NS+elem._xmlname)
-		if subelement is not None:
-			newxml.append(deepcopy(subelement))
+		splitcontainer = cont._xml[0].find(key, AR)
+		if splitcontainer is not None:
+			xpath = []
+			while splitcontainer not in (None, cont._xml[0]):
+				xpath.insert(0, splitcontainer)
+				splitcontainer = splitcontainer.getparent()
+			parent = newxml
+			for x in xpath:
+				nextx = parent.find(x.tag)
+				if nextx is None:
+					nextx = ET.SubElement(parent,x.tag)
+					nextx.text = x.text
+					nextx.attrib.update(x.attrib)
+				parent = nextx
 	e=type(cont)()
 	e._setxml(newxml,cont._binding,cont._parent)
 	cont._appendxml(e)

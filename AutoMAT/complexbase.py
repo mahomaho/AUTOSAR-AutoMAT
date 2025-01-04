@@ -26,7 +26,7 @@ import lxml.etree as ET
 from .support import *
 
 AR_NS='{http://autosar.org/schema/r4.0}'
-AR={None : AR_NS}
+AR={None : 'http://autosar.org/schema/r4.0'}
 def no_ns(tag):
 	return tag.replace(AR_NS,'')
 
@@ -445,8 +445,6 @@ class ComplexTypeBase(ContainerBase):
 		self._xml=(xml,)
 		self._binding=binding
 		self._parent=parent
-		if sort:
-			self._sortxml(xml)
 		for child in xml:
 			if child.__class__ is not ET._Element or not child.tag.startswith('{http://autosar.org/schema/r4.0}'):
 				continue
@@ -460,6 +458,8 @@ class ComplexTypeBase(ContainerBase):
 			while not isinstance(me,element._parenttype):
 				me=me._parent
 			element._setxml(me,child,sort)
+		if sort:
+			self._sortxml(xml)
 	def _appendxml(self,other):
 		self._xml=(*self._xml,other._xml[0])
 		for element in self._xmlchildren.values():
@@ -471,7 +471,7 @@ class ComplexTypeBase(ContainerBase):
 			element._appendxml(me,that)
 	def _merge(self,other,splitkey=None):
 		if splitkey is not None:
-			splitelements= tuple(key.split('.')[0] for key in splitkey)
+			splitelements= tuple(key.split('/')[0] for key in splitkey)
 		else:
 			splitelements=()
 		self._xml=(*self._xml,other._xml[0])
@@ -481,24 +481,10 @@ class ComplexTypeBase(ContainerBase):
 			while not isinstance(me,element._parenttype):
 				me=me._parent
 				that=that._parent
-			if element._name in splitelements:
+			if element._xmlname in splitelements:
 				element._appendxml(me,that)
 			else:
 				element._merge(me,that)
-	def _matchkey(self,*key):
-		try:
-			splitkeys=iter(self._binding._splitkey)
-			for keyval in key:
-				splitkey=next(splitkeys)
-				ref=self
-				for cont in splitkey.split('.'):
-					ref=getattr(ref,cont)
-				if str(ref.val())!=keyval:
-					return False
-			return True
-		except StopIteration as e:
-			raise AssertionError('Trying to index array with more arguments than splitkeys available')
-		
 	def aggregations(self):
 		return Aggregations(self)
 
@@ -1220,8 +1206,6 @@ class Elements(object):
 		if name not in instance.__dict__:
 			def generator():
 				elist=instance.__dict__[self._childname]
-				#if self._splitkey:
-				#	elist=sorted(elist,key=lambda e:self._sortkey(e))
 				for i in elist:
 					yield i
 			generator.__doc__=self.__doc__
@@ -1247,34 +1231,11 @@ class Elements(object):
 		for t,o in zip(toval, otherval):
 			t._appendxml(o)
 		#assert 0,f'Trying to merge unmergeable content'
-	def _key(self,cont):
-		# implement splitkey according to TPS_ASR_00014
-		def generator(cont,splitkey):
-			for key in splitkey:
-				ret=cont
-				for spl in key.split('.'):
-					try:
-						ret=getattr(ret,spl)
-					except:
-						# container does not exist, error in AutoMAT, or autosar meta model??
-						yield ''
-						break
-					if not ret:
-						# container does not exist
-						yield ''
-						break
-				else:
-					try:
-						yield str(ret.val())
-					except Exception as e:
-						raise
-			yield type(cont).__name__
-		return ','.join(generator(cont,self._splitkey))
 	def _sortkey(self,cont):
 		if self._isOrdered:
 			return ''
 		# sort containers based alphabetically on split key
-		key=self._key(cont)
+		key=','.join(cont._xml[0].findtext(key,'',AR) for key in self._splitkey)+','+type(cont).__name__
 		return key.lower()+key
 	def _sortxml(self,instance):
 		if isinstance(self._desttype,dict):

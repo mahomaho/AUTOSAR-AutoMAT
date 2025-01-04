@@ -345,7 +345,6 @@ class ModelList:
 				return next((i for i in self._g() if i.shortName.val() == key))
 			except:
 				raise IndexError(f'{key} is not a valid index')
-			#return next((i for i in vals if i._matchkey(key)),ModelNone)
 	def index(self,value, *args, **kwargs):
 		return next(idx for idx, val in enumerate(self.__iter__()) if val == value)
 	def __len__(self):

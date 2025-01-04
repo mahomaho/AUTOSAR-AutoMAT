@@ -272,41 +272,71 @@ class Element:
 			element.gettype().typeUsed=True
 		#if typen=='ClientServerOperation' and name=='possibleError':
 		#	a=4
-		if name in self.annotation.Splitkey:
-			idx=self.annotation.Splitkey.index(name)
-			if self.gettype().simple:
-				newkey = list(self.annotation.Splitkey)
-				newkey[idx]=''
-			else:
-				newkey = list(self.annotation.Splitkey[:idx])
-				def getsimple(elements):
-					ret = list()
-					for element in elements:
-						if 'atpSplitable' not in element.annotation.stereotypes and element.gettype().simple:# and element.annotation.maxOccurs==1:
-							try:
-								subtypen,subname=element.annotation.name.split('.')
-							except:
-								subname=element.annotation.name
-							ret.append(subname)
-					return ret
+		if not hasattr(self.annotation, 'SplitKeyFixed'):
+			self.annotation.SplitKeyFixed = True
+			if name in self.annotation.Splitkey:
+				idx=self.annotation.Splitkey.index(name)
+				if self.gettype().simple:
+					newkey = list(self.annotation.Splitkey)
+					newkey[idx]=''
+				else:
+					newkey = list(self.annotation.Splitkey[:idx])
+					def getsimple(elements):
+						ret = list()
+						for element in elements:
+							if 'atpSplitable' not in element.annotation.stereotypes and element.gettype().simple:# and element.annotation.maxOccurs==1:
+								try:
+									subtypen,subname=element.annotation.name.split('.')
+								except:
+									subname=element.annotation.name
+								ret.append(subname)
+						return ret
+					if hasattr(self.gettype(), 'annotation'):
+						newkey.extend(getsimple(self.gettype().getelements()))
+					else:
+						elements = self.gettype().getelements()
+						a = getsimple(elements[0].gettype().getelements())
+						for element in elements[1:]:
+							b= getsimple(element.gettype().getelements())
+							pos=0
+							for B in b:
+								if B in a:
+									pos = a.index(B)
+								else:
+									a.insert(pos, B)
+									pos+=1
+						if not a:
+							a.append('')
+						newkey.extend(a)
+					newkey.extend(self.annotation.Splitkey[idx+1:])
+				self.annotation.Splitkey = tuple(newkey)
+			newkey = []
+			for key in self.annotation.Splitkey:
+				if key == '':
+					newkey.append('.')
+					continue
 				if hasattr(self.gettype(), 'annotation'):
-					newkey.extend(getsimple(self.gettype().getelements()))
+					elements = [self]
 				else:
 					elements = self.gettype().getelements()
-					a = getsimple(elements[0].gettype().getelements())
-					for element in elements[1:]:
-						b= getsimple(element.gettype().getelements())
-						pos=0
-						for B in b:
-							if B in a:
-								pos = a.index(B)
-							else:
-								a.insert(pos, B)
-								pos+=1
-					if not a:
-						a.append('')
-					newkey.extend(a)
-				newkey.extend(self.annotation.Splitkey[idx+1:])
+				xmlpath = []
+				for subkey in key.split('.'):
+					for element in elements:
+						for subelement in element.gettype().getelements():
+							try:
+								subtypen,subname=subelement.annotation.name.split('.')
+							except:
+								subname=subelement.annotation.name
+							if subname.lower() == subkey.lower():
+								xmlpath.append(subelement.xmlname)
+								elements = [subelement]
+								break
+						else:
+							continue
+						break
+					else:
+						assert False, 'cannot find splitkey'
+				newkey.append('/'.join(xmlpath))
 			self.annotation.Splitkey = tuple(newkey)
 		if self.annotation.maxOccurs==1:
 			if etype.simple:
