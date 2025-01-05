@@ -898,8 +898,7 @@ class Editor(object):
 			if not file._readonly and fileH.clearmodified(file) and str(file) != '':
 				f = open(str(file),'wt',encoding='utf-8')
 				f.write('<?xml version="1.0" encoding="UTF-8"?>\n')
-				model=autosar_r4p0.AUTOSAR()
-				model._setxml(file._root.getroot(),None,None,sort=True)
+				autosar_r4p0.AUTOSAR._sortxml(file._root.getroot())
 				ET.indent(file._root, space="  ")
 				content = ET.tostring(file._root, method="c14n")
 				if b'xml:base="' in content:

@@ -39,13 +39,16 @@ class ContainerBase(object):
 		self._instances.append(self)
 	def _unsetup(self):
 		self._instances.remove(self)
-	def _setxml(self,xml,binding,parent,sort=False):
+	def _setxml(self,xml,binding,parent):
 		self._parent=parent
 		if xml.text is None:
 			xml.text=''
 		self._valueType._validate(xml.text)
 		self._xml=(xml,)
 		self._binding=binding
+	@classmethod
+	def _sortxml(cls, xml):
+		return
 	def _appendxml(self,other):
 		if self._xml[0].text!=other._xml[0].text:
 			print(f'Error: Merging simple content at {self.__repr__()} where value differs {self._xml[0].text}:{self._xml[0].base} != {other._xml[0].text}:{other._xml[0].base}')
@@ -305,8 +308,8 @@ class ValArrayTypeBase(ValueTypeBase):
 		vals = [child for child in generator(x)]
 		return self._basetype(vals)
 		
-	def _setxml(self,xml,binding,parent,sort=False):
-		super()._setxml(xml,binding,parent,sort)
+	def _setxml(self,xml,binding,parent):
+		super()._setxml(xml,binding,parent)
 		self.val()
 	def _set(self,selectedFile,value):
 		val = self._valueType(value)
@@ -433,15 +436,49 @@ class ComplexTypeBase(ContainerBase):
 				return 0xFFFFFFFF
 			else:
 				return index(n)
-	def _sortxml(self,xml):
-		if not self._atpMixed and len(xml) > 1:
-			sibling = xml[0]
-			for idx, child in enumerate(sorted(xml,key=self._sortkey)):
-				if sibling is not child:
+	@classmethod
+	def _sortxml(cls,xml):
+		if not cls._atpMixed:
+			prevkey = 0
+			extra = None
+			for child in xml:
+				if child.__class__ is not ET._Element:
+					extra = child
+					continue
+				try:
+					element, key = cls._xmlchildren[no_ns(child.tag)]
+				except:
 					xml.remove(child)
-					xml.insert(idx, child);
-				sibling=child.getnext()
-	def _setxml(self,xml,binding,parent,sort=False):
+					if extra is not None:
+						xml.remove(extra)
+						extra = None
+					continue
+				if isinstance(element._desttype,dict):
+					if len(child) == 0:
+						xml.remove(child)
+						extra = None
+						continue
+					element._sortxml(child)
+				else:
+					element._desttype._sortxml(child)
+				if key >= prevkey:
+					prevkey = key
+					continue
+				c = child.getprevious()
+				ckey = prevkey
+				while key < ckey:
+					cnext = c
+					c = c.getprevious()
+					if c is None:
+						break
+					ckey = cls._xmlchildren.get(no_ns(c.tag),(None, ckey))[1]
+				if extra is not None:
+					xml.remove(extra)
+					cnext.addprevious(extra)
+					extra = None
+				xml.remove(child)
+				cnext.addprevious(child)
+	def _setxml(self,xml,binding,parent):
 		self._xml=(xml,)
 		self._binding=binding
 		self._parent=parent
@@ -457,9 +494,7 @@ class ComplexTypeBase(ContainerBase):
 			me=self
 			while not isinstance(me,element._parenttype):
 				me=me._parent
-			element._setxml(me,child,sort)
-		if sort:
-			self._sortxml(xml)
+			element._setxml(me,child)
 	def _appendxml(self,other):
 		self._xml=(*self._xml,other._xml[0])
 		for element,_ in self._xmlchildren.values():
@@ -498,7 +533,8 @@ class MixedStringBase(ComplexTypeBase):
 				tail=child._xml[0].tail
 				yield tail.strip() if tail else ''
 		return ModelList(generator)
-	def _sortxml(self, xml):
+	@classmethod
+	def _sortxml(cls, xml):
 		return
 
 class MixedBase(ComplexTypeBase):
@@ -509,7 +545,8 @@ class MixedBase(ComplexTypeBase):
 	#def __getattr__(self,name):
 		# todo: return filtered list of all containers
 	#	raise AttributeError()
-	def _sortxml(self, xml):
+	@classmethod
+	def _sortxml(cls, xml):
 		return
 
 class InstanceRefBase(ComplexTypeBase):
@@ -1132,11 +1169,11 @@ class Element(object):
 		self._desttype	   =desttype
 		self._childname=childname
 		self.__doc__=doc
-	def _setxml(self,instance,xml,sort):
+	def _setxml(self,instance,xml):
 		childobj=self._desttype()
 		try:
 			instance.__dict__[self._childname]=childobj # must be set to be able to get path
-			childobj._setxml(xml,self,instance,sort)
+			childobj._setxml(xml,self,instance)
 		except:
 			instance.__dict__[self._childname]=ModelNone
 			print(f'Invalid content {xml.text} at {instance.__str__()}/{self._name} file {xml.base} line {xml.sourceline}, object will be deleted when file saved')
@@ -1235,26 +1272,30 @@ class Elements(object):
 		if self._isOrdered:
 			return ''
 		# sort containers based alphabetically on split key
-		key=','.join(cont._xml[0].findtext(key,'',AR) for key in self._splitkey)+','+type(cont).__name__
-		return key.lower()+key
-	def _sortxml(self,instance):
-		if isinstance(self._desttype,dict):
-			children=instance.__dict__[self._childname]
-			if len(children)>1:
-				xml=children[0]._xml[0].getparent()
-				children.sort(key=lambda e:e._binding._sortkey(e))
-				sortedxml=tuple(child._xml[0] for child in children)
-				def index(xml):
-					try:
-						ret=sortedxml.index(xml)
-						return ret
-					except:							
-						n=next(xml.itersiblings(),None)
-						if n is None:
-							return 0xFFFFFFFF
-						else:
-							return index(n)
-				xml[:]=sorted(xml,key=index)
+		key=','.join(cont._xml[0].findtext(key,'',AR) for key in self._splitkey).lower()+','+type(cont).__name__
+		return key
+	def _sortxml(self,xml):
+		for child in xml:
+			if child.__class__ is not ET._Element:
+				continue
+			try:
+				childtype=self._desttype[no_ns(child.tag)]
+			except:
+				xml.remove(child)
+				continue
+			childtype._sortxml(child)
+		if not self._isOrdered and len(xml) > 1:
+			def index(xml):
+				try:
+					key=','.join(xml.findtext(key,'',AR) for key in self._splitkey).lower()+','+self._desttype[no_ns(xml.tag)].__name__
+					return key
+				except:
+					n=xml.getnext()
+					if n is None:
+						return 'z'
+					else:
+						return index(n)
+			xml[:]=sorted(xml,key=index)
 	def _merge(self,to,other):
 		otherval=other.__dict__[self._childname]
 		if not otherval: # check if list empty
@@ -1309,7 +1350,7 @@ class Elements(object):
 				start+=1
 		if len(toval) > self._numInstancesMax:
 			print(f'To many child instances (num instances:{len(toval)} max:{self._numInstancesMax}) of {self._name} in {to.__repr__()} after merge')
-	def _setxml(self,instance,xml,sort):
+	def _setxml(self,instance,xml):
 		children=instance.__dict__[self._childname]
 		if isinstance(self._desttype,dict):
 			for child in xml:
@@ -1322,21 +1363,19 @@ class Elements(object):
 					childobj=childtype()
 					try:
 						children.append(childobj) # must be set to be able to get path
-						childobj._setxml(child,self,instance,sort)
+						childobj._setxml(child,self,instance)
 					except Exception as e:
 						children.pop()
 						print(f'Invalid content {child.text} at {instance.__str__()} ({str(e)}) file {child.base} line {child.sourceline}, object will be deleted when file saved')
 						import AutoMAT
 						AutoMAT.files.modified(child.base)
 						child.getparent().remove(child)
-			if sort:
-				self._sortxml(instance)
 		else:
 			assert len(children) < self._numInstancesMax, f'To many child instances in {no_ns(xml.tag)}, file {child.base}, line {child.sourceline}'
 			childobj=self._desttype()
 			try:
 				children.append(childobj) # must be set to be able to get path
-				childobj._setxml(xml,self,instance,sort)
+				childobj._setxml(xml,self,instance)
 			except:
 				children.pop()
 				print(f'Invalid content  {xml.text} at {instance.__str__()} file {xml.base} line {xml.sourceline}, object will be deleted when file saved')
