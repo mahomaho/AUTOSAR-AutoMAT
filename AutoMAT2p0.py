@@ -274,12 +274,15 @@ class Element:
 		#	a=4
 		if not hasattr(self.annotation, 'SplitKeyFixed'):
 			self.annotation.SplitKeyFixed = True
+			"""
 			if name in self.annotation.Splitkey:
 				idx=self.annotation.Splitkey.index(name)
 				if self.gettype().simple:
 					newkey = list(self.annotation.Splitkey)
 					newkey[idx]=''
 				else:
+					if name == 'referenceValue':
+						print('apa')
 					newkey = list(self.annotation.Splitkey[:idx])
 					def getsimple(elements):
 						ret = list()
@@ -301,7 +304,7 @@ class Element:
 							pos=0
 							for B in b:
 								if B in a:
-									pos = a.index(B)
+									pos = a.index(B)+1
 								else:
 									a.insert(pos, B)
 									pos+=1
@@ -309,9 +312,49 @@ class Element:
 							a.append('')
 						newkey.extend(a)
 					newkey.extend(self.annotation.Splitkey[idx+1:])
-				self.annotation.Splitkey = tuple(newkey)
+				self.annotation.Splitkey = tuple(newkey)"""
 			newkey = []
 			for key in self.annotation.Splitkey:
+				if key == name:
+
+				
+					if self.gettype().simple:
+						#newkey = list(self.annotation.Splitkey)
+						newkey.append('.')
+						continue
+					def getsimple(elements):
+						ret = list()
+						for element in elements:
+							if 'atpSplitable' not in element.annotation.stereotypes and element.gettype().simple:# and element.annotation.maxOccurs==1:
+								try:
+									subtypen,subname=element.annotation.name.split('.')
+								except:
+									subname=element.annotation.name
+								ret.append(element.xmlname)
+						return ret
+					if hasattr(self.gettype(), 'annotation'):
+						newkey.extend(getsimple(self.gettype().getelements()))
+					else:
+						elements = self.gettype().getelements()
+						if len(elements) == 1 and elements[0].gettype().simple:
+							newkey.append('.')
+						else:
+							a = getsimple(elements[0].gettype().getelements())
+							for element in elements[1:]:
+								b= getsimple(element.gettype().getelements())
+								pos=len(newkey)
+								for B in b:
+									if B in a:
+										pos = a.index(B)+1
+									else:
+										a.insert(pos, B)
+										pos+=1
+							if not a:
+								pass
+								#a.append('.')
+							newkey.extend(a)
+					continue
+				
 				try:
 					if key == '':
 						newkey.append('.')
