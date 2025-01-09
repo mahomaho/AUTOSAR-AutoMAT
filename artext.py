@@ -38,7 +38,7 @@ class WordIterator():
 				return bases.get(self.name)
 			except Exception as e:
 				fileline=''
-				with open(self.file) as f:
+				with open(self.file, 'rt', encoding='utf-8') as f:
 					fileline=f.readlines()[self.line-1]
 				raise AssertionError(f'Error: {e.__str__()}.\nFile {self.file} line {self.line} col {self.curpos}::{fileline}')
 		def set_ref(self,base,ref2set,bases):
@@ -47,7 +47,7 @@ class WordIterator():
 				setattr(base,ref2set,ref)
 			except Exception as e:
 				fileline=''
-				with open(self.file) as f:
+				with open(self.file, 'rt', encoding='utf-8') as f:
 					fileline=f.readlines()[self.line-1]
 				raise AssertionError(f'Error: {e.__str__()}.\nFile {self.file} line {self.line} col {self.curpos}::{fileline}')
 	_buf=None
@@ -133,7 +133,7 @@ class RefsToSet():
 			try:
 				setattr(base,prop2set,bases.get(name))
 			except AssertionError as e:
-				with open(file) as f:
+				with open(file, 'rt', encoding='utf-8') as f:
 					args=list(e.args)
 					args[0]=f'Error: {e.args[0]}\n\tFailed to set {base.__repr__()}.{prop2set} to relative ref {name} in file {file} line {line} col {curpos}::{f.readlines()[line-1]}'
 					e.args=tuple(args)
@@ -1767,7 +1767,7 @@ class ArPackage():
 
 def LoadArtext(packagelist,filename,outfile):
 	editor=autosar.editor(file=outfile if outfile else '')
-	with open(filename) as file:
+	with open(filename, 'rt', encoding='utf-8') as file:
 		keyiter=WordIterator(file)
 		keyiter.file=filename
 		nextkey=next(keyiter,None)
