@@ -69,8 +69,9 @@ def _createxml(cont,element,file,newtype,setup):
 	if isinstance(element,Elements):
 		# add eventual group
 		if isinstance(element._desttype,dict):
-			groupparentxml=parentxml.find(xmlname, AR)
-			if groupparentxml is None:
+			try:
+				groupparentxml=next(parentxml.iterchildren(AR_NS+xmlname))
+			except:
 				_element, key = xmlparent._xmlchildren[xmlname]
 				groupparentxml = parentxml.makeelement(AR_NS+xmlname)
 				for child in parentxml:
@@ -128,8 +129,9 @@ def _complement(cont,file):
 	assert cont._binding._splitable, f'current action will result in creation of a container split at {cont.__repr__()} for a non splitable container.\nContainer exists in file {cont.file()} and request is to create container in file {file}'
 	parentxml = _complement(cont._parent, file)
 	splitxml = cont._xml[0]
-	newxml = parentxml.find(cont._binding._xmlname, AR)
-	if newxml is None:
+	try:
+		newxml = next(parentxml.iterchildren(AR_NS+cont._binding._xmlname))
+	except:
 		_element, key = cont._parent._xmlchildren[cont._binding._xmlname]
 		newxml = parentxml.makeelement(AR_NS+cont._binding._xmlname)
 		for child in parentxml:
@@ -153,8 +155,9 @@ def _complement(cont,file):
 				splitcontainer = splitcontainer.getparent()
 			parent = newxml
 			for x in reversed(xpath):
-				nextx = parent.find(x.tag)
-				if nextx is None:
+				try:
+					nextx = next(parent.iterchildren(x.tag))
+				except:
 					# sorted if splitkey sorted
 					nextx = ET.SubElement(parent,x.tag, x.attrib)
 					nextx.text = x.text
