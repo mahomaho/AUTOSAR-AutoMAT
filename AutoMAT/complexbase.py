@@ -30,6 +30,16 @@ AR={None : 'http://autosar.org/schema/r4.0'}
 def no_ns(tag):
 	return tag.replace(AR_NS,'')
 
+def findtext(element, path):
+	if path == '.':
+		return element.text
+	try:
+		for t in path.split('/'):
+			element=next(element.iterchildren(AR_NS+t))
+		return element.text
+	except:
+		return ''
+
 class ContainerBase(object):
 	_atpMixed=False
 	_xml=()
@@ -93,16 +103,16 @@ class ContainerBase(object):
 		while cont._parent is not ModelNone:
 			if isinstance(cont,Group.Referrable):
 				while True:
-					shortname=cont._xml[0].find('{http://autosar.org/schema/r4.0}SHORT-NAME')
-					if shortname is not None:
-						names.append(shortname.text)
+					try:
+						shortname=next(cont._xml[0].iterchildren('{http://autosar.org/schema/r4.0}SHORT-NAME')).text
+						names.append(shortname)
 						cont = cont._parent
 						if not isinstance(cont,Group.Referrable):
 							if cont._parent is ModelNone:
 								names.append('autosar')
 								return '.'.join(reversed(names))
 							cont = cont._parent
-					else:
+					except:
 						# unnamed container, refer to it with the non shotName based name instead
 						break
 			child=cont._parent.__dict__[cont._binding._childname]
@@ -1272,7 +1282,7 @@ class Elements(object):
 		if self._isOrdered:
 			return ''
 		# sort containers based alphabetically on split key
-		key=','.join(cont._xml[0].findtext(key,'',AR) for key in self._splitkey).lower()+','+type(cont).__name__
+		key=','.join(findtext(cont._xml[0],key) for key in self._splitkey).lower()+','+type(cont).__name__
 		return key
 	def _sortxml(self,xml):
 		for child in xml:
@@ -1287,7 +1297,7 @@ class Elements(object):
 		if not self._isOrdered and len(xml) > 1:
 			def index(xml):
 				try:
-					key=','.join(xml.findtext(key,'',AR) for key in self._splitkey).lower()+','+self._desttype[no_ns(xml.tag)].__name__
+					key=','.join(findtext(xml,key) for key in self._splitkey).lower()+','+self._desttype[no_ns(xml.tag)].__name__
 					return key
 				except:
 					n=xml.getnext()
