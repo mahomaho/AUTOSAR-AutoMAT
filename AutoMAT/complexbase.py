@@ -95,7 +95,7 @@ class ContainerBase(object):
 	def aggregations(self):
 		return ()
 	def __str__(self):
-		return '/'+self.__repr__()[8:].replace('.','/')
+		return self.__repr__()[7:].replace('.','/')
 	def __repr__(self):
 		names=[]
 		cont=self
@@ -103,18 +103,21 @@ class ContainerBase(object):
 		while cont._parent is not ModelNone:
 			if isinstance(cont,Group.Referrable):
 				while True:
-					try:
-						shortname=next(cont._xml[0].iterchildren('{http://autosar.org/schema/r4.0}SHORT-NAME')).text
-						names.append(shortname)
+					shortname = cont.shortName.val()
+					if not shortname:
+						try:
+							# try to read shortName in xml file if read point is before the shortName is read interpreted from xml file
+							shortname=next(cont._xml[0].iterchildren('{http://autosar.org/schema/r4.0}SHORT-NAME')).text
+						except:
+							# unnamed container, refer to it with the non shortName based name instead
+							break
+					names.append(shortname)
+					cont = cont._parent
+					if not isinstance(cont,Group.Referrable):
+						if cont._parent is ModelNone:
+							names.append('autosar')
+							return '.'.join(reversed(names))
 						cont = cont._parent
-						if not isinstance(cont,Group.Referrable):
-							if cont._parent is ModelNone:
-								names.append('autosar')
-								return '.'.join(reversed(names))
-							cont = cont._parent
-					except:
-						# unnamed container, refer to it with the non shotName based name instead
-						break
 			child=cont._parent.__dict__[cont._binding._childname]
 			if child is cont:
 				names.append(cont._binding._name)
