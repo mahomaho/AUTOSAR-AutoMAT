@@ -25,7 +25,11 @@ import shlex
 import time
 start_time = time.time()
 
-parser = argparse.ArgumentParser(description='AutoMat arxml script tool')
+class MyArgumentParser(argparse.ArgumentParser):
+	# split arguments in the file
+    def convert_arg_line_to_args(self, arg_line):
+        return shlex.split(arg_line)
+parser = MyArgumentParser(description='AutoMat arxml script tool', fromfile_prefix_chars='@')
 parser.add_argument('-s', '--scripts', nargs='*', help='script files to be executed. It is also possible to pass arguments to the script. To do so, surround the script and arguments with quotations', default=[])
 
 parser.add_argument('-d', '--debug', action='store_true', help='debug mode, add more trace output e.g. call stack in case of segmentation fault', default=False)
@@ -34,7 +38,6 @@ parser.add_argument('-e', '--stop_on_error', action='store_true', help='return o
 parser.add_argument('-p', '--extra_paths', nargs='*', help='directories to be appended to the path environment variable when scripts are executed', default=[])
 parser.add_argument('-P', '--profile', action='store_true', help='profile scripts and store results in <scripts>.profile', default=False)
 
-parser.add_argument('-A', '--arg_files', nargs='*', help='files with extra arguments to AutoMAT. Will be appended to argument list', default=[])
 parser.add_argument('-a', '--arxml', nargs='*', help='individual arxml files to load', default=[])
 parser.add_argument('-l', '--dirs', nargs='*', help='dirs to search for arxmls to load', default=[])
 parser.add_argument('-L', '--basedirs', nargs='*', help='dirs to search for arxmls recursively for files to load', default=[])
@@ -42,12 +45,6 @@ parser.add_argument('-L', '--basedirs', nargs='*', help='dirs to search for arxm
 parser.add_argument('-R', '--autosar_release', choices=['AUTOSAR_4-2-2.xsd', 'AUTOSAR_00046.xsd', 'AUTOSAR_00048.xsd', 'AUTOSAR_00049.xsd', 'AUTOSAR_00052.xsd'], help='AUTOSAR schema version')
 
 args = parser.parse_args()
-if args.arg_files:
-	for a in args.arg_files:
-		with open(a) as f:
-			sys.argv.extend(shlex.split(f.read()))
-			print(sys.argv)
-	args = parser.parse_args()
 
 if args.autosar_release:
 	os.environ['AUTOSAR_RELEASE']=args.autosar_release[:-4]
