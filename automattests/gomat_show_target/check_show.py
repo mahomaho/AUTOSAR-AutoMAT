@@ -36,10 +36,10 @@ tree = window._mergedview
 props = window.propertyModel._view
 
 
-def settle():
-	"""Run the event loop until the deferred highlighting of showTarget has run."""
-	end = time.monotonic() + 0.5
-	while time.monotonic() < end:
+def settle(until=lambda: True):
+	"""Run the event loop until the deferred highlighting of showTarget has run: half a second, and on a busy machine on until `until` holds, at most ten."""
+	start = time.monotonic()
+	while time.monotonic() < start + 0.5 or (not until() and time.monotonic() < start + 10):
 		app.processEvents()
 
 
@@ -67,14 +67,14 @@ props.setFocus(Qt.OtherFocusReason)
 settle()
 out['focus_before_tree_target'] = 'properties' if app.focusWidget() is props else type(app.focusWidget()).__name__
 window.showTarget(de1)
-settle()
+settle(lambda: app.focusWidget() is tree)
 out['tree_target'] = shown(tree, de1)
 # A property is not a tree row: it is shown in the property view rooted on its container
 category = autosar.Pkg.If1.aggregations().category
 tree.setFocus(Qt.OtherFocusReason)
 settle()
 window.showTarget(category)
-settle()
+settle(lambda: app.focusWidget() is props)
 out['property_target'] = shown(props, category)
 print(json.dumps(out))
 sys.stdout.flush()
