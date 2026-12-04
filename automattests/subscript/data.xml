@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>SubscriptPkg</SHORT-NAME>
+      <!-- ADMIN-DATA is a singular complex Element (not a list). Its runtime
+           type is a compiled @cython.cclass, which is what makes this a
+           regression fixture for the subscript-slot fix. -->
+      <ADMIN-DATA>
+        <LANGUAGE>EN</LANGUAGE>
+      </ADMIN-DATA>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

@@ -1,0 +1,15 @@
+# Sources needed to build AutoMAT from the sdist on any platform.
+include AutoMAT2p0.py
+include README.md LICENSE
+recursive-include AutoMAT/_pugixml *
+include AutoMAT/_xmlbridge.pyx
+include AutoMAT/_xmlbridge.pxd
+include AutoMAT/*.xsd
+recursive-include AutoMAT/icons *
+# Release trees and their stubs are generated from the schema while the package builds (setup.py), so the sdist carries none
+prune AutoMAT/AUTOSAR_*
+prune AutoMAT/autosar_r4p0
+prune automattests
+prune test
+prune build
+global-exclude *.pyd *.so *.pyc

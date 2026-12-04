@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>P</SHORT-NAME>
+      <ELEMENTS>
+        <BUILD-ACTION-MANIFEST>
+          <SHORT-NAME>M</SHORT-NAME>
+          <BUILD-ACTIONS>
+            <BUILD-ACTION>
+              <SHORT-NAME>A</SHORT-NAME>
+              <INPUT-DATAS>
+                <BUILD-ACTION-IO-ELEMENT>
+                  <CATEGORY>X</CATEGORY>
+                  <ROLE>in</ROLE>
+                </BUILD-ACTION-IO-ELEMENT>
+              </INPUT-DATAS>
+            </BUILD-ACTION>
+          </BUILD-ACTIONS>
+        </BUILD-ACTION-MANIFEST>
+        <CP-SOFTWARE-CLUSTER>
+          <SHORT-NAME>Cl</SHORT-NAME>
+          <SW-COMPONENT-ASSIGNMENTS>
+            <SW-COMPONENT-PROTOTYPE-ASSIGNMENT>
+              <SW-COMPONENT-IREF>
+                <CONTEXT-COMPOSITION-REF DEST="ROOT-SW-COMPOSITION-PROTOTYPE">/P/Sys/Root</CONTEXT-COMPOSITION-REF>
+                <CONTEXT-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/P/Comp/Outer</CONTEXT-COMPONENT-REF>
+                <TARGET-COMPONENT-REF DEST="SW-COMPONENT-PROTOTYPE">/P/Comp/Swc</TARGET-COMPONENT-REF>
+              </SW-COMPONENT-IREF>
+            </SW-COMPONENT-PROTOTYPE-ASSIGNMENT>
+          </SW-COMPONENT-ASSIGNMENTS>
+        </CP-SOFTWARE-CLUSTER>
+        <BSW-IMPLEMENTATION>
+          <SHORT-NAME>Impl</SHORT-NAME>
+          <MC-SUPPORT>
+            <EMULATION-SUPPORTS>
+              <MC-SW-EMULATION-METHOD-SUPPORT>
+                <SHORT-LABEL>E1</SHORT-LABEL>
+                <CATEGORY>DOUBLE_POINTED</CATEGORY>
+              </MC-SW-EMULATION-METHOD-SUPPORT>
+            </EMULATION-SUPPORTS>
+          </MC-SUPPORT>
+        </BSW-IMPLEMENTATION>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

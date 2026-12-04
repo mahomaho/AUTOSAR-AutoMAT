@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00052.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE UUID="sort-zulu">
+      <SHORT-NAME>Zulu</SHORT-NAME>
+    </AR-PACKAGE>
+    <AR-PACKAGE UUID="sort-pkg">
+      <SHORT-NAME>SortPkg</SHORT-NAME>
+      <ELEMENTS>
+        <SW-BASE-TYPE UUID="sort-zeta">
+          <SHORT-NAME>zeta</SHORT-NAME>
+          <CATEGORY>FIXED_LENGTH</CATEGORY>
+          <BASE-TYPE-SIZE>32</BASE-TYPE-SIZE>
+        </SW-BASE-TYPE>
+        <SW-BASE-TYPE UUID="sort-alpha-elem">
+          <SHORT-NAME>alpha</SHORT-NAME>
+          <CATEGORY>FIXED_LENGTH</CATEGORY>
+          <BASE-TYPE-SIZE>8</BASE-TYPE-SIZE>
+        </SW-BASE-TYPE>
+        <SW-BASE-TYPE UUID="sort-mike">
+          <SHORT-NAME>MIKE</SHORT-NAME>
+          <CATEGORY>FIXED_LENGTH</CATEGORY>
+          <BASE-TYPE-SIZE>16</BASE-TYPE-SIZE>
+        </SW-BASE-TYPE>
+      </ELEMENTS>
+    </AR-PACKAGE>
+    <AR-PACKAGE UUID="sort-alpha">
+      <SHORT-NAME>alpha</SHORT-NAME>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

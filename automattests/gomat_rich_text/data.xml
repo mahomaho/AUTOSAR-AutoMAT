@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00054.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Doc</SHORT-NAME>
+      <LONG-NAME>
+        <L-4 L="EN">Long <E TYPE="BOLD">bold</E> name, <E TYPE="ITALIC">it</E>, <E TYPE="PLAIN">plain</E>, <E COLOR="FF0000">red</E>, <E FONT="MONO">mono</E>, <E>e<TT>tt</TT></E>, <TT TYPE="SGMLTAG">tag</TT>, <IE>index</IE>, x<SUP>2</SUP>, x<SUB>i</SUB></L-4>
+        <L-4 L="DE">Langer Name</L-4>
+      </LONG-NAME>
+      <DESC>
+        <L-2 L="EN">Overview with <TT>code</TT>, <E>emph</E>, H<SUB>2</SUB>O<BR/>second line, <XREF><LABEL-1>link</LABEL-1><REFERRABLE-REF DEST="AR-PACKAGE">/Doc</REFERRABLE-REF></XREF>, <FT>formatted <E>text</E></FT> &amp; &lt;escaped&gt; <!-- a comment -->end</L-2>
+        <L-2 L="DE">Uebersicht</L-2>
+      </DESC>
+      <ADMIN-DATA>
+        <USED-LANGUAGES>
+          <L-10 L="EN" xml:space="preserve">line one
+  line two</L-10>
+          <L-10 L="DE" xml:space="default">Deutsch</L-10>
+        </USED-LANGUAGES>
+      </ADMIN-DATA>
+      <INTRODUCTION>
+        <P><L-1 L="EN">First <E TYPE="ITALIC">paragraph</E></L-1><L-1 L="DE">Erster Absatz</L-1></P>
+        <P><L-1 L="EN">Second paragraph</L-1><L-1 L="DE">Zweiter Absatz</L-1></P>
+        <P><L-1 L="DE">Nur deutsch</L-1></P>
+        <LIST TYPE="NUMBER">
+          <ITEM><P><L-1 L="EN">item a</L-1><L-1 L="DE">Punkt a</L-1></P><P><L-1 L="EN">more of a</L-1></P></ITEM>
+          <ITEM><P><L-1 L="EN">item b</L-1></P><LIST><ITEM><P><L-1 L="EN">nested</L-1></P></ITEM></LIST></ITEM>
+          <ITEM><LIST TYPE="NUMBER"><ITEM><P><L-1 L="EN">only nested</L-1></P></ITEM></LIST></ITEM>
+        </LIST>
+        <VERBATIM><L-5 L="EN" xml:space="preserve">  code<BR/>x <TT>t</TT>
+    indented</L-5><L-5 L="DE" xml:space="preserve">Kode</L-5></VERBATIM>
+        <VERBATIM><L-5 L="EN" xml:space="preserve">second verbatim</L-5></VERBATIM>
+        <NOTE NOTE-TYPE="HINT"><P><L-1 L="EN">Note text</L-1></P></NOTE>
+        <FORMULA><TEX-MATH><L-10 L="EN" xml:space="preserve">x^2</L-10></TEX-MATH></FORMULA>
+        <FIGURE><L-GRAPHIC L="EN"><GRAPHIC><SHORT-LABEL>pic.png</SHORT-LABEL><CATEGORY>IMG</CATEGORY></GRAPHIC></L-GRAPHIC></FIGURE>
+        <FIGURE><L-GRAPHIC L="EN"><GRAPHIC><SHORT-LABEL>missing.png</SHORT-LABEL><CATEGORY>IMG</CATEGORY></GRAPHIC></L-GRAPHIC></FIGURE>
+        <LABELED-LIST><LABELED-ITEM><ITEM-LABEL><L-2 L="EN">Label</L-2></ITEM-LABEL></LABELED-ITEM></LABELED-LIST>
+      </INTRODUCTION>
+      <ELEMENTS>
+        <SW-BASE-TYPE>
+          <SHORT-NAME>Empty</SHORT-NAME>
+          <ADMIN-DATA>
+            <LANGUAGE>EN</LANGUAGE>
+          </ADMIN-DATA>
+        </SW-BASE-TYPE>
+        <SW-BASE-TYPE>
+          <SHORT-NAME>Annotated</SHORT-NAME>
+          <ANNOTATIONS>
+            <ANNOTATION>
+              <LABEL><L-4 L="EN">Note label</L-4></LABEL>
+              <ANNOTATION-ORIGIN>me</ANNOTATION-ORIGIN>
+              <ANNOTATION-TEXT><P><L-1 L="EN">Annotation text</L-1></P></ANNOTATION-TEXT>
+            </ANNOTATION>
+          </ANNOTATIONS>
+        </SW-BASE-TYPE>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Swc</SHORT-NAME>
+          <SW-COMPONENT-DOCUMENTATIONS>
+            <SW-COMPONENT-DOCUMENTATION>
+              <SW-FEATURE-DEF>
+                <SHORT-NAME>Feature</SHORT-NAME>
+                <MSR-QUERY-P-1>
+                  <MSR-QUERY-PROPS><MSR-QUERY-NAME>q</MSR-QUERY-NAME></MSR-QUERY-PROPS>
+                  <MSR-QUERY-RESULT-P-1>
+                    <P><L-1 L="EN">Topic text</L-1></P>
+                    <TABLE><TGROUP COLS="1"><TBODY><ROW><ENTRY><P><L-1 L="EN">cell</L-1></P></ENTRY></ROW></TBODY></TGROUP></TABLE>
+                  </MSR-QUERY-RESULT-P-1>
+                </MSR-QUERY-P-1>
+              </SW-FEATURE-DEF>
+              <SW-FEATURE-DESC>
+                <SHORT-NAME>Description</SHORT-NAME>
+                <LIST><ITEM><P><L-1 L="EN">chapter item</L-1></P></ITEM></LIST>
+              </SW-FEATURE-DESC>
+            </SW-COMPONENT-DOCUMENTATION>
+          </SW-COMPONENT-DOCUMENTATIONS>
+        </APPLICATION-SW-COMPONENT-TYPE>
+        <CONSTANT-SPECIFICATION>
+          <SHORT-NAME>Values</SHORT-NAME>
+          <VALUE-SPEC>
+            <APPLICATION-VALUE-SPECIFICATION>
+              <SW-VALUE-CONT>
+                <SW-VALUES-PHYS><V>1</V><V>2</V></SW-VALUES-PHYS>
+              </SW-VALUE-CONT>
+            </APPLICATION-VALUE-SPECIFICATION>
+          </VALUE-SPEC>
+        </CONSTANT-SPECIFICATION>
+      </ELEMENTS>
+    </AR-PACKAGE>
+    <AR-PACKAGE>
+      <SHORT-NAME>Target</SHORT-NAME>
+      <LONG-NAME><L-4 L="EN">Target name</L-4></LONG-NAME>
+      <DESC><L-2 L="EN">Target desc</L-2></DESC>
+      <ADMIN-DATA><USED-LANGUAGES><L-10 L="EN" xml:space="preserve">Target plain</L-10></USED-LANGUAGES></ADMIN-DATA>
+      <INTRODUCTION>
+        <P><L-1 L="EN">Target para</L-1></P>
+        <LIST><ITEM><P><L-1 L="EN">Target item</L-1></P></ITEM></LIST>
+      </INTRODUCTION>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

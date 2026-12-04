@@ -1,4 +1,4 @@
-# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# This file is part of the AutoMAT distribution (https://github.com/mahomaho/AUTOSAR-AutoMAT).
 # Copyright (c) 2021 Mattias Holmqvist.
 # 
 # AutoMAT is free software: you can redistribute it and/or modify
@@ -15,22 +15,31 @@
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
 from AutoMAT import *
-from AutoMAT import complexbase
+# Warning by name: Cython binds a name it only gets from a star import to the builtin of that name.
+from AutoMAT import complexbase, Warning
 import argparse
 from importlib.machinery import SourceFileLoader
 import os,sys
 
 num_errors = 0
+num_warnings = 0
+warnings_as_errors = False
 
 _rulefiles=[]
 
-def validate(val,ignore_modules):
-	global num_errors
-	try:
-		val.validate()
-	except AssertionError as e:
-		print('Error in',val,':',e)
+def report(finding, where):
+	"Print one validation finding with where it was found, and count it: a Warning counts as an error when warnings are treated as errors, an Info is not counted."
+	global num_errors, num_warnings
+	print(type(finding).__name__,'in',where,':',finding)
+	if isinstance(finding, Error) or warnings_as_errors and isinstance(finding, Warning):
 		num_errors += 1
+	elif isinstance(finding, Warning):
+		num_warnings += 1
+
+def validate(val,ignore_modules):
+	"Run validation for this container and everything beneath it, reporting the findings."
+	if finding := val.validate():
+		report(finding, val)
 	if isinstance(val,autosar_r4p0.Group.EcucContainerValue):
 		aggregations=val.ecucAggregations()
 	elif isinstance(val,autosar_r4p0.Group.EcucModuleConfigurationValues):
@@ -44,12 +53,8 @@ def validate(val,ignore_modules):
 	else:
 		return
 	for aggregation in aggregations:
-		try:
-			aggregation.validate()
-		except AssertionError as e:
-			name = aggregation.name()
-			print('Error in',str(val)+'/'+name,':',e)
-			num_errors += 1
+		if finding := aggregation.validate():
+			report(finding, str(val)+'/'+aggregation.name())
 		for child in aggregation:
 			validate(child, ignore_modules)
 
@@ -75,7 +80,11 @@ def load_rules(root):
 						break
 				else:
 					fileLoader = SourceFileLoader
-				rulemodule = fileLoader(scriptname, rulefile).load_module()
+				from importlib.util import module_from_spec, spec_from_loader
+				scriptspec = spec_from_loader(scriptname, fileLoader(scriptname, rulefile))
+				rulemodule = module_from_spec(scriptspec)
+				sys.modules[scriptname] = rulemodule
+				scriptspec.loader.exec_module(rulemodule)
 				if hasattr(rulemodule,'main'):
 					rulemodule.main('')
 				del sys.modules[scriptname]
@@ -84,7 +93,7 @@ def load_rules(root):
 				_rulefiles.append(rulefile)
 
 def main(argv):
-	global num_errors
+	global num_errors, warnings_as_errors
 	_parser = argparse.ArgumentParser(description='Autosar model validator from AutoMAT')
 	#_parser.add_argument('-o', '--outputFile', nargs='?', help='file to save merged model to, default files with extension replaced to arxml are created', default=None)
 	_parser.add_argument('-r', '--validationroot', nargs='?', help='path to EcucModuleConfigurationValues to be validated, or all loaded if not specified.', default=None)
@@ -92,7 +101,9 @@ def main(argv):
 	_parser.add_argument('-L', dest='load_rules', action='store_true', help="Load rules files specified in implementation")
 	_parser.add_argument('-N', dest='no_validation', action='store_true', help="Do not validate the EcuC configuration, just load rules")
 	_parser.add_argument('-a', dest='validate_all', action='store_true', help="Validate the autosar model")
+	_parser.add_argument('-W', dest='warnings_as_errors', action='store_true', help="Treat warnings as errors")
 	_args = _parser.parse_args(argv)
+	warnings_as_errors = _args.warnings_as_errors
 	valdate_all = True
 	if _args.validationroot:
 		valdate_all = False
@@ -136,6 +147,8 @@ def main(argv):
 			print(f'Validation failed with {num_errors - prev_errors} errors')
 		else:
 			print(f'Validation of AUTOSAR model done')
+	if num_warnings:
+		print(f'\nValidation gave total {num_warnings} warnings')
 	if num_errors:
 		print(f'\nValidation failed with total {num_errors} errors\n')
 	return num_errors

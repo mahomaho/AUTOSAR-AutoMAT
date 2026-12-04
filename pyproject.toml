@@ -1,3 +1,82 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77", "wheel", "Cython>=3"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "AUTOSAR-AutoMAT"
+version = "1.0.0"
+description = "AUTOSAR ARXML object model + script runner. Read, navigate, mutate, and save ARXML files in pythonic style."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Mattias Holmqvist" },
+]
+keywords = ["autosar", "arxml", "ecu", "embedded", "automotive"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Software Development :: Code Generators",
+]
+# The runtime has no third-party dependencies: XML parsing is done by the
+# vendored pugixml compiled into AutoMAT._xmlbridge.
+dependencies = []
+
+[project.optional-dependencies]
+# GoMAT (the GUI) additionally uses lxml for rich-text rendering.
+gui = ["PySide6>=6.5", "lxml>=4.9"]
+# A release other than the default is generated on demand (AutoMAT -R ...) and runs uncompiled, which needs the cython module
+generate = ["Cython>=3"]
+
+[project.scripts]
+AutoMAT = "AutoMAT.__main__:main"
+GoMAT = "AutoMAT.__main__:gomat"
+
+[project.urls]
+Homepage = "https://github.com/mahomaho/AUTOSAR-AutoMAT"
+Repository = "https://github.com/mahomaho/AUTOSAR-AutoMAT"
+Issues = "https://github.com/mahomaho/AUTOSAR-AutoMAT/issues"
+
+# ---------------------------------------------------------------------------
+# setuptools-specific configuration
+# ---------------------------------------------------------------------------
+
+[tool.setuptools]
+# `setup.py` drives the generation and the Cython build; the generator installs as a top-level module so other releases can be generated on demand, GoMAT so the GoMAT command can run it
+include-package-data = true
+py-modules = ["AutoMAT2p0", "GoMAT"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["AutoMAT", "AutoMAT.*"]
+exclude = ["automattests*", "build*", "build_nuitka*"]
+
+[tool.setuptools.package-data]
+# The schemas, the release tree and type stubs setup.py generates, the Cython declaration files, the compiled modules and GoMAT's icons
+AutoMAT = [
+    "*.xsd",
+    "*.pyi",
+    "*.pxd",
+    "*.pyx",
+    "*.so",
+    "*.pyd",
+    "_pugixml/*",
+    "icons/*",
+    "autosar_r4p0/**/*.pyi",
+    "AUTOSAR_*/_combined_init.c",
+    "AUTOSAR_*/**/*.py",
+    "AUTOSAR_*/**/*.pyi",
+    "AUTOSAR_*/**/*.pyd",
+    "AUTOSAR_*/**/*.so",
+]

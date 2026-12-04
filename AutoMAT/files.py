@@ -1,4 +1,4 @@
-# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# This file is part of the AutoMAT distribution (https://github.com/mahomaho/AUTOSAR-AutoMAT).
 # Copyright (c) 2021 Mattias Holmqvist.
 # 
 # AutoMAT is free software: you can redistribute it and/or modify
@@ -25,6 +25,10 @@ class File:
 		self._file=file
 		self._abspath=abspath
 		self._modified=False
+		# Parsed tree, assigned by LoadFile after a successful parse.
+		# None until then; reset to None on delete(). Used as the
+		# "is this file loaded" predicate everywhere.
+		self._root=None
 		if _os.access(self._abspath, _os.W_OK):
 			self._readonly = False
 		elif _os.access(self._abspath, _os.F_OK):
@@ -47,14 +51,44 @@ class File:
 		return self._abspath != str(other)
 	def delete(self):
 		self._modified=True
-		del self._root
+		self._root=None
 		_deleted[self._abspath]=self
 		for s in self._synonym:
 			_loaded.pop(s)
 	def readonly(self):
 		return self._readonly
+	def rename(self, new_file, new_abspath):
+		old_abs = self._abspath
+		old_file = self._file
+		for s in list(self._synonym):
+			_loaded.pop(s, None)
+		_loaded.pop(old_abs, None)
+		_loaded.pop(old_file, None)
+		self._file = str(new_file)
+		self._abspath = str(new_abspath).replace('\\', '/')
+		self._synonym = {self._abspath, self._file}
+		_loaded[self._abspath] = self
+		_loaded[self._file] = self
+	def touch(self):
+		from pathlib import Path
+		Path(self._abspath).touch()
 	def _removefromdisk(self):
 		_os.remove(self._abspath)
+	def loaded(self):
+		return self._root is not None or self._modified
+	def modified(self):
+		return self._modified
+	def unload(self):
+		if str(self) in _loaded:
+			from . import autosar
+			autosar.editor(file=self).delete()
+		# A file that never contributed xml (e.g. its parse failed and only
+		# the handle exists) is not unhooked by the editor delete above:
+		# drop its registry entries directly. pop, not del -- neither
+		# marker is guaranteed to be set on this path.
+		for s in (self._synonym or ()):
+			_loaded.pop(s, None)
+		_deleted.pop(self._abspath, None)
 		
 
 def clearmodified(file):
@@ -93,10 +127,56 @@ def get(file):
 	return ret
 
 def deleteallfiles():
-	for file in tuple(_loaded.values()):
-		file.delete()
+	"""Tear down the autosar model BEFORE dropping any loaded file's
+	`_root`.
+
+	Order matters: every model container holds a raw node pointer (a
+	compact slot on `XmlBase`). Once a `File._root` is set to None its
+	`_xmlbridge.Doc` becomes unreferenced and its `__dealloc__`
+	frees the parsed document — leaving the container's node pointer dangling. Calling
+	`autosar._unload()` first walks the model tree and clears every
+	container's `_c_node` BEFORE the docs are dropped.
+
+	Equivalent ordering invariant in `unloadallfiles()` — they share
+	the same teardown shape; the only difference is that
+	`unloadallfiles` also resets the root's `_parent` / `_path`
+	defaults for re-use by a subsequent LoadFile."""
+	from . import autosar
+	if autosar._xml_is_set():
+		autosar._unload()
+		autosar._set_xml(None)
+	while _loaded:
+		next(iter(_loaded.values())).delete()
 
 def deleteondisk():
 	for d in _deleted.values():
 		d._removefromdisk()
+	_deleted.clear()
+
+def unloadallfiles():
+	"""Reset the autosar model and forget every loaded/deleted file.
+
+	Calls `_unsetup()` on the root to drop every container from its class's
+	`_instances` list, drops the children/aggregation caches off the root,
+	restores the slot invariants set in `AutoMAT/__init__.py` (`_xml=None`,
+	`_parent=ModelNone`), and finally clears both the `_loaded` and
+	`_deleted` file caches. Used by unit-test teardown to give each suite a
+	fresh model without re-importing AutoMAT.
+	"""
+	from . import autosar
+	from .support import ModelNone
+	if autosar._xml_is_set():
+		autosar._unload()
+	# Restore the slot defaults that AutoMAT/__init__.py established.
+	# `_xml` slot is now on XmlBase (private cdef) — use the public
+	# `_set_xml(None)` method instead of object.__setattr__.
+	autosar._set_xml(None)
+	object.__setattr__(autosar, '_parent', ModelNone)
+	# Restore the root `_path = ''` invariant (set originally in
+	# AutoMAT/__init__.py); the generated AUTOSAR._unload clears it,
+	# which would break child-path construction on the next LoadFile —
+	# `parent._path + '/' + name` falls into the `is not None` guard
+	# and the child would never register in `_byPath`.
+	autosar._path = ''
+	_loaded.clear()
 	_deleted.clear()

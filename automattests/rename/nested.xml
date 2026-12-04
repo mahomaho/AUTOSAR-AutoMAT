@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00054.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>n</SHORT-NAME>
+      <ADMIN-DATA>
+        <SDGS>
+          <SDG GID="g">
+            <SDG-CAPTION>
+              <SHORT-NAME>cap</SHORT-NAME>
+            </SDG-CAPTION>
+          </SDG>
+        </SDGS>
+      </ADMIN-DATA>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

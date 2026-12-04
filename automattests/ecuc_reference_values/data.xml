@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00054.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Defs</SHORT-NAME>
+      <ELEMENTS>
+        <ECUC-MODULE-DEF>
+          <SHORT-NAME>M</SHORT-NAME>
+          <CONTAINERS>
+            <ECUC-PARAM-CONF-CONTAINER-DEF>
+              <SHORT-NAME>General</SHORT-NAME>
+              <REFERENCES>
+                <ECUC-INSTANCE-REFERENCE-DEF>
+                  <SHORT-NAME>Chain</SHORT-NAME>
+                  <DESTINATION-CONTEXT>ROOT-SW-COMPOSITION-PROTOTYPE SW-COMPONENT-PROTOTYPE* R-PORT-PROTOTYPE</DESTINATION-CONTEXT>
+                  <DESTINATION-TYPE>VARIABLE-DATA-PROTOTYPE</DESTINATION-TYPE>
+                </ECUC-INSTANCE-REFERENCE-DEF>
+                <ECUC-FOREIGN-REFERENCE-DEF>
+                  <SHORT-NAME>Unknown</SHORT-NAME>
+                  <DESTINATION-TYPE>NO-SUCH-TYPE</DESTINATION-TYPE>
+                </ECUC-FOREIGN-REFERENCE-DEF>
+                <ECUC-FOREIGN-REFERENCE-DEF>
+                  <SHORT-NAME>Base</SHORT-NAME>
+                  <DESTINATION-TYPE>SW-BASE-TYPE</DESTINATION-TYPE>
+                </ECUC-FOREIGN-REFERENCE-DEF>
+              </REFERENCES>
+            </ECUC-PARAM-CONF-CONTAINER-DEF>
+          </CONTAINERS>
+        </ECUC-MODULE-DEF>
+      </ELEMENTS>
+    </AR-PACKAGE>
+    <AR-PACKAGE>
+      <SHORT-NAME>Cfg</SHORT-NAME>
+      <ELEMENTS>
+        <SW-BASE-TYPE>
+          <SHORT-NAME>uint8</SHORT-NAME>
+        </SW-BASE-TYPE>
+        <ECUC-MODULE-CONFIGURATION-VALUES>
+          <SHORT-NAME>MCfg</SHORT-NAME>
+          <DEFINITION-REF DEST="ECUC-MODULE-DEF">/Defs/M</DEFINITION-REF>
+          <CONTAINERS>
+            <ECUC-CONTAINER-VALUE>
+              <SHORT-NAME>General</SHORT-NAME>
+              <DEFINITION-REF DEST="ECUC-PARAM-CONF-CONTAINER-DEF">/Defs/M/General</DEFINITION-REF>
+            </ECUC-CONTAINER-VALUE>
+          </CONTAINERS>
+        </ECUC-MODULE-CONFIGURATION-VALUES>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

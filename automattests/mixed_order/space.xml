@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00054.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Sp</SHORT-NAME>
+      <ADMIN-DATA>
+        <USED-LANGUAGES>
+          <L-10 L="EN" xml:space="default">English</L-10>
+        </USED-LANGUAGES>
+      </ADMIN-DATA>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

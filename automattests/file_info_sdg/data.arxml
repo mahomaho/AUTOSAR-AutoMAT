@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0">
+  <FILE-INFO-COMMENT>
+    <SDGS>
+      <SDG GID="G"/>
+      <SDG GID="H">
+        <SDG-CAPTION>
+          <SHORT-NAME>Cap</SHORT-NAME>
+        </SDG-CAPTION>
+      </SDG>
+    </SDGS>
+  </FILE-INFO-COMMENT>
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>P</SHORT-NAME>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

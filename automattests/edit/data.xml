@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00052.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE UUID="edit-top">
+      <SHORT-NAME>EditTest</SHORT-NAME>
+      <ELEMENTS>
+        <SW-BASE-TYPE UUID="edit-uint8">
+          <SHORT-NAME>uint8</SHORT-NAME>
+          <CATEGORY>FIXED_LENGTH</CATEGORY>
+          <BASE-TYPE-SIZE>8</BASE-TYPE-SIZE>
+        </SW-BASE-TYPE>
+        <APPLICATION-PRIMITIVE-DATA-TYPE UUID="edit-signal-a">
+          <SHORT-NAME>SignalA</SHORT-NAME>
+          <CATEGORY>VALUE</CATEGORY>
+        </APPLICATION-PRIMITIVE-DATA-TYPE>
+        <SENDER-RECEIVER-INTERFACE UUID="edit-srif">
+          <SHORT-NAME>SrIf</SHORT-NAME>
+          <DATA-ELEMENTS>
+            <VARIABLE-DATA-PROTOTYPE UUID="edit-elem-a">
+              <SHORT-NAME>elemA</SHORT-NAME>
+            </VARIABLE-DATA-PROTOTYPE>
+            <VARIABLE-DATA-PROTOTYPE UUID="edit-elem-b">
+              <SHORT-NAME>elemB</SHORT-NAME>
+            </VARIABLE-DATA-PROTOTYPE>
+          </DATA-ELEMENTS>
+        </SENDER-RECEIVER-INTERFACE>
+      </ELEMENTS>
+      <AR-PACKAGES>
+        <AR-PACKAGE UUID="edit-alpha"><SHORT-NAME>Alpha</SHORT-NAME></AR-PACKAGE>
+        <AR-PACKAGE UUID="edit-mike"><SHORT-NAME>Mike</SHORT-NAME></AR-PACKAGE>
+        <AR-PACKAGE UUID="edit-zulu"><SHORT-NAME>Zulu</SHORT-NAME></AR-PACKAGE>
+      </AR-PACKAGES>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

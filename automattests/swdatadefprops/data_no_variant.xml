@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00052.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>SwdpEditSuite</SHORT-NAME>
+      <ELEMENTS>
+        <SW-BASE-TYPE>
+          <SHORT-NAME>uint16</SHORT-NAME>
+          <BASE-TYPE-SIZE>16</BASE-TYPE-SIZE>
+          <BASE-TYPE-ENCODING>NONE</BASE-TYPE-ENCODING>
+        </SW-BASE-TYPE>
+        <!-- ApplicationPrimitiveDataType whose SwDataDefProps has NO
+             SwDataDefPropsConditional variant — the editor-write tests
+             below verify that writing a walk-up binding (Element /
+             Elements / DictElements) auto-creates the variant. -->
+        <APPLICATION-PRIMITIVE-DATA-TYPE>
+          <SHORT-NAME>emptyProps</SHORT-NAME>
+          <SW-DATA-DEF-PROPS/>
+        </APPLICATION-PRIMITIVE-DATA-TYPE>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

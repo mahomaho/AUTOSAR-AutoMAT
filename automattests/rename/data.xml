@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00052.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>a</SHORT-NAME>
+      <AR-PACKAGES>
+        <AR-PACKAGE>
+          <SHORT-NAME>b</SHORT-NAME>
+          <ELEMENTS>
+            <!-- Target of the reference. -->
+            <SW-BASE-TYPE>
+              <SHORT-NAME>c</SHORT-NAME>
+              <CATEGORY>FIXED_LENGTH</CATEGORY>
+              <BASE-TYPE-SIZE>8</BASE-TYPE-SIZE>
+            </SW-BASE-TYPE>
+            <!-- /a/b/signal: an ApplicationPrimitiveDataType whose
+                 SwDataDefProps' BASE-TYPE-REF points to /a/b/c. The
+                 reference text and the target both sit under /a; the
+                 test renames /a -> /x and asserts the ref text follows
+                 to /x/b/c. -->
+            <APPLICATION-PRIMITIVE-DATA-TYPE>
+              <SHORT-NAME>signal</SHORT-NAME>
+              <SW-DATA-DEF-PROPS>
+                <SW-DATA-DEF-PROPS-VARIANTS>
+                  <SW-DATA-DEF-PROPS-CONDITIONAL>
+                    <BASE-TYPE-REF DEST="SW-BASE-TYPE">/a/b/c</BASE-TYPE-REF>
+                  </SW-DATA-DEF-PROPS-CONDITIONAL>
+                </SW-DATA-DEF-PROPS-VARIANTS>
+              </SW-DATA-DEF-PROPS>
+            </APPLICATION-PRIMITIVE-DATA-TYPE>
+          </ELEMENTS>
+        </AR-PACKAGE>
+      </AR-PACKAGES>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

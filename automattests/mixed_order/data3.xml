@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00054.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Hw</SHORT-NAME>
+      <ELEMENTS>
+        <HW-ELEMENT>
+          <SHORT-NAME>Ecu</SHORT-NAME>
+          <HW-PIN-GROUPS>
+            <HW-PIN-GROUP>
+              <SHORT-NAME>G1</SHORT-NAME>
+              <HW-PIN-GROUP-CONTENT>
+                <HW-PIN>
+                  <SHORT-NAME>P1</SHORT-NAME>
+                  <PIN-NUMBER>1</PIN-NUMBER>
+                </HW-PIN>
+                <HW-PIN-GROUP>
+                  <SHORT-NAME>Sub</SHORT-NAME>
+                </HW-PIN-GROUP>
+                <HW-PIN>
+                  <SHORT-NAME>P3</SHORT-NAME>
+                  <PIN-NUMBER>2</PIN-NUMBER>
+                </HW-PIN>
+              </HW-PIN-GROUP-CONTENT>
+            </HW-PIN-GROUP>
+          </HW-PIN-GROUPS>
+        </HW-ELEMENT>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

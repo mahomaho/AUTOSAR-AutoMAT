@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00054.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>SplitElemPkg</SHORT-NAME>
+      <ELEMENTS>
+        <APPLICATION-SW-COMPONENT-TYPE>
+          <SHORT-NAME>Comp</SHORT-NAME>
+          <SW-COMPONENT-DOCUMENTATIONS>
+            <SW-COMPONENT-DOCUMENTATION>
+              <CHAPTER>
+                <SHORT-NAME>Mike</SHORT-NAME>
+              </CHAPTER>
+              <CHAPTER>
+                <SHORT-NAME>Alpha</SHORT-NAME>
+              </CHAPTER>
+            </SW-COMPONENT-DOCUMENTATION>
+          </SW-COMPONENT-DOCUMENTATIONS>
+        </APPLICATION-SW-COMPONENT-TYPE>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00052.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE UUID="sort-bravo">
+      <SHORT-NAME>BRAVO</SHORT-NAME>
+    </AR-PACKAGE>
+    <AR-PACKAGE UUID="sort-pkg">
+      <SHORT-NAME>SortPkg</SHORT-NAME>
+      <ELEMENTS>
+        <SW-BASE-TYPE UUID="sort-bravo-elem">
+          <SHORT-NAME>bravo</SHORT-NAME>
+          <CATEGORY>FIXED_LENGTH</CATEGORY>
+          <BASE-TYPE-SIZE>8</BASE-TYPE-SIZE>
+        </SW-BASE-TYPE>
+        <SW-BASE-TYPE UUID="sort-charlie">
+          <SHORT-NAME>Charlie</SHORT-NAME>
+          <CATEGORY>FIXED_LENGTH</CATEGORY>
+          <BASE-TYPE-SIZE>16</BASE-TYPE-SIZE>
+        </SW-BASE-TYPE>
+      </ELEMENTS>
+    </AR-PACKAGE>
+    <AR-PACKAGE UUID="sort-mike-pkg">
+      <SHORT-NAME>mike</SHORT-NAME>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00054.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>P</SHORT-NAME>
+      <ELEMENTS>
+        <SYSTEM>
+          <SHORT-NAME>S</SHORT-NAME>
+          <SYSTEM-DOCUMENTATIONS>
+            <CHAPTER>
+              <SHORT-NAME>C</SHORT-NAME>
+              <P>
+                <L-1 L="EN">First</L-1>
+              </P>
+              <LIST>
+                <ITEM>
+                  <P>
+                    <L-1 L="EN">One</L-1>
+                  </P>
+                </ITEM>
+              </LIST>
+              <P>
+                <L-1 L="EN">Second</L-1>
+              </P>
+            </CHAPTER>
+          </SYSTEM-DOCUMENTATIONS>
+        </SYSTEM>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

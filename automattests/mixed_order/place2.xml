@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00054.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Doc</SHORT-NAME>
+      <INTRODUCTION>
+        <P>
+          <L-1 L="EN">Hello</L-1>
+          <VARIATION-POINT>
+            <SHORT-LABEL>Vp</SHORT-LABEL>
+          </VARIATION-POINT>
+        </P>
+        <LIST>
+          <ITEM>
+            <P>
+              <L-1 L="EN">Hello item</L-1>
+            </P>
+          </ITEM>
+        </LIST>
+      </INTRODUCTION>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

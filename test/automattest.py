@@ -1,4 +1,4 @@
-# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# This file is part of the AutoMAT distribution (https://github.com/mahomaho/AUTOSAR-AutoMAT).
 # Copyright (c) 2021 Mattias Holmqvist.
 # 
 # AutoMAT is free software: you can redistribute it and/or modify

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00052.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>BswDef</SHORT-NAME>
+      <ELEMENTS>
+        <ECUC-MODULE-DEF UUID="bsw-test-mod">
+          <SHORT-NAME>TestMod</SHORT-NAME>
+          <DESC>
+            <L-2 L="EN">Base BSW module definition exercising every Ecuc parameter type.</L-2>
+          </DESC>
+          <CONTAINERS>
+            <ECUC-PARAM-CONF-CONTAINER-DEF UUID="bsw-test-cont">
+              <SHORT-NAME>TestCont</SHORT-NAME>
+              <DESC>
+                <L-2 L="EN">Single configuration container holding one of every parameter and reference type.</L-2>
+              </DESC>
+              <PARAMETERS>
+                <ECUC-INTEGER-PARAM-DEF UUID="bsw-int">
+                  <SHORT-NAME>IntParam</SHORT-NAME>
+                  <DEFAULT-VALUE>10</DEFAULT-VALUE>
+                  <MAX>100</MAX>
+                  <MIN>0</MIN>
+                </ECUC-INTEGER-PARAM-DEF>
+                <ECUC-BOOLEAN-PARAM-DEF UUID="bsw-bool">
+                  <SHORT-NAME>BoolParam</SHORT-NAME>
+                  <DEFAULT-VALUE>true</DEFAULT-VALUE>
+                </ECUC-BOOLEAN-PARAM-DEF>
+                <ECUC-FLOAT-PARAM-DEF UUID="bsw-float">
+                  <SHORT-NAME>FloatParam</SHORT-NAME>
+                  <DEFAULT-VALUE>3.14</DEFAULT-VALUE>
+                  <MAX>100.0</MAX>
+                  <MIN>0.0</MIN>
+                </ECUC-FLOAT-PARAM-DEF>
+                <ECUC-STRING-PARAM-DEF UUID="bsw-str">
+                  <SHORT-NAME>StringParam</SHORT-NAME>
+                </ECUC-STRING-PARAM-DEF>
+                <ECUC-ENUMERATION-PARAM-DEF UUID="bsw-enum">
+                  <SHORT-NAME>EnumParam</SHORT-NAME>
+                  <DEFAULT-VALUE>OptionA</DEFAULT-VALUE>
+                  <LITERALS>
+                    <ECUC-ENUMERATION-LITERAL-DEF UUID="bsw-enum-A">
+                      <SHORT-NAME>OptionA</SHORT-NAME>
+                    </ECUC-ENUMERATION-LITERAL-DEF>
+                    <ECUC-ENUMERATION-LITERAL-DEF UUID="bsw-enum-B">
+                      <SHORT-NAME>OptionB</SHORT-NAME>
+                    </ECUC-ENUMERATION-LITERAL-DEF>
+                  </LITERALS>
+                </ECUC-ENUMERATION-PARAM-DEF>
+                <ECUC-FUNCTION-NAME-DEF UUID="bsw-fn">
+                  <SHORT-NAME>FuncParam</SHORT-NAME>
+                </ECUC-FUNCTION-NAME-DEF>
+                <ECUC-LINKER-SYMBOL-DEF UUID="bsw-lnk">
+                  <SHORT-NAME>LinkerParam</SHORT-NAME>
+                </ECUC-LINKER-SYMBOL-DEF>
+                <ECUC-MULTILINE-STRING-PARAM-DEF UUID="bsw-mlstr">
+                  <SHORT-NAME>MultilineParam</SHORT-NAME>
+                </ECUC-MULTILINE-STRING-PARAM-DEF>
+                <ECUC-ADD-INFO-PARAM-DEF UUID="bsw-add">
+                  <SHORT-NAME>AddInfoParam</SHORT-NAME>
+                </ECUC-ADD-INFO-PARAM-DEF>
+              </PARAMETERS>
+              <REFERENCES>
+                <ECUC-FOREIGN-REFERENCE-DEF UUID="bsw-foreign">
+                  <SHORT-NAME>ForeignRef</SHORT-NAME>
+                  <DESTINATION-TYPE>SW-BASE-TYPE</DESTINATION-TYPE>
+                </ECUC-FOREIGN-REFERENCE-DEF>
+                <ECUC-SYMBOLIC-NAME-REFERENCE-DEF UUID="bsw-symref">
+                  <SHORT-NAME>SymRef</SHORT-NAME>
+                  <DESTINATION-REF DEST="ECUC-PARAM-CONF-CONTAINER-DEF">/BswDef/TestMod/TestCont/SubCont</DESTINATION-REF>
+                </ECUC-SYMBOLIC-NAME-REFERENCE-DEF>
+              </REFERENCES>
+              <SUB-CONTAINERS>
+                <ECUC-PARAM-CONF-CONTAINER-DEF UUID="bsw-test-subcont">
+                  <SHORT-NAME>SubCont</SHORT-NAME>
+                  <UPPER-MULTIPLICITY-INFINITE>true</UPPER-MULTIPLICITY-INFINITE>
+                  <PARAMETERS>
+                    <ECUC-INTEGER-PARAM-DEF UUID="bsw-sub-id">
+                      <SHORT-NAME>SubId</SHORT-NAME>
+                      <DEFAULT-VALUE>0</DEFAULT-VALUE>
+                      <MAX>255</MAX>
+                      <MIN>0</MIN>
+                    </ECUC-INTEGER-PARAM-DEF>
+                  </PARAMETERS>
+                </ECUC-PARAM-CONF-CONTAINER-DEF>
+                <ECUC-PARAM-CONF-CONTAINER-DEF UUID="bsw-base-only-subcont">
+                  <SHORT-NAME>BaseOnlySubCont</SHORT-NAME>
+                </ECUC-PARAM-CONF-CONTAINER-DEF>
+              </SUB-CONTAINERS>
+            </ECUC-PARAM-CONF-CONTAINER-DEF>
+          </CONTAINERS>
+        </ECUC-MODULE-DEF>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

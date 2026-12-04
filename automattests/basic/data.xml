@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00052.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE UUID="basic-suite-top">
+      <SHORT-NAME>BasicSuite</SHORT-NAME>
+      <DESC>
+        <L-2 L="EN">Top-level package used by the basic test suite.</L-2>
+      </DESC>
+      <CATEGORY>TestCategory</CATEGORY>
+      <AR-PACKAGES>
+        <AR-PACKAGE UUID="basic-suite-alpha">
+          <SHORT-NAME>Alpha</SHORT-NAME>
+          <LONG-NAME>
+            <L-4 L="EN">Alpha — first nested package</L-4>
+          </LONG-NAME>
+          <DESC>
+            <L-2 L="EN">First nested package.</L-2>
+          </DESC>
+          <ELEMENTS>
+            <SW-BASE-TYPE UUID="basic-suite-uint8">
+              <SHORT-NAME>uint8</SHORT-NAME>
+              <CATEGORY>FIXED_LENGTH</CATEGORY>
+              <BASE-TYPE-SIZE>8</BASE-TYPE-SIZE>
+              <BASE-TYPE-ENCODING>2C</BASE-TYPE-ENCODING>
+              <NATIVE-DECLARATION>uint8</NATIVE-DECLARATION>
+            </SW-BASE-TYPE>
+            <APPLICATION-PRIMITIVE-DATA-TYPE UUID="basic-suite-mySignal">
+              <SHORT-NAME>mySignal</SHORT-NAME>
+              <CATEGORY>VALUE</CATEGORY>
+              <SW-DATA-DEF-PROPS>
+                <SW-DATA-DEF-PROPS-VARIANTS>
+                  <SW-DATA-DEF-PROPS-CONDITIONAL>
+                    <BASE-TYPE-REF DEST="SW-BASE-TYPE">/BasicSuite/Alpha/uint8</BASE-TYPE-REF>
+                    <SW-CALIBRATION-ACCESS>READ-ONLY</SW-CALIBRATION-ACCESS>
+                    <DISPLAY-FORMAT>%12.0f</DISPLAY-FORMAT>
+                    <SW-IMPL-POLICY>STANDARD</SW-IMPL-POLICY>
+                    <!-- INVALID-VALUE: walk-up is_dict_max1 DictElements
+                         (maxOccurs=1 + choice of subtypes). Lives on
+                         SwDataDefProps with _inParent='swDataDefPropsVariant'. -->
+                    <INVALID-VALUE>
+                      <NUMERICAL-VALUE-SPECIFICATION>
+                        <SHORT-LABEL>mySignalInvalid</SHORT-LABEL>
+                        <VALUE>255</VALUE>
+                      </NUMERICAL-VALUE-SPECIFICATION>
+                    </INVALID-VALUE>
+                  </SW-DATA-DEF-PROPS-CONDITIONAL>
+                </SW-DATA-DEF-PROPS-VARIANTS>
+              </SW-DATA-DEF-PROPS>
+            </APPLICATION-PRIMITIVE-DATA-TYPE>
+            <SENDER-RECEIVER-INTERFACE UUID="basic-suite-srif">
+              <SHORT-NAME>SrIf</SHORT-NAME>
+              <DATA-ELEMENTS>
+                <VARIABLE-DATA-PROTOTYPE UUID="basic-suite-elem">
+                  <SHORT-NAME>elem</SHORT-NAME>
+                  <INIT-VALUE>
+                    <NUMERICAL-VALUE-SPECIFICATION>
+                      <SHORT-LABEL>elemInit</SHORT-LABEL>
+                      <VALUE>42</VALUE>
+                    </NUMERICAL-VALUE-SPECIFICATION>
+                  </INIT-VALUE>
+                </VARIABLE-DATA-PROTOTYPE>
+              </DATA-ELEMENTS>
+            </SENDER-RECEIVER-INTERFACE>
+          </ELEMENTS>
+        </AR-PACKAGE>
+        <AR-PACKAGE UUID="basic-suite-beta">
+          <SHORT-NAME>Beta</SHORT-NAME>
+          <DESC>
+            <L-2 L="EN">Second nested package.</L-2>
+          </DESC>
+        </AR-PACKAGE>
+        <AR-PACKAGE UUID="basic-suite-gamma">
+          <SHORT-NAME>Gamma</SHORT-NAME>
+        </AR-PACKAGE>
+      </AR-PACKAGES>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>

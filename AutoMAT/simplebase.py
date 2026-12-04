@@ -1,4 +1,4 @@
-# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# This file is part of the AutoMAT distribution (https://github.com/mahomaho/AUTOSAR-AutoMAT).
 # Copyright (c) 2020 Mattias Holmqvist.
 # 
 # AutoMAT is free software: you can redistribute it and/or modify
@@ -67,7 +67,7 @@ class SimpleArrayElement(tuple):
 			try:
 				v = tuple(cls._vals(element, subdims, datatype) for element in val)
 			except TypeError as e:
-				raise ValueError('Value cannot be converted')
+				raise ValueError(f'Value cannot be converted: {e}')
 			subdims.append(len(v))
 		if dims:
 			if not cls._multidim:
@@ -121,48 +121,81 @@ class SimpleUnlimitedFloatElement(float):
 			return 'NaN'
 		return float.__repr__(self).upper()
 	
+class _CompiledRegex:
+	"""Lazy-compiling regex descriptor. On first access, compiles _regex and replaces itself."""
+	__slots__=()
+	def __get__(self, obj, objtype):
+		if objtype is None:
+			objtype = type(obj)
+		compiled = re.compile(objtype._regex)
+		objtype._compiledRegex = compiled
+		return compiled
+
 class SimpleStringElement(str):
 	__slots__=()
+	_compiledRegex = _CompiledRegex()
 	def __new__(cls, val):
 		assert isinstance(val,str)
 		return str.__new__(cls, val)
 	def __init__(self,val):
-		#try:
-		assert re.fullmatch(self._regex,val), f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
-		#except:
-		#	pass
+		assert self._compiledRegex.fullmatch(val), f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
 	@classmethod
 	def valuetype(cls):
 		return str
 	@classmethod
 	def _validate(cls,val):
-		assert re.fullmatch(cls._regex,val)
+		assert cls._compiledRegex.fullmatch(val)
 
 class SimpleIntegerElement(int):
 	__slots__=()
+	_compiledRegex = _CompiledRegex()
+	# Numeric value range. The XSD carries no min/max facets -- the only
+	# machine-readable statement is the type documentation's "The value is
+	# between X and Y", which the generator emits as _min/_max per type
+	# (e.g. PositiveInteger: 0 / 0xFFFFFFFF). None = unbounded.
+	_min = None
+	_max = None
 	def __new__(cls, val):
 		if isinstance(val, str):
-			val=int(val,0)
+			# int(val,0) rejects the leading-zero octal form the AUTOSAR regex admits
+			# (0[0-7]+, e.g. "017"); parse those explicitly as base 8.
+			val = int(val, 8) if re.fullmatch(r'[+-]?0[0-7]+', val) else int(val, 0)
 		return int.__new__(cls, val)
 	def __init__(self,val):
 		if isinstance(val, str):
-			assert re.fullmatch(self._regex,val), f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
+			assert self._compiledRegex.fullmatch(val), f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
+		else:
+			# Non-string input never passes the string gate: validate the
+			# canonical decimal form against the same regex -- the pattern is
+			# how these types are specified (e.g. PositiveInteger and
+			# PositiveUnlimitedInteger admit no sign). Every AUTOSAR integer
+			# pattern admits plain decimal, so no valid value is rejected.
+			assert self._compiledRegex.fullmatch(str(int(self))), f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
+		# The regex cannot express an upper bound; where the schema documents
+		# one ("The value is between X and Y") it is emitted as _min/_max and
+		# the VALUE is checked -- e.g. PositiveInteger caps at 0xFFFFFFFF
+		# while PositiveUnlimitedInteger stays unbounded.
+		if self._min is not None:
+			assert self >= self._min, f'"{val}" is not valid value for property of type {type(self).__name__}, below the minimum {self._min}'
+		if self._max is not None:
+			assert self <= self._max, f'"{val}" is not valid value for property of type {type(self).__name__}, above the maximum {self._max}'
 	@classmethod
 	def valuetype(cls):
 		return int
 	@classmethod
 	def _validate(cls,val):
-		int(val,0)
+		int(val, 8) if re.fullmatch(r'[+-]?0[0-7]+', val) else int(val, 0)
 
 class SimpleFloatElement(float):
 	__slots__=()
+	_compiledRegex = _CompiledRegex()
 	def __new__(cls, val):
 		if isinstance(val, str):
 			val=float(val)
 		return float.__new__(cls, val)
 	def __init__(self,val):
 		if isinstance(val, str):
-			assert re.fullmatch(self._regex,val), f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
+			assert self._compiledRegex.fullmatch(val), f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
 	def __repr__(self):
 		if math.isnan(self):
 			return 'NaN'
@@ -176,6 +209,7 @@ class SimpleFloatElement(float):
 
 class SimpleNumericalElement(float):
 	__slots__=('_valtype',)
+	_compiledRegex = _CompiledRegex()
 	def __repr__(self):
 		if self._valtype is float:
 			if math.isnan(self):
@@ -189,8 +223,18 @@ class SimpleNumericalElement(float):
 		return SimpleFloatElement
 	def __new__(cls, val):
 		if isinstance(val, str):
-			assert re.fullmatch(cls._regex,val), f'"{val}" is not valid value for property of type {cls.__name__}, does not fulfill regular expression ("{cls._regex}")'		
-			val=eval(val,{'true':True,'TRUE':True,'false':False,'FALSE':False},{})
+			assert cls._compiledRegex.fullmatch(val), f'"{val}" is not valid value for property of type {cls.__name__}, does not fulfill regular expression ("{cls._regex}")'
+			_u = val.upper()
+			if _u == 'INF':
+				val = math.inf
+			elif _u == '-INF':
+				val = -math.inf
+			elif _u == 'NAN':
+				val = math.nan
+			elif re.fullmatch(r'[+-]?0[0-7]+', val):
+				val = int(val, 8)   # AUTOSAR octal literal (regex group 0[0-7]+); eval() can't parse it
+			else:
+				val=eval(val,{'true':True,'TRUE':True,'false':False,'FALSE':False},{})
 		if isinstance(val,int):
 			valtype=int
 		elif isinstance(val,float):
@@ -204,11 +248,12 @@ class SimpleNumericalElement(float):
 		return self._valtype
 	@classmethod
 	def _validate(cls,val):
-		assert re.fullmatch(cls._regex,val)
+		assert cls._compiledRegex.fullmatch(val)
 	
 
 class SimpleBoolElement(int):
 	__slots__=()
+	_compiledRegex = _CompiledRegex()
 	def __new__(cls, val):
 		if isinstance(val, str):
 			val=val.lower()
@@ -222,7 +267,7 @@ class SimpleBoolElement(int):
 	def __init__(self,val):
 		if isinstance(val, str):
 			val=val.lower()
-			assert re.fullmatch(self._regex,val), f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
+			assert self._compiledRegex.fullmatch(val), f'"{val}" is not valid value for property of type {type(self).__name__}, does not fulfill regular expression ("{self._regex}")'
 	def __str__(self):
 		if self==0:
 			return 'false'
@@ -239,7 +284,10 @@ class SimpleBoolElement(int):
 		return bool
 	@classmethod
 	def _validate(cls,val):
-		assert val in ('true','TRUE','false','FALSE')
+		# Accept exactly what the regex (0|1|true|false) and __new__/__init__ accept,
+		# case-insensitively -- the old tuple rejected the legal 0/1 forms, so a bool
+		# leaf of 0 or 1 was wrongly deleted on load.
+		assert val.lower() in ('0', '1', 'true', 'false')
 
 class Enum(enum.Enum):
 	__slots__=()
@@ -264,4 +312,4 @@ class Enum(enum.Enum):
 		return enum.Enum.__str__(self)
 	@classmethod
 	def _validate(cls,val):
-		assert val in (e.value for e in cls.__members__.values())
+		assert val in cls._value2member_map_

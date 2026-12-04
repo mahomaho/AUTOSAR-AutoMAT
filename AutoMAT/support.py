@@ -1,4 +1,4 @@
-# This file is part of the AutoMAT distribution (https://bitbucket.com/mahomaho/AutoMAT).
+# This file is part of the AutoMAT distribution (https://github.com/mahomaho/AUTOSAR-AutoMAT).
 # Copyright (c) 2021 Mattias Holmqvist.
 # 
 # AutoMAT is free software: you can redistribute it and/or modify
@@ -15,11 +15,14 @@
 # along with AutoMAT.  If not, see <https://www.gnu.org/licenses/>.
 
 import itertools as _itertools
+import sys as _sys
+import traceback as _traceback
+from math import trunc, floor, ceil
 _noobj='noobj'
 
 
 class _defaultVal:
-	_obj=None
+	__slots__=['_obj']
 	def __init__(self,default_val):
 		self._obj=default_val
 	def __dir__(self):
@@ -128,7 +131,7 @@ class _defaultVal:
 		return ceil(self._obj)
 
 class default(_defaultVal):
-	__default=None
+	__slots__=['__default', '_obj']
 	def __init__(self,default_val,obj=_noobj):
 		self.__default=default_val
 		if obj is _noobj:
@@ -163,12 +166,18 @@ class default(_defaultVal):
 		return _defaultVal(self.__default)
 
 class Select:
+	__slots__=['_contList']
 	def __init__(self,containerlist):
 		self._contList=containerlist
 	def findall(self, function, *args,**kwargs):
 		'''method that for every member in the list calls the function with the element as a parameter and returns a new list with all elements where the function returns true.
 		It is possible to append extra arguments that will be passed to the function.'''
-		return ModelList(list(cont for cont in self._contList if function(cont,*args,**kwargs)).__iter__)
+		ret = list(cont for cont in self._contList if function(cont,*args,**kwargs))
+		if not ret:
+			return CallableNone
+		if callable(ret[0]):
+			return CallableList(ret.__iter__)
+		return ModelList(ret.__iter__)
 	def foreach(self,function, *args,**kwargs):
 		'''method that for every member in the list calls the function with the element as a parameter and returns a new list with elements returned from the function.
 		It is possible to append extra arguments that will be passed to the function.'''
@@ -179,6 +188,10 @@ class Select:
 				ret.extend(res)
 			elif res!=None:
 				ret.append(res)
+		if not ret:
+			return CallableNone
+		if callable(ret[0]):
+			return CallableList(ret.__iter__)
 		return ModelList(ret.__iter__)
 		#return ModelList(list(function(cont,*args,**kwargs) for cont in self._contList).__iter__)
 	def findfirst(self, function,default=None, *args,**kwargs):
@@ -202,86 +215,9 @@ class Select:
 		s.sort(key=function)
 		return ModelList(s.__iter__)
 
-class CallableList:
-	def __call__(self, *argv, **kwarg):
-		def generator():
-			for i in self._g():
-				ret = i(*argv, **kwarg)
-				if ret != None:
-					yield ret
-		return ModelList(generator)
-	@property
-	def __doc__(self):
-		return self._g.__doc__
-	def __dir__(self):
-		return []
-	def __init__(self,generator):#todo ,*args,**kwargs):
-		self._g=generator
-	def __hash__(self):
-		vals=tuple(self.__iter__())
-		return hash(vals)
-	def __iter__(self):
-		return self._g()# todo*self._args,**self._kwargs)
-	def __getitem__(self,key):
-		if isinstance(key,int):
-			if key < 0:
-				l = list(self)
-				key=len(l)+key
-				if key < 0:
-					return CallableNone
-				return l[key]
-			return next(_itertools.islice(self.__iter__(), key, None), CallableNone)
-		elif isinstance(key,slice):
-			def generator():
-				for i in list(self)[key]:
-					yield i
-			return CallableList(generator)
-	def index(self,value, *args, **kwargs):
-		return next(idx for idx, val in enumerate(self.__iter__()) if val == value)
-	def __len__(self):
-		return sum(1 for _ in self.__iter__())
-	def __contains__(self,val):
-		try:
-			next((e for e in self if e==val))
-			return True
-		except:
-			return False
-	def __bool__(self):
-		return True
-	def __add__(self,other):
-		assert isinstance(other, CallableList)
-		def generator():
-			for a in self._g():
-				yield a
-			for a in other:
-				yield a
-		return CallableList(generator)
-	def __repr__(self):
-		vals=list(self.__iter__())
-		return repr(vals)
-	def __str__(self):
-		vals=list((str(i) for i in self.__iter__()))
-		return str(vals)
-	def __eq__(self,other):
-		try:
-			return hash(other)==hash(self)
-		except TypeError:
-			try:
-				otheriter=iter(other)
-				for i in self.__iter__():
-					if i!=next(otheriter):
-						return False
-				try:
-					next(otheriter)
-				except:
-					return True
-			except:
-				pass
-			return False
-	def __ne__(self,other):
-		return not self==other
-	
 class ModelList:
+	"AutoMAT list. An AutoMAT list can be accesed as its members, and retult will be a list of all results or result list members if results aren't ModelNone or exception, else they will be removed."
+	__slots__=['_g']
 	@property
 	def __doc__(self):
 		return self._g.__doc__
@@ -296,34 +232,13 @@ class ModelList:
 				ret.add(d)
 		ret.update(('select','index'))
 		return list(ret)
-	def __new__(cls, *argv, **kwarg):
-		try:
-			generator = argv[0]
-			first = next(generator())
-		except StopIteration:
-			# the list is empty. For now, check if ModelList and if so return ModelNone
-			if cls is ModelList:
-				return CallableNone
-			return object.__new__(cls)
-		except Exception as e:
-			# when inherriting ModelList but init argument does not take a generator as first argument
-			return object.__new__(cls)
-		if callable(first):
-			ret = object.__new__(CallableList)
-			ret.__init__(*argv, **kwarg)
-			return lambda *argv, **kwarg: ret(*argv, **kwarg)
-		return object.__new__(cls)
-			#return ModelNone
 	def __init__(self,generator):#todo ,*args,**kwargs):
 		self._g=generator
 	def __hash__(self):
 		vals=tuple(self.__iter__())
 		if len(vals)==0:
 			return hash(None)
-		try:
-			return hash(vals)
-		except:
-			raise
+		return hash(vals)
 	def __iter__(self):
 		return self._g()# todo*self._args,**self._kwargs)
 	def __getitem__(self,key):
@@ -370,8 +285,6 @@ class ModelList:
 				res=getattr(i,val,None)
 				if res == None:
 					continue
-				#if callable(res):
-				#	raise AttributeError('Requested member is callable, not allowed')
 				if isinstance(res,ModelList):
 					for j in res:
 						if j == None:
@@ -379,6 +292,11 @@ class ModelList:
 						yield j
 				else:
 					yield res
+		first = next(generator(), None)
+		if first is None:
+			return CallableNone
+		if callable(first): # check if generator is empty, if so return ModelNone
+			return CallableList(generator)
 		return ModelList(generator)
 	def __repr__(self):
 		vals=list(self.__iter__())
@@ -387,26 +305,47 @@ class ModelList:
 		vals=list((str(i) for i in self.__iter__()))
 		return str(vals)
 	def __eq__(self,other):
+		# Compare element-wise against any iterable. The old shortcut `hash(other)==hash(self)`
+		# was wrong for hashable comparands: it gave false positives on hash collisions and
+		# false negatives for the empty case (hash(()) != hash(None)), so `emptylist == ()`
+		# returned False while `emptylist == []` returned True.
 		try:
-			return hash(other)==hash(self)
+			otheriter=iter(other)
 		except TypeError:
-			try:
-				otheriter=iter(other)
-				for i in self.__iter__():
-					if i!=next(otheriter):
-						return False
-				try:
-					next(otheriter)
-				except:
-					return True
-			except:
-				pass
 			return False
+		for i in self.__iter__():
+			try:
+				j=next(otheriter)
+			except StopIteration:
+				return False   # other is shorter
+			if i!=j:
+				return False
+		try:
+			next(otheriter)
+		except StopIteration:
+			return True        # both exhausted -> equal
+		return False           # other is longer
 	def __ne__(self,other):
 		return not self==other
 
+class CallableList(ModelList):
+	"AutoMAT list of callables, if called then returning list of call results"
+	__slots__=()
+	def __call__(self, *argv, **kwarg):
+		ret=[]
+		for i in self._g():
+			result = i(*argv, **kwarg)
+			if result != None:
+				ret.append(result)
+		if not ret:
+			return CallableNone
+		if callable(ret[0]):
+			return CallableList(ret.__iter__)
+		return ModelList(ret.__iter__)
+
 class ModelNoneType:
 	'''Automat extended none type used to indicate that an element does not exist or has no value'''
+	__slots__=[]
 	_hash=hash(None)
 	def __dir__(self):
 		return []
@@ -426,8 +365,6 @@ class ModelNoneType:
 		return False
 	def __contains__(self,val):
 		return False
-	def __setattr__(self,name,val):
-		raise AttributeError(f'Cannot set attributes on ModelNone')
 	def __getattr__(self,val):
 		# this function returns ModelNone since it ensures that it still is possible to fetch members from missing model items.
 		return CallableNone
@@ -437,20 +374,29 @@ class ModelNoneType:
 		return ''
 	@classmethod
 	def __eq__(cls,val):
-		return hash(val)==cls._hash
+		# ModelNone equals only None and another ModelNone. The old `hash(val)==cls._hash`
+		# raised TypeError on unhashable operands (dict/list/set) -- exactly the guardless
+		# `obj.missing == [...]` reads this singleton exists to make safe -- and could give
+		# false positives on hash collisions.
+		return val is None or isinstance(val, ModelNoneType)
 	@classmethod
 	def __ne__(cls,val):
-		return hash(val)!=cls._hash
+		return not (val is None or isinstance(val, ModelNoneType))
 	def __add__(self, val):
 		if hasattr(val, '__iter__'):
 			return val
-		raise AssertionError('Cannot add ModelNone with object of type ' + val.__cls__.__name__)
-	def __instancecheck__(self,cls):
-		return issubclass(cls, (ModelNoneType, type(None)))
+		raise AssertionError('Cannot add ModelNone with object of type ' + type(val).__name__)
+	def __instancecheck__(self, instance):
+		# `isinstance(x, ModelNone)` -- x is treated as the value under test (not a class),
+		# so answer it directly instead of issubclass(x, ...), which raised for non-class x.
+		return instance is None or isinstance(instance, ModelNoneType)
 
-ModelNone=ModelNoneType()
+#ModelNone=ModelNoneType()
 
-CallableNone=type('ModelNoneType', (ModelNoneType,),  {'__doc__':ModelNone.__doc__, '__init__': (lambda self: None), '__call__': (lambda *argv, **kwarg: CallableNone)})()
+def _ModelNone_init(self):
+	assert 'CallableNone' not in globals(), 'ModelNone/CallableNone is a singleton'
+ModelNone=CallableNone=type('ModelNoneType', (ModelNoneType,),  {'__doc__':ModelNoneType.__doc__, '__init__': _ModelNone_init, '__call__': (lambda *argv, **kwarg: CallableNone)})()
+del _ModelNone_init
 	
 class singleiterator:
 	__slots__=('_ret')
@@ -468,24 +414,172 @@ class singleiterator:
 		self._ret=None
 		return ret
 
+class Finding:
+	"""What validate() returns for a model that does not hold: a description and the requirements it rests on.
+
+	A validation rule returns an Error, a Warning or an Info, and nothing when it holds. The requirements are
+	there for a tool to match on, to ignore a finding for instance."""
+	__slots__=('descr', 'reqs')
+	def __init__(self, descr, *reqs):
+		self.descr = descr
+		self.reqs = reqs
+	def __str__(self):
+		return ''.join(f'[{req}] ' for req in self.reqs) + str(self.descr)
+	def __repr__(self):
+		return f'{type(self).__name__}({", ".join(repr(arg) for arg in (self.descr, *self.reqs))})'
+
+class Error(Finding):
+	"A validation finding: the model is not valid."
+	__slots__=()
+	_severity = 3
+
+class Warning(Finding):
+	"""A validation finding: the model is usable as it is.
+
+	The name is also a Python builtin. A module compiled with Cython that gets it only from a star import uses the
+	builtin, and a rule returning that is taken to hold: such a module imports this class by name."""
+	__slots__=()
+	_severity = 2
+
+class Info(Finding):
+	"A validation finding that is information only."
+	__slots__=()
+	_severity = 1
+
+def _worse(first, second):
+	"The more severe of two validate() results, None being no finding; the first on a tie."
+	if second is None or first is not None and first._severity >= second._severity:
+		return first
+	return second
+
+def _finding(rule, *args):
+	"""The finding of one validation rule called with args, None when it holds.
+
+	A rule written with assert still works: the assert it fails is an Error. Any other value a rule returns is no
+	finding, since rules written before findings existed may return a value of their own. Any other exception is a
+	bug in the rule: it is printed with the rule's own line that raised it and is an Error naming it, so the other
+	rules and every other target are still validated."""
+	try:
+		result = rule(*args)
+	except AssertionError as e:
+		return Error(str(e))
+	except Exception as e:
+		summary, details = _ruleFailure(rule, args, e)
+		print(summary + details, file=_sys.stderr)
+		return Error(summary)
+	return result if isinstance(result, Finding) else None
+
+def _ruleFailure(rule, args, e):
+	"""(summary, details) of a rule that raised `e`: the rule, what it validated and the exception, then where the
+	rule is defined and the rule file's own line that raised, which is the line to fix."""
+	code = getattr(rule, '__code__', None)
+	name = getattr(rule, '__qualname__', None) or repr(rule)
+	target = repr(args[-1]) if args else ''
+	summary = f'Rule {name} raised {type(e).__name__} validating {target}: {e}'
+	if code is None:
+		return summary, ''
+	details = f'\n  rule defined at {code.co_filename}:{code.co_firstlineno}'
+	own = [f for f in _traceback.extract_tb(e.__traceback__) if f.filename == code.co_filename]
+	if own:
+		summary += f' ({own[-1].filename}:{own[-1].lineno})'
+		details += f'\n  raised at {own[-1].filename}:{own[-1].lineno}: {own[-1].line}'
+	return summary, details
+
+def _worstFinding(rules, *args):
+	"""The most severe finding of the rules called with args, None when they all hold.
+
+	Every rule runs. The rules of a target are kept in a set, so stopping at the first finding would let a Warning
+	hide the Error of a rule that happened to come after it."""
+	worst = None
+	for rule in rules:
+		worst = _worse(worst, _finding(rule, *args))
+	return worst
+
+def _definitionFinding(definition, value):
+	"The finding of an ecuc definition for a value of it: the definition's own constraints first, then the rules registered for it."
+	return _finding(definition._validate, value) or _worstFinding(getattr(definition, '_validationConds', None) or (), value)
+
+class _ValidatorSet(set):
+	__slots__=('_name', '_home')
+	def __init__(self, function):
+		self.add(function)
+		# no need to call super().__init__
+	def __set_name__(self, owner, name):
+		self._home = owner
+		self._name = name
+	def __get__(self, instance, owner):
+		# Walk MRO starting *after* our home class so each recursion
+		# advances past it — `super(owner, ...)` would re-find self and
+		# loop forever when the descriptor is inherited.
+		if instance is not None:
+			prev_mro = getattr(super(self._home, instance), self._name, None)
+		else:
+			prev_mro = getattr(super(self._home, owner),    self._name, None)
+		if prev_mro:
+			return self | prev_mro
+		return self
+
+
+def _attach_validator(owner, name, func):
+	"""Attach `func` to `owner.<name>` as a _ValidatorSet. Manual
+	`__set_name__` invocation is required because runtime `setattr()`
+	doesn't trigger the descriptor protocol's name-binding hook."""
+	vs = _ValidatorSet(func)
+	vs.__set_name__(owner, name)
+	setattr(owner, name, vs)
+
+
+def _add_validator(owner, name, func):
+	"""Add `func` to `owner.<name>`'s _ValidatorSet — extending the
+	existing set if `owner.__dict__` already has one, else creating a new
+	descriptor. Returns True on success; False if `owner` is an immutable
+	cclass that refuses setattr (caller should retry against
+	`owner.__mro__[2]`). Uses `__dict__.get` (not getattr) so ancestor
+	validators stay on their own classes — MRO union happens later, on
+	read, via `_ValidatorSet.__get__`."""
+	existing = owner.__dict__.get(name)
+	if existing is not None:
+		existing.add(func)
+		return True
+	try:
+		_attach_validator(owner, name, func)
+		return True
+	except TypeError:
+		return False
+
 def validator(definition):
 	'''Decorator to be used to add a validation condition for a BSW configuration parameter. Write your validation condition as:
 	@validator(path.to.definition)
 	def validator_funct(val):
-		assert validation, 'errorstring'
-		
+		if not validation:
+			return Error('errorstring', 'requirement')
+
+	Return a Warning or an Info instead for a finding that is not an error; a failed assert is an Error too.
 	path.to.definition can be replaced with autosar class
 	'''
 	if isinstance(definition,type):
 		def inner(func):
-			if not hasattr(definition, '_validator'):
-				definition._validator =set()
-			definition._validator.add(func)
+			if _add_validator(definition, '_validator', func):
+				return func
+			# Concrete cdef classes refuse setattr; walk the MRO
+			# looking for the first non-cdef base (skipping the
+			# XmlBase / XmlHandle bridge anchors) that accepts the
+			# attribute.
+			for base in definition.__mro__[1:]:
+				if _add_validator(base, '_validator', func):
+					return func
 			return func
 		return inner
 	else:
 		def inner(func):
-			definition._validationConds.append(func)
+			try:
+				definition._validationConds.add(func)
+			except:
+				# `_validationConds` is declared as a public cdef slot
+				# on every Ecuc definition type by the generator
+				# (initial value None); writing the new set goes
+				# directly to the slot — no __dict__ needed.
+				definition._validationConds = {func}
 			return func
 		return inner
 
@@ -495,19 +589,102 @@ def aggregation_validator(definition):
 
 	@aggregation_validator(path.to.definition)
 	def validator_funct(aggregation):
-		assert validation, 'errorstring'
+		if not validation:
+			return Error('errorstring', 'requirement')
 	'''
 	from . import complexbase
-	if isinstance(definition,(complexbase.Element, complexbase.Elements)):
-		owner=definition._owner
+	if not isinstance(definition,complexbase.ContainerBase):
+		# Post-cclass refactor (rev 1188), `autosar_r4p0.X.binding`
+		# resolves to a @property emitted on cclass X, not the bare
+		# Element/Elements/DictElements descriptor. Recognise this
+		# shape and attach the validator to cclass X directly (so
+		# the rule is X-scoped — only fires on X instances, not on
+		# sibling Identifiable subclasses). `fget.__qualname__` is
+		# always 'ClassName.binding_name' for the generator's
+		# @cython.final @property emit.
+		if isinstance(definition,(complexbase.Element, complexbase.Elements)):
+			# for base classes
+			owner=definition._owner
+			name = '_validator'+definition._name
+		elif isinstance(definition, property):
+			# for non compiled type classes
+			from . import autosar_r4p0
+			cls_name, bname = definition.fget.__qualname__.rsplit('.', 1)
+			owner = getattr(autosar_r4p0, cls_name)
+			name  = '_validator' + bname
+		else:
+			# for compiled type classes
+			owner=definition.__objclass__
+			name = '_validator'+definition.__name__
 		def inner(func):
-			setattr(owner, '_validate_' + definition._name, func)
+			if _add_validator(owner, name, func):
+				return func
+			for base in owner.__mro__[1:]:
+				if _add_validator(base, name, func):
+					return func
 			return func
 		return inner
 	else:
 		def inner(func):
-			if definition._validationCondGrouped:
-				assert definition._validationCondGrouped.__code__.co_code == func.__code__.co_code, f'replacing the aggregation_validator {definition._validationCondGrouped} with {func}'
-			definition._validationCondGrouped=func
+			try:
+				definition._validationCondGrouped.add(func)
+			except:
+				# Public cdef slot on every Ecuc definition type; see
+				# `validator()` above.
+				definition._validationCondGrouped = {func}
 			return func
 		return inner
+
+
+class DefaultValueDefinition:
+	"Default value"
+	__slots__=('_parent', '_def')
+	def __init__(self, parent, definition):
+		self._parent = parent
+		self._def = definition
+	def val(self):
+		return str(self._def)
+	def ref(self):
+		return self._def
+	def parent(self):
+		"Return parent to this container."
+		return self._parent
+	def __repr__(self):
+		return repr(self._parent) + '.definition'
+
+
+class DefaultValueType():
+	"Default value"
+	__slots__=('_parent', '_def')
+	def __init__(self,parent,definition):
+		self._parent = parent
+		self._def=definition
+	def val(self):
+		return self._def.defaultValue.val()
+	def parent(self):
+		"Return parent to this container."
+		return self._parent
+	def module(self):
+		return self._parent.module()
+	@property
+	def definition(self):
+		return DefaultValueDefinition(self, self._def)
+	def validate(self):
+		"Run validation for this container: None if valid, else its most severe finding (an Error, Warning or Info)."
+		if not self._def:
+			return Error('Definition is missing')
+		return _definitionFinding(self._def, self)
+	def editor(self,*args,**kwargs):
+		name=self._def.shortName.val()
+		setattr(self._parent.editor(*args,**kwargs),name,self.val())
+		return getattr(self._parent,name).editor(*args,**kwargs)
+	def model(self):
+		"Return the automat container model representing this object"
+		return self
+	def __repr__(self):
+		return repr(self._parent)+'.'+self._def.shortName.val()
+	def __str__(self):
+		return str(self._parent)+'/'+self._def.shortName.val()
+	@property
+	def __doc__(self):
+		return str(self._def.desc.l2[0].val())

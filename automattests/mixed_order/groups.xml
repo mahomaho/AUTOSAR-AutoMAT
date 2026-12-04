@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AUTOSAR xmlns="http://autosar.org/schema/r4.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://autosar.org/schema/r4.0 AUTOSAR_00054.xsd">
+  <AR-PACKAGES>
+    <AR-PACKAGE>
+      <SHORT-NAME>Grp</SHORT-NAME>
+      <ELEMENTS>
+        <CONSTANT-SPECIFICATION>
+          <SHORT-NAME>C</SHORT-NAME>
+          <VALUE-SPEC>
+            <APPLICATION-VALUE-SPECIFICATION>
+              <CATEGORY>VALUE</CATEGORY>
+              <SW-VALUE-CONT>
+                <SW-VALUES-PHYS>
+                  <VG>
+                    <LABEL>
+                      <L-4 L="EN">row 1</L-4>
+                    </LABEL>
+                    <V>1</V>
+                    <VTF>
+                      <VF>2</VF>
+                    </VTF>
+                  </VG>
+                  <VG>
+                    <LABEL>
+                      <L-4 L="EN">row 2</L-4>
+                    </LABEL>
+                    <VTF>
+                      <VF>3</VF>
+                    </VTF>
+                    <V>4</V>
+                  </VG>
+                </SW-VALUES-PHYS>
+              </SW-VALUE-CONT>
+            </APPLICATION-VALUE-SPECIFICATION>
+          </VALUE-SPEC>
+        </CONSTANT-SPECIFICATION>
+      </ELEMENTS>
+    </AR-PACKAGE>
+  </AR-PACKAGES>
+</AUTOSAR>
