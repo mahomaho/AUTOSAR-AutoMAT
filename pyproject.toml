@@ -34,8 +34,8 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-# GoMAT (the GUI) additionally uses lxml for rich-text rendering.
-gui = ["PySide6>=6.5", "lxml>=4.9"]
+# GoMAT, the GUI
+gui = ["PySide6>=6.5"]
 # A release other than the default is generated on demand (AutoMAT -R ...) and runs uncompiled, which needs the cython module
 generate = ["Cython>=3"]
 

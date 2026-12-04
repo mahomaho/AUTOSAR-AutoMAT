@@ -74,6 +74,8 @@ jobs:
           # The checkout's AutoMAT must not shadow the installed one; GoMAT's tests read GoMAT.py from the checkout
           rm -rf AutoMAT AutoMAT2p0.py
           python -c "import AutoMAT, GoMAT; print(AutoMAT.__file__, GoMAT.__file__)"
+          # The tests check written files against the schema with lxml, which neither AutoMAT nor GoMAT needs
+          python -m pip install lxml
           python -m automattests.test --no-coverage
 
   publish:

@@ -535,9 +535,104 @@ print(f"Operation E: {time_e:.5f} seconds")
 print(f"Operation F: {time_f:.5f} seconds")"""
 
 
-from lxml import etree as _lxml_etree
-from lxml import html as _lxml_html
-xmlparser = _lxml_etree.XMLParser(remove_blank_text=True,collect_ids=False,remove_comments=False)
+import xml.etree.ElementTree as _ET
+from html.parser import HTMLParser as _HTMLParser
+
+_XML_SPACE = '{http://www.w3.org/XML/1998/namespace}space'
+
+
+def _xml_parse(text, keep_blank=True):
+	"""Parse ARXML text, comments kept; without `keep_blank` whitespace-only text goes as _drop_blank_text drops it."""
+	elem = _ET.fromstring(text, parser=_ET.XMLParser(target=_ET.TreeBuilder(insert_comments=True)))
+	if not keep_blank:
+		_drop_blank_text(elem)
+	return elem
+
+def _drop_blank_text(elem, preserve=False):
+	"""Drop whitespace-only text the way libxml2 ignores it: it stays as an element's only content, under
+	xml:space="preserve" and in an element whose content starts with text, so tooltips render as they always did."""
+	space = elem.get(_XML_SPACE)
+	preserve = space == 'preserve' if space is not None else preserve
+	if not preserve and len(elem):
+		if elem.text is not None and not elem.text.strip(' \t\n\r'):
+			elem.text = None
+		if not elem.text:
+			for child in elem:
+				if child.tail is not None and not child.tail.strip(' \t\n\r'):
+					child.tail = None
+	for child in elem:
+		if isinstance(child.tag, str):
+			_drop_blank_text(child, preserve)
+
+def _xml_children(elem):
+	"""The element children of `elem`, its comments left out."""
+	return [child for child in elem if isinstance(child.tag, str)]
+
+def _xml_parents(root):
+	"""Each element of the tree `root` mapped to its parent: ElementTree keeps no link from a child to its parent."""
+	return {child: parent for parent in root.iter() for child in parent}
+
+def _xml_indent(elem, level=0):
+	"""Indent element-only content two spaces a level; content holding any text keeps its exact layout."""
+	if not len(elem) or elem.text or any(child.tail for child in elem):
+		return
+	for child in elem:
+		child.tail = '\n' + '  ' * (level + 1)
+		_xml_indent(child, level + 1)
+	elem.text = '\n' + '  ' * (level + 1)
+	elem[-1].tail = '\n' + '  ' * level
+
+def _xml_text(elem, pretty=False, expand_empty=False):
+	"""`elem` and its tail as ARXML text: an empty element as <X/>, or as <X></X> with `expand_empty`; `pretty` indents."""
+	if pretty:
+		elem = copy.deepcopy(elem)
+		_xml_indent(elem)
+	text = _ET.tostring(elem, encoding='unicode', short_empty_elements=not expand_empty)
+	# ElementTree writes <X />; markup in text and attributes is escaped, so ' />' only ends an empty element
+	text = text.replace(' />', '/>')
+	return text + '\n' if pretty else text
+
+
+class _HtmlTree(_HTMLParser):
+	"""An HTML document, as QTextEdit writes it, as an ElementTree tree: lower-case tags under an html root, no comments."""
+	_VOID = frozenset(('area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'))
+
+	def __init__(self):
+		super().__init__(convert_charrefs=True)
+		self.root = _ET.Element('html')
+		self.open = [self.root]
+
+	def handle_starttag(self, tag, attrs):
+		attrib = {name: value or '' for name, value in attrs}
+		if tag == 'html' and len(self.open) == 1 and not len(self.root):
+			self.root.attrib.update(attrib)
+			return
+		elem = _ET.SubElement(self.open[-1], tag, attrib)
+		if tag not in self._VOID:
+			self.open.append(elem)
+
+	def handle_startendtag(self, tag, attrs):
+		_ET.SubElement(self.open[-1], tag, {name: value or '' for name, value in attrs})
+
+	def handle_endtag(self, tag):
+		for i in range(len(self.open) - 1, 0, -1):
+			if self.open[i].tag == tag:
+				del self.open[i:]
+				return
+
+	def handle_data(self, data):
+		parent = self.open[-1]
+		if len(parent):
+			parent[-1].tail = (parent[-1].tail or '') + data
+		else:
+			parent.text = (parent.text or '') + data
+
+def _html_document(text):
+	"""The html element of the HTML document `text`."""
+	builder = _HtmlTree()
+	builder.feed(text)
+	builder.close()
+	return builder.root
 
 
 # AUTOSAR XML tag to HTML mapping for mixed-string tooltip rendering
@@ -610,23 +705,19 @@ def _is_multilang_type(obj):
 		autosar_r4p0.MultilanguageLongName))
 
 def _xml_element(cont):
-	"""Materialise a transient lxml `_Element` for `cont`'s first-file
-	xmlNode by serialising the bridge node and re-parsing with lxml.
+	"""Materialise a transient ElementTree element for `cont`'s first-file
+	xmlNode by serialising the bridge node and re-parsing it.
 
-	AutoMAT's xml engine and GoMAT's bundled lxml are separate libraries;
-	we deliberately cross that boundary with a *string* (`node().tostring()`),
-	never a shared node pointer — so the two never touch each other's structs
-	and there is no version-mismatch hazard. The materialised lxml element is
-	short-lived; GoMAT only uses it as a rendering interop boundary."""
+	AutoMAT's xml engine and the element GoMAT renders are separate; we
+	deliberately cross that boundary with a *string* (`node().tostring()`),
+	never a shared node pointer. The materialised element is short-lived;
+	GoMAT only uses it as a rendering interop boundary."""
 	if cont is None:
 		return None
 	node = cont._node()
 	if node is None:
 		return None
-	elem = _lxml_etree.fromstring(node.tostring(), parser=xmlparser)
-	# Preserve the originating file path so relative image refs resolve.
-	elem.base = node.base
-	return elem
+	return _xml_parse(node.tostring(), keep_blank=False)
 
 
 # Per-language aggregation roles on the multi-language wrapper meta-classes:
@@ -670,12 +761,11 @@ def _strip_namespaces(elem):
 	"""Rename every element in the tree to its local tag and drop namespace
 	declarations, giving a pure no-namespace tree. `_xml_element` produces a
 	no-namespace tree (pugixml's tostring omits xmlns), so keeping the wrapper
-	edit in that same space lets fragments graft in without lxml minting `ns0:`
+	edit in that same space lets fragments graft in without ElementTree writing `ns0:`
 	prefixes (which pugixml would later save as a literal element name)."""
 	for e in elem.iter():
 		if isinstance(e.tag, str) and '}' in e.tag:
 			e.tag = e.tag.split('}', 1)[-1]
-	_lxml_etree.cleanup_namespaces(elem)
 	return elem
 
 def _html_editable_types():
@@ -712,9 +802,9 @@ def _container_to_html(cont, depth=0):
 		if not content:
 			return ''
 		try:
-			parsed = _lxml_etree.fromstring(content.encode('utf-8'), parser=xmlparser, base_url=cont._node().base)
-			return _arxml_to_html(parsed)
-		except _lxml_etree.XMLSyntaxError:
+			parsed = _xml_parse(content.encode('utf-8'), keep_blank=False)
+			return _arxml_to_html(parsed, base=cont._node().base or '')
+		except _ET.ParseError:
 			import html as _html_mod
 			return _html_mod.escape(content)
 	lang_child = _english_content_child(cont)
@@ -724,7 +814,8 @@ def _container_to_html(cont, depth=0):
 		# and round-trips losslessly; the other languages stay untouched in the model.
 		return _container_to_html(lang_child, depth + 1)
 	if isinstance(cont, complexbase.MixedStringBase):
-		return _arxml_to_html(_xml_element(cont))
+		node = cont._node()
+		return _arxml_to_html(_xml_element(cont), base=(node.base if node is not None else '') or '')
 	if isinstance(cont, autosar_r4p0.List):
 		list_type = getattr(cont, 'TYPE', None)
 		tag = 'ol' if list_type and list_type.value == 'NUMBER' else 'ul'
@@ -777,15 +868,6 @@ def _collapse_ws(s):
 	arxml nodes (BR and the block elements), never from text whitespace."""
 	return re.sub(r'\s+', ' ', s)
 
-def _expand_empty_elements(elem):
-	"""Give every empty (childless, textless) element an empty text node so lxml serialises
-	it as <X></X> rather than <X/>. AUTOSAR wants the explicit open/close form for empty
-	nodes; this keeps the ARXML view consistent with what the model writes to disk."""
-	for e in elem.iter():
-		if len(e) == 0 and not e.text:
-			e.text = ''
-	return elem
-
 def _graphic_img(graphic, base):
 	"""Render a GRAPHIC element to an <img> (data URI) using its SHORT-LABEL, or the
 	`[image: name]` placeholder when the referenced file cannot be loaded."""
@@ -811,11 +893,11 @@ def _graphic_img(graphic, base):
 def _figure_graphic(fig):
 	"""The GRAPHIC of a FIGURE, preferring the English L-GRAPHIC (skipping SHORT-NAME etc.)."""
 	first = en = None
-	for lg in fig.iterchildren(tag=_lxml_etree.Element):
+	for lg in _xml_children(fig):
 		lgtag = lg.tag.replace(_AR_NS, '') if isinstance(lg.tag, str) else ''
 		g = None
 		if lgtag == 'L-GRAPHIC':
-			for gg in lg.iterchildren(tag=_lxml_etree.Element):
+			for gg in _xml_children(lg):
 				if (gg.tag.replace(_AR_NS, '') if isinstance(gg.tag, str) else '') == 'GRAPHIC':
 					g = gg
 					break
@@ -827,10 +909,11 @@ def _figure_graphic(fig):
 			first = g
 	return en if en is not None else first
 
-def _arxml_to_html(xml, top=True):
+def _arxml_to_html(xml, top=True, base=''):
 	"""Convert AUTOSAR mixed-content XML element to HTML string. Whitespace runs collapse
 	to single spaces; the whole result's leading/trailing whitespace is stripped (`top`),
-	while nested calls keep their boundary spaces so words stay separated across elements."""
+	while nested calls keep their boundary spaces so words stay separated across elements.
+	`base` is the file the element comes from, which relative image references are relative to."""
 	if xml is None:
 		return ''
 	parts = []
@@ -838,7 +921,7 @@ def _arxml_to_html(xml, top=True):
 	if text:
 		parts.append(_collapse_ws(text))
 	lang_done = set()
-	for child in xml.iterchildren(tag=_lxml_etree.Element):
+	for child in _xml_children(xml):
 		tag = child.tag.replace(_AR_NS, '') if isinstance(child.tag, str) else ''
 		if tag in _LANG_CONTENT_TAGS:
 			# A per-language content child (e.g. the L-1 inside a P). Render only the English
@@ -848,7 +931,7 @@ def _arxml_to_html(xml, top=True):
 			if tag not in lang_done:
 				lang_done.add(tag)
 				chosen = first = None
-				for sib in xml.iterchildren(tag=_lxml_etree.Element):
+				for sib in _xml_children(xml):
 					stag = sib.tag.replace(_AR_NS, '') if isinstance(sib.tag, str) else ''
 					if stag != tag:
 						continue
@@ -857,12 +940,11 @@ def _arxml_to_html(xml, top=True):
 					if (sib.get('L') or '').upper() == 'EN':
 						chosen = sib
 						break
-				parts.append(_arxml_to_html(chosen if chosen is not None else first, top=False))
+				parts.append(_arxml_to_html(chosen if chosen is not None else first, top=False, base=base))
 				tail = child.tail
 				if tail:
 					parts.append(_collapse_ws(tail))
 			continue
-		base = xml.base if hasattr(xml, 'base') and xml.base else ''
 		if tag == 'FIGURE':
 			# A figure is a block image: render its (English) GRAPHIC directly, without the
 			# FIGURE / L-GRAPHIC wrappers (which would otherwise become stray <span>s) and
@@ -877,12 +959,12 @@ def _arxml_to_html(xml, top=True):
 		elif tag == 'LIST':
 			html_tag = 'ol' if child.get('TYPE') == 'NUMBER' else 'ul'
 			parts.append(f'<{html_tag}>')
-			parts.append(_arxml_to_html(child, top=False))
+			parts.append(_arxml_to_html(child, top=False, base=base))
 			parts.append(f'</{html_tag}>')
 		else:
 			html_tag = _ARXML_TO_HTML.get(tag, 'span')
 			parts.append(f'<{html_tag}>')
-			parts.append(_arxml_to_html(child, top=False))
+			parts.append(_arxml_to_html(child, top=False, base=base))
 			parts.append(f'</{html_tag}>')
 		tail = child.tail
 		if tail:
@@ -895,7 +977,7 @@ _RT_MARK = 'arxml-'
 _RT_HREF = 'arxml:'
 _RT_VERBATIM = _RT_MARK + 'VERBATIM'
 _RT_TT_FAMILY = 'Courier New'
-_RT_XML_SPACE = '{http://www.w3.org/XML/1998/namespace}space'
+_RT_XML_SPACE = _XML_SPACE
 _RT_LEAF_AGGS = {'L-1': 'l1', 'L-2': 'l2', 'L-4': 'l4', 'L-5': 'l5', 'L-10': 'l10'}
 # The (italic, bold) look of an E per TYPE; an E without TYPE looks italic like the editor's E button makes it
 _RT_E_LOOK = {None: (True, False), 'ITALIC': (True, False), 'BOLD': (False, True), 'BOLDITALIC': (True, True), 'PLAIN': (False, False)}
@@ -908,12 +990,11 @@ _RT_NO_TEXT_TAGS = frozenset(('GRAPHIC', 'MAP', 'VARIATION-POINT'))
 _RT_BLOCK_TAGS = frozenset(tag.rsplit('}', 1)[-1] for tag in autosar_r4p0.TopicContent._xmlchildren)
 _RT_EMPTY = '-qt-paragraph-type:empty'
 _RT_ZWSP = '\u200b'
-_RT_PARSER = _lxml_etree.XMLParser(remove_blank_text=False, collect_ids=False, remove_comments=False)
 _rt_group_ids = itertools.count(1)
 
 
 def _rt_local(tag):
-	"""Local name of an lxml tag, '' for a comment."""
+	"""Local name of an element's tag, '' for a comment."""
 	return tag.rsplit('}', 1)[-1] if isinstance(tag, str) else ''
 
 def _rt_child_class(cls, tag):
@@ -936,12 +1017,12 @@ def _rt_leaf_tag(cls):
 	return next((tag for tag in _RT_LEAF_AGGS if _rt_allows(cls, tag)), None)
 
 def _rt_state(cont):
-	"""The ARXML of `cont` as a namespace-free lxml element, which the editor works on."""
-	return _strip_namespaces(_lxml_etree.fromstring(cont._node().tostring(), parser=_RT_PARSER))
+	"""The ARXML of `cont` as a namespace-free element, which the editor works on."""
+	return _strip_namespaces(_xml_parse(cont._node().tostring()))
 
 def _rt_inner(elem):
 	"""The content of `elem` as ARXML text: its text and its children with their tails."""
-	return _html_escape(elem.text or '', quote=False) + ''.join(_lxml_etree.tostring(c, encoding='unicode') for c in elem)
+	return _html_escape(elem.text or '', quote=False) + ''.join(_xml_text(c) for c in elem)
 
 def _rt_has_content(elem):
 	return elem is not None and (bool((elem.text or '').strip()) or len(elem) > 0)
@@ -952,7 +1033,9 @@ def _rt_lang(elem):
 def _rt_languages(state):
 	"""The languages used anywhere in `state`, in order of appearance."""
 	langs = []
-	for elem in state.iter(tag=_lxml_etree.Element):
+	for elem in state.iter():
+		if not isinstance(elem.tag, str):
+			continue
 		lang = _rt_lang(elem)
 		if lang and lang not in langs:
 			langs.append(lang)
@@ -1042,15 +1125,15 @@ def _rt_shown(elem, lang, base):
 def _rt_pack(elem):
 	tail, elem.tail = elem.tail, None
 	try:
-		return _RT_HREF + quote(_lxml_etree.tostring(elem, encoding='unicode'), safe='')
+		return _RT_HREF + quote(_xml_text(elem), safe='')
 	finally:
 		elem.tail = tail
 
 def _rt_unpack(href):
 	"""The element an anchor carries, None when its href holds none (a link pasted from elsewhere)."""
 	try:
-		holder = _lxml_etree.fromstring(f'<x>{unquote(href[len(_RT_HREF):])}</x>', parser=_RT_PARSER)
-	except _lxml_etree.XMLSyntaxError:
+		holder = _xml_parse(f'<x>{unquote(href[len(_RT_HREF):])}</x>')
+	except _ET.ParseError:
 		return None
 	if len(holder) != 1:
 		return None
@@ -1434,7 +1517,7 @@ def _rt_parse(qt_html):
 	"""The blocks of the editor's HTML document."""
 	if not (qt_html or '').strip():
 		return []
-	doc = _lxml_html.document_fromstring(qt_html)
+	doc = _html_document(qt_html)
 	body = doc.find('body')
 	return _rt_parse_blocks(body if body is not None else doc, {}, (body if body is not None else doc).text)
 
@@ -1510,7 +1593,7 @@ def _rt_inline(parent, runs, cls, lang, preserve, depth=0):
 			if sub is None:
 				_rt_inline(parent, runs[i:j], cls, lang, preserve, depth + 1)
 			else:
-				child = _lxml_etree.SubElement(parent, head[0])
+				child = _ET.SubElement(parent, head[0])
 				for name, val in head[1]:
 					child.set(name, val)
 				_rt_inline(child, runs[i:j], sub, lang, preserve, depth + 1)
@@ -1519,7 +1602,7 @@ def _rt_inline(parent, runs, cls, lang, preserve, depth=0):
 		if kind == 't':
 			_rt_add_text(parent, value if preserve else _collapse_ws(value))
 		elif kind in ('br', 'nl'):
-			_lxml_etree.SubElement(parent, 'BR')
+			_ET.SubElement(parent, 'BR')
 		elif kind == 'o':
 			if not isinstance(value.tag, str) or _rt_allows(cls, _rt_local(value.tag)):
 				parent.append(copy.deepcopy(value))
@@ -1568,7 +1651,7 @@ def _rt_put_leaf(parent, tag, new, lang, attrs=()):
 		new.set(name, val)
 	leaves = [c for c in parent if _rt_local(c.tag) == tag]
 	if leaves:
-		leaves[-1].addnext(new)
+		parent.insert(list(parent).index(leaves[-1]) + 1, new)
 	else:
 		parent.insert(0, new)
 
@@ -1626,9 +1709,9 @@ class _RtBuild:
 	def list(self, parent, lst, cls):
 		list_cls = _rt_child_class(cls, 'LIST')
 		item_cls = _rt_child_class(list_cls, 'ITEM')
-		elem = _lxml_etree.SubElement(parent, 'LIST', TYPE='NUMBER' if lst.ordered else 'UNNUMBER')
+		elem = _ET.SubElement(parent, 'LIST', TYPE='NUMBER' if lst.ordered else 'UNNUMBER')
 		for item in lst.items:
-			self.blocks(_lxml_etree.SubElement(elem, 'ITEM'), item, item_cls)
+			self.blocks(_ET.SubElement(elem, 'ITEM'), item, item_cls)
 
 	def para(self, parent, para, cls):
 		runs = _rt_resolve(para.runs, self.lang, self.base, para.verbatim)
@@ -1657,13 +1740,13 @@ class _RtBuild:
 
 	def p(self, parent, runs, cls):
 		p_cls = _rt_child_class(cls, 'P')
-		p = _lxml_etree.SubElement(parent, 'P')
-		_rt_fill(_lxml_etree.SubElement(p, 'L-1', L=self.lang), runs, _rt_child_class(p_cls, 'L-1'), self.lang, False)
+		p = _ET.SubElement(parent, 'P')
+		_rt_fill(_ET.SubElement(p, 'L-1', L=self.lang), runs, _rt_child_class(p_cls, 'L-1'), self.lang, False)
 		self.paras.append((_rt_key(_rt_trim(runs), self.lang), p))
 
 	def verbatim(self, parent, lines, cls):
 		leaf_cls = _rt_child_class(_rt_child_class(cls, 'VERBATIM'), 'L-5')
-		leaf = _lxml_etree.Element('L-5', L=self.lang)
+		leaf = _ET.Element('L-5', L=self.lang)
 		leaf.set(_RT_XML_SPACE, 'preserve')
 		runs = []
 		for n, line in enumerate(lines):
@@ -1678,7 +1761,7 @@ class _RtBuild:
 			_rt_put_leaf(elem, 'L-5', leaf, self.lang)
 			self.placed[id(old)] = elem
 		elif _rt_has_content(leaf):
-			elem = _lxml_etree.Element('VERBATIM')
+			elem = _ET.Element('VERBATIM')
 			elem.append(leaf)
 		else:
 			return
@@ -1693,20 +1776,22 @@ class _RtBuild:
 			href = os.path.basename(src)
 		else:
 			return None
-		figure = _lxml_etree.Element('FIGURE')
-		graphic = _lxml_etree.SubElement(_lxml_etree.SubElement(figure, 'L-GRAPHIC', L=self.lang), 'GRAPHIC')
-		_lxml_etree.SubElement(graphic, 'SHORT-LABEL').text = href
-		_lxml_etree.SubElement(graphic, 'CATEGORY').text = 'IMG'
+		figure = _ET.Element('FIGURE')
+		graphic = _ET.SubElement(_ET.SubElement(figure, 'L-GRAPHIC', L=self.lang), 'GRAPHIC')
+		_ET.SubElement(graphic, 'SHORT-LABEL').text = href
+		_ET.SubElement(graphic, 'CATEGORY').text = 'IMG'
 		return figure
 
-	def finish(self, root):
+	def finish(self, root, state):
 		"""Give the paragraphs found again their other languages, attributes and variation points, drop empty new ones,
-		and keep what other languages hold of paragraphs and verbatims removed in this one."""
+		and keep what other languages hold of paragraphs and verbatims removed in this one. `state` is the content
+		the editor showed, which the paragraphs found again come from."""
 		old = [(key, p) for kind, key, p in self.render.units if kind == 'P']
 		pairs = _rt_pair([key for key, p in old], [key for key, p in self.paras])
 		shelled = set()
+		self.parents, old_parents = _xml_parents(root), _xml_parents(state)
 		for j, (key, new) in enumerate(self.paras):
-			parent = new.getparent()
+			parent = self.parents[new]
 			old_p = old[pairs[j]][1] if j in pairs else None
 			if old_p is None:
 				if not _rt_has_content(new[0]):
@@ -1715,10 +1800,11 @@ class _RtBuild:
 			shell = copy.deepcopy(old_p)
 			shell.tail = None
 			_rt_put_leaf(shell, 'L-1', new[0], self.lang)
-			parent.replace(new, shell)
+			parent[list(parent).index(new)] = shell
+			self.parents[shell] = parent
 			self.placed[id(old_p)] = shell
 			# An item and its list take the attributes and variation point of those the paragraph came from
-			new_up, old_up = parent, old_p.getparent()
+			new_up, old_up = parent, old_parents.get(old_p)
 			for tag in ('ITEM', 'LIST'):
 				if new_up is None or old_up is None or _rt_local(new_up.tag) != tag or _rt_local(old_up.tag) != tag or new_up in shelled:
 					break
@@ -1731,12 +1817,12 @@ class _RtBuild:
 				elif tag == 'LIST' and kind == 'UNNUMBER' and old_up.get('TYPE') is None:
 					del new_up.attrib['TYPE']
 				new_up.extend(copy.deepcopy(c) for c in old_up if _rt_local(c.tag) == 'VARIATION-POINT')
-				new_up, old_up = new_up.getparent(), old_up.getparent()
+				new_up, old_up = self.parents.get(new_up), old_parents.get(old_up)
 		self.keep_other_languages(root)
 		for tag in ('ITEM', 'LIST'):
 			for elem in list(root.iter(tag)):
 				if elem is not root and not any(_rt_local(c.tag) not in ('VARIATION-POINT', '') for c in elem if isinstance(c.tag, str)):
-					elem.getparent().remove(elem)
+					self.parents[elem].remove(elem)
 		return root
 
 	def keep_other_languages(self, root):
@@ -1758,16 +1844,20 @@ class _RtBuild:
 			if not any(_rt_has_content(c) for c in rest if _rt_local(c.tag) == leaf_tag):
 				continue
 			if after is not None:
-				after.addnext(rest)
+				parent = self.parents[after]
+				parent.insert(list(parent).index(after) + 1, rest)
+				self.parents[rest] = parent
 				after = rest
 			else:
 				front.append(rest)
 		first = next((self.placed[id(old)] for kind, key, old in self.render.units if old is not None and id(old) in self.placed), None)
 		for rest in front:
 			if first is not None:
-				first.addprevious(rest)
+				parent = self.parents[first]
+				parent.insert(list(parent).index(first), rest)
+				self.parents[rest] = parent
 			elif _rt_local(root.tag) == 'LIST':
-				_lxml_etree.SubElement(root, 'ITEM').append(rest)
+				_ET.SubElement(root, 'ITEM').append(rest)
 			else:
 				root.append(rest)
 
@@ -1800,17 +1890,17 @@ def _rt_merge(state, cls, qt_html, lang, base, images, render):
 			if n:
 				runs.append(('nl', None, ()))
 			runs.extend(part)
-		leaf = _rt_fill(_lxml_etree.Element(leaf_tag), runs, leaf_cls, lang, preserve)
+		leaf = _rt_fill(_ET.Element(leaf_tag), runs, leaf_cls, lang, preserve)
 		root = copy.deepcopy(state)
 		space = {'L-5': 'preserve', 'L-10': 'default'}.get(leaf_tag)
 		_rt_put_leaf(root, leaf_tag, leaf, lang, ((_RT_XML_SPACE, space),) if space else ())
 		return root
 	build = _RtBuild(lang, base, images, render)
 	keep = [copy.deepcopy(c) for c in state if _rt_local(c.tag) == 'VARIATION-POINT']
-	root = _lxml_etree.Element(state.tag, dict(state.attrib))
+	root = _ET.Element(state.tag, dict(state.attrib))
 	if issubclass(cls, autosar_r4p0.List):
 		# A list holds items only: its own items come as they are, any other block becomes an item of its own
-		holder = _lxml_etree.Element('ITEM')
+		holder = _ET.Element('ITEM')
 		build.blocks(holder, blocks, autosar_r4p0.Item)
 		lists = [b for b in blocks if isinstance(b, _RtList)]
 		if lists and lists[0].ordered != (state.get('TYPE') == 'NUMBER'):
@@ -1819,11 +1909,11 @@ def _rt_merge(state, cls, qt_html, lang, base, images, render):
 			if _rt_local(child.tag) == 'LIST':
 				root.extend(c for c in list(child) if _rt_local(c.tag) == 'ITEM')
 			else:
-				_lxml_etree.SubElement(root, 'ITEM').append(child)
+				_ET.SubElement(root, 'ITEM').append(child)
 	else:
 		build.blocks(root, blocks, cls)
 	root.extend(keep)
-	return build.finish(root)
+	return build.finish(root, state)
 
 def _rt_problem(elem, cls, path=None):
 	"""Where `elem`, an element of class `cls`, breaks its schema (a child or text it may not hold), None when it does not."""
@@ -1990,8 +2080,8 @@ class RichTextEditDialog(QDialog):
 			self._state = _rt_merge(self._state, self._cls, self.editor.toHtml(), self._lang, self._base, self._image_files, self._render)
 			return
 		try:
-			state = _strip_namespaces(_lxml_etree.fromstring(self.editor.toPlainText().encode('utf-8'), parser=_RT_PARSER))
-		except _lxml_etree.XMLSyntaxError as e:
+			state = _strip_namespaces(_xml_parse(self.editor.toPlainText().encode('utf-8')))
+		except _ET.ParseError as e:
 			raise ValueError(f'The ARXML text does not parse: {e}')
 		if state.tag != self._state.tag:
 			raise ValueError(f'The ARXML text must be one {self._state.tag} element, not {state.tag}')
@@ -2025,7 +2115,8 @@ class RichTextEditDialog(QDialog):
 			return
 		self._showingXml = checked
 		if checked:
-			self.editor.setPlainText(_lxml_etree.tostring(_expand_empty_elements(copy.deepcopy(self._state)), pretty_print=True, encoding='unicode'))
+			# AUTOSAR writes an empty element as <X></X>, so the ARXML view shows it so too
+			self.editor.setPlainText(_xml_text(self._state, pretty=True, expand_empty=True))
 		else:
 			self._show()
 	def accept(self):
@@ -2238,14 +2329,14 @@ def _rt_write(target, cls, state, file):
 	# A list or item has no content setter: write it through the documentation block holding it
 	ancestor = _rt_mixed_ancestor(target)
 	whole = _rt_state(ancestor)
-	elem = whole
+	parent, elem = None, whole
 	for tag, n in _rt_xml_path(ancestor, target):
-		elem = [c for c in elem if _rt_local(c.tag) == tag][n]
+		parent, elem = elem, [c for c in elem if _rt_local(c.tag) == tag][n]
 	if issubclass(cls, autosar_r4p0.List) and not any(_rt_local(c.tag) == 'ITEM' for c in state):
-		elem.getparent().remove(elem)
+		parent.remove(elem)
 	else:
 		state.tail = elem.tail
-		elem.getparent().replace(elem, state)
+		parent[list(parent).index(elem)] = state
 	ancestor._set(file, _rt_inner(whole))
 	return True
 
@@ -2257,7 +2348,7 @@ def _edit_mixed_content(parent_widget, cont, selectedFile=None):
 		node = cont.parent()._node()
 		if selectedFile is None:
 			selectedFile = context.targetFile() or None
-		state = _lxml_etree.Element(cont._element._xmlname)
+		state = _ET.Element(cont._element._xmlname)
 	else:
 		cls = type(cont)
 		node = cont._node()
@@ -2280,7 +2371,7 @@ def _edit_mixed_content(parent_widget, cont, selectedFile=None):
 		return False
 	# A GRAPHIC names its file relative to the ARXML file: copy each image inserted in the editor next to it
 	destdir = os.path.dirname(base) if base else ''
-	arxml = _lxml_etree.tostring(content, encoding='unicode')
+	arxml = _xml_text(content)
 	if destdir:
 		import shutil
 		for srcpath in dlg.getImageFiles().values():

@@ -365,9 +365,8 @@ def gomat():
 	import importlib.util
 	import runpy
 	# GoMAT's packages are the optional gui extra: name it instead of failing on the first import
-	missing = [m for m in ('PySide6', 'lxml') if importlib.util.find_spec(m) is None]
-	if missing:
-		sys.exit(f'GoMAT needs {" and ".join(missing)}: pip install "AUTOSAR-AutoMAT[gui]"')
+	if importlib.util.find_spec('PySide6') is None:
+		sys.exit('GoMAT needs PySide6: pip install "AUTOSAR-AutoMAT[gui]"')
 	runpy.run_module('GoMAT', run_name='__main__', alter_sys=True)
 
 

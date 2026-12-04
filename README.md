@@ -46,7 +46,7 @@ gcc/g++ and the Python headers (python3-dev) on Linux, the Xcode command
 line tools on macOS. The first install takes a while (add `-v` to follow
 it); pip keeps the built package for later installs with the same Python.
 
-GoMAT, the browser/editor, needs the GUI extra (PySide6 and lxml):
+GoMAT, the browser/editor, needs the GUI extra (PySide6):
 
 ```sh
 pip install "AUTOSAR-AutoMAT[gui]"
