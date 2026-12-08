@@ -27,7 +27,7 @@ import unittest
 from AutoMAT import autosar, autosar_r4p0, LoadFile, support
 from AutoMAT.files import unloadallfiles
 from AutoMAT.support import validator, aggregation_validator, Error, Warning, Info
-import validator as validator_script
+from AutoMAT import validate as validator_script
 
 DATA = os.path.join(os.path.dirname(__file__), 'data.xml')
 DATA_FINDINGS = os.path.join(os.path.dirname(__file__), 'data_findings.xml')

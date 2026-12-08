@@ -149,7 +149,8 @@ for root, dirs, files in os.walk('AutoMAT'):
         # `__main__.py` must stay source too: `python -m AutoMAT` runs the
         # package's __main__ submodule, and runpy cannot execute a compiled
         # extension as __main__ ("cannot be directly executed").
-        if f in ('__init__.py', '__main__.py'):
+        # validate.py runs as a script of the AutoMAT command, which takes a source file
+        if f in ('__init__.py', '__main__.py', 'validate.py'):
             continue
         if not (f.endswith('.py') or f.endswith('.pyx')):
             continue
