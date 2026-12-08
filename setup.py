@@ -360,13 +360,69 @@ for release in ACTIVE_RELEASES:
     )
 
 
+def _physical_memory():
+    """The machine's memory in bytes, 0 when unknown."""
+    if sys.platform == 'win32':
+        import ctypes
+
+        class MemoryStatus(ctypes.Structure):
+            _fields_ = [('dwLength', ctypes.c_ulong), ('dwMemoryLoad', ctypes.c_ulong), ('ullTotalPhys', ctypes.c_ulonglong),
+                        ('ullAvailPhys', ctypes.c_ulonglong), ('ullTotalPageFile', ctypes.c_ulonglong), ('ullAvailPageFile', ctypes.c_ulonglong),
+                        ('ullTotalVirtual', ctypes.c_ulonglong), ('ullAvailVirtual', ctypes.c_ulonglong), ('ullAvailExtendedVirtual', ctypes.c_ulonglong)]
+        status = MemoryStatus(dwLength=ctypes.sizeof(MemoryStatus))
+        return status.ullTotalPhys if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)) else 0
+    try:
+        return os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES')
+    except (AttributeError, ValueError, OSError):
+        return 0
+
+
 def _compile_jobs():
     """Sources compiled at once: one per core, as many as the memory holds (gcc takes up to 4 GB for a generated batch)."""
+    return max(1, min(os.cpu_count() or 1, _physical_memory() // (5 << 30)))
+
+
+# The clang toolchain a Windows machine without Microsoft's compiler gets from winget, installed for the user without admin rights
+_LLVM_MINGW = 'MartinStorsjo.LLVM-MinGW.UCRT'
+
+
+def _msvc_usable():
+    """Whether Microsoft's C++ compiler, which Python for Windows is built with, is installed."""
+    if os.environ.get('AUTOMAT_WINDOWS_COMPILER', '').lower() == 'clang':
+        return False
+    from distutils.ccompiler import new_compiler
+    from distutils.errors import DistutilsPlatformError
     try:
-        memory = os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES')
-    except (AttributeError, ValueError, OSError):
-        return 1
-    return max(1, min(os.cpu_count() or 1, memory // (5 << 30)))
+        new_compiler(compiler='msvc').initialize()
+        return True
+    except DistutilsPlatformError:
+        return False
+
+
+def _windows_clang():
+    """The bin directory of a MinGW clang: one on PATH (llvm-mingw, MSYS2 clang64), else winget's llvm-mingw, installed when missing."""
+    import glob as _g
+    import subprocess
+    clang = shutil.which('clang')
+    if clang and 'windows-gnu' in subprocess.run([clang, '-dumpmachine'], capture_output=True, text=True).stdout:
+        return os.path.dirname(clang)
+
+    def installed():
+        roots = [os.environ.get('LOCALAPPDATA', ''), os.path.join(os.environ.get('ProgramFiles', ''), 'WinGet')]
+        found = [p for root in roots if root for p in _g.glob(os.path.join(root, 'Microsoft', 'WinGet', 'Packages', _LLVM_MINGW + '_*', '*', 'bin', 'clang.exe'))
+                 + _g.glob(os.path.join(root, 'Packages', _LLVM_MINGW + '_*', '*', 'bin', 'clang.exe'))]
+        return os.path.dirname(sorted(found)[-1]) if found else None
+
+    if (bindir := installed()) is None:
+        if shutil.which('winget') is None:
+            sys.exit('AutoMAT needs a C++ compiler: install the Microsoft C++ Build Tools, or the LLVM MinGW toolchain '
+                     '(https://github.com/mstorsjo/llvm-mingw), and run the install again.')
+        print(f'No C++ compiler found: installing the LLVM MinGW toolchain with winget ({_LLVM_MINGW}, for this user only)', file=sys.stderr, flush=True)
+        subprocess.call(['winget', 'install', '--id', _LLVM_MINGW, '--exact', '--silent', '--scope', 'user',
+                         '--accept-source-agreements', '--accept-package-agreements'])
+        if (bindir := installed()) is None:
+            sys.exit(f'winget could not install {_LLVM_MINGW}: install a C++ compiler and run the install again.')
+    return bindir
 
 
 def _parallel_compile(self, sources, output_dir=None, macros=None, include_dirs=None, debug=0, extra_preargs=None, extra_postargs=None, depends=None):
@@ -385,6 +441,15 @@ def _parallel_compile(self, sources, output_dir=None, macros=None, include_dirs=
 
 
 class BuildExtFixedInplace(build_ext):
+    def finalize_options(self):
+        super().finalize_options()
+        # Without Microsoft's compiler Windows builds with clang through setuptools' MinGW support
+        if sys.platform == 'win32' and self.compiler in (None, 'msvc') and self.extensions and not _msvc_usable():
+            bindir = _windows_clang()
+            os.environ['PATH'] = bindir + os.pathsep + os.environ.get('PATH', '')
+            os.environ['CC'], os.environ['CXX'] = 'clang', 'clang++'
+            self.compiler = 'mingw32'
+
     def build_extensions(self):
         """Apply compiler-specific flags now that self.compiler is set.
 
@@ -427,6 +492,10 @@ class BuildExtFixedInplace(build_ext):
                 else:
                     ext.extra_compile_args = (ext.extra_compile_args or []) + ['-O2', '-g0', '-fvisibility=hidden', lto_flag]
                     ext.extra_link_args = (ext.extra_link_args or []) + [lto_flag]
+                if ctype == 'mingw32':
+                    # Python's headers know a 64-bit build by MSVC's defines only; -static leaves out the toolchain's runtime DLLs
+                    ext.define_macros = (ext.define_macros or []) + [('MS_WIN64', None)]
+                    ext.extra_link_args = (ext.extra_link_args or []) + ['-static']
         if ctype in ('unix', 'mingw32', 'cygwin'):
             self.compiler.compile = _parallel_compile.__get__(self.compiler)
         super().build_extensions()

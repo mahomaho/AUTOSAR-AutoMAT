@@ -41,10 +41,13 @@ from AutoMAT import autosar, LoadFile
 
 pip downloads the source, generates the newest AUTOSAR release it ships
 (00055) from its schema and compiles AutoMAT with Cython on your machine.
-This needs a C++ compiler: the Visual Studio Build Tools on Windows,
-gcc/g++ and the Python headers (python3-dev) on Linux, the Xcode command
-line tools on macOS. The first install takes a while (add `-v` to follow
-it); pip keeps the built package for later installs with the same Python.
+This needs a C++ compiler: gcc/g++ and the Python headers (python3-dev)
+on Linux, the Xcode command line tools on macOS. On Windows the install
+uses the Visual Studio Build Tools when they are there, else a MinGW
+clang on PATH, else it installs the LLVM MinGW clang toolchain with
+winget, for the current user and without admin rights. The first install
+takes a while (add `-v` to follow it); pip keeps the built package for
+later installs with the same Python.
 
 GoMAT, the browser/editor, needs the GUI extra (PySide6):
 
