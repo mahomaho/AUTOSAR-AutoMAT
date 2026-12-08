@@ -272,6 +272,11 @@ def _groupbase_getattr(self, name):
 			return method(self)
 		except (AttributeError, AssertionError):
 			return _complexbase.ModelList(lambda: iter([]))
+	# AutoMAT before 1.0 named the reference of a ...RefConditional after its target type (BswModuleEntry), as scripts still read it
+	if name[:1].isupper() and type(self).__name__.endswith('RefConditional'):
+		lower = name[0].lower() + name[1:]
+		if getattr(type(self), lower, None) is not None:
+			return getattr(self, lower)
 	raise AttributeError(f"'{type(self).__name__}' object has no attribute '{name}'")
 
 _complexbase.GroupBase.__getattr__ = _groupbase_getattr

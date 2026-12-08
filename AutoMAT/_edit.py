@@ -33,6 +33,15 @@ from AutoMAT import _xmlbridge as xmlbridge
 
 
 
+def _current_name(instance, name):
+	"""`name` as the binding of `instance` is named: AutoMAT before 1.0 named the reference of a ...RefConditional
+	after its target type (BswModuleEntry), as scripts still write it; the binding is now named in lower camel case (bswModuleEntry)."""
+	if name[:1].isupper() and isinstance(instance, ContainerBase) and type(instance).__name__.endswith('RefConditional') and getattr(type(instance), name, None) is None:
+		lower = name[0].lower() + name[1:]
+		if getattr(type(instance), lower, None) is not None:
+			return lower
+	return name
+
 def _norm_xml_base(base):
 	"""The plain path form of a node's xml:base: a file: URL is unquoted and stripped of its scheme, backslashes become slashes."""
 	if not base:
@@ -1088,6 +1097,7 @@ class Editor(object):
 		return bool(self._instance)
 	def __getattr__(self,name):
 		self._complement()
+		name=_current_name(self._instance,name)
 		ret=getattr(self._instance,name)
 		if type(ret) is ElementList:
 			if ret._element._numInstancesMax==1:
@@ -1141,6 +1151,7 @@ class Editor(object):
 				setattr(self[0],name,value)
 				return
 			object.__setattr__(self, '_instance', self._instance.__iter__().__next__())
+		name=_current_name(self._instance,name)
 		binding=getattr(type(self._instance),name,None)
 		if isinstance(binding,Attribute):
 			valuetypevalue=binding._valueType(value)
@@ -1223,6 +1234,7 @@ class Editor(object):
 
 	def __delattr__(self, name):
 		self._complement()
+		name=_current_name(self._instance,name)
 		binding=getattr(type(self._instance),name,None)
 		if isinstance(binding,Attribute):
 			assert not binding._required,f'{binding._xmlname} is a required attribute of {type(self._instance).__name__}'
