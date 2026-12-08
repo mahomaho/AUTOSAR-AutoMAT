@@ -2,9 +2,10 @@
 
 Limit texts are parsed as the Limit type: every notation its regex admits
 (INF/-INF, decimal, scientific, hex, octal, binary) reads as its number.
-A text the regex rejects is not loaded and is deleted, as for any other
-value; a limit given as a formula is not loaded either, as AutoMAT does
-not support formulas, but is kept in the file.
+A limit given as a formula, which AutoMAT does not evaluate, or as
+'undefined', AUTOSAR's placeholder in its blueprints, constrains nothing:
+it reads as unbounded for its side and stays in the file. Any other text
+the regex rejects is not loaded and is deleted, as for any other value.
 
 DataConstr internal constraints carry the LimitValueVariationPoint-typed
 lowerLimit/upperLimit bindings.
@@ -32,6 +33,7 @@ _ARXML = ('<?xml version="1.0" encoding="utf-8"?>\n'
 	'<AUTOSAR xmlns="http://autosar.org/schema/r4.0">'
 	'<AR-PACKAGES><AR-PACKAGE><SHORT-NAME>P</SHORT-NAME><ELEMENTS>'
 	+ _constr('Undef', 'undefined', 'undefined')
+	+ _constr('Bad', 'unknown', 'unknown')
 	+ _constr('Inf', '-INF', 'INF')
 	+ _constr('Hex', '0x1', '0X1F')
 	+ _constr('Flt', '-1.5', '1.5E2')
@@ -66,15 +68,18 @@ class LimitValueSuite(unittest.TestCase):
 		return ic.lowerLimit.val(), ic.upperLimit.val()
 
 	def test_invalid_limit_is_not_loaded_and_deleted(self):
-		ic = autosar.P.Undef.dataConstrRule[0].internalConstrs
+		ic = autosar.P.Bad.dataConstrRule[0].internalConstrs
 		self.assertIs(ic.lowerLimit, ModelNone)
 		self.assertIs(ic.upperLimit, ModelNone)
-		self.assertNotIn(b'undefined', ic._node().tostring())
+		self.assertNotIn(b'unknown', ic._node().tostring())
 
-	def test_formula_limit_is_not_loaded_but_kept(self):
-		ic = autosar.P.Formula.dataConstrRule[0].internalConstrs
-		self.assertIs(ic.upperLimit, ModelNone)
-		self.assertIn(b'<SYSC-REF DEST="SW-SYSTEMCONST">/P/Max</SYSC-REF>-1', ic._node().tostring())
+	def test_undefined_limit_reads_unbounded_and_is_kept(self):
+		self.assertEqual(self._limits('Undef'), (-math.inf, math.inf))
+		self.assertEqual(autosar.P.Undef.dataConstrRule[0].internalConstrs._node().tostring().count(b'undefined'), 2)
+
+	def test_formula_limit_reads_unbounded_and_is_kept(self):
+		self.assertEqual(self._limits('Formula'), (0, math.inf))
+		self.assertIn(b'<SYSC-REF DEST="SW-SYSTEMCONST">/P/Max</SYSC-REF>-1', autosar.P.Formula.dataConstrRule[0].internalConstrs._node().tostring())
 
 	def test_inf_literals(self):
 		self.assertEqual(self._limits('Inf'), (-math.inf, math.inf))

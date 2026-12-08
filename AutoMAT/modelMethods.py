@@ -380,13 +380,17 @@ def module_EcucIndexableValue_EcucContainerValue(self):
 autosar_r4p0.Group.EcucIndexableValue.module=module_EcucIndexableValue_EcucContainerValue
 autosar_r4p0.Group.EcucContainerValue.module=module_EcucIndexableValue_EcucContainerValue
 
+def _unbounded_limit(xml):
+	"""Whether a limit constrains nothing: a formula, which AutoMAT does not evaluate, or AUTOSAR's blueprint placeholder 'undefined'."""
+	return (xml.text or '').strip() == 'undefined' or bool(complexbase._element_children(xml)[0])
+
 def val_LimitValueVariationPoint(self):
 	"""Numeric value of a limit, to compare as a closed bound: an open limit reads as the closest
-	value inside the interval."""
+	value inside the interval, a formula or 'undefined' as unbounded."""
 	import math
 	lower = self.binding().name() in ('lowerLimit','min')
 	intervalType=self.intervalType
-	if intervalType is autosar_r4p0.SimpleTypes.IntervalTypeEnum.infinite:
+	if intervalType is autosar_r4p0.SimpleTypes.IntervalTypeEnum.infinite or _unbounded_limit(self._node()):
 		return -math.inf if lower else math.inf
 	val = self._valueType(self._text())
 	if intervalType is autosar_r4p0.SimpleTypes.IntervalTypeEnum.open:
@@ -408,15 +412,15 @@ def _setxml_LimitValueVariationPoint(self, xml, binding, parent):
 	except AssertionError:
 		if complexbase._element_children(xml)[0]:
 			complexbase._issue('unsupported_formula',
-				f'Warning: The formula at {str(self)} in file {xml.base}:{xml.sourceline} is kept but not loaded, as AutoMAT does not support formulas',
+				f'Warning: The formula at {str(self)} in file {xml.base}:{xml.sourceline} reads as unbounded, as AutoMAT does not evaluate formulas',
 				file=xml.base, line=xml.sourceline, path=self, name=binding._name)
-		else:
+		elif not _unbounded_limit(xml):
 			complexbase._issue('invalid_value',
 				f'Error: Invalid value {xml.text} will be deleted when saved at {str(self)} in file {xml.base}:{xml.sourceline}',
 				file=xml.base, line=xml.sourceline, path=self, name=binding._name, xml=xml)
 			xml.remove_from_parent()
-		complexbase._detachChild(parent, binding, self)
-		return
+			complexbase._detachChild(parent, binding, self)
+			return
 	super(autosar_r4p0.Group.LimitValueVariationPoint, self)._setxml(xml, binding, parent)
 autosar_r4p0.Group.LimitValueVariationPoint._setxml=_setxml_LimitValueVariationPoint
 
