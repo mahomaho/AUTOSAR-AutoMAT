@@ -23,8 +23,9 @@ autosar.editor().MyEcuPackage.MyEcuc.MyContainer.MyParam = 42
 autosar.editor().save()
 ```
 
-A guide to the object model, the editor and BSW (ECUC) configuration is in
-[AutoMAT_guide.md](AutoMAT_guide.md).
+The [AutoMAT manual](https://github.com/mahomaho/AUTOSAR-AutoMAT/blob/master/AutoMAT/AutoMAT_guide.md) guides
+through the object model, the editor and BSW (ECUC) configuration. It is also installed with the package, as
+`AutoMAT_guide.md` in the `AutoMAT` package folder.
 
 ## Install
 

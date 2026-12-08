@@ -72,8 +72,10 @@ jobs:
         run: |
           AutoMAT --help
           GoMAT --help
+          python -c "import AutoMAT, os; assert os.path.isfile(os.path.join(os.path.dirname(AutoMAT.__file__), 'AutoMAT_guide.md')), 'the manual is not installed'"
           printf 'from AutoMAT import autosar\ndef main(args):\n\tprint("script ran on", autosar.BasicSuite.shortName.val())\n' > "$RUNNER_TEMP/hello.py"
           AutoMAT automattests/basic/data.xml -s "$RUNNER_TEMP/hello.py" | grep 'script ran on BasicSuite'
+          AutoMAT automattests/basic/data.xml -s "$(python -c "import AutoMAT, os; print(os.path.dirname(AutoMAT.__file__))")/validate.py -N"
       - name: Test the installed package
         shell: bash
         env:

@@ -6,6 +6,7 @@ include AutoMAT/_xmlbridge.pyx
 include AutoMAT/_xmlbridge.pxd
 include AutoMAT/*.xsd
 recursive-include AutoMAT/icons *
+include AutoMAT/AutoMAT_guide.md
 # Release trees and their stubs are generated from the schema while the package builds (setup.py), so the sdist carries none
 prune AutoMAT/AUTOSAR_*
 prune AutoMAT/autosar_r4p0

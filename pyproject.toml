@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "AUTOSAR-AutoMAT"
-version = "1.0.0"
+version = "1.0.1"
 description = "AUTOSAR ARXML object model + script runner. Read, navigate, mutate, and save ARXML files in pythonic style."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -47,6 +47,7 @@ GoMAT = "AutoMAT.__main__:gomat"
 Homepage = "https://github.com/mahomaho/AUTOSAR-AutoMAT"
 Repository = "https://github.com/mahomaho/AUTOSAR-AutoMAT"
 Issues = "https://github.com/mahomaho/AUTOSAR-AutoMAT/issues"
+Changelog = "https://github.com/mahomaho/AUTOSAR-AutoMAT/blob/master/docs/changelog.md"
 
 # ---------------------------------------------------------------------------
 # setuptools-specific configuration
@@ -73,6 +74,7 @@ AutoMAT = [
     "*.pyd",
     "_pugixml/*",
     "icons/*",
+    "AutoMAT_guide.md",
     "autosar_r4p0/**/*.pyi",
     "AUTOSAR_*/_combined_init.c",
     "AUTOSAR_*/**/*.py",
