@@ -9,7 +9,7 @@ import shutil
 import tempfile
 import unittest
 
-from AutoMAT import autosar, autosar_r4p0, LoadFile, complexbase
+from AutoMAT import autosar, autosar_r4p0, LoadFile, complexbase, default
 from AutoMAT.files import unloadallfiles
 
 
@@ -95,6 +95,22 @@ class EditorDeleteAllSuite(unittest.TestCase):
             '`editor.x = None` left half the elements behind')
 
 
+class DefaultPowerSuite(unittest.TestCase):
+    """A value read through default() computes a power like the value itself. __pow__ made the
+    exponent a float, which rounds 2**64 - 1 and rejects a modulus; __rpow__ raised the base
+    to itself."""
+
+    def test_power_stays_exact(self):
+        self.assertEqual(default(0, 2) ** 64 - 1, 2**64 - 1)
+
+    def test_power_with_modulus(self):
+        self.assertEqual(pow(default(0, 3), 2, 5), 4)
+
+    def test_reflected_power(self):
+        self.assertEqual(2 ** default(0, 8), 256)
+        self.assertEqual(2 ** default(0, 64) - 1, 2**64 - 1)
+
+
 class NumericalCoercionSuite(unittest.TestCase):
     """Leaf value coercion must accept every string the type's own regex admits. The
     NUMERICAL regex admits INF/-INF/NaN and octal (0[0-7]+); SimpleNumericalElement used
@@ -112,6 +128,11 @@ class NumericalCoercionSuite(unittest.TestCase):
 
     def test_numerical_octal(self):
         self.assertEqual(int(self._ST.AnyNumerical('017')), 0o17)
+
+    def test_numerical_integer_beyond_double(self):
+        # 2**64 - 1 is no double: held as a float it read as 2**64
+        self.assertEqual(self._ST.AnyNumerical('18446744073709551615'), 2**64 - 1)
+        self.assertEqual(self._ST.AnyNumerical('0xffffffffffffffff'), 2**64 - 1)
 
     def test_integer_octal(self):
         self.assertEqual(int(self._ST.Integer('017')), 0o17)

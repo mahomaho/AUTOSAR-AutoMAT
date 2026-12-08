@@ -1,10 +1,10 @@
-"""LimitValueVariationPoint.val() parsing.
+"""LimitValueVariationPoint loading and val() parsing.
 
-Limit texts are parsed deliberately (INF/-INF, decimal, scientific, hex)
--- never eval()'d as Python. Non-numeric text (vendor defs write e.g.
-'undefined'; a variation-point limit may carry an unresolved
-system-constant formula) constrains nothing: it reads as the unbounded
-value for its side, instead of raising NameError from inside eval.
+Limit texts are parsed as the Limit type: every notation its regex admits
+(INF/-INF, decimal, scientific, hex, octal, binary) reads as its number.
+A text the regex rejects is not loaded and is deleted, as for any other
+value; a limit given as a formula is not loaded either, as AutoMAT does
+not support formulas, but is kept in the file.
 
 DataConstr internal constraints carry the LimitValueVariationPoint-typed
 lowerLimit/upperLimit bindings.
@@ -17,6 +17,7 @@ import unittest
 
 from AutoMAT import autosar, LoadFile
 from AutoMAT.files import unloadallfiles
+from AutoMAT.support import ModelNone
 
 
 def _constr(name, lower, upper, interval='CLOSED'):
@@ -32,9 +33,15 @@ _ARXML = ('<?xml version="1.0" encoding="utf-8"?>\n'
 	'<AR-PACKAGES><AR-PACKAGE><SHORT-NAME>P</SHORT-NAME><ELEMENTS>'
 	+ _constr('Undef', 'undefined', 'undefined')
 	+ _constr('Inf', '-INF', 'INF')
-	+ _constr('Hex', '-0x10', '0x10')
+	+ _constr('Hex', '0x1', '0X1F')
 	+ _constr('Flt', '-1.5', '1.5E2')
 	+ _constr('Open', '1', '10', interval='OPEN')
+	+ _constr('Uint64', '0', '18446744073709551615')
+	+ _constr('Uint64Hex', '0', '0xffffffffffffffff')
+	+ _constr('Write', '0', '1')
+	+ _constr('OpenUint64', '0', '18446744073709551615', interval='OPEN')
+	+ _constr('OpenSint64', '-9223372036854775808', '9223372036854775807', interval='OPEN')
+	+ _constr('Formula', '0', '<SYSC-REF DEST="SW-SYSTEMCONST">/P/Max</SYSC-REF>-1')
 	+ '</ELEMENTS></AR-PACKAGE></AR-PACKAGES></AUTOSAR>\n')
 
 
@@ -58,14 +65,22 @@ class LimitValueSuite(unittest.TestCase):
 		ic = getattr(autosar.P, name).dataConstrRule[0].internalConstrs
 		return ic.lowerLimit.val(), ic.upperLimit.val()
 
-	def test_non_numeric_reads_unbounded(self):
-		self.assertEqual(self._limits('Undef'), (-math.inf, math.inf))
+	def test_invalid_limit_is_not_loaded_and_deleted(self):
+		ic = autosar.P.Undef.dataConstrRule[0].internalConstrs
+		self.assertIs(ic.lowerLimit, ModelNone)
+		self.assertIs(ic.upperLimit, ModelNone)
+		self.assertNotIn(b'undefined', ic._node().tostring())
+
+	def test_formula_limit_is_not_loaded_but_kept(self):
+		ic = autosar.P.Formula.dataConstrRule[0].internalConstrs
+		self.assertIs(ic.upperLimit, ModelNone)
+		self.assertIn(b'<SYSC-REF DEST="SW-SYSTEMCONST">/P/Max</SYSC-REF>-1', ic._node().tostring())
 
 	def test_inf_literals(self):
 		self.assertEqual(self._limits('Inf'), (-math.inf, math.inf))
 
 	def test_hex_literals(self):
-		self.assertEqual(self._limits('Hex'), (-16.0, 16.0))
+		self.assertEqual(self._limits('Hex'), (1, 31))
 
 	def test_float_literals(self):
 		self.assertEqual(self._limits('Flt'), (-1.5, 150.0))
@@ -74,6 +89,22 @@ class LimitValueSuite(unittest.TestCase):
 		lo, hi = self._limits('Open')
 		self.assertEqual(lo, math.nextafter(1.0, math.inf))
 		self.assertEqual(hi, math.nextafter(10.0, -math.inf))
+
+	# 2**64 - 1 is no double: as a float it would read and write as 2**64
+	def test_integer_beyond_double_reads_exact(self):
+		self.assertEqual(self._limits('Uint64'), (0, 2**64 - 1))
+		self.assertEqual(self._limits('Uint64Hex'), (0, 2**64 - 1))
+
+	def test_integer_beyond_double_writes_exact(self):
+		ic = autosar.P.Write.dataConstrRule[0].internalConstrs
+		ic.editor().upperLimit = 2**64 - 1
+		self.assertEqual(ic.upperLimit._text(), '18446744073709551615')
+		self.assertEqual(ic.upperLimit.val(), 2**64 - 1)
+
+	# the float next to a limit beyond 2**53 would exclude integers inside the interval
+	def test_open_interval_beyond_double_excludes_only_the_bound(self):
+		self.assertEqual(self._limits('OpenUint64'), (math.nextafter(0.0, math.inf), 2**64 - 2))
+		self.assertEqual(self._limits('OpenSint64'), (-2**63 + 1, 2**63 - 2))
 
 
 if __name__ == '__main__':

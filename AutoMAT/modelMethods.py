@@ -381,41 +381,44 @@ autosar_r4p0.Group.EcucIndexableValue.module=module_EcucIndexableValue_EcucConta
 autosar_r4p0.Group.EcucContainerValue.module=module_EcucIndexableValue_EcucContainerValue
 
 def val_LimitValueVariationPoint(self):
-	"""Numeric value of a limit. INF / -INF and decimal, scientific and
-	hex literals are parsed directly -- the text is deliberately NOT
-	evaluated as Python. A limit whose text is not a number (vendor defs
-	write e.g. 'undefined'; a variation-point limit may carry an
-	unresolved system-constant formula) constrains nothing: it reads as
-	the unbounded value for its side of the interval."""
-	intervalType=self.intervalType
+	"""Numeric value of a limit, to compare as a closed bound: an open limit reads as the closest
+	value inside the interval."""
 	import math
 	lower = self.binding().name() in ('lowerLimit','min')
+	intervalType=self.intervalType
 	if intervalType is autosar_r4p0.SimpleTypes.IntervalTypeEnum.infinite:
 		return -math.inf if lower else math.inf
-	text = (self._text() or '').strip()
-	if text.lstrip('+-') == 'INF':
-		val = -math.inf if text.startswith('-') else math.inf
-	else:
-		try:
-			# int(text, 0) covers decimal / 0x / 0o / 0b integer
-			# literals; float covers plain and scientific notation.
-			val = float(int(text, 0))
-		except ValueError:
-			try:
-				val = float(text)
-			except ValueError:
-				return -math.inf if lower else math.inf
+	val = self._valueType(self._text())
 	if intervalType is autosar_r4p0.SimpleTypes.IntervalTypeEnum.open:
-		# The open bound is the next representable float toward the interior. Adding a fixed
-		# sys.float_info.epsilon (the ULP at 1.0) is a no-op for |val| >= 2 -- e.g.
-		# 1000.0 + epsilon == 1000.0 -- so an open limit wrongly compared as closed.
-		# math.nextafter gives the correct adjacent float at any magnitude.
-		if self.binding().name() in ('lowerLimit', 'min'):
-			return math.nextafter(val, math.inf)
-		elif self.binding().name() in ('upperLimit', 'max'):
-			return math.nextafter(val, -math.inf)
+		# From 2**53 on every float is an integer, but not every integer is a float: there the
+		# closest value inside is the next integer, below it the next float, for integer and
+		# float data alike.
+		if isinstance(val, int) and abs(val) >= 2**53:
+			return val + 1 if lower else val - 1
+		return math.nextafter(val, math.inf if lower else -math.inf)
 	return val
 autosar_r4p0.Group.LimitValueVariationPoint.val=val_LimitValueVariationPoint
+
+def _setxml_LimitValueVariationPoint(self, xml, binding, parent):
+	# set ahead of the super call, as the issue names the limit by its path
+	self._binding = binding
+	self._parent = parent
+	try:
+		self._valueType._validate(xml.text)
+	except AssertionError:
+		if complexbase._element_children(xml)[0]:
+			complexbase._issue('unsupported_formula',
+				f'Warning: The formula at {str(self)} in file {xml.base}:{xml.sourceline} is kept but not loaded, as AutoMAT does not support formulas',
+				file=xml.base, line=xml.sourceline, path=self, name=binding._name)
+		else:
+			complexbase._issue('invalid_value',
+				f'Error: Invalid value {xml.text} will be deleted when saved at {str(self)} in file {xml.base}:{xml.sourceline}',
+				file=xml.base, line=xml.sourceline, path=self, name=binding._name, xml=xml)
+			xml.remove_from_parent()
+		complexbase._detachChild(parent, binding, self)
+		return
+	super(autosar_r4p0.Group.LimitValueVariationPoint, self)._setxml(xml, binding, parent)
+autosar_r4p0.Group.LimitValueVariationPoint._setxml=_setxml_LimitValueVariationPoint
 
 def validate_EcucIndexableValue(self):
 	"Run validation for this container: None if valid, else its most severe finding (an Error, Warning or Info)."

@@ -1493,10 +1493,14 @@ class ComplexType:
 				simple_deps.add('Boolean')
 				pyx.write(f'''
 	_valueType=_SimpleTypes.Boolean''')
-			elif cname in ('FloatValueVariationPoint','LimitValueVariationPoint'):
+			elif cname in ('FloatValueVariationPoint',):
 				simple_deps.add('Float')
 				pyx.write(f'''
 	_valueType=_SimpleTypes.Float''')
+			elif cname in ('LimitValueVariationPoint',):
+				simple_deps.add('Limit')
+				pyx.write(f'''
+	_valueType=_SimpleTypes.Limit''')
 			elif cname in ('NumericalValueVariationPoint',):
 				simple_deps.add('AnyNumerical')
 				pyx.write(f'''

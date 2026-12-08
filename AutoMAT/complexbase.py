@@ -659,7 +659,7 @@ class NumericalTypeBase(ValueTypeBase):
 	@property
 	def _basetype(self):
 		try:
-			return self.val()._valtype
+			return self.val().valuetype()
 		except:
 			return float
 

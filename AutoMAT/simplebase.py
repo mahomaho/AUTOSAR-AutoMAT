@@ -208,44 +208,27 @@ class SimpleFloatElement(float):
 		float(val)
 
 class SimpleNumericalElement(float):
-	__slots__=('_valtype',)
+	"""Calling it gives a SimpleIntegerElement or a SimpleFloatElement, never an instance of this
+	class or of its AUTOSAR types: an integer held as a float is exact only up to 2**53."""
+	__slots__=()
 	_compiledRegex = _CompiledRegex()
-	def __repr__(self):
-		if self._valtype is float:
-			if math.isnan(self):
-				return 'NaN'
-			return float.__repr__(self).upper()
-		return int(self).__repr__()
-	@property
-	def __class__(self):
-		if self._valtype is int:
-			return SimpleIntegerElement
-		return SimpleFloatElement
 	def __new__(cls, val):
 		if isinstance(val, str):
 			assert cls._compiledRegex.fullmatch(val), f'"{val}" is not valid value for property of type {cls.__name__}, does not fulfill regular expression ("{cls._regex}")'
-			_u = val.upper()
-			if _u == 'INF':
-				val = math.inf
-			elif _u == '-INF':
-				val = -math.inf
-			elif _u == 'NAN':
-				val = math.nan
-			elif re.fullmatch(r'[+-]?0[0-7]+', val):
-				val = int(val, 8)   # AUTOSAR octal literal (regex group 0[0-7]+); eval() can't parse it
-			else:
-				val=eval(val,{'true':True,'TRUE':True,'false':False,'FALSE':False},{})
+			# parsed by __new__ alone, as the base classes carry no regex for __init__ to check
+			try:
+				return SimpleIntegerElement.__new__(SimpleIntegerElement, val)
+			except ValueError:
+				try:
+					return SimpleFloatElement.__new__(SimpleFloatElement, val)
+				except ValueError:
+					val=eval(val,{'true':True,'TRUE':True,'false':False,'FALSE':False},{})
+		# a bool is an int, so true/false become 1/0
 		if isinstance(val,int):
-			valtype=int
-		elif isinstance(val,float):
-			valtype=float
-		else:
-			raise ValueError('Not a valid numerical value')
-		self=float.__new__(cls,val)
-		self._valtype=valtype
-		return self
-	def valuetype(self):
-		return self._valtype
+			return int.__new__(SimpleIntegerElement, val)
+		if isinstance(val,float):
+			return float.__new__(SimpleFloatElement, val)
+		raise ValueError('Not a valid numerical value')
 	@classmethod
 	def _validate(cls,val):
 		assert cls._compiledRegex.fullmatch(val)

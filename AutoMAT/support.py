@@ -70,7 +70,7 @@ class _defaultVal:
 	def __divmod__(self, other):
 		return divmod(self._obj,other)
 	def __pow__(self, other, *modulo):
-		return pow(self._obj,float(other),*modulo)
+		return pow(self._obj,other,*modulo)
 	def __lshift__(self, other):
 		return int(self._obj)<<int(other)
 	def __rshift__(self, other):
@@ -96,7 +96,7 @@ class _defaultVal:
 	def __rdivmod__(self, other):
 		return divmod(other,self._obj)
 	def __rpow__(self, other, *modulo):
-		return pow(other,float(other),*modulo)
+		return pow(other,self._obj,*modulo)
 	def __rlshift__(self, other):
 		return int(other)<<int(self._obj)
 	def __rrshift__(self, other):
