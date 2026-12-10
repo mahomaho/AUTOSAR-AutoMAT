@@ -392,11 +392,11 @@ def _msvc_usable():
     if os.environ.get('AUTOMAT_WINDOWS_COMPILER', '').lower() == 'clang':
         return False
     from distutils.ccompiler import new_compiler
-    from distutils.errors import DistutilsPlatformError
     try:
         new_compiler(compiler='msvc').initialize()
         return True
-    except DistutilsPlatformError:
+    # Any error: a recent setuptools raises a PlatformError of its own, which is no DistutilsPlatformError
+    except Exception:
         return False
 
 
