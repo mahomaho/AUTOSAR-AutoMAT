@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2
+
+### Bugs
+
+- On Windows without the Visual Studio Build Tools, the install stopped with "Microsoft Visual C++ 14.0 or greater is
+  required" instead of compiling with clang.
+
 ## 1.0.1
 
 ### Enhancements
